@@ -4,3 +4,4 @@ export * from './use-update-aula';
 export * from './use-delete-aula';
 export * from './use-list-treinadores';
 export * from './use-aula-filters';
+export * from './use-aula-table';

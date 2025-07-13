@@ -24,7 +24,9 @@ import {
   DialogContent,
   DialogActions,
   CircularProgress,
+  Grid2,
 } from '@mui/material';
+import { LoadingButton } from '@mui/lab';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -33,6 +35,8 @@ import {
   useCreateDisponibilidade,
   useDeleteDisponibilidade,
 } from '../hooks/use-disponibilidade';
+import { toast } from 'src/components/snackbar';
+import { useSettingsContext } from 'src/components/settings';
 
 const disponibilidadeSchema = z
   .object({
@@ -40,21 +44,50 @@ const disponibilidadeSchema = z
     end: z.string().min(1, 'Horário de fim é obrigatório'),
     location: z.string().min(1, 'Local é obrigatório'),
     tenantId: z.string().min(1, 'Tenant ID é obrigatório'),
-    selectedDays: z.array(z.number()).min(1, 'Selecione pelo menos um dia da semana'),
+    selectedDays: z.array(z.number()), // Não obriga aqui
     month: z.string().min(1, 'Selecione o mês'),
     year: z.string().min(1, 'Selecione o ano'),
+    useBatchMode: z.boolean().default(false),
+    dayRangeStart: z.number().optional(),
+    dayRangeEnd: z.number().optional(),
+    timeIncrement: z.number().min(1, 'Incremento deve ser pelo menos 1 hora').default(1),
   })
-  .refine(
-    (data) => {
-      const startTime = new Date(`2000-01-01T${data.start}`);
-      const endTime = new Date(`2000-01-01T${data.end}`);
-      return endTime > startTime;
-    },
-    {
-      message: 'O horário de fim deve ser posterior ao horário de início',
-      path: ['end'],
+  .superRefine((data, ctx) => {
+    // Validação condicional para selectedDays
+    if (!data.useBatchMode && (!data.selectedDays || data.selectedDays.length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Selecione pelo menos um dia da semana',
+        path: ['selectedDays'],
+      });
     }
-  );
+    // Validação condicional para intervalo de dias
+    if (data.useBatchMode) {
+      if (data.dayRangeStart === undefined || data.dayRangeEnd === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Selecione o intervalo de dias da semana',
+          path: ['dayRangeStart'],
+        });
+      } else if (data.dayRangeStart > data.dayRangeEnd) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'O dia inicial deve ser anterior ou igual ao dia final',
+          path: ['dayRangeEnd'],
+        });
+      }
+    }
+    // Validação de horário
+    const startTime = new Date(`2000-01-01T${data.start}`);
+    const endTime = new Date(`2000-01-01T${data.end}`);
+    if (!(endTime > startTime)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'O horário de fim deve ser posterior ao horário de início',
+        path: ['end'],
+      });
+    }
+  });
 
 type DisponibilidadeFormValues = z.infer<typeof disponibilidadeSchema>;
 
@@ -80,6 +113,14 @@ type DisponibilidadeFormProps = {
 };
 
 const TIME_SLOTS = [
+  '00:00',
+  '01:00',
+  '02:00',
+  '03:00',
+  '04:00',
+  '05:00',
+  '06:00',
+  '07:00',
   '08:00',
   '09:00',
   '10:00',
@@ -93,6 +134,9 @@ const TIME_SLOTS = [
   '18:00',
   '19:00',
   '20:00',
+  '21:00',
+  '22:00',
+  '23:00',
 ];
 
 const DAYS_OF_WEEK = [
@@ -140,14 +184,16 @@ export function DisponibilidadeForm({
   isLoading,
 }: DisponibilidadeFormProps) {
   const isSubmitting = useBoolean();
+  const batchMode = useBoolean();
   const currentYear = new Date().getFullYear();
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth().toString());
   const [selectedYear, setSelectedYear] = useState(currentYear.toString());
   const [selectedLocation, setSelectedLocation] = useState<string>('');
+  const [selectedTimeFilter, setSelectedTimeFilter] = useState<string>('');
 
   const { createDisponibilidade } = useCreateDisponibilidade();
   const { deleteDisponibilidade } = useDeleteDisponibilidade();
-  const { mutate } = useListDisponibilidade(treinadorId);
+  const { mutate } = useListDisponibilidade(treinadorId, tenantId);
 
   const {
     register,
@@ -166,6 +212,10 @@ export function DisponibilidadeForm({
       location: '',
       month: selectedMonth,
       year: selectedYear,
+      useBatchMode: false,
+      dayRangeStart: undefined,
+      dayRangeEnd: undefined,
+      timeIncrement: 1,
     },
     mode: 'onChange',
   });
@@ -177,17 +227,26 @@ export function DisponibilidadeForm({
 
   // Add form values watcher
   const formValues = watch();
-  const isFormValid = useMemo(
-    () =>
-      formValues.selectedDays?.length > 0 &&
+  // Ajustar isFormValid para não exigir selectedDays no modo intervalo
+  const isFormValid = useMemo(() => {
+    const baseValidation =
       formValues.start &&
       formValues.end &&
       formValues.location &&
       formValues.month &&
       formValues.year &&
-      Object.keys(errors).length === 0,
-    [formValues, errors]
-  );
+      Object.keys(errors).length === 0;
+
+    if (formValues.useBatchMode) {
+      return (
+        baseValidation &&
+        formValues.dayRangeStart !== undefined &&
+        formValues.dayRangeEnd !== undefined
+      );
+    }
+
+    return baseValidation && formValues.selectedDays?.length > 0;
+  }, [formValues, errors]);
 
   const selectedDays = watch('selectedDays');
   const month = watch('month');
@@ -251,33 +310,113 @@ export function DisponibilidadeForm({
       const monthStart = new Date(submissionYear, parseInt(data.month), 1);
       const monthEnd = new Date(submissionYear, parseInt(data.month) + 1, 0);
 
-      // Create availability for each selected day of the week
-      for (let day = 0; day < 7; day++) {
-        if (data.selectedDays.includes(day)) {
+      // Mostrar toast de criação em andamento
+      toast.loading('Criando horários de disponibilidade...', {
+        id: 'creating-slots',
+      });
+
+      if (data.useBatchMode && data.dayRangeStart !== undefined && data.dayRangeEnd !== undefined) {
+        // Modo em lote: criar slots para intervalo de dias com incrementos de tempo
+        const startHour = parseInt(data.start.split(':')[0]);
+        const endHour = parseInt(data.end.split(':')[0]);
+        const increment = data.timeIncrement || 1;
+
+        for (let day = data.dayRangeStart; day <= data.dayRangeEnd; day++) {
           const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
           const matchingDays = monthDays.filter((date) => getDay(date) === day);
 
           for (const date of matchingDays) {
-            // Create the date string in ISO format with the exact time
-            const startDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${data.start}:00`;
-            const endDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${data.end}:00`;
+            // Criar slots com incrementos
+            for (let hour = startHour; hour < endHour; hour += increment) {
+              const slotStart = `${hour.toString().padStart(2, '0')}:00`;
+              const slotEnd = `${Math.min(hour + increment, endHour)
+                .toString()
+                .padStart(2, '0')}:00`;
 
-            await createDisponibilidade(treinadorId, {
-              start: startDate,
-              end: endDate,
-              location: data.location,
-              tenantId: data.tenantId,
+              const startDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${slotStart}`;
+              const endDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${slotEnd}`;
+
+              await createDisponibilidade(treinadorId, {
+                start: startDate,
+                end: endDate,
+                location: data.location,
+                tenantId: data.tenantId,
+              });
+            }
+          }
+        }
+      } else {
+        // Modo normal: criar para dias selecionados individualmente
+
+        for (let day = 0; day < 7; day++) {
+          if (data.selectedDays.includes(day)) {
+            const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
+            const matchingDays = monthDays.filter((date) => {
+              const localDay = getDay(date);
+              const utcDay = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+              const utcDayOfWeek = getDay(utcDay);
+
+              console.log(
+                `Data: ${date.toISOString()}, Local: ${localDay} (${DAYS_OF_WEEK[localDay]?.label}), UTC: ${utcDayOfWeek} (${DAYS_OF_WEEK[utcDayOfWeek]?.label}), Procurando: ${day} (${DAYS_OF_WEEK[day]?.label})`
+              );
+
+              return getDay(date) === day; // Voltar para local por enquanto
             });
+
+            console.log(
+              `Dia ${day} (${DAYS_OF_WEEK[day]?.label}): encontrou ${matchingDays.length} datas`
+            );
+
+            for (const date of matchingDays) {
+              // Create the date string in ISO format with the exact time
+              const startDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${data.start}:00`;
+              const endDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${data.end}:00`;
+
+              console.log(
+                `Criando slot para ${DAYS_OF_WEEK[getDay(date)]?.label}: ${startDate} - ${endDate}`
+              );
+
+              await createDisponibilidade(treinadorId, {
+                start: startDate,
+                end: endDate,
+                location: data.location,
+                tenantId: data.tenantId,
+              });
+            }
           }
         }
       }
 
       // Refresh the list after adding new slots
       await mutate();
-      reset();
-      onClose();
+
+      // Atualizar toast para sucesso
+      toast.success('Horários criados com sucesso!', {
+        id: 'creating-slots',
+      });
+
+      // Reset form but keep current month/year/location selections
+      reset({
+        tenantId,
+        selectedDays: [],
+        start: '',
+        end: '',
+        location: data.location, // Manter local selecionado
+        month: data.month, // Manter mês selecionado
+        year: data.year, // Manter ano selecionado
+        useBatchMode: data.useBatchMode,
+        dayRangeStart: data.dayRangeStart,
+        dayRangeEnd: data.dayRangeEnd,
+        timeIncrement: data.timeIncrement,
+      });
+      // onClose();
     } catch (error) {
       console.error('Error in form submission:', error);
+
+      // Atualizar toast para erro
+      toast.error('Erro ao criar horários. Tente novamente.', {
+        id: 'creating-slots',
+      });
     } finally {
       isSubmitting.onFalse();
     }
@@ -286,6 +425,7 @@ export function DisponibilidadeForm({
   const handleDelete = async (disponibilidadeId: string) => {
     try {
       await deleteDisponibilidade(treinadorId, disponibilidadeId);
+      toast.success('Horário excluído com sucesso!');
       // Refresh the list after deleting a slot
       await mutate();
     } catch (error) {
@@ -295,19 +435,41 @@ export function DisponibilidadeForm({
 
   const filteredDisponibilidades = disponibilidades.filter((disp) => {
     const date = parseISO(disp.start);
-    return (
-      date.getMonth() === parseInt(selectedMonth) &&
-      date.getFullYear() === parseInt(selectedYear) &&
-      (!selectedLocation || disp.location === selectedLocation)
+    const time = formatDateTime(disp.start);
+
+    const matchesMonth = date.getMonth() === parseInt(selectedMonth);
+    const matchesYear = date.getFullYear() === parseInt(selectedYear);
+    const matchesLocation = !selectedLocation || disp.location === selectedLocation;
+    const matchesTime = !selectedTimeFilter || time === selectedTimeFilter;
+
+    console.log(
+      `Filtro: ${disp.start} - Mês: ${matchesMonth} (${date.getMonth()} vs ${selectedMonth}), Ano: ${matchesYear} (${date.getFullYear()} vs ${selectedYear}), Local: ${matchesLocation}, Horário: ${matchesTime}`
     );
+
+    return matchesMonth && matchesYear && matchesLocation && matchesTime;
   });
+
+  console.log(
+    `Total disponibilidades: ${disponibilidades.length}, Filtradas: ${filteredDisponibilidades.length}`
+  );
+  console.log(`Mês selecionado: ${selectedMonth}, Ano selecionado: ${selectedYear}`);
+  console.log(`Local selecionado: ${selectedLocation}, Horário selecionado: ${selectedTimeFilter}`);
 
   // Group disponibilidades by day of week
   const disponibilidadesByDay = DAYS_OF_WEEK.map((day) => {
     const slots = filteredDisponibilidades.filter((disp) => {
       const date = parseISO(disp.start);
-      return getDay(date) === day.value;
+      const dayOfWeek = getDay(date);
+      const matches = dayOfWeek === day.value;
+
+      console.log(
+        `${disp.start} - Dia da semana: ${dayOfWeek} (${DAYS_OF_WEEK[dayOfWeek]?.label}), Procurando: ${day.value} (${day.label}), Match: ${matches}`
+      );
+
+      return matches;
     });
+
+    console.log(`${day.label}: ${slots.length} slots encontrados`);
 
     return {
       day: day.label,
@@ -382,89 +544,269 @@ export function DisponibilidadeForm({
               <Typography>Carregando disponibilidades...</Typography>
             </Stack>
           ) : (
-            <Grid container spacing={2}>
-              {disponibilidadesByDay.map(({ day, slots }) => (
-                <Grid item xs={12} key={day}>
-                  <Card>
-                    <CardContent>
-                      <Typography variant="h6" gutterBottom>
-                        {day}
-                      </Typography>
-                      {slots.length > 0 ? (
-                        <Stack spacing={1}>
-                          {slots.map((slot) => (
-                            <Box
-                              key={slot.$id}
-                              sx={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                p: 1,
-                                bgcolor: 'background.neutral',
-                                borderRadius: 1,
-                              }}
-                            >
-                              <Stack direction="row" spacing={2} alignItems="center">
-                                <Typography variant="body2">{formatDate(slot.start)}</Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                  {formatDateTime(slot.start)} - {formatDateTime(slot.end)}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                  {slot.location}
-                                </Typography>
-                              </Stack>
-                              <Tooltip title="Excluir horário">
-                                <IconButton
-                                  size="small"
-                                  color="error"
-                                  onClick={() => handleDelete(slot.$id)}
-                                >
-                                  <Iconify icon="mdi:delete" />
-                                </IconButton>
-                              </Tooltip>
-                            </Box>
-                          ))}
-                        </Stack>
-                      ) : (
-                        <Typography variant="body2" color="text.secondary">
-                          Nenhum horário disponível
+            <>
+              {/* Filtros */}
+              <Box sx={{ mb: 2 }}>
+                <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
+                  <Typography variant="subtitle2">Filtros:</Typography>
+                  <Button
+                    size="small"
+                    variant={selectedLocation ? 'contained' : 'outlined'}
+                    onClick={() => setSelectedLocation('')}
+                  >
+                    Todos os Locais
+                  </Button>
+                  {availableLocations.map((loc) => (
+                    <Button
+                      key={loc}
+                      size="small"
+                      variant={selectedLocation === loc ? 'contained' : 'outlined'}
+                      onClick={() => setSelectedLocation(loc)}
+                    >
+                      {loc}
+                    </Button>
+                  ))}
+                </Stack>
+
+                {/* Filtro por horário */}
+                <Stack direction="row" spacing={2} alignItems="center" sx={{ mt: 1 }}>
+                  <Typography variant="subtitle2">Horário:</Typography>
+                  <Button
+                    size="small"
+                    variant={selectedTimeFilter ? 'contained' : 'outlined'}
+                    onClick={() => setSelectedTimeFilter('')}
+                  >
+                    Todos os Horários
+                  </Button>
+                  {Array.from(
+                    new Set(filteredDisponibilidades.map((disp) => formatDateTime(disp.start)))
+                  )
+                    .sort()
+                    .map((time) => (
+                      <Button
+                        key={time}
+                        size="small"
+                        variant={selectedTimeFilter === time ? 'contained' : 'outlined'}
+                        onClick={() => setSelectedTimeFilter(time)}
+                      >
+                        {time}
+                      </Button>
+                    ))}
+                </Stack>
+              </Box>
+
+              {/* Grid sem scroll principal */}
+              <Grid container spacing={2}>
+                {disponibilidadesByDay.map(({ day, slots }) => (
+                  <Grid item xs={12} key={day}>
+                    <Card>
+                      <CardContent>
+                        <Typography variant="h6" gutterBottom>
+                          {day} ({slots.length} horários)
                         </Typography>
-                      )}
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
+                        {slots.length > 0 ? (
+                          <Box sx={{ maxHeight: '300px', overflow: 'auto' }}>
+                            <Stack spacing={1}>
+                              {slots.map((slot) => (
+                                <Box
+                                  key={slot.$id}
+                                  sx={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    p: 1,
+                                    bgcolor: 'background.neutral',
+                                    borderRadius: 1,
+                                    minHeight: '48px',
+                                  }}
+                                >
+                                  <Stack
+                                    direction="row"
+                                    spacing={2}
+                                    alignItems="center"
+                                    sx={{ minWidth: 0, flex: 1 }}
+                                  >
+                                    <Typography variant="body2" sx={{ minWidth: '80px' }}>
+                                      {formatDate(slot.start)}
+                                    </Typography>
+                                    <Typography
+                                      variant="body2"
+                                      color="text.secondary"
+                                      sx={{ minWidth: '120px' }}
+                                    >
+                                      {formatDateTime(slot.start)} - {formatDateTime(slot.end)}
+                                    </Typography>
+                                    <Typography
+                                      variant="body2"
+                                      color="text.secondary"
+                                      sx={{
+                                        minWidth: 0,
+                                        flex: 1,
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      {slot.location}
+                                    </Typography>
+                                  </Stack>
+                                  <Tooltip title="Excluir horário">
+                                    <IconButton
+                                      size="small"
+                                      color="error"
+                                      onClick={() => handleDelete(slot.$id)}
+                                    >
+                                      <Iconify icon="mdi:delete" />
+                                    </IconButton>
+                                  </Tooltip>
+                                </Box>
+                              ))}
+                            </Stack>
+                          </Box>
+                        ) : (
+                          <Typography variant="body2" color="text.secondary">
+                            Nenhum horário disponível
+                          </Typography>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </>
           )}
 
           <Typography variant="h6" sx={{ mt: 4 }}>
             Adicionar Novos Horários
           </Typography>
 
-          <Box>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              Selecione os dias da semana:
-            </Typography>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              {DAYS_OF_WEEK.map((day) => (
-                <Chip
-                  key={day.value}
-                  label={day.label}
-                  onClick={() => handleDayToggle(day.value)}
-                  color={selectedDays?.includes(day.value) ? 'primary' : 'default'}
-                  sx={{ m: 0.5 }}
-                />
-              ))}
+          <Box sx={{ mb: 3 }}>
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+              <Typography variant="subtitle1">Modo de Criação:</Typography>
+              <Button
+                variant={!batchMode.value ? 'contained' : 'outlined'}
+                size="small"
+                onClick={() => {
+                  batchMode.onFalse();
+                  setValue('useBatchMode', false);
+                  setValue('selectedDays', []);
+                }}
+              >
+                Dias Individuais
+              </Button>
+              <Button
+                variant={batchMode.value ? 'contained' : 'outlined'}
+                size="small"
+                onClick={() => {
+                  batchMode.onTrue();
+                  setValue('useBatchMode', true);
+                  setValue('selectedDays', []);
+                }}
+              >
+                Intervalo de Dias
+              </Button>
             </Stack>
-            {errors.selectedDays && (
-              <Typography color="error" variant="caption">
-                {errors.selectedDays.message}
-              </Typography>
+
+            {!batchMode.value ? (
+              // Modo dias individuais
+              <Box>
+                <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                  Selecione os dias da semana:
+                </Typography>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {DAYS_OF_WEEK.map((day) => (
+                    <Chip
+                      key={day.value}
+                      label={day.label}
+                      onClick={() => handleDayToggle(day.value)}
+                      color={selectedDays?.includes(day.value) ? 'primary' : 'default'}
+                      sx={{ m: 0.5 }}
+                    />
+                  ))}
+                </Stack>
+                {errors.selectedDays && (
+                  <Typography color="error" variant="caption">
+                    {errors.selectedDays.message}
+                  </Typography>
+                )}
+              </Box>
+            ) : (
+              // Modo intervalo de dias
+              <Grid2 container spacing={2}>
+                <Grid2 size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Dia Inicial da Semana"
+                    {...register('dayRangeStart', { valueAsNumber: true })}
+                    error={!!errors.dayRangeStart}
+                    helperText={errors.dayRangeStart?.message}
+                    slotProps={{
+                      select: {
+                        MenuProps: {
+                          PaperProps: {
+                            style: {
+                              maxHeight: 300,
+                            },
+                          },
+                        },
+                      },
+                    }}
+                  >
+                    {DAYS_OF_WEEK.map((day) => (
+                      <MenuItem key={day.value} value={day.value}>
+                        {day.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid2>
+                <Grid2 size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Dia Final da Semana"
+                    {...register('dayRangeEnd', { valueAsNumber: true })}
+                    error={!!errors.dayRangeEnd}
+                    helperText={errors.dayRangeEnd?.message}
+                    slotProps={{
+                      select: {
+                        MenuProps: {
+                          PaperProps: {
+                            style: {
+                              maxHeight: 300,
+                            },
+                          },
+                        },
+                      },
+                    }}
+                  >
+                    {DAYS_OF_WEEK.map((day) => (
+                      <MenuItem key={day.value} value={day.value}>
+                        {day.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid2>
+                <Grid2 size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    type="number"
+                    fullWidth
+                    label="Incremento de Horas"
+                    {...register('timeIncrement', { valueAsNumber: true })}
+                    error={!!errors.timeIncrement}
+                    helperText={
+                      errors.timeIncrement?.message ||
+                      'Ex: 1 = slots de 1 hora, 2 = slots de 2 horas'
+                    }
+                    inputProps={{ min: 1, max: 12 }}
+                  />
+                </Grid2>
+              </Grid2>
             )}
           </Box>
 
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
+          <Grid2 container spacing={2}>
+            <Grid2 size={{ xs: 12, md: 6 }}>
               <TextField
                 select
                 fullWidth
@@ -472,6 +814,17 @@ export function DisponibilidadeForm({
                 {...register('start')}
                 error={!!errors.start}
                 helperText={errors.start?.message}
+                slotProps={{
+                  select: {
+                    MenuProps: {
+                      PaperProps: {
+                        style: {
+                          maxHeight: 300,
+                        },
+                      },
+                    },
+                  },
+                }}
               >
                 {TIME_SLOTS.map((time) => (
                   <MenuItem key={time} value={time}>
@@ -479,8 +832,8 @@ export function DisponibilidadeForm({
                   </MenuItem>
                 ))}
               </TextField>
-            </Grid>
-            <Grid item xs={12} md={6}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, md: 6 }}>
               <TextField
                 select
                 fullWidth
@@ -488,6 +841,15 @@ export function DisponibilidadeForm({
                 {...register('end')}
                 error={!!errors.end}
                 helperText={errors.end?.message}
+                SelectProps={{
+                  MenuProps: {
+                    PaperProps: {
+                      style: {
+                        maxHeight: 300,
+                      },
+                    },
+                  },
+                }}
               >
                 {TIME_SLOTS.map((time) => (
                   <MenuItem key={time} value={time}>
@@ -495,8 +857,8 @@ export function DisponibilidadeForm({
                   </MenuItem>
                 ))}
               </TextField>
-            </Grid>
-            <Grid item xs={12}>
+            </Grid2>
+            <Grid2 size={{ xs: 12 }}>
               <Autocomplete
                 freeSolo
                 options={availableLocations}
@@ -516,36 +878,62 @@ export function DisponibilidadeForm({
                   />
                 )}
               />
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
 
-          {selectedDays?.length > 0 && start && end && location && (
-            <Box sx={{ mt: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
-              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                O que será criado:
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                • Horários de avaliação para cada dia selecionado no mês de{' '}
-                {MONTHS[parseInt(month)]?.label}/{year}
-                <br />• Horário: {start} às {end}
-                <br />• Local: {location}
-                <br />• Total de horários: {selectedDays.length * 4} (aproximadamente 4 semanas no
-                mês)
-              </Typography>
-            </Box>
-          )}
+          {((selectedDays?.length > 0 && !batchMode.value) ||
+            (batchMode.value &&
+              watch('dayRangeStart') !== undefined &&
+              watch('dayRangeEnd') !== undefined)) &&
+            start &&
+            end &&
+            location && (
+              <Box sx={{ mt: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
+                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                  O que será criado:
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {!batchMode.value ? (
+                    <>
+                      • Horários de avaliação para cada dia selecionado no mês de{' '}
+                      {MONTHS[parseInt(month)]?.label}/{year}
+                      <br />• Horário: {start} às {end}
+                      <br />• Local: {location}
+                      <br />• Total de horários: {selectedDays.length * 4} (aproximadamente 4
+                      semanas no mês)
+                    </>
+                  ) : (
+                    <>
+                      • Horários de avaliação de {DAYS_OF_WEEK[watch('dayRangeStart') || 0]?.label}{' '}
+                      a {DAYS_OF_WEEK[watch('dayRangeEnd') || 0]?.label}
+                      <br />• Período: {start} às {end} com incrementos de {watch('timeIncrement')}{' '}
+                      hora(s)
+                      <br />• Local: {location}
+                      <br />• Mês: {MONTHS[parseInt(month)]?.label}/{year}
+                      <br />• Slots criados:{' '}
+                      {Math.ceil(
+                        (parseInt(end.split(':')[0]) - parseInt(start.split(':')[0])) /
+                          (watch('timeIncrement') || 1)
+                      )}{' '}
+                      por dia
+                    </>
+                  )}
+                </Typography>
+              </Box>
+            )}
         </Stack>
       </DialogContent>
 
       <DialogActions>
         <Button onClick={onClose}>Cancelar</Button>
-        <Button
+        <LoadingButton
           variant="contained"
           onClick={handleSubmit(onSubmit)}
-          disabled={isSubmitting.value || !isFormValid}
+          loading={isSubmitting.value}
+          disabled={!isFormValid}
         >
-          {isSubmitting.value ? 'Salvando...' : 'Salvar'}
-        </Button>
+          Salvar
+        </LoadingButton>
       </DialogActions>
     </Dialog>
   );

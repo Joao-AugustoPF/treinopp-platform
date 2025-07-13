@@ -8,10 +8,15 @@ import { PaginationParams } from 'src/types/api';
 type AlunoListParams = PaginationParams & IAlunoTableFilters;
 
 export const useListAlunos = (params: AlunoListParams) => {
-  const { page = 1, limit = 10, search = '', status = '', tenantId = '' } = params;
+  const { page = 1, limit = 10, search = '', status = null, tenantId = '' } = params;
+
+  // Converte arrays para string se necessário
+  const statusParam = Array.isArray(status)
+    ? status.filter((s) => s && s !== 'null' && s.trim() !== '').join(',')
+    : status || '';
 
   const { data, isLoading, isValidating, error, mutate } = useSWR(
-    [endpoints.aluno.list, { params: { page, limit, search, status, tenantId } }],
+    [endpoints.aluno.list, { params: { page, limit, search, status: statusParam, tenantId } }],
     fetcher
   );
 

@@ -133,11 +133,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     const databases = new Databases(client);
 
     // First check if the academia exists
-    const existingAcademia = await databases.getDocument(
-      'treinup',
-      'academies',
-      params.id
-    );
+    const existingAcademia = await databases.getDocument('treinup', 'academies', params.id);
 
     if (!existingAcademia) {
       return apiResponse('Academia não encontrada', STATUS.NOT_FOUND);

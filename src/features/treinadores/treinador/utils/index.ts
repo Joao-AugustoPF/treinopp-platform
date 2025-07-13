@@ -3,10 +3,7 @@ import { TIPO_EVENTO_CORES } from '../types/calendar';
 import type { IAgenda } from '../types/agenda';
 import type { TipoTreinamento } from '../types/treinador';
 import type { AgendaFormValues } from '../sections/agenda-form';
-import type {
-  TipoEvento,
-  IAgendaCalendarEvent,
-} from '../types/calendar';
+import type { TipoEvento, IAgendaCalendarEvent } from '../types/calendar';
 
 export const getColorByTipoEvento = (tipo: TipoEvento): string =>
   TIPO_EVENTO_CORES[tipo] || '#2196F3';
@@ -17,21 +14,17 @@ export const adaptAgendaToCalendarEvent = (agenda: IAgenda): IAgendaCalendarEven
     let endDate: Date;
 
     // Verificar se DataInicio está no formato ISO do Appwrite (com timezone)
-    if (agenda.DataInicio && agenda.DataInicio.includes('T') && (agenda.DataInicio.includes('+') || agenda.DataInicio.includes('Z'))) {
-      // Formato ISO do Appwrite: "2025-06-05T12:21:29.148+00:00" ou "2025-06-05T12:21:29.148Z"
-      console.log('=== FORMATO ISO DETECTADO ===');
-      console.log('DataInicio ISO:', agenda.DataInicio);
-      console.log('DataFim ISO:', agenda.DataFim);
-
+    if (
+      agenda.DataInicio &&
+      agenda.DataInicio.includes('T') &&
+      (agenda.DataInicio.includes('+') || agenda.DataInicio.includes('Z'))
+    ) {
       // Usar o comportamento padrão do JavaScript para ISO
       startDate = new Date(agenda.DataInicio);
-      endDate = agenda.DataFim ? new Date(agenda.DataFim) : new Date(startDate.getTime() + 60 * 60 * 1000);
+      endDate = agenda.DataFim
+        ? new Date(agenda.DataFim)
+        : new Date(startDate.getTime() + 60 * 60 * 1000);
     } else {
-      // Formato separado: DataInicio (YYYY-MM-DD) + HoraInicio (HH:mm)
-      console.log('=== FORMATO SEPARADO DETECTADO ===');
-      console.log('DataInicio:', agenda.DataInicio, 'HoraInicio:', agenda.HoraInicio);
-      console.log('DataFim:', agenda.DataFim, 'HoraFim:', agenda.HoraFim);
-
       const startDateStr = agenda.DataInicio ? agenda.DataInicio.split('T')[0] : '';
       const startTimeStr = agenda.HoraInicio || '00:00';
       startDate = new Date(`${startDateStr}T${startTimeStr}`);
@@ -104,13 +97,6 @@ export const adaptAgendaToCalendarEvent = (agenda: IAgenda): IAgendaCalendarEven
       observacao: agenda.Observacao,
     };
 
-    console.log('=== EVENT ADAPTED ===');
-    console.log('Original agenda:', agenda);
-    console.log('Adapted event:', event);
-    console.log('Start date (local):', startDate.toLocaleString('pt-BR'));
-    console.log('End date (local):', endDate.toLocaleString('pt-BR'));
-    console.log('===================');
-
     return event;
   } catch (error) {
     console.error('Error adapting agenda to calendar event:', error, agenda);
@@ -171,7 +157,6 @@ export const adaptCalendarEventToAgenda = (event: any): Partial<any> => {
 export const adaptCalendarEventToFormValues = (event: IAgendaCalendarEvent): AgendaFormValues => {
   const startDate = new Date(event.start);
   const endDate = new Date(event.end);
-  console.log('event', event);
   return {
     Id: event.agendaId,
     Titulo: event.title,
@@ -190,9 +175,7 @@ export const adaptCalendarEventToFormValues = (event: IAgendaCalendarEvent): Age
   };
 };
 
-export const adaptTreinamentoEventToFormValues = (
-  event: any
-): any => {
+export const adaptTreinamentoEventToFormValues = (event: any): any => {
   const startDate = new Date(event.start);
   const endDate = new Date(event.end);
 

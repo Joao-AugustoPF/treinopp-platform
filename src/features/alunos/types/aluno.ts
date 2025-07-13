@@ -26,6 +26,7 @@ export enum PlanoTipo {
 
 export interface IAluno {
   Id: string;
+  TenantId?: string[];
   Nome: string;
   Email: string;
   Telefone: string;
@@ -80,7 +81,7 @@ export interface IAlunoFilters {
 export interface IAlunoTableFilters {
   search: string;
   tenantId: string;
-  status: string;
+  status: string[] | null;
 }
 
 export type AlunoCreateSchemaType = Omit<IAluno, 'Id' | 'CreatedAt' | 'UpdatedAt'>;

@@ -84,14 +84,27 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
 export async function DELETE(request: Request, { params }: { params: { id: string } }) {
   try {
-    const client = await createSessionClient();
-    const databases = client.databases;
+    // 1) Extrai o header Authorization
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { message: 'Authorization token missing or invalid' },
+        { status: 401 }
+      );
+    }
+    const token = authHeader.split(' ')[1];
 
+    // 2) Instancia o client Appwrite já com o JWT
+    const client = new Client()
+      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
+      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
+      .setJWT(token);
+
+    const databases = new Databases(client);
     // Check if plan exists before deleting
-    try {
-      await databases.getDocument('treinup', 'plans', params.id);
-    } catch (error) {
-      console.log(error)
+    const existingPlan = await databases.getDocument('treinup', 'plans', params.id);
+
+    if (!existingPlan) {
       return response({ message: 'Plano não encontrado' }, STATUS.NOT_FOUND);
     }
 

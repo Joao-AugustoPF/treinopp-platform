@@ -49,7 +49,7 @@ export function NotificacaoFiltersDrawer({
 
   const handleTipoChange = useCallback(
     (inputValue: string) => {
-      updateFilters({ tipo: inputValue });
+      updateFilters({ tipo: inputValue ? [inputValue] : [] });
     },
     [updateFilters]
   );

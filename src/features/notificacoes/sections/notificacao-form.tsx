@@ -21,6 +21,7 @@ import { NotificacaoTipo, type INotificacao } from '../types/notificacao';
 
 // Schema de validação
 import { z } from 'zod';
+import { useSettingsContext } from 'src/components/settings';
 
 const NotificacaoSchema = z.object({
   Titulo: z
@@ -32,6 +33,7 @@ const NotificacaoSchema = z.object({
     .min(1, 'Mensagem é obrigatória')
     .max(512, 'Mensagem deve ter no máximo 512 caracteres'),
   Tipo: z.nativeEnum(NotificacaoTipo),
+  TenantId: z.string().min(1, 'TenantId é obrigatório'),
 });
 
 type NotificacaoSchemaType = z.infer<typeof NotificacaoSchema>;
@@ -45,11 +47,12 @@ interface NotificacaoFormProps {
 export function NotificacaoForm({ open, onClose, currentNotificacao }: NotificacaoFormProps) {
   const { createNotificacao } = useCreateNotificacao();
   const { updateNotificacao } = useUpdateNotificacao();
-
+  const { workspace } = useSettingsContext();
   const defaultValues: NotificacaoSchemaType = {
     Titulo: '',
     Mensagem: '',
     Tipo: NotificacaoTipo.INFO,
+    TenantId: workspace?.tenantId || workspace?.id || '',
   };
 
   const methods = useForm<NotificacaoSchemaType>({
@@ -189,5 +192,6 @@ function adaptNotificacaoToForm(notificacao: INotificacao): NotificacaoSchemaTyp
     Titulo: notificacao.Titulo,
     Mensagem: notificacao.Mensagem,
     Tipo: notificacao.Tipo,
+    TenantId: notificacao.TenantId,
   };
 }

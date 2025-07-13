@@ -47,6 +47,8 @@ export const endpoints = {
   },
   upload: {
     avatar: '/api/upload/avatar',
+    video: '/api/upload/video',
+    equipment: '/api/upload/equipment',
   },
   plans: {
     list: '/api/plans',
@@ -102,12 +104,36 @@ export const endpoints = {
     mensalidades: {
       list: (id: string) => `/api/alunos/${id}/mensalidades`,
       create: (id: string) => `/api/alunos/${id}/mensalidades`,
-      update: (id: string, mensalidadeId: string) => `/api/mensalidades/${mensalidadeId}`,
-      delete: (id: string, mensalidadeId: string) => `/api/mensalidades/${mensalidadeId}`,
+      update: (id: string, tenantId: string) => `/api/mensalidades/${id}?tenantId=${tenantId}`,
+      delete: (id: string) => `/api/mensalidades/${id}`,
       generate: '/api/mensalidades/generate',
     },
     delete: (id: string) => `/api/alunos/${id}`,
     details: (id: string) => `/api/alunos/${id}`,
+  },
+  avaliacao: {
+    list: '/api/avaliacoes',
+    create: (treinadorId: string) => `/api/avaliacoes?treinadorId=${treinadorId}`,
+    update: (id: string) => `/api/avaliacoes/${id}`,
+    delete: (id: string) => `/api/avaliacoes/${id}`,
+    details: (id: string) => `/api/avaliacoes/${id}`,
+    validarHorario: (treinadorId: string) => `/api/treinadores/${treinadorId}/validar-horario`,
+    listSlotsDisponiveis: (treinadorId: string) =>
+      `/api/treinadores/${treinadorId}/slots-disponiveis`,
+  },
+  equipamento: {
+    list: '/api/equipamentos',
+    create: '/api/equipamentos',
+    update: (id: string) => `/api/equipamentos/${id}`,
+    delete: (id: string) => `/api/equipamentos/${id}`,
+    details: (id: string) => `/api/equipamentos/${id}`,
+  },
+  exercicio: {
+    list: '/api/exercicios',
+    create: '/api/exercicios',
+    update: (id: string) => `/api/exercicios/${id}`,
+    delete: (id: string) => `/api/exercicios/${id}`,
+    details: (id: string) => `/api/exercicios/${id}`,
   },
   treinador: {
     list: '/api/treinadores',

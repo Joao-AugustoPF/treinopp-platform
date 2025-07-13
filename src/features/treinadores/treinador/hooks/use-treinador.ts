@@ -11,15 +11,42 @@ import type { ITreinador, TreinadorCreateSchemaType, TreinadorUpdateSchemaType }
 // ----------------------------------------------------------------------
 // LIST TREINADORES
 // ----------------------------------------------------------------------
-export const useListTreinadores = (filters?: Record<string, any>) => {
-  const { data, error, isLoading, mutate, ...rest } = useSWR<
+export const useListTreinadores = (params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string[] | null;
+  tenantId?: string;
+}) => {
+  const { page = 1, limit = 10, search = '', status = null, tenantId } = params;
+
+  // Filtrar apenas parâmetros que têm valor
+  const queryParams: Record<string, any> = { page, limit };
+
+  if (search) queryParams.search = search;
+  if (status && status.length > 0) {
+    // Converte array para string separada por vírgulas
+    queryParams.status = status.join(',');
+  }
+  if (tenantId) queryParams.tenantId = tenantId;
+
+  console.log('[useListTreinadores] - Parâmetros:', params);
+  console.log('[useListTreinadores] - Query params:', queryParams);
+  console.log('[useListTreinadores] - Status recebido:', status);
+  console.log(
+    '[useListTreinadores] - Status processado:',
+    status && status.length > 0 ? status.join(',') : 'null'
+  );
+
+  const { data, error, isLoading, mutate, isValidating, ...rest } = useSWR<
     ApiResponse<ITreinador, 'treinadores'>,
     Error
-  >([endpoints.treinador.list, { params: filters }], fetcher, { keepPreviousData: true });
+  >([endpoints.treinador.list, { params: queryParams }], fetcher, { keepPreviousData: true });
 
   return {
     treinadores: data?.treinadores ?? [],
     isLoading,
+    isValidating,
     error,
     total: data?.total ?? 0,
     mutate,

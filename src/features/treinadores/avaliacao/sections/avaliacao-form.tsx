@@ -126,7 +126,7 @@ export function AvaliacaoForm({
     limit: 100,
     page: 0,
     search: '',
-    status: '',
+    status: [],
     tenantId: user?.profile?.tenantId || '',
   });
 
@@ -164,12 +164,6 @@ export function AvaliacaoForm({
   const methods = useForm<AvaliacaoSchemaType>({
     resolver: zodResolver(AvaliacaoSchema, {
       errorMap: (error, ctx) => {
-        console.log('Zod Validation Error:', {
-          error,
-          ctx,
-          path: error.path,
-          message: error.message,
-        });
         return { message: error.message ?? 'Campo inválido' };
       },
     }),
@@ -184,14 +178,6 @@ export function AvaliacaoForm({
     setValue,
     formState: { isSubmitting, errors },
   } = methods;
-
-  // Add debugging to see form values
-  useEffect(() => {
-    const subscription = watch((value) => {
-      console.log('Form Values:', value);
-    });
-    return () => subscription.unsubscribe();
-  }, [watch]);
 
   useEffect(() => {
     if (open) {
@@ -443,8 +429,6 @@ export function AvaliacaoForm({
           };
         }
 
-        console.log('Submit Data:', submitData);
-
         if (currentAvaliacao?.Id) {
           await updateAvaliacao(currentAvaliacao.Id, submitData as any);
           toast.success('Avaliação atualizada com sucesso');
@@ -465,17 +449,13 @@ export function AvaliacaoForm({
         }
       }
     },
-    (validationErrors) => {
-      console.log('Form Validation Errors:', validationErrors);
-    }
+    (validationErrors) => {}
   );
 
   const handleClose = () => {
     reset(defaultValues);
     onClose();
   };
-
-  console.log('currentAvaliacao: ', currentAvaliacao);
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
@@ -855,7 +835,7 @@ function adaptAvaliacaoToForm(avaliacao: IAvaliacao, tenantId?: string): Avaliac
           Role: avaliacao.PerfilMembroId.Role,
           Telefone: avaliacao.PerfilMembroId.Telefone,
           AvatarUrl: avaliacao.PerfilMembroId.AvatarUrl,
-          TenantId: avaliacao.PerfilMembroId.TenantId,
+          TenantId: avaliacao.TenantId,
           Status: avaliacao.PerfilMembroId.Status,
         }
       : undefined,

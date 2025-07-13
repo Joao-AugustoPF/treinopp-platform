@@ -14,6 +14,7 @@ export type SettingsState = {
   navColor?: 'integrate' | 'apparent';
   navLayout?: 'vertical' | 'horizontal' | 'mini';
   primaryColor?: 'default' | 'preset1' | 'preset2' | 'preset3' | 'preset4' | 'preset5';
+  workspace?: any; // academia selecionada
 };
 
 export type SettingsContextValue = {
@@ -26,6 +27,9 @@ export type SettingsContextValue = {
   openDrawer: boolean;
   onCloseDrawer: () => void;
   onToggleDrawer: () => void;
+  // Workspace
+  workspace?: any;
+  setWorkspace?: (workspace: any) => void;
 };
 
 export type SettingsProviderProps = {

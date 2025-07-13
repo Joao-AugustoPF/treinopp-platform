@@ -1,6 +1,7 @@
 import useSWR from 'swr';
 
 import { JWT_STORAGE_KEY } from 'src/auth/context/jwt';
+import { fetcher } from 'src/lib/axios';
 
 interface UseListPlansProps {
   limit?: number;
@@ -8,31 +9,14 @@ interface UseListPlansProps {
   tenantId?: string;
 }
 
-export function useListPlans({ limit = 100, search = '', tenantId }: UseListPlansProps = {}) {
-  const searchParams = new URLSearchParams();
-  if (limit) searchParams.append('limit', limit.toString());
-  if (search) searchParams.append('search', search);
-  if (tenantId) searchParams.append('tenantId', tenantId);
+export function useListPlans(params: UseListPlansProps = {}) {
+  const { limit = 10, search = '', tenantId = '' } = params;
 
-  const query = searchParams.toString();
-
-  const fetcher = async (url: string) => {
-    const token = sessionStorage.getItem(JWT_STORAGE_KEY);
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      next: { tags: ['plans'], revalidate: 60 },
-    });
-    if (!res.ok) throw new Error('Failed to fetch plans');
-    return res.json();
-  };
-
-  const { data, error, isLoading, mutate } = useSWR(`/api/plans?${query}`, fetcher, {
-    keepPreviousData: true,
-  });
-
-  console.log('data', data);
+  const { data, isLoading, isValidating, error, mutate } = useSWR(
+    [`/api/plans`, { params: { limit, search, tenantId } }],
+    fetcher,
+    { keepPreviousData: true }
+  );
 
   return {
     plans: data?.plans ?? [],

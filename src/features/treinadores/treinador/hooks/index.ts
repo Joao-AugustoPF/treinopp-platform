@@ -7,6 +7,9 @@ export * from './use-email-check';
 // Filter hooks
 export * from './use-treinador-filters';
 
+// Table hook
+export * from './use-treinador-table';
+
 // Other specialized hooks
 export * from './use-event';
 export * from './use-agenda';

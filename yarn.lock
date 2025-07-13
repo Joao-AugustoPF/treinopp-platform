@@ -4296,10 +4296,10 @@ apexcharts@^4.3.0:
     "@svgdotjs/svg.select.js" "^4.0.1"
     "@yr/monotone-cubic-spline" "^1.0.3"
 
-appwrite@17.0.0:
-  version "17.0.0"
-  resolved "https://registry.yarnpkg.com/appwrite/-/appwrite-17.0.0.tgz#228603775931ceb52f9c3f9ddc39104300b54b77"
-  integrity sha512-R5+jMh6dVsKC5BdcO9G3wQPxqlU048zxj/Hahq2SU86XIxb0jWThQqS7MtyLUg7tz27SrwO2JvpwUrT9SOStDA==
+appwrite@16.0.0:
+  version "16.0.0"
+  resolved "https://registry.yarnpkg.com/appwrite/-/appwrite-16.0.0.tgz#688a2742388df0203ec2fc4a91445b15220efbde"
+  integrity sha512-nyo+i98bXvYsgpRnqv4MdupzM9Nisauv22bBtrFbAfitI+JLMRAA9IUqu5xaC4dZ2cEo6k7D1ic0PY0s670XUQ==
 
 argparse@^2.0.1:
   version "2.0.1"
@@ -7266,10 +7266,10 @@ no-case@^3.0.4:
     lower-case "^2.0.2"
     tslib "^2.0.3"
 
-node-appwrite@^17.0.0:
-  version "17.0.0"
-  resolved "https://registry.yarnpkg.com/node-appwrite/-/node-appwrite-17.0.0.tgz#ea1dd4216ca8bcb3d8ea6c97ca4cf216505f1242"
-  integrity sha512-5Moi5ENPnoAfU1/6CZP9K2NTuB6Nm3dSyhokno+24RDuP7czjXCdwzfeyjmyHieggbrLkN89AYSOv9W1XkCL9w==
+node-appwrite@16.0.0:
+  version "16.0.0"
+  resolved "https://registry.yarnpkg.com/node-appwrite/-/node-appwrite-16.0.0.tgz#56d3d6af38f2c25cdc9b1b89b1771425dbf103d8"
+  integrity sha512-KLC8bNtZ8T2sxiudYNC0V5UwegxE7+FmLo96a5RuSgRRw3B4WSzs3JYy+WG8p+eZJjg1o1JrQeB7ikUc8qZc0Q==
   dependencies:
     node-fetch-native-with-agent "1.7.2"
 

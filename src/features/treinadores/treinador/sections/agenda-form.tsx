@@ -26,10 +26,12 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 import { TipoAula } from 'src/features/aulas/types';
 import { useListAlunos } from 'src/features/alunos/hooks';
+import { useAulaTypesStore } from 'src/features/aulas/stores/aula-types.store';
 
 import { Form, Field } from 'src/components/hook-form';
 
 import { useAuthContext } from 'src/auth/hooks';
+import { useSettingsContext } from 'src/components/settings';
 
 import { TipoEvento } from '../types/calendar';
 import {
@@ -133,23 +135,30 @@ export function AgendaForm({
   // Para visualização apenas, vamos considerar que só permitimos edição se for criação de novo evento
   const isViewOnly = isEditing; // Quando isEditing=true, significa que está visualizando um evento existente
   const isCreating = !isEditing; // Quando isEditing=false, significa que está criando um novo evento
+  const { workspace } = useSettingsContext();
+  const tenantId = workspace?.id || workspace?.tenantId || '';
 
   // Hooks for CRUD
   const { createAgenda } = useCreateAgenda();
   const { updateAgenda } = useUpdateAgenda();
   const { deleteAgenda } = useDeleteAgenda();
   const { createAvaliacao } = useCreateAvaliacao();
-  const { checkSlotAvailability } = useEvaluationSlots(treinadorId);
-  const { slots: availableSlots, isLoading: isLoadingSlots } = useEvaluationSlots(treinadorId);
+  const { checkSlotAvailability } = useEvaluationSlots(treinadorId, tenantId);
+  const { slots: availableSlots, isLoading: isLoadingSlots } = useEvaluationSlots(
+    treinadorId,
+    tenantId
+  );
 
   // Auth & alunos
   const { user } = useAuthContext();
+  const { getActiveTypes } = useAulaTypesStore();
+  const activeTypes = getActiveTypes();
   const profile = user?.profile;
   const { alunos, isLoading: isLoadingAlunos } = useListAlunos({
     limit: 100,
     search: '',
-    status: '',
-    tenantId: profile?.tenantId,
+    status: [],
+    tenantId: tenantId,
     page: 1,
   });
 
@@ -333,9 +342,9 @@ export function AgendaForm({
 
                 {isAula && (
                   <Field.Select name="TipoAula" label="Tipo de Aula" disabled={isViewOnly}>
-                    {Object.values(TipoAula).map((tipo) => (
-                      <MenuItem key={tipo} value={tipo}>
-                        {tipo}
+                    {activeTypes.map((type) => (
+                      <MenuItem key={type.id} value={type.name}>
+                        {type.label}
                       </MenuItem>
                     ))}
                   </Field.Select>

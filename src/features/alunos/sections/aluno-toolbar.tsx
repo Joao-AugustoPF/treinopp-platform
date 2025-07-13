@@ -1,79 +1,64 @@
 import type { SelectChangeEvent } from '@mui/material';
 import type { GridToolbarProps } from '@mui/x-data-grid';
 
-import { useCallback } from 'react';
-
+import { useCallback, useState } from 'react';
 import { Select, MenuItem, Checkbox, InputLabel, FormControl, OutlinedInput } from '@mui/material';
 import {
-  useGridSelector,
   GridToolbarExport,
-  useGridApiContext,
   GridToolbarContainer,
   GridToolbarQuickFilter,
   GridToolbarFilterButton,
   GridToolbarColumnsButton,
-  getDefaultGridFilterModel,
   GridToolbarDensitySelector,
-  getGridSingleSelectOperators,
-  gridFilterModelSelector,
+  useGridApiContext,
+  useGridSelector,
+  getDefaultGridFilterModel,
 } from '@mui/x-data-grid';
 
-import { Status } from '../types/aluno';
-
-const PLANOS = [
-  { Id: '1', Nome: 'Plano Básico' },
-  { Id: '2', Nome: 'Plano Premium' },
-  { Id: '3', Nome: 'Plano VIP' },
+const statusOptions = [
+  { value: 'ACTIVE', label: 'Ativo' },
+  { value: 'INACTIVE', label: 'Inativo' },
+  { value: 'PENDING', label: 'Pendente' },
+  { value: 'BLOCKED', label: 'Bloqueado' },
 ];
 
 export const AlunoToolbar = (params: GridToolbarProps) => {
   const api = useGridApiContext();
-  const filterModel = useGridSelector(api, gridFilterModelSelector);
-  const statusFilter = filterModel.items.find((item) => item.field === 'Status');
-  const planoFilter = filterModel.items.find((item) => item.field === 'Plano.Nome');
+  const tableFilters = useGridSelector(api, getDefaultGridFilterModel);
+  const currentStatusFilter = tableFilters.items.find((item) => item.field === 'Status');
 
-  // Debug logging
-  console.log('=== ALUNO TOOLBAR DEBUG ===');
-  console.log('filterModel:', filterModel);
-  console.log('statusFilter:', statusFilter);
-  console.log('planoFilter:', planoFilter);
-  console.log('statusFilter?.value:', statusFilter?.value);
-  console.log('planoFilter?.value:', planoFilter?.value);
-  console.log('statusFilter?.value type:', typeof statusFilter?.value);
-  console.log('planoFilter?.value type:', typeof planoFilter?.value);
-  console.log('==========================');
-
-  const handleChangeStatus = useCallback(
-    (event: SelectChangeEvent<string[]>) => {
-      console.log('Status change event:', event.target.value);
-      const newFilters = filterModel.items.filter((item) => item.field !== 'Status');
-      api.current.setFilterModel({
-        items: [
-          ...newFilters,
-          ...(event.target.value.length > 0
-            ? [{ field: 'Status', operator: 'is', value: event.target.value }]
-            : []),
-        ],
-      });
-    },
-    [api, filterModel.items]
+  // Estado local para seleção múltipla
+  const [status, setStatus] = useState<string[]>(
+    currentStatusFilter?.value
+      ? Array.isArray(currentStatusFilter.value)
+        ? currentStatusFilter.value
+        : [currentStatusFilter.value]
+      : []
   );
 
-  const handleChangePlano = useCallback(
-    (event: SelectChangeEvent<string[]>) => {
-      console.log('Plano change event:', event.target.value);
-      const newFilters = filterModel.items.filter((item) => item.field !== 'Plano.Nome');
-      api.current.setFilterModel({
-        items: [
-          ...newFilters,
-          ...(event.target.value.length > 0
-            ? [{ field: 'Plano.Nome', operator: 'is', value: event.target.value }]
-            : []),
-        ],
-      });
-    },
-    [api, filterModel.items]
-  );
+  const handleChangeStatus = useCallback((event: SelectChangeEvent<string[]>) => {
+    const { value } = event.target;
+    setStatus(typeof value === 'string' ? value.split(',') : value);
+  }, []);
+
+  // Só aplica no DataGrid ao clicar em "Aplicar"
+  const handleFilterStatus = useCallback(() => {
+    const newFilters = tableFilters.items.filter((item) => item.field !== 'Status');
+
+    // Remove valores null e vazios do array
+    const cleanStatus = status.filter((s) => s && s !== 'null' && s.trim() !== '');
+
+    if (cleanStatus.length > 0) {
+      // Se há apenas um status selecionado, usa 'is', senão usa 'isAnyOf'
+      if (cleanStatus.length === 1) {
+        newFilters.push({ field: 'Status', operator: 'is', value: cleanStatus[0] });
+      } else {
+        newFilters.push({ field: 'Status', operator: 'isAnyOf', value: cleanStatus });
+      }
+    }
+
+    api.current.setFilterModel({ items: newFilters });
+  }, [api, tableFilters.items, status]);
 
   return (
     <GridToolbarContainer {...params}>
@@ -82,46 +67,24 @@ export const AlunoToolbar = (params: GridToolbarProps) => {
       <FormControl sx={{ flexShrink: 0, width: { xs: 1, md: 200 } }}>
         <InputLabel htmlFor="filter-status-select">Status</InputLabel>
         <Select
-          value={statusFilter?.value}
+          multiple
+          value={status}
           onChange={handleChangeStatus}
+          onClose={handleFilterStatus}
           input={<OutlinedInput label="Status" />}
-          renderValue={(selected) => selected}
+          renderValue={(selected) => selected.join(', ')}
           inputProps={{ id: 'filter-status-select' }}
           MenuProps={{ PaperProps: { sx: { maxHeight: 240 } } }}
         >
-          {Object.values(Status).map((option) => (
-            <MenuItem key={option} value={option}>
-              <Checkbox
-                disableRipple
-                size="small"
-                checked={statusFilter?.value?.includes(option) || false}
-              />
-              {option.charAt(0).toUpperCase() + option.slice(1)}
+          {statusOptions.map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              <Checkbox disableRipple size="small" checked={status.includes(option.value)} />
+              {option.label}
             </MenuItem>
           ))}
-        </Select>
-      </FormControl>
-
-      <FormControl sx={{ flexShrink: 0, width: { xs: 1, md: 200 } }}>
-        <InputLabel htmlFor="filter-plano-select">Plano</InputLabel>
-        <Select
-          value={planoFilter?.value}
-          onChange={handleChangePlano}
-          input={<OutlinedInput label="Plano" />}
-          renderValue={(selected) => selected}
-          inputProps={{ id: 'filter-plano-select' }}
-          MenuProps={{ PaperProps: { sx: { maxHeight: 240 } } }}
-        >
-          {PLANOS.map((plano) => (
-            <MenuItem key={plano.Id} value={plano.Nome}>
-              <Checkbox
-                disableRipple
-                size="small"
-                checked={planoFilter?.value?.includes(plano.Nome) || false}
-              />
-              {plano.Nome}
-            </MenuItem>
-          ))}
+          <MenuItem onClick={handleFilterStatus} sx={{ justifyContent: 'center', fontWeight: 600 }}>
+            Aplicar
+          </MenuItem>
         </Select>
       </FormControl>
 

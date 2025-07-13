@@ -13,7 +13,17 @@ import { Stack, Divider, useTheme, Typography } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
-import { useTable } from 'src/hooks/use-table';
+import { useListAlunos } from '../../hooks';
+import { useAlunoTable } from '../../hooks/use-aluno-table';
+import { AlunoToolbar } from '../aluno-toolbar';
+import { getAlunoTableColumns } from '../table-columns';
+import { DeleteAlunoDialog } from '../delete-aluno-dialog';
+import { useAlunoListViewStore } from '../../stores/aluno-list-view.store';
+
+import type { IAluno } from '../../types/aluno';
+import { Status } from '../../types/aluno';
+import { useSettingsContext } from 'src/components/settings';
+import { useTeamPermissions } from 'src/hooks/use-team-permissions';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useAcademiaListViewStore } from 'src/features/academias/academia/stores/academia-list-view.store';
@@ -27,52 +37,30 @@ import { useAuthContext } from 'src/auth/hooks';
 
 import { AlunoForm } from '../aluno-form';
 import { AlunoCard } from '../aluno-card';
-import { useListAlunos, useAlunoFilters } from '../../hooks';
-import { getAlunoTableColumns } from '../table-columns';
-import { DeleteAlunoDialog } from '../delete-aluno-dialog';
-import { MensalidadeControl } from '../mensalidade-control';
-import { useListMensalidades } from '../../hooks/use-mensalidades';
-import { useAlunoListViewStore } from '../../stores/aluno-list-view.store';
-import {
-  AlunoFiltersDrawer,
-  AlunoFiltersResult,
-  AlunoTableToolbar,
-  AlunoTableFiltersResult,
-  AlunoSearch,
-  AlunoSort,
-} from '../index';
-
-import type { IAluno, IAlunoTableFilters } from '../../types/aluno';
-import { Status } from '../../types/aluno';
 
 export function AlunoListView() {
   const theme = useTheme();
   const { setCurrentAluno, setAlunoToDelete, currentAluno } = useAlunoListViewStore();
   const { selectedAcademia } = useAcademiaListViewStore();
   const { user } = useAuthContext();
-
-  const isSupport = () => user?.profile?.role === 'SUPPORT';
+  const { workspace } = useSettingsContext();
+  const { isSupportInCurrentWorkspace } = useTeamPermissions();
+  const isSupport = () => isSupportInCurrentWorkspace();
 
   const createDialog = useBoolean();
   const deleteDialog = useBoolean();
-  const mensalidadeDialog = useBoolean();
   const filtersDrawer = useBoolean();
 
-  const table = useTable<IAlunoTableFilters>();
-  const filters = useAlunoFilters();
-
+  const table = useAlunoTable();
   const debouncedSearch = useDebounce(table.search, 500);
 
   const { alunos, isLoading, isValidating, total } = useListAlunos({
     page: table.pagination.page || 0,
     limit: table.pagination.pageSize || 10,
     search: debouncedSearch || '',
-    status: filters.state.status || '',
-    tenantId: isSupport() ? selectedAcademia?.Id || '' : '',
+    status: table.filter.status,
+    tenantId: workspace?.tenantId || workspace?.id || '',
   });
-
-  // Hook para mensalidades do aluno selecionado
-  const { mensalidades, mutate: refreshMensalidades } = useListMensalidades(currentAluno?.Id || '');
 
   // Calcular estatísticas baseadas nos dados reais
   const stats = useMemo(() => {
@@ -111,22 +99,13 @@ export function AlunoListView() {
     [deleteDialog, setAlunoToDelete]
   );
 
-  const handleOpenMensalidades = useCallback(
-    (aluno: IAluno) => {
-      setCurrentAluno(aluno);
-      mensalidadeDialog.onTrue();
-    },
-    [mensalidadeDialog, setCurrentAluno]
-  );
-
   const columns = useMemo(
     () =>
       getAlunoTableColumns({
         handleOpenEdit,
         handleOpenDelete,
-        handleOpenMensalidades,
       }),
-    [handleOpenDelete, handleOpenEdit, handleOpenMensalidades]
+    [handleOpenDelete, handleOpenEdit]
   );
 
   // Opções para os filtros
@@ -244,40 +223,6 @@ export function AlunoListView() {
           </Scrollbar>
         </Card>
 
-        {/* Filtros e Busca */}
-        <Card sx={{ mb: 3 }}>
-          <Stack
-            spacing={2}
-            direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            sx={{ p: 2.5 }}
-          >
-            <AlunoSearch
-              redirectPath={paths.aluno.details}
-              options={alunos}
-              loading={isLoading}
-              sx={{ flexGrow: 1 }}
-            />
-
-            <AlunoSort
-              sort={table.sort[0]?.field || 'Nome'}
-              onSort={(value) => table.onChangeSort([{ field: value, sort: 'asc' }])}
-              sortOptions={sortOptions}
-            />
-
-            <AlunoFiltersDrawer
-              open={filtersDrawer.value}
-              onOpen={filtersDrawer.onTrue}
-              onClose={filtersDrawer.onFalse}
-              canReset={filters.hasActiveFilters()}
-              filters={filters}
-              options={filterOptions}
-            />
-          </Stack>
-
-          <AlunoFiltersResult filters={filters} totalResults={total} sx={{ px: 2.5, pb: 2.5 }} />
-        </Card>
-
         <Card
           sx={{
             minHeight: 640,
@@ -293,9 +238,7 @@ export function AlunoListView() {
             columns={columns}
             loading={isLoading || isValidating}
             rowCount={total}
-            toolbar={(props) => (
-              <AlunoTableToolbar {...props} filters={filters} options={filterOptions} />
-            )}
+            toolbar={AlunoToolbar}
           />
         </Card>
       </DashboardContent>
@@ -307,66 +250,6 @@ export function AlunoListView() {
       />
 
       <DeleteAlunoDialog dialog={deleteDialog} />
-
-      {/* Dialog para gerenciar mensalidades */}
-      {currentAluno && (
-        <MensalidadeDialog
-          open={mensalidadeDialog.value}
-          onClose={mensalidadeDialog.onFalse}
-          aluno={currentAluno}
-          mensalidades={mensalidades}
-          onRefresh={refreshMensalidades}
-        />
-      )}
     </>
-  );
-}
-
-// Dialog específico para mensalidades na lista
-interface MensalidadeDialogProps {
-  open: boolean;
-  onClose: VoidFunction;
-  aluno: IAluno;
-  mensalidades: any[];
-  onRefresh: VoidFunction;
-}
-
-function MensalidadeDialog({
-  open,
-  onClose,
-  aluno,
-  mensalidades,
-  onRefresh,
-}: MensalidadeDialogProps) {
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="lg"
-      fullWidth
-      PaperProps={{
-        sx: { height: '80vh' },
-      }}
-    >
-      <DialogTitle>
-        Mensalidades - {aluno.Nome}
-        <IconButton
-          aria-label="close"
-          onClick={onClose}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <Iconify icon="mingcute:close-line" />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent>
-        <MensalidadeControl aluno={aluno} mensalidades={mensalidades} onRefresh={onRefresh} />
-      </DialogContent>
-    </Dialog>
   );
 }

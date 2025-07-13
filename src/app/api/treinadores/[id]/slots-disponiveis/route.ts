@@ -1,12 +1,15 @@
 import { Query } from 'appwrite';
-import { Client, Databases } from 'node-appwrite';
+import { Client, Databases, Teams } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { STATUS, response } from 'src/utils/response';
 
 export const runtime = 'edge';
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string; tenantId: string } }
+) {
   // 1) Extrai o header Authorization
   const authHeader = request.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) {
@@ -32,12 +35,28 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       params.id
     );
 
-    if (treinador.role !== 'TRAINER' && treinador.role !== 'OWNER') {
+    // Verificar se o perfil é um treinador através dos times
+    const teams = new Teams(client);
+    let isTrainer = false;
+
+    try {
+      const userTeams = await teams.listMemberships(treinador.userId);
+      isTrainer = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('TRAINER') || membership.roles.includes('OWNER')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isTrainer = false;
+    }
+
+    if (!isTrainer) {
       return response({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 
     // 4) Busca todos os slots do treinador
     const allSlots = await databases.listDocuments('treinup', '68227a80001b40eaaaec', [
+      Query.equal('tenantId', params.tenantId),
       Query.equal('trainerProfileId', params.id),
       Query.orderAsc('start'),
     ]);

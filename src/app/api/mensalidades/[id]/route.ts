@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { Query, Client, Databases, Account } from 'node-appwrite';
+import { Query, Client, Databases, Account, Permission, Role } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -47,38 +47,35 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       .setJWT(token);
 
     const databases = new Databases(client);
-    const account = new Account(client);
     const mensalidadeData = await request.json();
 
-    // Buscar dados do usuário atual
-    const user = await account.get();
-
     // Verificar se a mensalidade existe
-    const mensalidade = await databases.getDocument(
-      'treinup',
-      'mensalidades',
-      params.id
-    );
+    const mensalidade = await databases.getDocument('treinup', 'mensalidades', params.id);
 
     if (!mensalidade) {
       return apiResponse('Mensalidade não encontrada', STATUS.NOT_FOUND);
     }
 
+    // Verificar se a mensalidade pertence ao tenant do usuário
+    if (mensalidade.tenantId !== mensalidadeData.TenantId) {
+      return apiResponse('Acesso negado', STATUS.FORBIDDEN);
+    }
+
     // Preparar dados para atualização
-    const updateData: any = {
-      updatedBy: user.$id,
-    };
+    const updateData: any = {};
 
     // Campos que podem ser atualizados
     if (mensalidadeData.DataVencimento) {
       updateData.dataVencimento = new Date(mensalidadeData.DataVencimento).toISOString();
     }
 
-    if (mensalidadeData.DataPagamento) {
-      updateData.dataPagamento = new Date(mensalidadeData.DataPagamento).toISOString();
+    if (mensalidadeData.DataPagamento !== undefined) {
+      updateData.dataPagamento = mensalidadeData.DataPagamento
+        ? new Date(mensalidadeData.DataPagamento).toISOString()
+        : null;
     }
 
-    if (mensalidadeData.Valor) {
+    if (mensalidadeData.Valor !== undefined) {
       updateData.valor = mensalidadeData.Valor;
     }
 
@@ -86,7 +83,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       updateData.status = mensalidadeData.Status;
     }
 
-    if (mensalidadeData.FormaPagamento) {
+    if (mensalidadeData.FormaPagamento !== undefined) {
       updateData.formaPagamento = mensalidadeData.FormaPagamento;
     }
 
@@ -141,29 +138,18 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     const databases = new Databases(client);
 
     // Verificar se a mensalidade existe
-    const mensalidade = await databases.getDocument(
-      'treinup',
-      'mensalidades',
-      params.id
-    );
+    const mensalidade = await databases.getDocument('treinup', 'mensalidades', params.id);
 
     if (!mensalidade) {
       return apiResponse('Mensalidade não encontrada', STATUS.NOT_FOUND);
     }
 
     // Deletar mensalidade
-    await databases.deleteDocument(
-      'treinup',
-      'mensalidades',
-      params.id
-    );
+    await databases.deleteDocument('treinup', 'mensalidades', params.id);
 
-    return apiResponse(
-      { message: 'Mensalidade deletada com sucesso' },
-      STATUS.OK
-    );
+    return apiResponse({ message: 'Mensalidade deletada com sucesso' }, STATUS.OK);
   } catch (error) {
     console.error('[Mensalidades - delete]: ', error);
     return apiResponse('Erro ao deletar mensalidade', STATUS.ERROR);
   }
-} 
+}

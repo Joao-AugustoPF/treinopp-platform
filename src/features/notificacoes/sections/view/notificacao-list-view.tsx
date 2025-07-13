@@ -1,19 +1,12 @@
 'use client';
 
-import { useMemo, useCallback, useEffect } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useBoolean, useDebounce } from 'minimal-shared/hooks';
 
-import Card from '@mui/material/Card';
+import { Card, Stack, Divider, useTheme } from '@mui/material';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import IconButton from '@mui/material/IconButton';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import { Stack, Divider, useTheme, Typography } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
-
-import { useTable } from 'src/hooks/use-table';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -22,22 +15,18 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { DataGrid } from 'src/components/data-grid/data-grid';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-// import { NotificacaoForm } from '../notificacao-form';
-import { useListNotificacoes, useDeleteNotificacao, useNotificacaoFilters } from '../../hooks';
+import { useListNotificacoes, useNotificacaoTable } from '../../hooks';
 import { getNotificacaoTableColumns } from '../table-columns';
 import { useNotificacaoListViewStore } from '../../stores/notificacao-list-view.store';
-import { NotificacaoTableToolbar } from '../index';
-
-import type { INotificacao, INotificacaoTableFilters } from '../../types/notificacao';
-import { NotificacaoTipo } from '../../types/notificacao';
+import { NotificacaoToolbar } from '../notificacao-toolbar';
 import { NotificacaoCard } from '../notificacao-card';
-import { NotificacaoSort } from '../notificacao-sort';
-import { NotificacaoFiltersResult } from '../notificacao-filters-result';
-import { NotificacaoFiltersDrawer } from '../notificacao-filters-drawer';
 import { NotificacaoForm } from '../notificacao-form';
 import { DeleteNotificacaoDialog } from '../delete-notificacao-dialog';
 
-// Notification list view component
+import type { INotificacao } from '../../types/notificacao';
+import { NotificacaoTipo } from '../../types/notificacao';
+import { useSettingsContext } from 'src/components/settings';
+
 export function NotificacaoListView() {
   const theme = useTheme();
   const { setCurrentNotificacao, setNotificacaoToDelete, currentNotificacao } =
@@ -45,18 +34,17 @@ export function NotificacaoListView() {
 
   const createDialog = useBoolean();
   const deleteDialog = useBoolean();
-  const filtersDrawer = useBoolean();
 
-  const table = useTable<INotificacaoTableFilters>();
-  const filters = useNotificacaoFilters();
-
+  const table = useNotificacaoTable();
+  const { workspace } = useSettingsContext();
   const debouncedSearch = useDebounce(table.search, 500);
 
   const { notificacoes, isLoading, isValidating, total } = useListNotificacoes({
     page: table.pagination.page || 0,
     limit: table.pagination.pageSize || 10,
     search: debouncedSearch || '',
-    tipo: filters.state.tipo || '',
+    tipo: table.filter.tipo,
+    tenantId: workspace?.tenantId || workspace?.id || '',
   });
 
   // Calcular estatísticas baseadas nos dados reais
@@ -111,29 +99,6 @@ export function NotificacaoListView() {
         handleOpenDelete,
       }),
     [handleOpenDelete, handleOpenEdit]
-  );
-
-  // Opções para os filtros
-  const filterOptions = useMemo(
-    () => ({
-      tipo: [
-        { value: 'info', label: 'Informação' },
-        { value: 'success', label: 'Sucesso' },
-        { value: 'warning', label: 'Aviso' },
-        { value: 'error', label: 'Erro' },
-      ],
-    }),
-    []
-  );
-
-  // Opções de ordenação
-  const sortOptions = useMemo(
-    () => [
-      { value: 'Titulo', label: 'Título' },
-      { value: 'Tipo', label: 'Tipo' },
-      { value: 'CreatedAt', label: 'Data de Criação' },
-    ],
-    []
   );
 
   return (
@@ -204,38 +169,6 @@ export function NotificacaoListView() {
           </Scrollbar>
         </Card>
 
-        {/* Filtros e Busca */}
-        <Card sx={{ mb: 3 }}>
-          <Stack
-            spacing={2}
-            direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            sx={{ p: 2.5 }}
-          >
-            <NotificacaoSort
-              sort={table.sort[0]?.field || 'Nome'}
-              onSort={(value) => table.onChangeSort([{ field: value, sort: 'asc' }])}
-              sortOptions={sortOptions}
-            />
-
-            <NotificacaoFiltersDrawer
-              open={filtersDrawer.value}
-              onOpen={filtersDrawer.onTrue}
-              onClose={filtersDrawer.onFalse}
-              canReset={filters.hasActiveFilters()}
-              filters={filters}
-              options={filterOptions}
-            />
-          </Stack>
-
-          <NotificacaoFiltersResult
-            filters={filters}
-            totalResults={total}
-            options={filterOptions}
-            sx={{ px: 2.5, pb: 2.5 }}
-          />
-        </Card>
-
         <Card
           sx={{
             minHeight: 640,
@@ -251,9 +184,7 @@ export function NotificacaoListView() {
             columns={columns}
             loading={isLoading || isValidating}
             rowCount={total}
-            toolbar={(props) => (
-              <NotificacaoTableToolbar {...props} filters={filters} options={filterOptions} />
-            )}
+            toolbar={NotificacaoToolbar}
           />
         </Card>
       </DashboardContent>

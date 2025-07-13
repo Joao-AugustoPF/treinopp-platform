@@ -32,7 +32,7 @@ export function TreinadorTableToolbar({ filters, options }: Props) {
         target: { value },
       } = event;
 
-      updateFilters({ status: value });
+      updateFilters({ status: value ? [value] : [] });
     },
     [updateFilters]
   );
@@ -42,7 +42,7 @@ export function TreinadorTableToolbar({ filters, options }: Props) {
       <InputLabel>Status</InputLabel>
 
       <Select
-        value={currentFilters.status || ''}
+        value={currentFilters.status?.[0] || ''}
         onChange={handleChangeStatus}
         input={<OutlinedInput label="Status" />}
       >

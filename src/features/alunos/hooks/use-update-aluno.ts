@@ -13,7 +13,9 @@ export function useUpdateAluno() {
   const { mutate } = useSWRConfig();
   const { uploadAvatar } = useUploadAvatar();
 
-  const updateAluno = async (alunoData: Partial<AlunoSchemaType> & { Id: string }) => {
+  const updateAluno = async (
+    alunoData: Partial<AlunoSchemaType> & { Id: string; TenantId: string }
+  ) => {
     try {
       console.log('[useUpdateAluno] - Dados recebidos:', alunoData);
 
@@ -32,6 +34,7 @@ export function useUpdateAluno() {
       const updateData = {
         ...alunoData,
         Foto: fotoUrl,
+        TenantId: alunoData.TenantId,
       };
 
       console.log('[useUpdateAluno] - Enviando dados para atualização:', updateData);

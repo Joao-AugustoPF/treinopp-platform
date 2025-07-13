@@ -11,15 +11,20 @@ import { GridActionsCellItem } from '@mui/x-data-grid';
 import { Iconify } from 'src/components/iconify';
 
 import type { IAula } from '../types';
+import { fDateTime } from 'src/utils/format-time';
 
 type Props = {
   handleOpenEdit: (aula: IAula) => void;
   handleOpenDelete: (aula: IAula) => void;
+  handleOpenView: (aula: IAula) => void;
+  activeTypes: Array<{ id: string; name: string; label: string }>;
 };
 
 export const getAulaTableColumns = ({
   handleOpenEdit,
   handleOpenDelete,
+  handleOpenView,
+  activeTypes,
 }: Props): GridColDef<IAula>[] => [
   {
     field: 'Nome',
@@ -37,12 +42,16 @@ export const getAulaTableColumns = ({
     filterable: true,
     sortable: true,
     type: 'singleSelect',
-    valueOptions: [
-      { value: 'yoga', label: 'Yoga' },
-      { value: 'funcional', label: 'Funcional' },
-      { value: 'outro', label: 'Outro' },
-    ],
+    valueOptions: activeTypes.map((type) => ({
+      value: type.name,
+      label: type.label,
+    })),
     filterOperators: getGridSingleSelectOperators().filter((operator) => operator.value === 'is'),
+    renderCell: (params) => {
+      const tipoAula = params.row.TipoAula;
+      const typeInfo = activeTypes.find((type) => type.name === tipoAula);
+      return typeInfo ? typeInfo.label : tipoAula;
+    },
   },
   {
     field: 'DataInicio',
@@ -51,11 +60,7 @@ export const getAulaTableColumns = ({
     minWidth: 150,
     filterable: false,
     sortable: true,
-    valueGetter: (value) => {
-      if (!value) return '';
-      const date = new Date(value);
-      return format(date, 'dd/MM/yyyy HH:mm', { locale: ptBR });
-    },
+    valueFormatter: (value) => fDateTime(value, 'DD/MM/YYYY HH:mm'),
   },
   {
     field: 'DataFim',
@@ -64,11 +69,7 @@ export const getAulaTableColumns = ({
     minWidth: 150,
     filterable: false,
     sortable: true,
-    valueGetter: (value) => {
-      if (!value) return '';
-      const date = new Date(value);
-      return format(date, 'dd/MM/yyyy HH:mm', { locale: ptBR });
-    },
+    valueFormatter: (value) => fDateTime(value, 'DD/MM/YYYY HH:mm'),
   },
   {
     field: 'Local',

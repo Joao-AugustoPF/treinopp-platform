@@ -10,36 +10,35 @@ export interface ListPlansParams {
   page: number;
   limit: number;
   search?: string;
-  duracao?: string;
-  duracaoMin?: number;
-  duracaoMax?: number;
+  duracao?: string[] | null;
+  tenantId: string;
 }
 
 export const useListPlans = (params: ListPlansParams) => {
-  const { page = 1, limit = 10, search = '', duracao = '', duracaoMin, duracaoMax } = params;
+  const { page = 0, limit = 10, search = '', duracao = null, tenantId } = params;
 
-  const { data, isLoading, error, mutate } = useSWR<ApiResponse<IPlan, 'plans'>>(
-    [
-      endpoints.plans.list,
-      {
-        params: {
-          page,
-          limit,
-          search,
-          duracao,
-          duracaoMin,
-          duracaoMax,
-        },
-      },
-    ],
-    fetcher
-  );
+  // Filtrar apenas parâmetros que têm valor
+  const queryParams: Record<string, any> = { page, limit };
+
+  if (search) queryParams.search = search;
+  if (duracao && duracao.length > 0) {
+    // Converte array para string separada por vírgulas
+    queryParams.duracao = duracao.join(',');
+  }
+  if (tenantId) queryParams.tenantId = tenantId;
+
+  const { data, error, isLoading, mutate, isValidating, ...rest } = useSWR<
+    ApiResponse<IPlan, 'plans'>,
+    Error
+  >([endpoints.plans.list, { params: queryParams }], fetcher, { keepPreviousData: true });
 
   return {
     plans: data?.plans ?? [],
-    total: data?.total ?? 0,
     isLoading,
+    isValidating,
     error,
+    total: data?.total ?? 0,
     mutate,
+    ...rest,
   };
 };

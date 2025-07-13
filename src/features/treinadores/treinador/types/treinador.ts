@@ -125,7 +125,8 @@ export interface ITreinadorAvaliacao {
 
 export interface ITreinadorTableFilters {
   search: string;
-  status: string;
+  status: string[] | null;
+  tenantId?: string;
 }
 
 export type TreinadorCreateSchemaType = Omit<

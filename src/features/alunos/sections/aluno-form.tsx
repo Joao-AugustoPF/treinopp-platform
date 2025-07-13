@@ -26,6 +26,7 @@ import { Status, type IAluno } from '../types/aluno';
 import { useListPlans } from '../hooks/use-list-plans';
 import { useUpdateAluno } from '../hooks/use-update-aluno';
 import { AlunoSchema, type AlunoSchemaType } from '../schemas/aluno-schema';
+import { useSettingsContext } from 'src/components/settings';
 
 interface AlunoFormProps {
   open: boolean;
@@ -36,7 +37,14 @@ interface AlunoFormProps {
 export function AlunoForm({ open, onClose, currentAluno }: AlunoFormProps) {
   const { createAluno } = useCreateAluno();
   const { updateAluno } = useUpdateAluno();
-  const { plans, isLoading: isLoadingPlans } = useListPlans();
+
+  const { workspace } = useSettingsContext();
+
+  const tenantId = workspace?.tenantId || workspace?.id || '';
+
+  const { plans, isLoading: isLoadingPlans } = useListPlans({
+    tenantId: tenantId,
+  });
 
   const defaultValues: AlunoSchemaType = {
     // Id: currentAluno?.Id || '',
@@ -137,11 +145,11 @@ export function AlunoForm({ open, onClose, currentAluno }: AlunoFormProps) {
       console.log('[AlunoForm] - Dados limpos:', cleanData);
 
       if (currentAluno?.Id) {
-        await updateAluno({ ...cleanData, Id: currentAluno.Id });
+        await updateAluno({ ...cleanData, Id: currentAluno.Id, TenantId: tenantId });
         console.log('[AlunoForm] - Dados enviados para atualização:', cleanData);
         toast.success('Aluno atualizado com sucesso!');
       } else {
-        await createAluno(cleanData);
+        await createAluno({ ...cleanData, TenantId: tenantId });
         console.log('[AlunoForm] - Dados enviados para criação:', cleanData);
         toast.success('Aluno criado com sucesso!');
       }

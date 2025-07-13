@@ -13,7 +13,7 @@ export const useCreateAluno = () => {
   const { mutate } = useSWRConfig();
   const { uploadAvatar } = useUploadAvatar();
 
-  const createAluno = async (data: Partial<AlunoSchemaType>) => {
+  const createAluno = async (data: Partial<AlunoSchemaType> & { TenantId: string }) => {
     try {
       let fotoUrl = data.Foto;
 
@@ -30,6 +30,7 @@ export const useCreateAluno = () => {
       const createData = {
         ...data,
         Foto: fotoUrl,
+        TenantId: data.TenantId,
       };
 
       console.log('[useCreateAluno] - Enviando dados para criação:', createData);

@@ -75,10 +75,17 @@ export async function GET(request: Request, { params }: { params: { id: string }
 
     const databases = new Databases(client);
 
+    const searchParams = new URL(request.url).searchParams;
+
+    const tenantId = searchParams.get('tenantId') || '';
+
+    const queries = [Query.contains('tenantId', tenantId)];
+
     const aluno = await databases.getDocument(
       'treinup',
       '682161970028be4664f2', // Profiles collection
       params.id
+      // queries
     );
 
     if (!aluno) {
@@ -86,9 +93,6 @@ export async function GET(request: Request, { params }: { params: { id: string }
     }
 
     // Verificar se é um aluno (role USER)
-    if (aluno.role !== 'USER') {
-      return apiResponse('Perfil não é um aluno', STATUS.FORBIDDEN);
-    }
 
     const subscription = await databases.listDocuments('treinup', 'subscriptions', [
       Query.equal('profileId', params.id),
@@ -122,10 +126,6 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
     const databases = new Databases(client);
     const aluno = await request.json();
-
-    console.log('Updating aluno:', aluno);
-
-    console.log('params.id', params.id);
 
     // Verificar se o perfil existe e é um aluno
     const existingAluno = await databases.getDocument(
@@ -171,8 +171,6 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       if (aluno.Endereco.CEP !== undefined) updateData.addressZip = aluno.Endereco.CEP;
     }
 
-    console.log('Update data:', updateData);
-
     // Update the profile in Appwrite
     const updatedProfile = await databases.updateDocument(
       'treinup',
@@ -199,7 +197,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
             startDate: aluno.Plano.DataInicio,
             endDate: aluno.Plano.DataFim,
             isActive: true,
-            tenantId: existingAluno.tenantId, // Mantém o tenantId original
+            tenantId: aluno.TenantId, // Mantém o tenantId original
           }
         );
       } else {
@@ -210,7 +208,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
           startDate: aluno.Plano.DataInicio,
           endDate: aluno.Plano.DataFim,
           isActive: true,
-          tenantId: existingAluno.tenantId, // Mantém o tenantId original
+          tenantId: aluno.TenantId, // Mantém o tenantId original
         });
       }
     }

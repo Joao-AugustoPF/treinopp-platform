@@ -58,7 +58,6 @@ export function DetentoDetailsView({ id }: DetentoDetailsViewProps) {
 
   const { detento } = useDetentoById(id);
 
-  console.log(detento);
 
   const createRedirectPath = (currentPath: string, query: string) => {
     const queryString = new URLSearchParams({ [TAB_PARAM]: query }).toString();

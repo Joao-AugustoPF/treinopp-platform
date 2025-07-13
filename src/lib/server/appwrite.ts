@@ -62,7 +62,7 @@ export async function getLoggedInUser() {
       profile,
     };
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return null;
   }
 }

@@ -1,33 +1,23 @@
-'use client';
+import { useSWRConfig } from 'swr';
 
-import { useState } from 'react';
+import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
 
-import axios from 'src/lib/axios';
+import axios, { endpoints } from 'src/lib/axios';
 
-import type { ITreino } from '../types/treino';
+import type { ITreino, TreinoCreateSchemaType } from '../types';
 
-type UpdateTreinoData = Partial<Omit<ITreino, 'Id' | 'DataCriacao' | 'DataAtualizacao'>>;
+export const useUpdateTreino = () => {
+  const { mutate } = useSWRConfig();
 
-export function useUpdateTreino() {
-  const [isLoading, setIsLoading] = useState(false);
+  const updateTreino = async (id: string, data: TreinoCreateSchemaType) => {
+    const response = await axios.put<ITreino>(endpoints.treino.update(id), data);
 
-  const updateTreino = async (id: string, data: UpdateTreinoData) => {
-    setIsLoading(true);
+    await mutate(revalidateEndpoint(endpoints.treino.list));
 
-    try {
-      const response = await axios.put<ITreino>(`/api/treinos/${id}`, data);
-
-      return response;
-    } catch (error) {
-      console.error('Error updating treino:', error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
+    return response.data;
   };
 
   return {
     updateTreino,
-    isLoading,
   };
-}
+};

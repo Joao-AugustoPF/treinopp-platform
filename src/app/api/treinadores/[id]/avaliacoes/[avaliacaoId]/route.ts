@@ -1,4 +1,4 @@
-import { ID, Client, Databases, Query } from 'node-appwrite';
+import { ID, Client, Databases, Query, Permission, Role, Teams } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 import dayjs from 'dayjs';
 
@@ -35,6 +35,47 @@ function transformToIAvaliacao(doc: any): any {
             ? [doc.restricoes]
             : [],
     HistoricoMedico: doc.medicalHistory || doc.historicoMedico || '',
+    // Anamnese fields
+    fitnessObjective: doc.fitnessObjective || '',
+    physicalActivityHours: doc.physicalActivityHours || null,
+    sleepHours: doc.sleepHours || null,
+    sleepQuality: doc.sleepQuality || '',
+    workHours: doc.workHours || null,
+    professionalActivity: doc.professionalActivity || '',
+    fitnessLevel: doc.fitnessLevel || null,
+    eatingHabits: doc.eatingHabits || '',
+    alcoholConsumption: Boolean(doc.alcoholConsumption),
+    backPain: Boolean(doc.backPain),
+    restingHeartRate: doc.restingHeartRate || null,
+    restingBloodPressure: doc.restingBloodPressure || '',
+    pressureChange: Boolean(doc.pressureChange),
+    anemia: Boolean(doc.anemia),
+    respiratoryCrisis: Boolean(doc.respiratoryCrisis),
+    highCholesterol: Boolean(doc.highCholesterol),
+    depression: Boolean(doc.depression),
+    irregularSleep: Boolean(doc.irregularSleep),
+    diabetes: Boolean(doc.diabetes),
+    gastritis: Boolean(doc.gastritis),
+    insomnia: Boolean(doc.insomnia),
+    shoulderNeckTension: Boolean(doc.shoulderNeckTension),
+    thyroid: Boolean(doc.thyroid),
+    constantDizziness: Boolean(doc.constantDizziness),
+    varicoseVeins: Boolean(doc.varicoseVeins),
+    tachycardia: Boolean(doc.tachycardia),
+    degenerativeDisease: Boolean(doc.degenerativeDisease),
+    heartDisease: Boolean(doc.heartDisease),
+    otherDiseases: doc.otherDiseases || '',
+    medicationUse: Boolean(doc.medicationUse),
+    medicationDuration: doc.medicationDuration || '',
+    surgeryHistory: Boolean(doc.surgeryHistory),
+    surgeryDuration: doc.surgeryDuration || '',
+    parqQuestion1: Boolean(doc.parqQuestion1),
+    parqQuestion2: Boolean(doc.parqQuestion2),
+    parqQuestion3: Boolean(doc.parqQuestion3),
+    parqQuestion4: Boolean(doc.parqQuestion4),
+    parqQuestion5: Boolean(doc.parqQuestion5),
+    parqQuestion6: Boolean(doc.parqQuestion6),
+    parqQuestion7: Boolean(doc.parqQuestion7),
     CreatedAt: doc.$createdAt,
     CreatedBy: doc.$createdBy,
     UpdatedAt: doc.$updatedAt,
@@ -80,21 +121,6 @@ export async function GET(
       .setJWT(token); // injeta o JWT
     const databases = new Databases(client);
 
-    // 3) Verifica se o treinador existe e é um treinador
-    const treinador = await databases.getDocument(
-      'treinup',
-      '682161970028be4664f2', // Profiles collection
-      params.id
-    );
-
-    if (treinador.role !== 'TRAINER' && treinador.role !== 'OWNER') {
-      console.log(treinador.role);
-      console.log('cai aqui');
-      return apiResponse({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
-    }
-
-    console.log('Avalição id: ', params.avaliacaoId);
-
     // 4) Busca a avaliação específica
     const avaliacao = await databases.getDocument(
       'treinup',
@@ -102,31 +128,17 @@ export async function GET(
       params.avaliacaoId
     );
 
-    // 5) Verifica se a avaliação pertence ao treinador
-    if (avaliacao.evaluationSlots.trainerProfileId.$id !== params.id) {
-      return apiResponse({ message: 'Avaliação não pertence a este treinador' }, STATUS.FORBIDDEN);
-    }
-
-    console.log('params.avaliacaoId: ', params.avaliacaoId);
-
     // 6) Busca as métricas relacionadas a esta avaliação usando Query
     const metricsResponse = await databases.listDocuments('treinup', '682166bf001a71427a38', [
       Query.equal('evaluationBookings', params.avaliacaoId),
       Query.orderDesc('$createdAt'),
     ]);
 
-    console.log('Metrics found:', metricsResponse.documents.length);
-    console.log('Raw metrics:', metricsResponse.documents);
-
     // Transform metrics to the format expected by the form
     const transformedMetrics = transformMetrics(metricsResponse.documents);
 
-    console.log('avaliacao raw:', avaliacao);
-    console.log('transformed metrics:', transformedMetrics);
-
     // Use our consistent transform function
     const transformedAvaliacao = transformToIAvaliacao(avaliacao);
-    console.log('avaliacao transformed:', transformedAvaliacao);
 
     return apiResponse(
       {
@@ -164,8 +176,6 @@ export async function PUT(
 
     const data = await req.json();
 
-    console.log('Received data:', JSON.stringify(data, null, 2));
-
     // 1) Verifica se o treinador existe e é um treinador
     const treinador = await databases.getDocument(
       'treinup',
@@ -173,7 +183,20 @@ export async function PUT(
       params.id
     );
 
-    if (treinador.role !== 'TRAINER' && treinador.role !== 'OWNER') {
+    // Verificar se o perfil é um treinador através dos times
+    const teams = new Teams(client);
+    let isTrainer = false;
+    try {
+      const userTeams = await teams.listMemberships(treinador.userId);
+      isTrainer = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('TRAINER') || membership.roles.includes('OWNER')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isTrainer = false;
+    }
+    if (!isTrainer) {
       return apiResponse({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 
@@ -203,8 +226,6 @@ export async function PUT(
 
     // 5) Verifica se precisa criar um novo slot (horário personalizado)
     if (data.SlotAvaliacaoId && !slotId && data.SlotAvaliacaoId.start && data.SlotAvaliacaoId.end) {
-      console.log('Criando novo slot personalizado...');
-
       // Verifica conflitos de horário
       const startTime = new Date(data.SlotAvaliacaoId.start);
       const endTime = new Date(data.SlotAvaliacaoId.end);
@@ -243,19 +264,18 @@ export async function PUT(
           end: endTime.toISOString(),
           location: data.SlotAvaliacaoId.location || 'Local a definir',
           trainerProfileId: params.id,
-          tenantId: treinador.tenantId,
+          tenantId: data.TenantId,
         }
       );
 
       slotId = newSlot.$id;
-      console.log('Novo slot criado:', slotId);
     }
 
     // 6) Prepara os dados para atualização
     const updateData: any = {
       status: data.Status,
       checkInAt: data.DataCheckIn,
-      tenantId: treinador.tenantId,
+      tenantId: data.TenantId,
       notes: data.Observacoes || '',
       objectives: Array.isArray(data.Objetivos)
         ? data.Objetivos
@@ -273,14 +293,53 @@ export async function PUT(
           : [],
       medicalHistory: data.HistoricoMedico || '',
       memberProfileId,
+      // Anamnese fields
+      fitnessObjective: data.fitnessObjective || '',
+      physicalActivityHours: data.physicalActivityHours || null,
+      sleepHours: data.sleepHours || null,
+      sleepQuality: data.sleepQuality || '',
+      workHours: data.workHours || null,
+      professionalActivity: data.professionalActivity || '',
+      fitnessLevel: data.fitnessLevel || null,
+      eatingHabits: data.eatingHabits || '',
+      alcoholConsumption: Boolean(data.alcoholConsumption),
+      backPain: Boolean(data.backPain),
+      restingHeartRate: data.restingHeartRate || null,
+      restingBloodPressure: data.restingBloodPressure || '',
+      pressureChange: Boolean(data.pressureChange),
+      anemia: Boolean(data.anemia),
+      respiratoryCrisis: Boolean(data.respiratoryCrisis),
+      highCholesterol: Boolean(data.highCholesterol),
+      depression: Boolean(data.depression),
+      irregularSleep: Boolean(data.irregularSleep),
+      diabetes: Boolean(data.diabetes),
+      gastritis: Boolean(data.gastritis),
+      insomnia: Boolean(data.insomnia),
+      shoulderNeckTension: Boolean(data.shoulderNeckTension),
+      thyroid: Boolean(data.thyroid),
+      constantDizziness: Boolean(data.constantDizziness),
+      varicoseVeins: Boolean(data.varicoseVeins),
+      tachycardia: Boolean(data.tachycardia),
+      degenerativeDisease: Boolean(data.degenerativeDisease),
+      heartDisease: Boolean(data.heartDisease),
+      otherDiseases: data.otherDiseases || '',
+      medicationUse: Boolean(data.medicationUse),
+      medicationDuration: data.medicationDuration || '',
+      surgeryHistory: Boolean(data.surgeryHistory),
+      surgeryDuration: data.surgeryDuration || '',
+      parqQuestion1: Boolean(data.parqQuestion1),
+      parqQuestion2: Boolean(data.parqQuestion2),
+      parqQuestion3: Boolean(data.parqQuestion3),
+      parqQuestion4: Boolean(data.parqQuestion4),
+      parqQuestion5: Boolean(data.parqQuestion5),
+      parqQuestion6: Boolean(data.parqQuestion6),
+      parqQuestion7: Boolean(data.parqQuestion7),
     };
 
     // Só atualiza o slot se foi fornecido um novo
     if (slotId && slotId !== avaliacaoExistente.evaluationSlots.$id) {
       updateData.evaluationSlots = slotId;
     }
-
-    console.log('Update data:', updateData);
 
     // 7) Atualiza a avaliação
     const avaliacaoAtualizada = await databases.updateDocument(
@@ -301,8 +360,6 @@ export async function PUT(
         for (const metric of existingMetrics.documents) {
           await databases.deleteDocument('treinup', '682166bf001a71427a38', metric.$id);
         }
-
-        console.log(`Deleted ${existingMetrics.documents.length} existing metrics`);
       } catch (error) {
         console.log('Erro ao deletar métricas existentes:', error);
       }
@@ -334,17 +391,31 @@ export async function PUT(
         body_temp: 'body_temp',
       };
 
+      const perms = [
+        Permission.read(Role.team(data.TenantId)),
+        Permission.update(Role.team(data.TenantId, 'owner')),
+        Permission.update(Role.team(data.TenantId, 'trainer')),
+        Permission.delete(Role.team(data.TenantId, 'owner')),
+        Permission.delete(Role.team(data.TenantId, 'trainer')),
+      ];
+
       for (const [type, value] of Object.entries(data.Medidas)) {
         if (typeof value === 'number' && value > 0) {
           try {
-            await databases.createDocument('treinup', '682166bf001a71427a38', ID.unique(), {
-              value,
-              recordedAt: data.DataCheckIn || new Date().toISOString(),
-              tenantId: treinador.tenantId,
-              type: metricTypeMap[type as keyof typeof metricTypeMap] || type,
-              memberProfileId,
-              evaluationBookings: params.avaliacaoId,
-            });
+            await databases.createDocument(
+              'treinup',
+              '682166bf001a71427a38',
+              ID.unique(),
+              {
+                value,
+                recordedAt: data.DataCheckIn || new Date().toISOString(),
+                tenantId: data.TenantId,
+                type: metricTypeMap[type as keyof typeof metricTypeMap] || type,
+                memberProfileId,
+                evaluationBookings: params.avaliacaoId,
+              },
+              perms
+            );
           } catch (error) {
             console.log(`Erro ao criar métrica ${type}:`, error);
           }
@@ -392,7 +463,20 @@ export async function DELETE(
       params.id
     );
 
-    if (treinador.role !== 'TRAINER' && treinador.role !== 'OWNER') {
+    // Verificar se o perfil é um treinador através dos times
+    const teams = new Teams(client);
+    let isTrainer = false;
+    try {
+      const userTeams = await teams.listMemberships(treinador.userId);
+      isTrainer = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('TRAINER') || membership.roles.includes('OWNER')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isTrainer = false;
+    }
+    if (!isTrainer) {
       return apiResponse({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 
@@ -402,8 +486,6 @@ export async function DELETE(
       '68227ac1002ddf20d0e8',
       params.avaliacaoId
     );
-
-    console.log('AVALIACAO ID: ', params.avaliacaoId);
 
     if (!avaliacaoExistente) {
       return apiResponse({ message: 'Avaliação não encontrada' }, STATUS.NOT_FOUND);

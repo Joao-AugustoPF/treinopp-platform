@@ -1,4 +1,5 @@
-import { AlunoDetailsView } from "src/features/alunos/sections/view/aluno-details-view";
+import { TeamBasedGuard } from 'src/auth/guard';
+import { AlunoDetailsView } from 'src/features/alunos/sections/view/aluno-details-view';
 
 type AlunoDetailsPageProps = {
   params: {
@@ -9,5 +10,9 @@ type AlunoDetailsPageProps = {
 export const dynamic = 'force-dynamic';
 
 export default function AlunoDetailsPage({ params }: AlunoDetailsPageProps) {
-  return <AlunoDetailsView id={params.id} />;
+  return (
+    <TeamBasedGuard hasContent acceptRoles={['OWNER', 'TRAINER', 'SUPPORT']} sx={{ py: 10 }}>
+      <AlunoDetailsView id={params.id} />
+    </TeamBasedGuard>
+  );
 }

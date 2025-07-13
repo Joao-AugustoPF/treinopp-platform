@@ -37,7 +37,7 @@ type TreinadorListViewState = {
 
 const initialFilters: ITreinadorTableFilters = {
   search: '',
-  status: '',
+  status: [],
 };
 
 export const useTreinadorListViewStore = create<TreinadorListViewState>((set, get) => ({

@@ -43,6 +43,7 @@ import {
 } from '../../hooks';
 
 import type { IAgendaCalendarEvent } from '../../types';
+import { useSettingsContext } from 'src/components/settings';
 
 type TreinadorAgendaViewProps = { id: string };
 const flexStyles: SxProps<Theme> = { flex: '1 1 auto', display: 'flex', flexDirection: 'column' };
@@ -53,13 +54,24 @@ export function TreinadorAgendaView({ id }: TreinadorAgendaViewProps) {
   const [colorPreference, setColorPreference] = useState<string[]>(Object.values(TipoEvento));
   const openFilters = useBoolean();
   const openDisponibilidade = useBoolean();
+  const { workspace } = useSettingsContext();
+
+  const tenantId = workspace?.id || workspace?.tenantId || '';
   const { treinador, isLoading: isLoadingTreinador } = useTreinadorById(id);
-  const { calendarEvents, isLoading: isLoadingCompromissos, agenda } = useListAgenda({ treinadorId: id });
+  const {
+    calendarEvents,
+    isLoading: isLoadingCompromissos,
+    agenda,
+  } = useListAgenda({ treinadorId: id, tenantId: tenantId });
   const { createDisponibilidade } = useCreateDisponibilidade();
-  const { disponibilidades, isLoading: isLoadingDisponibilidade } = useListDisponibilidade(id);
   const { user } = useAuthContext();
 
   const profile = user?.profile;
+
+  const { disponibilidades, isLoading: isLoadingDisponibilidade } = useListDisponibilidade(
+    id,
+    tenantId
+  );
 
   const {
     calendarRef,
@@ -89,22 +101,6 @@ export function TreinadorAgendaView({ id }: TreinadorAgendaViewProps) {
   const currentEvent = useEvent(calendarEvents, selectEventId, selectedRange, openForm, id);
   const isLoading = isLoadingTreinador || isLoadingCompromissos;
 
-  // Debug logs para verificar os dados
-  useEffect(() => {
-    if (agenda && agenda.length > 0) {
-      console.log('=== DEBUG AGENDA ===');
-      console.log('Raw agenda data:', agenda);
-      console.log('Calendar events:', calendarEvents);
-      console.log('Filtered events:', filteredEvents);
-      console.log('Color preferences:', colorPreference);
-      console.log('===================');
-    }
-  }, [agenda, calendarEvents, filteredEvents, colorPreference]);
-
-  useEffect(() => {
-    onInitialView();
-  }, [onInitialView]);
-  
   if (isLoadingTreinador) return <LoadingScreen />;
   if (!treinador) return <NotFoundView />;
 
@@ -112,7 +108,7 @@ export function TreinadorAgendaView({ id }: TreinadorAgendaViewProps) {
     try {
       await createDisponibilidade(id, {
         ...data,
-        tenantId: profile?.tenantId || '',
+        tenantId: tenantId || '',
       });
       openDisponibilidade.onFalse();
     } catch (error) {
@@ -194,21 +190,23 @@ export function TreinadorAgendaView({ id }: TreinadorAgendaViewProps) {
             eventContent={(eventInfo) => {
               // Customizar a exibição do evento para garantir que os dados sejam mostrados corretamente
               const event = eventInfo.event;
-              
+
               // Buscar os dados originais da agenda através dos extendedProps
-              const agendaData = filteredEvents.find(e => e.id === event.id);
+              const agendaData = filteredEvents.find((e) => e.id === event.id);
               let startTime = '';
               let endTime = '';
-              
+
               if (agendaData) {
                 // Usar os dados originais da agenda para extrair horários corretos
-                const originalAgenda = agenda.find(a => a.Id === agendaData.agendaId);
-                
+                const originalAgenda = agenda.find((a) => a.Id === agendaData.agendaId);
+
                 if (originalAgenda) {
                   // Se DataInicio está no formato ISO, extrair horário diretamente
                   if (originalAgenda.DataInicio && originalAgenda.DataInicio.includes('T')) {
                     startTime = originalAgenda.DataInicio.split('T')[1]?.substring(0, 5) || '';
-                    endTime = originalAgenda.DataFim ? originalAgenda.DataFim.split('T')[1]?.substring(0, 5) : '';
+                    endTime = originalAgenda.DataFim
+                      ? originalAgenda.DataFim.split('T')[1]?.substring(0, 5)
+                      : '';
                   } else {
                     // Formato separado
                     startTime = originalAgenda.HoraInicio || '';
@@ -216,13 +214,13 @@ export function TreinadorAgendaView({ id }: TreinadorAgendaViewProps) {
                   }
                 }
               }
-              
+
               // Fallback para o método anterior se não encontrar dados originais
               if (!startTime) {
                 startTime = event.startStr ? event.startStr.split('T')[1]?.substring(0, 5) : '';
                 endTime = event.endStr ? event.endStr.split('T')[1]?.substring(0, 5) : '';
               }
-              
+
               return (
                 <div style={{ padding: '2px 4px', fontSize: '12px' }}>
                   <div style={{ fontWeight: 'bold' }}>{event.title}</div>
@@ -264,7 +262,7 @@ export function TreinadorAgendaView({ id }: TreinadorAgendaViewProps) {
         open={openDisponibilidade.value}
         onClose={openDisponibilidade.onFalse}
         treinadorId={id}
-        tenantId={profile?.tenantId || ''}
+        tenantId={tenantId || ''}
         disponibilidades={disponibilidades}
         isLoading={isLoadingDisponibilidade}
       />

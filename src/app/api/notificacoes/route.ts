@@ -1,7 +1,7 @@
 import type { INotificacao } from 'src/features/notificacoes/types';
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { ID, Query, Client, Account, Databases } from 'node-appwrite';
+import { ID, Query, Client, Account, Databases, Permission, Role, Teams } from 'node-appwrite';
 
 import { validatePaginationParams } from 'src/utils/pagination';
 import { STATUS, response as apiResponse } from 'src/utils/response';
@@ -28,7 +28,7 @@ function transformToINotificacao(doc: any): INotificacao {
 export const runtime = 'edge';
 
 export async function GET(req: NextRequest) {
-  // 1) Extrai o header Authorization
+  // 1) autenticação
   const authHeader = req.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return NextResponse.json(
@@ -37,111 +37,62 @@ export async function GET(req: NextRequest) {
     );
   }
   const token = authHeader.split(' ')[1];
+
   try {
-    // 2) Instancia o client Appwrite já com o JWT
+    // 2) SDK Appwrite com JWT do usuário
     const client = new Client()
       .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
       .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
       .setJWT(token);
-    const searchParams = new URL(req.url).searchParams;
-
-    const validatedParams = validatePaginationParams({
-      page: Number(searchParams.get('page')) || 0,
-      limit: Number(searchParams.get('limit')) || 10,
-      search: searchParams.get('search') || '',
-    });
-
-    const { page = 0, limit = 10, search = '' } = validatedParams;
-    const tipo = searchParams.get('tipo') || '';
-    const tenantId = searchParams.get('tenantId');
-
+    const teams = new Teams(client);
     const databases = new Databases(client);
-    const account = new Account(client);
 
-    // Obter o usuário atual e seu perfil para verificar permissões
-    const user = await account.get();
-    const currentUserProfile = await databases.listDocuments('treinup', '682161970028be4664f2', [
-      Query.equal('userId', user.$id),
-      Query.limit(1),
-    ]);
-
-    let userRole = 'USER';
-    let userTenantId = '';
-
-    if (currentUserProfile.documents.length > 0) {
-      const userProfile = currentUserProfile.documents[0];
-      userRole = userProfile.role;
-      userTenantId = userProfile.tenantId;
+    // 3) valida teamId como academia ativa e membership
+    const searchParams = new URL(req.url).searchParams;
+    const tenantId = searchParams.get('tenantId');
+    if (!tenantId) {
+      return apiResponse({ message: 'tenantId is required' }, STATUS.BAD_REQUEST);
+    }
+    const { memberships } = await teams.listMemberships(tenantId || '');
+    if (!memberships.some((m) => m.teamId === tenantId)) {
+      return apiResponse({ message: 'Forbidden' }, STATUS.FORBIDDEN);
     }
 
-    // Verificar se o usuário tem permissão de gerenciamento
-    const isManager = userRole === 'OWNER' || userRole === 'TRAINER' || userRole === 'SUPPORT';
+    // 4) paginação e filtros
+    const { page, limit, search } = (() => {
+      const p = Number(searchParams.get('page')) || 0;
+      const l = Number(searchParams.get('limit')) || 10;
+      const s = searchParams.get('search') || '';
+      return { page: p, limit: l, search: s };
+    })();
+    const tipo = searchParams.get('tipo') || '';
 
-    // Construir queries baseadas nos filtros
-    const queries: string[] = [];
-
-    if (search) {
-      queries.push(Query.search('title', search));
-    }
-
-    if (tipo) {
-      queries.push(Query.equal('type', tipo));
-    }
-
-    if (tenantId) {
-      queries.push(Query.equal('tenantId', tenantId));
-    }
-
-    // Adicionar paginação apenas se limit for maior que 0
-    if (limit > 0) {
-      queries.push(Query.limit(limit));
-      queries.push(Query.offset(page * limit));
-    }
-
-    // Ordenar por data de criação (mais recentes primeiro)
+    // 5) monta queries usando academyId, sem filtro por owner no código
+    const queries: string[] = [Query.equal('tenantId', tenantId)];
+    if (search) queries.push(Query.search('title', search));
+    if (tipo) queries.push(Query.equal('type', tipo));
+    if (limit > 0) queries.push(Query.limit(limit), Query.offset(page * limit));
     queries.push(Query.orderDesc('$createdAt'));
 
-    // Buscar as notificações
-    const appwriteResponse = await databases.listDocuments(
+    // 6) busca notificações (as permissões de leitura já são aplicadas pelo Appwrite)
+    const response = await databases.listDocuments(
       'treinup',
-      '68281a17001502a83bd4', // Collection ID das Notifications
+      '68281a17001502a83bd4', // Notifications collection
       queries
     );
 
-    console.log('QUERIES-NOTIFICACOES [ API ]: ', queries);
-    console.log('NOTIFICACOES [ API ]: ', appwriteResponse.documents);
-
-    // Transform Appwrite documents to INotificacao
-    let notificacoes = appwriteResponse.documents.map((doc) => transformToINotificacao(doc));
-
-    // Filtrar notificações baseado no tipo de usuário
-    if (!isManager) {
-      // Para usuários regulares, filtrar notificações soft deleted por eles
-      notificacoes = notificacoes.filter((notif) => {
-        return !notif.DeletedBy.includes(user.$id);
-      });
-    }
-    // Para gerentes (OWNER, TRAINER, SUPPORT), mostrar todas as notificações
-
-    return apiResponse(
-      {
-        notificacoes: notificacoes,
-        total: notificacoes.length,
-        page,
-        limit,
-        userRole, // Incluir role do usuário na resposta para debug
-      },
-      STATUS.OK
-    );
-  } catch (error) {
-    console.error('[Notificacoes API]: ', error);
+    // 7) transforma e retorna
+    const notificacoes = response.documents.map(transformToINotificacao);
+    return apiResponse({ notificacoes, total: response.total, page, limit }, STATUS.OK);
+  } catch (err) {
+    console.error('[Notificacoes API]:', err);
     return apiResponse({ message: 'Internal server error' }, STATUS.ERROR);
   }
 }
 
-export async function POST(request: Request) {
-  // 1) Extrai o header Authorization
-  const authHeader = request.headers.get('authorization');
+export async function POST(req: NextRequest) {
+  // 1) Autenticação
+  const authHeader = req.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return NextResponse.json(
       { message: 'Authorization token missing or invalid' },
@@ -149,66 +100,81 @@ export async function POST(request: Request) {
     );
   }
   const token = authHeader.split(' ')[1];
+
   try {
-    // 2) Instancia o client Appwrite já com o JWT
+    // 2) SDK Appwrite com JWT do usuário
     const client = new Client()
       .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
       .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
       .setJWT(token);
-    const databases = new Databases(client);
-    const account = new Account(client);
-    const data = await request.json();
 
-    const user = await account.get();
+    const data = await req.json();
 
-    // Get the current user's profile to get their TenantId
-    const currentUser = await databases.listDocuments('treinup', '682161970028be4664f2', [
-      Query.equal('userId', user.$id),
-      Query.limit(1),
-    ]);
-
-    if (!currentUser.documents.length) {
-      return apiResponse({ message: 'Usuário não encontrado' }, STATUS.BAD_REQUEST);
+    if (!data.TenantId) {
+      return apiResponse(
+        { message: 'TenantId é obrigatório para criar notificações.' },
+        STATUS.BAD_REQUEST
+      );
     }
 
-    const currentUserProfile = currentUser.documents[0];
-    const tenantId = currentUserProfile.tenantId;
+    const teams = new Teams(client);
+    const databases = new Databases(client);
 
-    console.log('tenantId user: ', tenantId);
+    // 3) Descobre todos os Teams onde o usuário é owner
+    const { memberships } = await teams.listMemberships(data.TenantId || '');
+    const ownerMembership = memberships.find((m) => m.roles.includes('owner'));
+    if (!ownerMembership) {
+      return NextResponse.json(
+        { message: 'Forbidden: user is not owner of any team' },
+        { status: 403 }
+      );
+    }
+    const tenantId = ownerMembership.teamId || '';
 
-    // Validações
+    // 4) Valida payload
     if (!data.Titulo) {
       return apiResponse({ message: 'Título da notificação é obrigatório' }, STATUS.BAD_REQUEST);
     }
-
     if (!data.Mensagem) {
       return apiResponse({ message: 'Mensagem da notificação é obrigatória' }, STATUS.BAD_REQUEST);
     }
 
-    // Criar a notificação
+    // 5) Monta permissões: todos leem, só owner atualiza/deleta
+    const perms = [
+      Permission.read(Role.team(tenantId)),
+      Permission.update(Role.team(tenantId, 'owner')),
+      Permission.update(Role.team(tenantId, 'trainer')),
+      Permission.update(Role.team(tenantId, 'member')),
+      Permission.delete(Role.team(tenantId, 'owner')),
+      Permission.delete(Role.team(tenantId, 'trainer')),
+      Permission.delete(Role.team(tenantId, 'member')),
+    ];
+
+    // 6) Cria o documento com academyId = teamId
     const newNotificacao = await databases.createDocument(
       'treinup',
-      '68281a17001502a83bd4', // Collection ID das Notifications
+      '68281a17001502a83bd4', // sua Collection de Notifications
       ID.unique(),
       {
         title: data.Titulo,
         message: data.Mensagem,
         type: data.Tipo || NotificacaoTipo.INFO,
-        tenantId,
+        tenantId: tenantId,
         readBy: [],
         deletedBy: [],
-      }
+      },
+      perms
     );
 
     return apiResponse(
       {
         message: 'Notificação criada com sucesso',
-        notificacao: transformToINotificacao(newNotificacao),
+        notificacao: newNotificacao, // transforme se precisar
       },
       STATUS.CREATED
     );
-  } catch (error) {
-    console.error('[Notificacoes - create]: ', error);
+  } catch (err: any) {
+    console.error('[Notificacoes - create]:', err);
     return apiResponse({ message: 'Erro ao criar notificação' }, STATUS.ERROR);
   }
 }

@@ -3,24 +3,21 @@
 // ----------------------------------------------------------------------
 import { PlanListView } from 'src/features/gym-plans/sections/view/plan-list-view';
 
-import { RoleBasedGuard } from 'src/auth/guard';
+import { TeamBasedGuard } from 'src/auth/guard';
 import { useAuthContext } from 'src/auth/hooks';
+import { useSettingsContext } from 'src/components/settings';
 
 // ----------------------------------------------------------------------
 
 export default function PlansPage() {
   const { user } = useAuthContext();
+  const { workspace } = useSettingsContext();
 
-  const profile = user?.profile;
+  const tenantId = workspace?.id || workspace?.tenantId || '';
 
   return (
-    <RoleBasedGuard
-      hasContent
-      currentRole={profile?.role || ''}
-      acceptRoles={['OWNER']}
-      sx={{ py: 10 }}
-    >
+    <TeamBasedGuard hasContent acceptRoles={['OWNER', 'SUPPORT']} sx={{ py: 10 }}>
       <PlanListView />
-    </RoleBasedGuard>
+    </TeamBasedGuard>
   );
 }

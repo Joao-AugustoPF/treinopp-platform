@@ -3,20 +3,37 @@ import { Client, Databases, ID, Permission, Role } from 'node-appwrite';
 export default async ({ req, res, log }) => {
   // Inicializa o client Appwrite com as variáveis de ambiente
   const client = new Client()
-    .setEndpoint('https://api.treinopp.com/v1' || '')
-    .setProject('treinup' || '')
+    .setEndpoint(process.env.APPWRITE_ENDPOINT || '')
+    .setProject(process.env.APPWRITE_PROJECT || '')
     .setKey(req.headers['x-appwrite-key'] || '');
 
   const db = new Databases(client);
   const DATABASE_ID = 'treinup';
   const COLLECTION_ID = '682161970028be4664f2';
-  const DEFAULT_TEAM = '6821988e0022060185a9';
 
   try {
     // body esperado: { userId: string, name: string, email: string }
-    const { userId, name, email, role } = JSON.parse(req.body || '{}');
+    const {
+      userId,
+      name,
+      email,
+      role,
+      tenantId,
+      phoneNumber,
+      birthDate,
+      cpf,
+      status,
+      avatarUrl,
+      addressStreet,
+      addressNumber,
+      addressComplement,
+      addressNeighborhood,
+      addressCity,
+      addressState,
+      addressZip,
+    } = JSON.parse(req.body || '{}');
 
-    if (!userId || !name || !email || !role) {
+    if (!userId || !name || !email || !role || !tenantId) {
       throw new Error('Payload inválido: userId, name, email e role são obrigatórios.');
     }
 
@@ -26,7 +43,19 @@ export default async ({ req, res, log }) => {
       name,
       email,
       role,
-      tenantId: DEFAULT_TEAM,
+      tenantId: tenantId,
+      phoneNumber: phoneNumber,
+      birthDate: birthDate,
+      cpf: cpf,
+      status: status || 'ACTIVE',
+      avatarUrl: avatarUrl,
+      addressStreet: addressStreet,
+      addressNumber: addressNumber,
+      addressComplement: addressComplement,
+      addressNeighborhood: addressNeighborhood,
+      addressCity: addressCity,
+      addressState: addressState,
+      addressZip: addressZip,
       // Adiciona configurações padrão de preferências
       pref_notifications: true,
       pref_emailUpdates: true,
@@ -49,11 +78,15 @@ export default async ({ req, res, log }) => {
     // Cria o documento de profile na collection "profiles"
     const profile = await db.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), profileData, [
       // só membros da academia enxergam o profile
-      Permission.read(Role.team(DEFAULT_TEAM)),
+      Permission.read(Role.team(tenantId)),
       // OWNER e TRAINER podem atualizar ou deletar, se necessário
-      Permission.update(Role.team(DEFAULT_TEAM, 'OWNER')),
-      Permission.update(Role.team(DEFAULT_TEAM, 'TRAINER')),
-      Permission.delete(Role.team(DEFAULT_TEAM, 'OWNER')),
+      Permission.update(Role.team(tenantId, 'owner')),
+      Permission.update(Role.team(tenantId, 'trainer')),
+      Permission.delete(Role.team(tenantId, 'owner')),
+      Permission.delete(Role.team(tenantId, 'trainer')),
+
+      // o usuário pode atualizar o próprio profile
+      Permission.update(Role.user(userId)),
     ]);
 
     log(`Profile criado: ${profile.$id} para user ${userId}`);

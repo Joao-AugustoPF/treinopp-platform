@@ -1,7 +1,7 @@
 import type { IAula, ITreinadorObject } from 'src/features/aulas/types';
 
 import { ID, Query } from 'appwrite';
-import { Client, Databases } from 'node-appwrite';
+import { Client, Databases, Permission, Role } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { validatePaginationParams } from 'src/utils/pagination';
@@ -112,6 +112,13 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get('status');
     const tenantId = searchParams.get('tenantId');
 
+    if (!tenantId) {
+      return apiResponse(
+        { message: 'tenantId é obrigatório para buscar aulas.' },
+        STATUS.BAD_REQUEST
+      );
+    }
+
     const databases = new Databases(client);
 
     // Construir queries baseadas nos filtros
@@ -122,16 +129,31 @@ export async function GET(req: NextRequest) {
     }
 
     if (tipoAula) {
-      queries.push(Query.equal('type', tipoAula));
+      // Se tipoAula contém vírgulas, é um array
+      if (tipoAula.includes(',')) {
+        const tipos = tipoAula.split(',').filter((t) => t && t !== 'null');
+        if (tipos.length > 0) {
+          queries.push(Query.equal('type', tipos));
+        }
+      } else {
+        queries.push(Query.equal('type', tipoAula));
+      }
     }
 
     if (status) {
-      queries.push(Query.equal('status', status));
+      // Se status contém vírgulas, é um array
+      if (status.includes(',')) {
+        const statuses = status.split(',').filter((s) => s && s !== 'null');
+        if (statuses.length > 0) {
+          queries.push(Query.equal('status', statuses));
+        }
+      } else {
+        queries.push(Query.equal('status', status));
+      }
     }
 
-    if (tenantId) {
-      queries.push(Query.equal('tenantId', tenantId));
-    }
+    // tenantId agora é obrigatório
+    queries.push(Query.equal('tenantId', tenantId));
 
     // Adicionar paginação
     queries.push(Query.limit(limit));
@@ -226,11 +248,21 @@ export async function POST(request: Request) {
     // Transform IAula to Appwrite document format
     const appwriteData = transformToAppwrite(data);
 
+    const perms = [
+      Permission.read(Role.team(data.TenantId)),
+      Permission.update(Role.team(data.TenantId, 'owner')),
+      Permission.update(Role.team(data.TenantId, 'trainer')),
+      Permission.update(Role.team(data.TenantId, 'member')),
+      Permission.delete(Role.team(data.TenantId, 'owner')),
+      Permission.delete(Role.team(data.TenantId, 'trainer')),
+    ];
+
     const newAula = await databases.createDocument(
       'treinup',
       '6822788f002fef678707', // Classes collection
       ID.unique(),
-      appwriteData
+      appwriteData,
+      perms
     );
 
     // Fetch the trainer data to include in the response

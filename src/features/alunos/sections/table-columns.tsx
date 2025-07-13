@@ -16,7 +16,6 @@ import type { IAluno } from '../types/aluno';
 type GetAlunoTableColumnsProps = {
   handleOpenEdit: (aluno: IAluno) => void;
   handleOpenDelete: (aluno: IAluno) => void;
-  handleOpenMensalidades?: (aluno: IAluno) => void;
 };
 
 const NomeCell = (params: GridCellParams<IAluno>) => (
@@ -97,7 +96,6 @@ const MaxBookingsCell = (params: GridCellParams<IAluno>) => (
 export const getAlunoTableColumns = ({
   handleOpenEdit,
   handleOpenDelete,
-  handleOpenMensalidades,
 }: GetAlunoTableColumnsProps): GridColDef<IAluno>[] => [
   {
     field: 'Nome',
@@ -145,23 +143,7 @@ export const getAlunoTableColumns = ({
     filterable: false,
     sortable: true,
   },
-  {
-    field: 'mensalidades',
-    headerName: 'Mensalidades',
-    width: 150,
-    filterable: false,
-    sortable: false,
-    renderCell: (params) => (
-      <Button
-        size="small"
-        variant="outlined"
-        startIcon={<Iconify icon="solar:dollar-minimalistic-bold" />}
-        onClick={() => handleOpenMensalidades?.(params.row)}
-      >
-        Gerenciar
-      </Button>
-    ),
-  },
+
   {
     type: 'actions',
     field: 'actions',

@@ -1,6 +1,6 @@
 import type { ITreinador } from 'src/features/treinadores/treinador/types';
 
-import { Client, Databases, Query } from 'node-appwrite';
+import { Client, Databases, Query, Teams } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
@@ -66,8 +66,22 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       params.id
     );
 
-    // Verificar se o perfil é um treinador
-    if (treinador.role !== 'TRAINER' && treinador.role !== 'OWNER') {
+    // Verificar se o perfil é um treinador através dos times
+    const teams = new Teams(client);
+    let isTrainer = false;
+
+    try {
+      const userTeams = await teams.listMemberships(treinador.userId);
+      isTrainer = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('TRAINER') || membership.roles.includes('OWNER')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isTrainer = false;
+    }
+
+    if (!isTrainer) {
       return apiResponse({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 
@@ -108,10 +122,6 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     if (!existingProfile) {
       return apiResponse({ message: 'Treinador não encontrado' }, STATUS.NOT_FOUND);
-    }
-
-    if (existingProfile.role !== 'TRAINER' && existingProfile.role !== 'OWNER') {
-      return apiResponse({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 
     // Verificar se o email já existe em outro perfil (exceto o atual)
@@ -225,7 +235,22 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       return apiResponse({ message: 'Treinador não encontrado' }, STATUS.NOT_FOUND);
     }
 
-    if (existingProfile.role !== 'TRAINER' && existingProfile.role !== 'OWNER') {
+    // Verificar se o perfil é um treinador através dos times
+    const teams = new Teams(client);
+    let isTrainer = false;
+
+    try {
+      const userTeams = await teams.listMemberships(existingProfile.userId);
+      isTrainer = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('TRAINER') || membership.roles.includes('OWNER')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isTrainer = false;
+    }
+
+    if (!isTrainer) {
       return apiResponse({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 

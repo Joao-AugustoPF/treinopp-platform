@@ -18,6 +18,10 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     );
   }
   const token = authHeader.split(' ')[1];
+
+  const searchParams = new URL(request.url).searchParams;
+  const tenantId = searchParams.get('tenantId');
+
   try {
     // 2) Instancia o client Appwrite já com o JWT
     const client = new Client()
@@ -29,7 +33,12 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     // Get evaluation slots for the trainer
     const slots = await databases.listDocuments('treinup', '68227a80001b40eaaaec', [
       Query.equal('trainerProfileId', params.id),
+      Query.equal('tenantId', tenantId || ''),
     ]);
+
+    if (slots.total === 0) {
+      return response({ slots: [], total: 0 }, STATUS.OK);
+    }
 
     console.log('[Evaluation Slots - GET] Slots encontrados:', {
       total: slots.total,
@@ -41,13 +50,21 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       })),
     });
 
+    if (tenantId == '') {
+      return response({ message: 'Tenant ID não encontrado' }, STATUS.BAD_REQUEST);
+    }
+
     // Get all evaluation bookings for these slots
     const bookings = await databases.listDocuments('treinup', '68227ac1002ddf20d0e8', [
       Query.equal(
         'evaluationSlots',
         slots.documents.map((slot) => slot.$id)
       ),
+      Query.equal('tenantId', tenantId || ''),
     ]);
+    if (bookings.total === 0) {
+      return response({ message: 'Nenhum booking encontrado' }, STATUS.NOT_FOUND);
+    }
 
     console.log('[Evaluation Slots - GET] Bookings encontrados:', {
       total: bookings.total,
@@ -171,8 +188,11 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
     // Primeiro, busca os slots do treinador
     const trainerSlots = await databases.listDocuments('treinup', '68227a80001b40eaaaec', [
+      Query.equal('tenantId', data.tenantId || ''),
       Query.equal('trainerProfileId', params.id),
     ]);
+
+    console.log('[Evaluation Slots - POST] Slots do treinador:', trainerSlots);
 
     // Depois, busca os bookings ativos para esses slots
     const activeBookings = existingBookings.documents.filter((booking) => {

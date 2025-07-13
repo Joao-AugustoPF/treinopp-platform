@@ -72,8 +72,6 @@ export function DetentoListView() {
     [handleOpenDelete, handleOpenEdit]
   );
 
-  console.log(detentos);
-
   return (
     <>
       <DashboardContent>

@@ -51,8 +51,6 @@ export function useEvent(
     return undefined;
   }
 
-  console.log('currentEvent', currentEvent);
-
   if (currentEvent) {
     const adaptedValues = adaptCalendarEventToFormValues(currentEvent);
     return {

@@ -42,7 +42,7 @@ export function AlunoFiltersDrawer({ open, onOpen, onClose, canReset, filters, o
 
   const handleStatusChange = useCallback(
     (inputValue: string) => {
-      updateFilters({ status: inputValue });
+      updateFilters({ status: inputValue ? [inputValue] : [] });
     },
     [updateFilters]
   );

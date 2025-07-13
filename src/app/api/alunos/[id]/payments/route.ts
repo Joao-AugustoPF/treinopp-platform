@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ID, Query, Client, Databases } from 'node-appwrite';
+import { ID, Query, Client, Databases, Permission, Role } from 'node-appwrite';
 
 import { verify } from 'src/utils/jwt';
 import { STATUS, response as apiResponse } from 'src/utils/response';
@@ -30,8 +30,6 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const databases = new Databases(client);
     const payment = await request.json();
 
-    console.log('payment', payment);
-
     // Get the current profile to check if it exists and get tenantId
     const currentProfile = await databases.getDocument(
       'treinup',
@@ -42,6 +40,14 @@ export async function POST(request: Request, { params }: { params: { id: string 
     if (!currentProfile) {
       return apiResponse('Aluno não encontrado', STATUS.NOT_FOUND);
     }
+
+    const perms = [
+      Permission.read(Role.team(payment.TenantId)),
+      Permission.update(Role.team(payment.TenantId, 'owner')),
+      Permission.update(Role.team(payment.TenantId, 'trainer')),
+      Permission.delete(Role.team(payment.TenantId, 'owner')),
+      Permission.delete(Role.team(payment.TenantId, 'trainer')),
+    ];
 
     // Create payment record
     const newPayment = await databases.createDocument(

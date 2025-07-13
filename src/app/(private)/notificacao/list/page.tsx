@@ -1,7 +1,7 @@
 'use client';
 
 import { NotificacaoListView } from 'src/features/notificacoes/sections';
-import { RoleBasedGuard } from 'src/auth/guard';
+import { RoleBasedGuard, TeamBasedGuard } from 'src/auth/guard';
 import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
@@ -11,13 +11,8 @@ export default function NotificacoesPage() {
   const profile = user?.profile;
 
   return (
-    <RoleBasedGuard
-      hasContent
-      currentRole={profile?.role || ''}
-      acceptRoles={['OWNER', 'TRAINER']}
-      sx={{ py: 10 }}
-    >
+    <TeamBasedGuard hasContent acceptRoles={['OWNER', 'TRAINER', 'SUPPORT']} sx={{ py: 10 }}>
       <NotificacaoListView />
-    </RoleBasedGuard>
+    </TeamBasedGuard>
   );
 }

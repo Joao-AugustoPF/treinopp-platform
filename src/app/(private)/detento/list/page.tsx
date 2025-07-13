@@ -5,7 +5,7 @@ import { DetentoListView } from 'src/features/detentos/detento/sections/view/det
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Lista de detentos - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Lista de detentos` };
 
 export default function Page() {
   return <DetentoListView />;

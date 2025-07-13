@@ -29,11 +29,11 @@ export function AulaTableFiltersResult({ filters, totalResults, sx, options }: P
   const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
 
   const handleRemoveTipoAula = useCallback(() => {
-    updateFilters({ tipoAula: '' });
+    updateFilters({ tipoAula: [] });
   }, [updateFilters]);
 
   const handleRemoveStatus = useCallback(() => {
-    updateFilters({ status: '' });
+    updateFilters({ status: [] });
   }, [updateFilters]);
 
   const handleRemoveAll = useCallback(() => {
@@ -53,11 +53,11 @@ export function AulaTableFiltersResult({ filters, totalResults, sx, options }: P
     return option?.label || upperFirst(value);
   };
 
-  const renderTipoAula = currentFilters.tipoAula && (
+  const renderTipoAula = currentFilters.tipoAula && currentFilters.tipoAula.length > 0 && (
     <FiltersBlock label="Tipo de Aula:" isShow={!!currentFilters.tipoAula}>
       <Chip
-        key={currentFilters.tipoAula}
-        label={getTipoAulaLabel(currentFilters.tipoAula)}
+        key={currentFilters.tipoAula[0]}
+        label={getTipoAulaLabel(currentFilters.tipoAula[0])}
         size="small"
         onDelete={handleRemoveTipoAula}
         {...chipProps}
@@ -65,11 +65,11 @@ export function AulaTableFiltersResult({ filters, totalResults, sx, options }: P
     </FiltersBlock>
   );
 
-  const renderStatus = currentFilters.status && (
+  const renderStatus = currentFilters.status && currentFilters.status.length > 0 && (
     <FiltersBlock label="Status:" isShow={!!currentFilters.status}>
       <Chip
-        key={currentFilters.status}
-        label={getStatusLabel(currentFilters.status)}
+        key={currentFilters.status[0]}
+        label={getStatusLabel(currentFilters.status[0])}
         size="small"
         onDelete={handleRemoveStatus}
         {...chipProps}

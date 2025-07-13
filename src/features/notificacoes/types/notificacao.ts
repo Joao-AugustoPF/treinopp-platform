@@ -35,7 +35,8 @@ export interface INotificacaoFilters {
 
 export interface INotificacaoTableFilters {
   search: string;
-  tipo: string;
+  tipo: string[] | null;
+  tenantId?: string;
 }
 
 export type NotificacaoCreateSchemaType = {

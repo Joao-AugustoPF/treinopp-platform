@@ -1,61 +1,60 @@
-import { Client, Teams } from 'node-appwrite';
+import { Client, Teams, Users, Query } from 'node-appwrite';
 
 // This Appwrite function will be executed every time it's triggered
 
 export default async ({ req, res, log, error }) => {
   // Initialize Appwrite client with Function environment variables
   const client = new Client()
-    .setEndpoint('https://api.treinopp.com/v1' || '')
-    .setProject('treinup' || '')
-    .setKey(req.headers['x-appwrite-key'] || '');
+    .setEndpoint(process.env.APPWRITE_ENDPOINT || '')
+    .setProject(process.env.APPWRITE_PROJECT_ID || '')
+    .setKey(req.headers['x-appwrite-key'] || ''); // admin key
 
+  const users = new Users(client);
   const teams = new Teams(client);
-  const DEFAULT_TEAM_ID = '6821988e0022060185a9';
 
   try {
-    // Parse the incoming payload
-    const { userId, teamId, role } = JSON.parse(req.body || '{}');
+    // expected payload: { "teamId": "string", "email": "string", "role": "string" }
+    const { teamId, email, role } = JSON.parse(req.body || '{}');
 
-    if (!userId) {
-      throw new Error('userId é obrigatório');
+    // 1) Tenta achar usuário existente
+    const { users: found } = await users.list([Query.equal('email', email)]);
+
+    let userId;
+    if (found.length) {
+      userId = found[0].$id;
+    } else {
+      // 1b) Cria novo usuário com senha aleatória (você pode enviar senha ou gerar flow de reset)
+      const senhaTemp = Math.random().toString(36).slice(-8);
+      const novo = await users.create(ID.unique(), email, senhaTemp, /* opcional */ undefined);
+      userId = novo.$id;
+      // —> envie senhaTemp por e-mail, ou force reset na primeira vez
     }
 
-    // Usar teamId fornecido ou fallback para DEFAULT_TEAM_ID
-    const targetTeamId = teamId || DEFAULT_TEAM_ID;
+    // 2) Define array de roles
+    const roles = [
+      'member',
+      ...(role === 'trainer' ? ['trainer'] : []),
+      ...(role === 'owner' ? ['owner'] : []),
+    ];
 
-    if (!targetTeamId) {
-      throw new Error('teamId não fornecido e DEFAULT_TEAM_ID não configurado');
-    }
-
-    // Definir roles baseado no tipo de usuário
-    let roles = ['member']; // role padrão
-
-    if (role === 'TRAINER') {
-      roles = ['member', 'TRAINER']; // Treinadores têm role específica
-    } else if (role === 'OWNER') {
-      roles = ['member', 'OWNER']; // Owners têm role específica
-    }
-
-    // Create membership directly by userId (server SDK)
+    // 3) Cria membership por userId (vínculo direto, sem convite)
     await teams.createMembership(
-      targetTeamId,
-      roles,
-      undefined, // email
-      userId // userId for direct association
+      teamId,
+      /* roles */ roles,
+      /* email */ undefined,
+      /* userId */ userId,
+      /* url */ undefined
     );
 
-    log(`User ${userId} added to team ${targetTeamId} with roles: ${roles.join(', ')}`);
-    return res.json({
-      ok: true,
-      teamId: targetTeamId,
-      roles,
-      message: `Usuário ${userId} adicionado ao team ${targetTeamId} com roles: ${roles.join(', ')}`,
-    });
-  } catch (err) {
-    log('Error in joinDefaultTeam:', err);
     return res.json({
       ok: false,
-      message: err.message || 'Erro ao vincular usuário ao time',
+      message: error.message || 'Erro ao vincular usuário ao time',
+    });
+  } catch (error) {
+    log('Error in joinDefaultTeam:', error);
+    return res.json({
+      ok: false,
+      message: error.message || 'Erro ao vincular usuário ao time',
     });
   }
 };

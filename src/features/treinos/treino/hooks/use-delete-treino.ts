@@ -1,29 +1,18 @@
-'use client';
+import { useSWRConfig } from 'swr';
 
-import { useState } from 'react';
+import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
 
-import axios from 'src/lib/axios';
+import axios, { endpoints } from 'src/lib/axios';
 
-export function useDeleteTreino() {
-  const [isLoading, setIsLoading] = useState(false);
+export const useDeleteTreino = () => {
+  const { mutate } = useSWRConfig();
 
   const deleteTreino = async (id: string) => {
-    setIsLoading(true);
-
-    try {
-      await axios.delete(`/api/treinos/${id}`);
-
-      return true;
-    } catch (error) {
-      console.error('Error deleting treino:', error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
+    await axios.delete(endpoints.treino.delete(id));
+    await mutate(revalidateEndpoint(endpoints.treino.list));
   };
 
   return {
     deleteTreino,
-    isLoading,
   };
-}
+};

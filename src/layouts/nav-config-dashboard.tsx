@@ -7,6 +7,8 @@ import { CONFIG } from 'src/global-config';
 import { SvgColor } from 'src/components/svg-color';
 
 import { useAuthContext } from 'src/auth/hooks';
+import { Iconify } from 'src/components/iconify';
+import { useTeamPermissions } from 'src/hooks/use-team-permissions';
 
 // ----------------------------------------------------------------------
 
@@ -41,18 +43,22 @@ const ICONS = {
   analytics: icon('ic-analytics'),
   dashboard: icon('ic-dashboard'),
   parameter: icon('ic-parameter'),
+  exercise: <Iconify icon="solar:stretching-round-bold" />,
+  equipment: <Iconify icon="solar:dumbbell-bold" />,
 };
 
 // ----------------------------------------------------------------------
 
 export function useNavData() {
   const { user } = useAuthContext();
+  const { isSupportInCurrentWorkspace, isTrainerInCurrentWorkspace, isOwnerInCurrentWorkspace } =
+    useTeamPermissions();
 
   const profile = user?.profile;
 
-  const isSupport = () => profile?.role === 'SUPPORT';
-  const isTrainer = () => profile?.role === 'TRAINER';
-  const isOwner = () => profile?.role === 'OWNER';
+  const isSupport = () => isSupportInCurrentWorkspace();
+  const isTrainer = () => isTrainerInCurrentWorkspace();
+  const isOwner = () => isOwnerInCurrentWorkspace();
 
   const showTrainerSections = isTrainer() || isOwner();
 
@@ -91,6 +97,14 @@ export function useNavData() {
             ],
           },
           {
+            subheader: 'Gestão de Treinos',
+            items: [
+              { title: 'Treinos', path: paths.treino.list, icon: ICONS.kanban },
+              { title: 'Equipamentos', path: paths.equipamento.list, icon: ICONS.equipment },
+              { title: 'Exercícios', path: paths.exercicio.list, icon: ICONS.exercise },
+            ],
+          },
+          {
             subheader: 'Gestão de Atividades',
             items: [
               { title: 'Aulas', path: paths.aula.list, icon: ICONS.course },
@@ -112,7 +126,7 @@ export function useNavData() {
               // },
               {
                 title: 'Avaliações',
-                path: paths.treinador.avaliacoes(profile?.$id || ''),
+                path: paths.avaliacoes.list,
                 icon: ICONS.analytics,
               },
             ],

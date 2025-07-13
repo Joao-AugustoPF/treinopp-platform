@@ -8,9 +8,9 @@ import axios, { fetcher, endpoints } from 'src/lib/axios';
 import type { IMensalidade, IMensalidadeCreate, IMensalidadeUpdate } from '../types/mensalidade';
 
 // Hook para listar mensalidades de um aluno
-export const useListMensalidades = (alunoId: string) => {
-  const { data, isLoading, error, mutate } = useSWR(
-    alunoId ? endpoints.aluno.mensalidades.list(alunoId) : null,
+export const useListMensalidades = (alunoId: string, tenantId: string) => {
+  const { data, isLoading, isValidating, error, mutate } = useSWR(
+    [endpoints.aluno.mensalidades.list(alunoId), { params: { tenantId } }],
     fetcher
   );
 
@@ -28,11 +28,11 @@ export const useCreateMensalidade = () => {
 
   const createMensalidade = async (data: IMensalidadeCreate) => {
     const response = await axios.post(endpoints.aluno.mensalidades.create(data.AlunoId), data);
-    
+
     // Revalidar dados relacionados
     await mutate(revalidateEndpoint(endpoints.aluno.mensalidades.list(data.AlunoId)));
     await mutate(revalidateEndpoint(endpoints.aluno.details(data.AlunoId)));
-    
+
     return response.data;
   };
 
@@ -43,13 +43,19 @@ export const useCreateMensalidade = () => {
 export const useUpdateMensalidade = () => {
   const { mutate } = useSWRConfig();
 
-  const updateMensalidade = async (mensalidadeId: string, data: IMensalidadeUpdate & { AlunoId: string }) => {
-    const response = await axios.put(endpoints.aluno.mensalidades.update(data.AlunoId, mensalidadeId), data);
-    
+  const updateMensalidade = async (
+    mensalidadeId: string,
+    data: IMensalidadeUpdate & { AlunoId: string; TenantId: string }
+  ) => {
+    const response = await axios.put(
+      endpoints.aluno.mensalidades.update(mensalidadeId, data.TenantId),
+      data
+    );
+
     // Revalidar dados relacionados
     await mutate(revalidateEndpoint(endpoints.aluno.mensalidades.list(data.AlunoId)));
     await mutate(revalidateEndpoint(endpoints.aluno.details(data.AlunoId)));
-    
+
     return response.data;
   };
 
@@ -61,13 +67,11 @@ export const useDeleteMensalidade = () => {
   const { mutate } = useSWRConfig();
 
   const deleteMensalidade = async (mensalidadeId: string, alunoId: string) => {
-    const response = await axios.delete(endpoints.aluno.mensalidades.delete(alunoId, mensalidadeId));
-    
+    await axios.delete(endpoints.aluno.mensalidades.delete(mensalidadeId));
+
     // Revalidar dados relacionados
     await mutate(revalidateEndpoint(endpoints.aluno.mensalidades.list(alunoId)));
     await mutate(revalidateEndpoint(endpoints.aluno.details(alunoId)));
-    
-    return response.data;
   };
 
   return { deleteMensalidade };
@@ -77,17 +81,18 @@ export const useDeleteMensalidade = () => {
 export const useGenerateMensalidades = () => {
   const { mutate } = useSWRConfig();
 
-  const generateMensalidades = async (alunoId: string, meses: number) => {
+  const generateMensalidades = async (alunoId: string, meses: number, TenantId: string) => {
     const response = await axios.post(endpoints.aluno.mensalidades.generate, {
       alunoId,
       meses,
+      TenantId,
     });
-    
+
     await mutate(revalidateEndpoint(endpoints.aluno.mensalidades.list(alunoId)));
     await mutate(revalidateEndpoint(endpoints.aluno.details(alunoId)));
-    
+
     return response.data;
   };
 
   return { generateMensalidades };
-}; 
+};

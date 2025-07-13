@@ -200,8 +200,6 @@ export async function DELETE(
     const isBooking = searchParams.get('isBooking') === 'true';
     const bookingId = searchParams.get('bookingId');
 
-    console.log('isBooking', isBooking);
-
     console.log('[Agenda API - DELETE] Processing request:', {
       treinadorId,
       compromissoId,
@@ -222,7 +220,6 @@ export async function DELETE(
 
     if (isBooking && bookingId) {
       console.log('[Agenda API - DELETE] Processing booking deletion');
-      console.log('bookingId', bookingId);
 
       // First try to get the booking from EvaluationBookings
       let isEvaluation = false;

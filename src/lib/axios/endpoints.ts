@@ -40,6 +40,20 @@ export const endpoints = {
     update: (id: string) => `/api/treinadores/${id}`,
     delete: (id: string) => `/api/treinadores/${id}`,
   },
+  exercicio: {
+    list: '/api/exercicios',
+    create: '/api/exercicios',
+    details: (id: string) => `/api/exercicios/${id}`,
+    update: (id: string) => `/api/exercicios/${id}`,
+    delete: (id: string) => `/api/exercicios/${id}`,
+  },
+  treino: {
+    list: '/api/treinos',
+    create: '/api/treinos',
+    details: (id: string) => `/api/treinos/${id}`,
+    update: (id: string) => `/api/treinos/${id}`,
+    delete: (id: string) => `/api/treinos/${id}`,
+  },
   user: {
     list: '/api/users',
     profile: '/api/profile',

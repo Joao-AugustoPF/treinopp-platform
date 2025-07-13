@@ -20,7 +20,7 @@ export interface ITreinadorObject {
 export interface IAula {
   Id: string;
   Nome: string;
-  TipoAula: TipoAula;
+  TipoAula: string; // Changed from TipoAula enum to string to support dynamic types
   TreinadorId: string | ITreinadorObject;
   DataInicio: string;
   DataFim: string;

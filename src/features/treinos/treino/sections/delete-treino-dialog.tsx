@@ -11,6 +11,7 @@ import DialogContent from '@mui/material/DialogContent';
 
 import { useDeleteTreino } from '../hooks';
 import { useTreinoListViewStore } from '../stores/treino-list-view.store';
+import { useState } from 'react';
 
 type Props = {
   dialog: ReturnType<typeof useBoolean>;
@@ -18,21 +19,26 @@ type Props = {
 
 export function DeleteTreinoDialog({ dialog }: Props) {
   const { treinoToDelete, setTreinoToDelete } = useTreinoListViewStore();
-  const { deleteTreino, isLoading } = useDeleteTreino();
+  const { deleteTreino } = useDeleteTreino();
 
   const handleClose = () => {
     setTreinoToDelete(null);
     dialog.onFalse();
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const handleDelete = async () => {
     try {
+      setIsDeleting(true);
       if (treinoToDelete) {
         await deleteTreino(treinoToDelete.Id);
       }
       handleClose();
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -41,7 +47,7 @@ export function DeleteTreinoDialog({ dialog }: Props) {
       <DialogTitle>Excluir Treino</DialogTitle>
 
       <DialogContent>
-        <Typography>Tem certeza que deseja excluir o treino {treinoToDelete?.Nome}?</Typography>
+        <Typography>Tem certeza que deseja excluir o treino {treinoToDelete?.Title}?</Typography>
       </DialogContent>
 
       <DialogActions>
@@ -49,7 +55,7 @@ export function DeleteTreinoDialog({ dialog }: Props) {
           Cancelar
         </Button>
 
-        <Button variant="contained" color="error" onClick={handleDelete} disabled={isLoading}>
+        <Button variant="contained" color="error" onClick={handleDelete} disabled={isDeleting}>
           Excluir
         </Button>
       </DialogActions>

@@ -17,3 +17,9 @@ export interface ICreatePlanInput {
 }
 
 export interface IUpdatePlanInput extends Partial<ICreatePlanInput> {}
+
+export interface IPlanTableFilters {
+  search: string;
+  duracao: string[] | null;
+  tenantId?: string;
+}

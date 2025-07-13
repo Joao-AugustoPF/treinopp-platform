@@ -12,13 +12,14 @@ export interface ListAgendaParams {
   treinadorId: string;
   startDate?: string;
   endDate?: string;
+  tenantId: string;
 }
 
 export const useListAgenda = (params: ListAgendaParams) => {
-  const { treinadorId, startDate, endDate } = params;
+  const { treinadorId, startDate, endDate, tenantId } = params;
 
   const { data, isLoading, error, mutate } = useSWR<ApiResponse<IAgenda, 'agenda'>, Error>(
-    [endpoints.treinador.agenda(treinadorId), { params: { startDate, endDate } }],
+    [endpoints.treinador.agenda(treinadorId), { params: { startDate, endDate, tenantId } }],
     fetcher
   );
 

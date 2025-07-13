@@ -10,17 +10,21 @@ import { useCreatePlan, useUpdatePlan } from '../hooks';
 import { PlanSchema, type PlanSchemaType } from '../schemas/plan';
 
 import type { IPlan } from '../types/plan';
+import { useSettingsContext } from 'src/components/settings';
 
 interface PlanFormProps {
   open: boolean;
   onClose: VoidFunction;
   currentPlan?: IPlan | null;
-  tenantId: string;
 }
 
-export function PlanForm({ open, onClose, currentPlan, tenantId }: PlanFormProps) {
+export function PlanForm({ open, onClose, currentPlan }: PlanFormProps) {
   const { createPlan } = useCreatePlan();
   const { updatePlan } = useUpdatePlan();
+
+  const { workspace } = useSettingsContext();
+
+  const tenantId = workspace?.tenantId || workspace?.id || '';
 
   const defaultValues: PlanSchemaType = {
     Nome: '',
@@ -32,12 +36,6 @@ export function PlanForm({ open, onClose, currentPlan, tenantId }: PlanFormProps
   const methods = useForm<PlanSchemaType>({
     resolver: zodResolver(PlanSchema, {
       errorMap: (error, ctx) => {
-        console.log('Zod Validation Error:', {
-          error,
-          ctx,
-          path: error.path,
-          message: error.message,
-        });
         return { message: error.message ?? 'Campo inválido' };
       },
     }),

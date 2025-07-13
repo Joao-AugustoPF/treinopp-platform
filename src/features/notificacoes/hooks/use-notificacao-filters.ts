@@ -4,7 +4,7 @@ import type { INotificacaoTableFilters } from '../types/notificacao';
 
 const defaultFilters: INotificacaoTableFilters = {
   search: '',
-  tipo: '',
+  tipo: [],
 };
 
 export function useNotificacaoFilters() {

@@ -7,16 +7,13 @@ import { useCallback } from 'react';
 import Chip from '@mui/material/Chip';
 
 import { chipProps, FiltersBlock, FiltersResult } from 'src/components/filters-result';
+import { useAulaTypesStore } from '../stores/aula-types.store';
 
 // ----------------------------------------------------------------------
 
 type Props = FiltersResultProps & {
   filters: UseSetStateReturn<IAulaTableFilters>;
   options?: {
-    tipoAula: {
-      value: string;
-      label: string;
-    }[];
     status: {
       value: string;
       label: string;
@@ -26,13 +23,15 @@ type Props = FiltersResultProps & {
 
 export function AulaFiltersResult({ filters, totalResults, sx, options }: Props) {
   const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
+  const { getActiveTypes } = useAulaTypesStore();
+  const activeTypes = getActiveTypes();
 
   const handleRemoveTipoAula = useCallback(() => {
-    updateFilters({ tipoAula: '' });
+    updateFilters({ tipoAula: [] });
   }, [updateFilters]);
 
   const handleRemoveStatus = useCallback(() => {
-    updateFilters({ status: '' });
+    updateFilters({ status: [] });
   }, [updateFilters]);
 
   const handleRemoveAll = useCallback(() => {
@@ -41,9 +40,8 @@ export function AulaFiltersResult({ filters, totalResults, sx, options }: Props)
 
   // Função para obter o label correto baseado no valor
   const getTipoAulaLabel = (value: string) => {
-    if (!options?.tipoAula) return value;
-    const option = options.tipoAula.find((opt) => opt.value === value);
-    return option?.label || value;
+    const typeInfo = activeTypes.find((type) => type.name === value);
+    return typeInfo ? typeInfo.label : value;
   };
 
   const getStatusLabel = (value: string) => {
@@ -52,11 +50,11 @@ export function AulaFiltersResult({ filters, totalResults, sx, options }: Props)
     return option?.label || value;
   };
 
-  const renderTipoAula = currentFilters.tipoAula && (
+  const renderTipoAula = currentFilters.tipoAula && currentFilters.tipoAula.length > 0 && (
     <FiltersBlock isShow={!!currentFilters.tipoAula} label="Tipo de Aula:">
       <Chip
-        key={currentFilters.tipoAula}
-        label={getTipoAulaLabel(currentFilters.tipoAula)}
+        key={currentFilters.tipoAula[0]}
+        label={getTipoAulaLabel(currentFilters.tipoAula[0])}
         size="small"
         onDelete={handleRemoveTipoAula}
         {...chipProps}
@@ -64,11 +62,11 @@ export function AulaFiltersResult({ filters, totalResults, sx, options }: Props)
     </FiltersBlock>
   );
 
-  const renderStatus = currentFilters.status && (
+  const renderStatus = currentFilters.status && currentFilters.status.length > 0 && (
     <FiltersBlock isShow={!!currentFilters.status} label="Status:">
       <Chip
-        key={currentFilters.status}
-        label={getStatusLabel(currentFilters.status)}
+        key={currentFilters.status[0]}
+        label={getStatusLabel(currentFilters.status[0])}
         size="small"
         onDelete={handleRemoveStatus}
         {...chipProps}

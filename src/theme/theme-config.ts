@@ -31,7 +31,7 @@ export const themeConfig: ThemeConfig = {
   direction: 'ltr',
   defaultMode: 'light',
   modeStorageKey: 'theme-mode',
-  classesPrefix: 'gym',
+  classesPrefix: 'treinopp',
   /** **************************************
    * Typography
    *************************************** */

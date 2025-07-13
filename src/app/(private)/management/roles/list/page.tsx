@@ -5,7 +5,7 @@ import { RolesListView } from 'src/features/management/roles/sections/view/roles
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: `Perfis | Gerenciamento - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Perfis | Gerenciamento` };
 
 export default function Page() {
   return <RolesListView />;

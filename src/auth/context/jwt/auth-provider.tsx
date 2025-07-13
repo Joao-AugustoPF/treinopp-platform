@@ -1,6 +1,6 @@
 'use client';
 
-import { Client, Account } from 'appwrite';
+import { Client, Account, Teams } from 'appwrite';
 import { useSetState } from 'minimal-shared/hooks';
 import { useMemo, useEffect, useCallback } from 'react';
 
@@ -19,6 +19,7 @@ const client = new Client()
   .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!);
 
 const account = new Account(client);
+const teams = new Teams(client);
 
 /**
  * NOTE:
@@ -32,6 +33,62 @@ type Props = {
 
 export function AuthProvider({ children }: Props) {
   const { state, setState } = useSetState<AuthState>({ user: null, loading: true });
+
+  // Função para verificar se o usuário tem permissões adequadas
+  const checkUserPermissions = useCallback(async (userId: string): Promise<boolean> => {
+    try {
+      // Obter todos os teams do usuário
+      const { teams: userTeams } = await teams.list();
+
+      // Verificar roles em cada team onde o usuário é membro
+      for (const team of userTeams) {
+        try {
+          const { memberships } = await teams.listMemberships(team.$id);
+          const userMembership = memberships.find((membership) => membership.userId === userId);
+
+          if (userMembership && userMembership.roles && userMembership.roles.length > 0) {
+            // Mapear roles do Appwrite para o sistema
+            const mapAppwriteRole = (appwriteRole: string): string => {
+              const role = appwriteRole.toLowerCase();
+              switch (role) {
+                case 'owner':
+                  return 'OWNER';
+                case 'admin':
+                  return 'OWNER';
+                case 'trainer':
+                  return 'TRAINER';
+                case 'support':
+                  return 'SUPPORT';
+                case 'member':
+                  return 'MEMBER';
+                default:
+                  return appwriteRole.toUpperCase();
+              }
+            };
+
+            const userRoles = userMembership.roles.map(mapAppwriteRole);
+
+            // Se o usuário tem pelo menos uma role diferente de MEMBER, permitir acesso
+            const hasHigherRole = userRoles.some((role) => role !== 'MEMBER');
+            if (hasHigherRole) {
+              console.log(`User has valid permissions in team ${team.name}:`, userRoles);
+              return true;
+            }
+          }
+        } catch (error) {
+          console.log(`Error checking team ${team.$id}:`, error);
+          // Continue verificando outros teams
+        }
+      }
+
+      // Se chegou aqui, o usuário só tem role MEMBER ou não tem teams
+      console.log('User has insufficient permissions - only MEMBER role or no teams');
+      return false;
+    } catch (error) {
+      console.error('Error checking user permissions:', error);
+      return false;
+    }
+  }, []);
 
   const checkUserSession = useCallback(async () => {
     try {
@@ -54,6 +111,23 @@ export function AuthProvider({ children }: Props) {
 
         const { user, profile } = res.data;
 
+        // Verificar se o usuário tem permissões adequadas
+        const hasValidPermissions = await checkUserPermissions(user.$id);
+
+        if (!hasValidPermissions) {
+          console.warn('User has insufficient permissions (only MEMBER role)');
+          // Limpar sessão e negar acesso
+          sessionStorage.removeItem(JWT_STORAGE_KEY);
+          await account.deleteSession('current');
+          setState({ user: null, loading: false });
+
+          // Redirecionar para a página de permissões insuficientes
+          if (typeof window !== 'undefined') {
+            window.location.href = '/insufficient-permissions';
+          }
+          return;
+        }
+
         setState({ user: { ...user, accessToken, profile }, loading: false });
       } else {
         // Clear session storage if no active session
@@ -65,7 +139,7 @@ export function AuthProvider({ children }: Props) {
       sessionStorage.removeItem(JWT_STORAGE_KEY);
       setState({ user: null, loading: false });
     }
-  }, [setState]);
+  }, [setState, checkUserPermissions]);
 
   useEffect(() => {
     checkUserSession();

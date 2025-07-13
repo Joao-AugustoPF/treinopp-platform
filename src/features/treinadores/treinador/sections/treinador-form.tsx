@@ -18,12 +18,18 @@ import {
   DialogContent,
   DialogActions,
   Alert,
+  Grid2,
 } from '@mui/material';
 
-import { useCreateTreinador, useUpdateTreinador, useCheckTrainerEmail } from '../hooks/use-treinador';
+import {
+  useCreateTreinador,
+  useUpdateTreinador,
+  useCheckTrainerEmail,
+} from '../hooks/use-treinador';
 
 import { StatusTreinador } from '../types';
 import { useTreinadorListViewStore } from '../stores/treinador-list-view.store';
+import { useSettingsContext } from 'src/components/settings';
 
 // ----------------------------------------------------------------------
 
@@ -45,6 +51,7 @@ const schema = z.object({
     Cidade: z.string().min(1, 'Cidade é obrigatória'),
     Estado: z.string().min(1, 'Estado é obrigatório'),
   }),
+  TenantId: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -85,9 +92,14 @@ export function TreinadorForm({ dialog, readOnly }: Props) {
   const { updateTreinador } = useUpdateTreinador();
   const { checkTrainerEmail } = useCheckTrainerEmail();
 
+  const { workspace } = useSettingsContext();
+
   const methods = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues,
+    defaultValues: {
+      ...defaultValues,
+      TenantId: workspace?.tenantId || workspace?.id || '',
+    },
   });
 
   const {
@@ -107,7 +119,7 @@ export function TreinadorForm({ dialog, readOnly }: Props) {
 
   const validateEmail = async (email: string) => {
     if (!email || currentTreinador?.Email === email) return true;
-    
+
     const result = await checkTrainerEmail(email);
     return !result.exists;
   };
@@ -118,9 +130,9 @@ export function TreinadorForm({ dialog, readOnly }: Props) {
       if (!currentTreinador || currentTreinador.Email !== data.Email) {
         const isEmailValid = await validateEmail(data.Email);
         if (!isEmailValid) {
-          setError('Email', { 
-            type: 'manual', 
-            message: 'Este email já está sendo usado por outro treinador' 
+          setError('Email', {
+            type: 'manual',
+            message: 'Este email já está sendo usado por outro treinador',
           });
           return;
         }
@@ -159,21 +171,21 @@ export function TreinadorForm({ dialog, readOnly }: Props) {
 
       <DialogContent>
         <Form methods={methods} onSubmit={onSubmit}>
-          <Grid container spacing={3} sx={{ mt: 1 }}>
+          <Grid2 container spacing={3} sx={{ mt: 1 }}>
             {/* Dados pessoais */}
-            <Grid item xs={12} md={6}>
+            <Grid2 size={{ xs: 12, md: 6 }}>
               <Stack spacing={3}>
                 <Field.Text name="Nome" label="Nome" disabled={readOnly} />
-                
-                <Field.Text 
-                  name="Email" 
-                  label="Email" 
+
+                <Field.Text
+                  name="Email"
+                  label="Email"
                   disabled={readOnly}
                   error={!!errors.Email}
                   helperText={errors.Email?.message}
                 />
-                
-                <Field.Text name="Telefone" label="Telefone" disabled={readOnly} />
+
+                <Field.Phone name="Telefone" label="Telefone" disabled={readOnly} />
                 <Field.Cpf name="CPF" label="CPF" disabled={readOnly} />
                 <Field.DatePicker
                   name="DataNascimento"
@@ -189,42 +201,42 @@ export function TreinadorForm({ dialog, readOnly }: Props) {
                   ))}
                 </Field.Select>
               </Stack>
-            </Grid>
+            </Grid2>
 
             {/* Foto */}
-            <Grid item xs={12} md={6}>
+            <Grid2 size={{ xs: 12, md: 6 }}>
               <Stack spacing={3}>
                 <Field.Text name="Foto" label="URL da Foto" disabled={readOnly} />
               </Stack>
-            </Grid>
+            </Grid2>
 
             {/* Endereço */}
-            <Grid item xs={12}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={3}>
-                  <Field.Text name="Endereco.Cep" label="CEP" disabled={readOnly} />
-                </Grid>
-                <Grid item xs={12} sm={6}>
+            <Grid2 size={{ xs: 12 }}>
+              <Grid2 container spacing={2}>
+                <Grid2 size={{ xs: 12, sm: 3 }}>
+                  <Field.Cep name="Endereco.Cep" label="CEP" disabled={readOnly} />
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 6 }}>
                   <Field.Text name="Endereco.Logradouro" label="Logradouro" disabled={readOnly} />
-                </Grid>
-                <Grid item xs={12} sm={3}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 3 }}>
                   <Field.Text name="Endereco.Numero" label="Número" disabled={readOnly} />
-                </Grid>
-                <Grid item xs={12} sm={4}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 4 }}>
                   <Field.Text name="Endereco.Complemento" label="Complemento" disabled={readOnly} />
-                </Grid>
-                <Grid item xs={12} sm={4}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 4 }}>
                   <Field.Text name="Endereco.Bairro" label="Bairro" disabled={readOnly} />
-                </Grid>
-                <Grid item xs={12} sm={2}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 2 }}>
                   <Field.Text name="Endereco.Cidade" label="Cidade" disabled={readOnly} />
-                </Grid>
-                <Grid item xs={12} sm={2}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 2 }}>
                   <Field.Text name="Endereco.Estado" label="Estado" disabled={readOnly} />
-                </Grid>
-              </Grid>
-            </Grid>
-          </Grid>
+                </Grid2>
+              </Grid2>
+            </Grid2>
+          </Grid2>
 
           {errors.Email && (
             <Alert severity="error" sx={{ mt: 2 }}>

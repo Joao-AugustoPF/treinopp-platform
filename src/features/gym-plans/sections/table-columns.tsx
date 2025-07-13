@@ -53,7 +53,9 @@ export const getPlanTableColumns = ({
       { value: '180', label: '91-180 dias' },
       { value: '365', label: '181-365 dias' },
     ],
-    filterOperators: getGridSingleSelectOperators().filter((operator) => operator.value === 'is'),
+    filterOperators: getGridSingleSelectOperators().filter(
+      (operator) => operator.value === 'is' || operator.value === 'isAnyOf'
+    ),
     valueFormatter: (value) => `${value} dias`,
   },
   {

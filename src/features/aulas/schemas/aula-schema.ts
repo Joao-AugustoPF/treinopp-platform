@@ -1,13 +1,9 @@
 import { z } from 'zod';
 
-import { TipoAula } from '../types';
-
 export const AulaSchema = z
   .object({
     Nome: z.string().min(1, 'Nome é obrigatório'),
-    TipoAula: z.nativeEnum(TipoAula, {
-      required_error: 'Tipo de aula é obrigatório',
-    }),
+    TipoAula: z.string().min(1, 'Tipo de aula é obrigatório'),
     TreinadorId: z.string().min(1, 'Treinador é obrigatório'),
     DataInicio: z.string().min(1, 'Data de início é obrigatória'),
     DataFim: z.string().min(1, 'Data de término é obrigatória'),

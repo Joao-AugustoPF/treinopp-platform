@@ -24,7 +24,7 @@ type Props = {
 };
 
 export function TreinoTableRow({ treino, onViewRow, onEditRow, onDeleteRow }: Props) {
-  const { Nome, TipoTreino, AlunoId, Exercicios } = treino;
+  const { Title, Plan, MemberProfileId, Exercises, ImageUrl, TemplateId, AssignedAt } = treino;
 
   const router = useRouter();
 
@@ -41,13 +41,13 @@ export function TreinoTableRow({ treino, onViewRow, onEditRow, onDeleteRow }: Pr
   return (
     <>
       <TableRow hover tabIndex={-1} role="checkbox">
-        <TableCell>{Nome}</TableCell>
+        <TableCell>{Title}</TableCell>
 
-        <TableCell>{TipoTreino}</TableCell>
+        <TableCell>{Plan}</TableCell>
 
-        <TableCell>{AlunoId}</TableCell>
+        <TableCell>{MemberProfileId}</TableCell>
 
-        <TableCell>{Exercicios.length}</TableCell>
+        <TableCell>{Exercises?.length || 0}</TableCell>
 
         <TableCell align="right">
           <IconButton color={openPopover ? 'inherit' : 'default'} onClick={handleOpenPopover}>

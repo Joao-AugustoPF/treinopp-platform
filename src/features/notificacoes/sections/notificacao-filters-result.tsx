@@ -24,18 +24,21 @@ export function NotificacaoFiltersResult({ filters, totalResults, sx, options }:
   const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
 
   const handleRemoveTipo = useCallback(() => {
-    updateFilters({ tipo: '' });
+    updateFilters({ tipo: [] });
   }, [updateFilters]);
 
   const handleRemoveAll = useCallback(() => {
     resetFilters();
   }, [resetFilters]);
 
-  const renderTipo = currentFilters.tipo && (
+  const renderTipo = currentFilters.tipo && currentFilters.tipo.length > 0 && (
     <FiltersBlock label="Tipo:" isShow={!!currentFilters.tipo}>
       <Chip
-        key={currentFilters.tipo}
-        label={options?.tipo.find((option) => option.value === currentFilters.tipo)?.label || currentFilters.tipo}
+        key={currentFilters.tipo[0]}
+        label={
+          options?.tipo.find((option) => option.value === currentFilters.tipo![0])?.label ||
+          currentFilters.tipo[0]
+        }
         size="small"
         onDelete={handleRemoveTipo}
         {...chipProps}

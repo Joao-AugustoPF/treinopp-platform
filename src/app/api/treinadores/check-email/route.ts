@@ -1,7 +1,7 @@
 import type { ITreinador } from 'src/features/treinadores/treinador/types';
 
 import { NextRequest } from 'next/server';
-import { Query, Client, Databases } from 'node-appwrite';
+import { Query, Client, Databases, Teams } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -63,6 +63,7 @@ export async function GET(req: NextRequest) {
       .setKey(process.env.APPWRITE_API_KEY!);
 
     const databases = new Databases(client);
+    const teams = new Teams(client);
 
     // Check if a profile with this email already exists
     const response = await databases.listDocuments(
@@ -74,10 +75,25 @@ export async function GET(req: NextRequest) {
     const exists = response.documents.length > 0;
     const profile = exists ? response.documents[0] : null;
 
+    // Check if user has trainer role in any team
+    let isTrainer = false;
+    if (profile) {
+      try {
+        const userTeams = await teams.listMemberships(profile.userId);
+        isTrainer = userTeams.memberships.some((membership: any) =>
+          membership.roles.includes('TRAINER')
+        );
+      } catch (error) {
+        console.error('Error checking user teams:', error);
+        // If we can't check teams, assume not a trainer
+        isTrainer = false;
+      }
+    }
+
     return apiResponse(
       {
         exists,
-        isTrainer: profile?.role === 'TRAINER',
+        isTrainer,
         profile: profile ? transformToITreinador(profile) : null,
       },
       STATUS.OK

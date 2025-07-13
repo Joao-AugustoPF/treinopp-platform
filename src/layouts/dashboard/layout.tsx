@@ -5,6 +5,7 @@ import type { NavSectionProps } from 'src/components/nav-section';
 
 import { merge } from 'es-toolkit';
 import { useBoolean } from 'minimal-shared/hooks';
+import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
@@ -36,6 +37,10 @@ import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
 import type { MainSectionProps } from '../core/main-section';
 import type { HeaderSectionProps } from '../core/header-section';
 import type { LayoutSectionProps } from '../core/layout-section';
+import { Typography } from '@mui/material';
+import { WorkspacesPopover } from '../components/workspaces-popover';
+import { useAuthContext } from 'src/auth/hooks';
+import { useTeams, type TeamWithRoles } from 'src/hooks/use-teams';
 
 // ----------------------------------------------------------------------
 
@@ -63,6 +68,26 @@ export function DashboardLayout({
 
   const settings = useSettingsContext();
 
+  const { user } = useAuthContext();
+
+  const { teams, isLoading: isTeamsLoading, error: teamsError } = useTeams(user?.$id);
+
+  // Transform teams into workspace format - only show teams where user has a role
+  const workspaces = (teams || [])
+    .filter((team: TeamWithRoles) => team.userRole && team.userRole.length > 0)
+    .map((team: TeamWithRoles) => ({
+      id: team.$id,
+      name: team.name,
+      logo: team.logo || '/assets/icons/workspaces/logo-2.webp',
+      plan: team.userRole?.includes('OWNER')
+        ? 'Dono'
+        : team.userRole?.includes('TRAINER')
+          ? 'Treinador'
+          : team.userRole?.includes('SUPPORT')
+            ? 'Suporte'
+            : 'Não definido',
+    }));
+
   const navVars = dashboardNavColorVars(theme, settings.state.navColor, settings.state.navLayout);
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
@@ -73,6 +98,24 @@ export function DashboardLayout({
   const isNavMini = settings.state.navLayout === 'mini';
   const isNavHorizontal = settings.state.navLayout === 'horizontal';
   const isNavVertical = isNavMini || settings.state.navLayout === 'vertical';
+
+  const [selectedWorkspace, setSelectedWorkspace] = useState<any>(null);
+
+  // Sincroniza seleção inicial com settings.workspace
+  useEffect(() => {
+    if (settings.workspace && !selectedWorkspace) {
+      setSelectedWorkspace(settings.workspace);
+    } else if (workspaces.length > 0 && !selectedWorkspace) {
+      setSelectedWorkspace(workspaces[0]);
+      settings.setWorkspace?.(workspaces[0]);
+    }
+  }, [workspaces, selectedWorkspace, settings]);
+
+  // Sempre que o usuário trocar de workspace, atualize no settings
+  const handleWorkspaceChange = (ws: any) => {
+    setSelectedWorkspace(ws);
+    settings.setWorkspace?.(ws);
+  };
 
   const renderHeader = () => {
     const headerSlotProps: HeaderSectionProps['slotProps'] = {
@@ -116,6 +159,13 @@ export function DashboardLayout({
               }}
             />
           )}
+
+          <WorkspacesPopover
+            data={workspaces}
+            isLoading={isTeamsLoading}
+            value={selectedWorkspace}
+            onChange={handleWorkspaceChange}
+          />
 
           {/** @slot Divider */}
           {isNavHorizontal && (

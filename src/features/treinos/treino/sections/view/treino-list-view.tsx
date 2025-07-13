@@ -1,143 +1,117 @@
 'use client';
 
-import { useState } from 'react';
-import { useBoolean } from 'minimal-shared/hooks';
+import { useCallback, useMemo, useState } from 'react';
+import { useBoolean, useDebounce } from 'minimal-shared/hooks';
 
-import { Button, Container } from '@mui/material';
+import { Button, Card } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
 
 import { Iconify } from 'src/components/iconify';
-// import { TableNoData } from 'src/components/table-no-data';
-// import { TableEmptyRows } from 'src/components/table-empty-rows';
-// import { TableHeadCustom } from 'src/components/table-head-custom';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-// import { TablePaginationCustom } from 'src/components/table-pagination-custom';
-
-import { useListTreinos } from '../../hooks/use-treino';
-
-const TABLE_HEAD = [
-  { id: 'nome', label: 'Nome' },
-  { id: 'tipoTreino', label: 'Tipo' },
-  { id: 'aluno', label: 'Aluno' },
-  { id: 'exercicios', label: 'Exercícios' },
-  { id: 'actions', label: 'Ações', width: 88 },
-];
-
-const defaultFilters = {
-  name: '',
-};
+import { DashboardContent } from 'src/layouts/dashboard';
+import { ITreino } from '../../types';
+import { getTreinoTableColumns } from '../table-columns';
+import { useListTreinos } from '../../hooks/use-list-treino';
+import { useTreinoTable } from '../../hooks/use-treino-table';
+import { DataGrid } from 'src/components/data-grid/data-grid';
+import { TreinoToolbar } from '../treino-toolbar';
+import { TreinoForm } from '../treino-form';
+import { useSettingsContext } from 'src/components/settings';
 
 export function TreinoListView() {
-  const router = useRouter();
-  const openForm = useBoolean();
+  const createDialog = useBoolean();
+  const [currentTreino, setCurrentTreino] = useState<ITreino | null>(null);
+  const [treinoToDelete, setTreinoToDelete] = useState<ITreino | null>(null);
+  const deleteDialog = useBoolean();
+  const viewDialog = useBoolean();
+  const table = useTreinoTable();
+  const debouncedSearch = useDebounce(table.search, 500);
+  const { workspace } = useSettingsContext();
+  const tenantId = workspace?.tenantId || workspace?.id || '';
 
-  const [filters, setFilters] = useState(defaultFilters);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [currentTreino, setCurrentTreino] = useState(null);
+  const handleOpenEdit = useCallback(
+    (treino: ITreino) => {
+      setCurrentTreino(treino);
+      createDialog.onTrue();
+    },
+    [createDialog, setCurrentTreino]
+  );
 
-  const { treinos, isLoading, mutate } = useListTreinos({
-    page: page + 1,
-    limit: rowsPerPage,
-    search: filters.name,
+  const handleOpenDelete = useCallback(
+    (treino: ITreino) => {
+      setTreinoToDelete(treino);
+      deleteDialog.onTrue();
+    },
+    [deleteDialog, setTreinoToDelete]
+  );
+
+  const handleOpenView = useCallback(
+    (treino: ITreino) => {
+      setCurrentTreino(treino);
+      viewDialog.onTrue();
+    },
+    [viewDialog, setCurrentTreino]
+  );
+
+  const columns = useMemo(
+    () => getTreinoTableColumns({ handleOpenEdit, handleOpenDelete, handleOpenView }),
+    [handleOpenEdit, handleOpenDelete, handleOpenView]
+  );
+
+  const { treinos, isLoading, total } = useListTreinos({
+    page: table.pagination.page || 0,
+    limit: table.pagination.pageSize || 10,
+    search: debouncedSearch || '',
+    plan: table.filter.plan,
+    aluno: table.filter.aluno,
+    memberProfileId: '',
+    tenantId,
   });
 
-  const handleFilters = (name: string, value: string) => {
-    setFilters((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-  };
-
-  const handleEdit = (treino: any) => {
-    setCurrentTreino(treino);
-    openForm.onTrue();
-  };
-
-  const handleView = (id: string) => {
-    router.push(paths.treino.details(id));
-  };
-
-  const handleDelete = async (id: string) => {
-    try {
-      // await deleteTreino(id);
-      mutate();
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const handleCloseForm = () => {
-    openForm.onFalse();
-    setCurrentTreino(null);
-  };
-
-  const handleSuccess = () => {
-    mutate();
-    handleCloseForm();
-  };
-
   return (
-    <Container maxWidth="xl">
+    <DashboardContent>
       <CustomBreadcrumbs
         heading="Treinos"
-        links={[{ name: 'Treinos' }]}
+        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Treinos' }]}
         action={
           <Button
             variant="contained"
             startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={openForm.onTrue}
+            onClick={createDialog.onTrue}
           >
             Novo Treino
           </Button>
         }
       />
 
-      {/* <Card>
-        <TableToolbar filters={filters} onFilters={handleFilters} />
-
-        <TableContainer sx={{ position: 'relative', overflow: 'unset' }}>
-          <Scrollbar>
-            <Table size="small" sx={{ minWidth: 800 }}>
-              <TableHeadCustom headLabel={TABLE_HEAD} />
-
-              <TableBody>
-                {treinos.map((treino) => (
-                  <TreinoTableRow
-                    key={treino.Id}
-                    row={treino}
-                    onView={() => handleView(treino.Id)}
-                    onEdit={() => handleEdit(treino)}
-                    onDelete={() => handleDelete(treino.Id)}
-                  />
-                ))}
-
-                <TableEmptyRows height={52} emptyRows={Math.max(0, rowsPerPage - treinos.length)} />
-
-                <TableNoData notFound={!isLoading && !treinos.length} />
-              </TableBody>
-            </Table>
-          </Scrollbar>
-        </TableContainer>
-
-        <TablePaginationCustom
-          count={treinos.length}
-          page={page}
-          rowsPerPage={rowsPerPage}
-          onPageChange={(e, newPage) => setPage(newPage)}
-          onRowsPerPageChange={(e) => setRowsPerPage(Number(e.target.value))}
+      <Card
+        sx={{
+          minHeight: 640,
+          flexGrow: { md: 1 },
+          display: { md: 'flex' },
+          height: { xs: 800, md: '1px' },
+          flexDirection: { md: 'column' },
+        }}
+      >
+        <DataGrid
+          {...table}
+          rows={treinos}
+          columns={columns}
+          loading={isLoading}
+          rowCount={total}
+          toolbar={TreinoToolbar}
         />
       </Card>
 
       <TreinoForm
-        open={openForm.value}
-        onClose={handleCloseForm}
-        onSuccess={handleSuccess}
-        defaultValues={currentTreino}
-        isEditing={!!currentTreino}
-      /> */}
-    </Container>
+        open={createDialog.value}
+        onClose={() => {
+          createDialog.onFalse();
+          setCurrentTreino(null);
+        }}
+        currentTreino={currentTreino}
+      />
+    </DashboardContent>
   );
 }

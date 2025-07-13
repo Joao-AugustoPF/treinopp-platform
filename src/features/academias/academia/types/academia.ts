@@ -25,6 +25,7 @@ export interface IAcademiaFilters {
   Search?: string;
   Estado?: string;
   Cidade?: string;
+  TenantId?: string;
 }
 
 export type AcademiaCreateSchemaType = Omit<

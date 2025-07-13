@@ -58,6 +58,7 @@ export async function GET(req: NextRequest) {
     const { page = 0, limit = 10, search = '' } = validatedParams;
     const estado = searchParams.get('estado');
     const cidade = searchParams.get('cidade');
+    // const tenantId = searchParams.get('tenantId');
 
     const databases = new Databases(client);
 

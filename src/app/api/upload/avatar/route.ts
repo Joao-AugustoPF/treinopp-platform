@@ -31,10 +31,6 @@ export async function POST(req: NextRequest) {
     console.log('[Upload Avatar] - Processando FormData...');
     const formData = await req.formData();
 
-    // Debug: Log dos campos do FormData
-    const formDataKeys = Array.from(formData.keys());
-    console.log('[Upload Avatar] - FormData fields:', formDataKeys);
-
     const file = formData.get('file') as File;
     const userId = formData.get('userId') as string;
 
@@ -87,11 +83,8 @@ export async function POST(req: NextRequest) {
       ['read("any")'] // permissions - permitindo leitura para qualquer usuário
     );
 
-    console.log('result', result);
-
     // 6) Retorna a URL do arquivo
     const fileId = await storage.getFileView('6826471c0028818bedbc', result.$id);
-    console.log('fileUrl', fileId);
     console.log('[Upload Avatar] - File uploaded successfully:', result.$id);
     const fileUrl = `${process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/6826471c0028818bedbc/files/${result.$id}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`;
     return apiResponse(

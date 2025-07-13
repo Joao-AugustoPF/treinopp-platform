@@ -44,13 +44,6 @@ interface DateValidationResult {
 
 function validateAndTransformDates(data: any): DateValidationResult {
   try {
-    console.log('validateAndTransformDates - Input data:', {
-      DataInicio: data.DataInicio,
-      HoraInicio: data.HoraInicio,
-      DataFim: data.DataFim,
-      HoraFim: data.HoraFim,
-    });
-
     // Check if required date fields exist
     if (!data.DataInicio || !data.HoraInicio || !data.DataFim || !data.HoraFim) {
       console.log('Missing required date fields:', {
@@ -83,11 +76,6 @@ function validateAndTransformDates(data: any): DateValidationResult {
     // Create Date objects with time
     const startDate = new Date(`${startDateStr}T${startHours}:${startMinutes}:00.000+00:00`);
     const endDate = new Date(`${endDateStr}T${endHours}:${endMinutes}:00.000+00:00`);
-
-    console.log('Created Date objects:', {
-      startDate: startDate.toISOString(),
-      endDate: endDate.toISOString(),
-    });
 
     // Validate dates
     if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
@@ -179,6 +167,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
     // Parâmetros de paginação
     const { searchParams } = new URL(request.url);
+    const tenantId = searchParams.get('tenantId');
+
     const validated = validatePaginationParams({
       page: Number(searchParams.get('page')) || 0,
       limit: Number(searchParams.get('limit')) || 10,
@@ -189,7 +179,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     // Busca e transforma aulas
     const classes = await databases.listDocuments(DATABASE_ID, CLASSES_COLLECTION_ID, [
       Query.equal('trainerProfileId', treinadorId),
-      Query.equal('tenantId', treinador.tenantId),
+      Query.equal('tenantId', tenantId || ''),
       Query.limit(limit),
       Query.offset(page * limit),
     ]);
@@ -198,7 +188,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     // Busca slots de avaliação do treinador
     const slots = await databases.listDocuments(DATABASE_ID, EVALUATION_SLOTS_COLLECTION_ID, [
       Query.equal('trainerProfileId', treinadorId),
-      Query.equal('tenantId', treinador.tenantId),
+      Query.equal('tenantId', tenantId || ''),
     ]);
 
     // Para cada slot, busca apenas as avaliações agendadas (status = 'booked')

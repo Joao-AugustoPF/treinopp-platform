@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ID, Query, Client, Databases, Account } from 'node-appwrite';
+import { ID, Query, Client, Databases, Account, Permission, Role } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -50,30 +50,18 @@ export async function GET(request: Request, { params }: { params: { id: string }
 
     const databases = new Databases(client);
 
-    // Verificar se o aluno existe
-    const aluno = await databases.getDocument(
-      'treinup',
-      '682161970028be4664f2', // Profiles collection
-      params.id
-    );
+    const { searchParams } = new URL(request.url);
+    const tenantId = searchParams.get('tenantId');
 
-    if (!aluno) {
-      return apiResponse('Aluno não encontrado', STATUS.NOT_FOUND);
-    }
-
-    // Verificar se é um aluno (role USER)
-    if (aluno.role !== 'USER') {
-      return apiResponse('Perfil não é um aluno', STATUS.BAD_REQUEST);
+    if (!tenantId) {
+      return apiResponse('TenantId não encontrado', STATUS.BAD_REQUEST);
     }
 
     // Buscar mensalidades do aluno
     const mensalidades = await databases.listDocuments(
       'treinup',
       'mensalidades', // Collection ID para mensalidades
-      [
-        Query.equal('alunoId', params.id),
-        Query.orderDesc('mesReferencia'),
-      ]
+      [Query.equal('alunoId', params.id), Query.orderDesc('mesReferencia')]
     );
 
     const transformedMensalidades = mensalidades.documents.map(transformToIMensalidade);
@@ -108,6 +96,14 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const account = new Account(client);
     const mensalidadeData = await request.json();
 
+    const perms = [
+      Permission.read(Role.team(mensalidadeData.tenantId)),
+      Permission.update(Role.team(mensalidadeData.tenantId, 'owner')),
+      Permission.update(Role.team(mensalidadeData.tenantId, 'trainer')),
+      Permission.delete(Role.team(mensalidadeData.tenantId, 'owner')),
+      Permission.delete(Role.team(mensalidadeData.tenantId, 'trainer')),
+    ];
+
     // Buscar dados do usuário atual
     const user = await account.get();
     const currentUser = await databases.listDocuments('treinup', '682161970028be4664f2', [
@@ -123,11 +119,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const tenantId = currentUserProfile.tenantId;
 
     // Verificar se o aluno existe
-    const aluno = await databases.getDocument(
-      'treinup',
-      '682161970028be4664f2',
-      params.id
-    );
+    const aluno = await databases.getDocument('treinup', '682161970028be4664f2', params.id);
 
     if (!aluno) {
       return apiResponse('Aluno não encontrado', STATUS.NOT_FOUND);
@@ -159,10 +151,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     ]);
 
     if (existingMensalidade.documents.length > 0) {
-      return apiResponse(
-        { message: 'Já existe mensalidade para este mês' },
-        STATUS.BAD_REQUEST
-      );
+      return apiResponse({ message: 'Já existe mensalidade para este mês' }, STATUS.BAD_REQUEST);
     }
 
     // Buscar subscription ativa do aluno para obter o plano
@@ -197,12 +186,17 @@ export async function POST(request: Request, { params }: { params: { id: string 
         mesReferencia: mensalidadeData.MesReferencia,
         dataVencimento: new Date(mensalidadeData.DataVencimento).toISOString(),
         valor: mensalidadeData.Valor,
-        status: 'PENDENTE',
+        status: mensalidadeData.Status || 'PENDENTE',
+        formaPagamento: mensalidadeData.FormaPagamento || null,
+        dataPagamento: mensalidadeData.DataPagamento
+          ? new Date(mensalidadeData.DataPagamento).toISOString()
+          : null,
         observacoes: mensalidadeData.Observacoes || null,
         tenantId,
         createdBy: user.$id,
         updatedBy: user.$id,
-      }
+      },
+      perms
     );
 
     return apiResponse(
@@ -216,4 +210,4 @@ export async function POST(request: Request, { params }: { params: { id: string 
     console.error('[Mensalidades - create]: ', error);
     return apiResponse('Erro ao criar mensalidade', STATUS.ERROR);
   }
-} 
+}

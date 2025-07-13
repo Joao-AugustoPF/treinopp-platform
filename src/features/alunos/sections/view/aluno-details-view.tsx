@@ -21,12 +21,31 @@ import { ProfileCover } from '../profile-cover';
 import { AlunoProfileHome } from '../aluno-profile-home';
 import { useAlunoById } from '../../hooks/use-aluno-by-id';
 import { AlunoProfileHistory } from '../aluno-profile-history';
+import { AlunoTreinosSection } from '../aluno-treinos-section';
+import { AlunoMensalidadesSection } from '../aluno-mensalidades-section';
+import { AlunoAvaliacoesSection } from '../aluno-avaliacoes-section';
+import { useSettingsContext } from 'src/components/settings';
 
 const NAV_ITEMS = [
   {
     value: '',
     label: 'Informações',
     icon: <Iconify width={24} icon="solar:user-id-bold" />,
+  },
+  {
+    value: 'treinos',
+    label: 'Treinos',
+    icon: <Iconify width={24} icon="solar:dumbbell-bold" />,
+  },
+  {
+    value: 'mensalidades',
+    label: 'Mensalidades',
+    icon: <Iconify width={24} icon="solar:dollar-minimalistic-bold" />,
+  },
+  {
+    value: 'avaliacoes',
+    label: 'Avaliações',
+    icon: <Iconify width={24} icon="solar:clipboard-list-bold" />,
   },
   {
     value: 'history',
@@ -48,9 +67,11 @@ export function AlunoDetailsView({ id }: AlunoDetailsViewProps) {
   const searchParams = useSearchParams();
   const selectedTab = searchParams.get(TAB_PARAM) ?? '';
 
-  console.log(id);
+  const { workspace } = useSettingsContext();
 
-  const { aluno } = useAlunoById(id);
+  const tenantId = workspace?.id || workspace?.tenantId || '';
+
+  const { aluno } = useAlunoById(id, tenantId);
 
   const createRedirectPath = (currentPath: string, query: string) => {
     const queryString = new URLSearchParams({ [TAB_PARAM]: query }).toString();
@@ -109,6 +130,11 @@ export function AlunoDetailsView({ id }: AlunoDetailsViewProps) {
       </Card>
 
       {selectedTab === '' && <AlunoProfileHome info={aluno} />}
+      {selectedTab === 'treinos' && <AlunoTreinosSection aluno={aluno} />}
+      {selectedTab === 'mensalidades' && (
+        <AlunoMensalidadesSection aluno={aluno} tenantId={tenantId} />
+      )}
+      {selectedTab === 'avaliacoes' && <AlunoAvaliacoesSection aluno={aluno} tenantId={tenantId} />}
       {selectedTab === 'history' && <AlunoProfileHistory info={aluno} />}
     </DashboardContent>
   );

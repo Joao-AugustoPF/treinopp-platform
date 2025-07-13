@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ID, Query, Client, Databases, Account } from 'node-appwrite';
+import { ID, Query, Client, Databases, Account, Permission, Role } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -75,6 +75,11 @@ export async function POST(request: Request) {
       return apiResponse('Aluno não encontrado', STATUS.NOT_FOUND);
     }
 
+    // Verificar se o aluno pertence ao tenant do usuário
+    if (aluno.tenantId !== tenantId) {
+      return apiResponse('Acesso negado', STATUS.FORBIDDEN);
+    }
+
     // Validações
     if (!mensalidadeData.MesReferencia) {
       return apiResponse({ message: 'Mês de referência é obrigatório' }, STATUS.BAD_REQUEST);
@@ -96,10 +101,7 @@ export async function POST(request: Request) {
     ]);
 
     if (existingMensalidade.documents.length > 0) {
-      return apiResponse(
-        { message: 'Já existe mensalidade para este mês' },
-        STATUS.BAD_REQUEST
-      );
+      return apiResponse({ message: 'Já existe mensalidade para este mês' }, STATUS.BAD_REQUEST);
     }
 
     // Buscar subscription ativa do aluno para obter o plano
@@ -123,6 +125,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // Definir permissões
+    const perms = [
+      Permission.read(Role.team(tenantId)),
+      Permission.update(Role.team(tenantId, 'owner')),
+      Permission.update(Role.team(tenantId, 'trainer')),
+      Permission.delete(Role.team(tenantId, 'owner')),
+      Permission.delete(Role.team(tenantId, 'trainer')),
+    ];
+
     // Criar mensalidade
     const newMensalidade = await databases.createDocument(
       'treinup',
@@ -134,12 +145,17 @@ export async function POST(request: Request) {
         mesReferencia: mensalidadeData.MesReferencia,
         dataVencimento: new Date(mensalidadeData.DataVencimento).toISOString(),
         valor: mensalidadeData.Valor,
-        status: 'PENDENTE',
+        status: mensalidadeData.Status || 'PENDENTE',
+        formaPagamento: mensalidadeData.FormaPagamento || null,
+        dataPagamento: mensalidadeData.DataPagamento
+          ? new Date(mensalidadeData.DataPagamento).toISOString()
+          : null,
         observacoes: mensalidadeData.Observacoes || null,
         tenantId,
         createdBy: user.$id,
         updatedBy: user.$id,
-      }
+      },
+      perms
     );
 
     return apiResponse(
@@ -153,4 +169,4 @@ export async function POST(request: Request) {
     console.error('[Mensalidades - create]: ', error);
     return apiResponse('Erro ao criar mensalidade', STATUS.ERROR);
   }
-} 
+}

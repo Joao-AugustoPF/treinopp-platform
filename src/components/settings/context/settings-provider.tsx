@@ -60,6 +60,17 @@ export function SettingsProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Adiciona suporte ao workspace selecionado
+  const setWorkspace = useCallback(
+    (workspace: any) => {
+      setField('workspace', workspace);
+    },
+    [setField]
+  );
+
+  // workspace selecionado
+  const workspace = state.workspace;
+
   const memoizedValue = useMemo(
     () => ({
       canReset,
@@ -70,8 +81,21 @@ export function SettingsProvider({
       state,
       setState,
       setField,
+      workspace,
+      setWorkspace,
     }),
-    [canReset, onReset, openDrawer, onCloseDrawer, onToggleDrawer, state, setField, setState]
+    [
+      canReset,
+      onReset,
+      openDrawer,
+      onCloseDrawer,
+      onToggleDrawer,
+      state,
+      setField,
+      setState,
+      workspace,
+      setWorkspace,
+    ]
   );
 
   return <SettingsContext.Provider value={memoizedValue}>{children}</SettingsContext.Provider>;

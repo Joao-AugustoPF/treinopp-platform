@@ -74,8 +74,6 @@ export function CompromissoForm({
   const { updateCompromisso } = useUpdateCompromisso();
   const mdUp = useMediaQuery('(min-width: 600px)');
 
-  console.log('Default Values', defaultValues);
-
   const methods = useForm<CompromissoFormValues>({
     resolver: zodResolver(CompromissoSchema),
     defaultValues: initialValues,

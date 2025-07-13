@@ -19,7 +19,7 @@ import RadioGroup from '@mui/material/RadioGroup';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 
-import { TipoAula } from '../types';
+import { useAulaTypesStore } from '../stores/aula-types.store';
 
 // ----------------------------------------------------------------------
 
@@ -30,10 +30,6 @@ type Props = {
   canReset: boolean;
   filters: UseSetStateReturn<IAulaTableFilters>;
   options: {
-    tipoAula: {
-      value: string;
-      label: string;
-    }[];
     status: {
       value: string;
       label: string;
@@ -43,17 +39,19 @@ type Props = {
 
 export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, options }: Props) {
   const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
+  const { getActiveTypes } = useAulaTypesStore();
+  const activeTypes = getActiveTypes();
 
   const handleTipoAulaChange = useCallback(
     (inputValue: string) => {
-      updateFilters({ tipoAula: inputValue });
+      updateFilters({ tipoAula: inputValue ? [inputValue] : [] });
     },
     [updateFilters]
   );
 
   const handleStatusChange = useCallback(
     (inputValue: string) => {
-      updateFilters({ status: inputValue });
+      updateFilters({ status: inputValue ? [inputValue] : [] });
     },
     [updateFilters]
   );
@@ -71,12 +69,12 @@ export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
         onChange={(e) => handleTipoAulaChange(e.target.value)}
       >
         <FormControlLabel value="" control={<Radio />} label="Todos" />
-        {options.tipoAula.map((option) => (
+        {activeTypes.map((type) => (
           <FormControlLabel
-            key={option.value}
-            value={option.value}
+            key={type.id}
+            value={type.name}
             control={<Radio />}
-            label={option.label}
+            label={type.label}
           />
         ))}
       </RadioGroup>

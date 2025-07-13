@@ -32,10 +32,11 @@ export const useListAvaliacoes = (params: AvaliacaoListParams) => {
   );
 
   return {
-    avaliacoes: (data?.avaliacoes ?? []).map((avaliacao) => ({
-      ...avaliacao,
-      TreinadorId: treinadorId,
-    })) ?? [],
+    avaliacoes:
+      (data?.avaliacoes ?? []).map((avaliacao) => ({
+        ...avaliacao,
+        TreinadorId: treinadorId,
+      })) ?? [],
     isLoading,
     error,
     total: data?.total ?? 0,

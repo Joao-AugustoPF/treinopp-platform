@@ -19,18 +19,18 @@ export function AlunoTableFiltersResult({ filters, totalResults, sx }: Props) {
   const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
 
   const handleRemoveStatus = useCallback(() => {
-    updateFilters({ status: '' });
+    updateFilters({ status: [] });
   }, [updateFilters]);
 
   const handleRemoveAll = useCallback(() => {
     resetFilters();
   }, [resetFilters]);
 
-  const renderStatus = currentFilters.status && (
+  const renderStatus = currentFilters.status && currentFilters.status.length > 0 && (
     <FiltersBlock label="Status:" isShow={!!currentFilters.status}>
       <Chip
-        key={currentFilters.status}
-        label={upperFirst(currentFilters.status)}
+        key={currentFilters.status[0]}
+        label={upperFirst(currentFilters.status[0])}
         size="small"
         onDelete={handleRemoveStatus}
         {...chipProps}

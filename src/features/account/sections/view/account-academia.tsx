@@ -17,6 +17,7 @@ import { useUpdateAcademia, useListUserAcademia } from 'src/features/academias/a
 
 import { toast } from 'src/components/snackbar';
 import { Form, Field, schemaHelper } from 'src/components/hook-form';
+import { useSettingsContext } from 'src/components/settings';
 
 // ----------------------------------------------------------------------
 
@@ -38,18 +39,25 @@ export const UpdateAcademiaSchema = zod.object({
   AddressState: zod.string().min(1, { message: 'Estado é obrigatório!' }),
   AddressZip: schemaHelper.cep({ message: 'CEP é obrigatório!' }),
   PaymentGateway: zod.enum(['stripe', 'mercadoPago']),
+  Slug: zod.string().optional(),
+  TenantId: zod.string().optional(),
   GatewayKey: zod.string().optional(),
 });
 
 // ----------------------------------------------------------------------
 
 export function AccountAcademia() {
+  const { workspace } = useSettingsContext();
+
+  const tenantId = workspace?.tenantId || workspace?.id || '';
+
   const { academia, isLoading } = useListUserAcademia({
     search: '',
     page: 0,
     limit: 1,
     Cidade: '',
     Estado: '',
+    TenantId: tenantId,
   });
 
   const { updateAcademia } = useUpdateAcademia();
@@ -60,7 +68,9 @@ export function AccountAcademia() {
     Id: academiaData?.Id || '',
     Name: academiaData?.Name || '',
     // Email: academiaData?.Email || '',
+    Slug: academiaData?.Slug || '',
     // LogoUrl: academiaData?.LogoUrl || null,
+    TenantId: academiaData?.TenantId || '',
     Phone: academiaData?.Phone || '',
     AddressStreet: academiaData?.AddressStreet || '',
     AddressNumber: academiaData?.AddressNumber || '',

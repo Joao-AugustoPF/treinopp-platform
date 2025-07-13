@@ -7,6 +7,7 @@ import { alpha } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
+import { useSettingsContext } from 'src/components/settings';
 
 import { useListMensalidades } from '../hooks/use-mensalidades';
 import { MensalidadeControl } from './mensalidade-control';
@@ -43,8 +44,10 @@ type Props = {
 
 export function AlunoProfileTabs({ aluno }: Props) {
   const [currentTab, setCurrentTab] = useState('profile');
+  const { workspace } = useSettingsContext();
+  const tenantId = workspace?.tenantId || workspace?.id || '';
 
-  const { mensalidades, mutate: refreshMensalidades } = useListMensalidades(aluno.Id);
+  const { mensalidades, mutate: refreshMensalidades } = useListMensalidades(aluno.Id, tenantId);
 
   const handleChangeTab = (event: React.SyntheticEvent, newValue: string) => {
     setCurrentTab(newValue);
@@ -93,4 +96,4 @@ export function AlunoProfileTabs({ aluno }: Props) {
       {renderTab()}
     </Card>
   );
-} 
+}

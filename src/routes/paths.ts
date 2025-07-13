@@ -148,6 +148,20 @@ export const paths = {
     edit: (id: string) => `/treino/${id}/edit`,
   },
 
+  equipamento: {
+    root: '/equipamento',
+    list: '/equipamento/list',
+    new: '/equipamento/new',
+    details: (id: string) => `/equipamento/${id}`,
+    edit: (id: string) => `/equipamento/${id}/edit`,
+  },
+
+  exercicio: {
+    root: '/exercicio',
+    list: '/exercicio/list',
+    new: '/exercicio/new',
+  },
+
   // PLANS AND SUBSCRIPTIONS
   plans: {
     root: '/plans',

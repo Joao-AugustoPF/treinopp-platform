@@ -1,37 +1,46 @@
-import type { IAcademia } from 'src/features/academias/academia/types';
-
+// src/app/api/academias/route.ts
 import { NextResponse, type NextRequest } from 'next/server';
-import { Query, Client, Account, Databases } from 'node-appwrite';
-
-import { validatePaginationParams } from 'src/utils/pagination';
+import { Client, Account, Teams, Query, Databases, Name } from 'node-appwrite';
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
-// Transform Appwrite data to match our interface
-const transformAcademiaData = (data: any): IAcademia => ({
-  Id: data.$id,
-  CreatedAt: data.$createdAt,
-  UpdatedAt: data.$updatedAt,
-  Permissions: data.permissions,
-  Name: data.name,
-  Slug: data.slug,
-  AddressStreet: data.addressStreet,
-  AddressCity: data.addressCity,
-  AddressState: data.addressState,
-  AddressZip: data.addressZip,
-  AddressNumber: data.addressNumber,
-  Lat: data.lat,
-  Lng: data.lng,
-  Phone: data.phone,
-  LogoUrl: data.logoUrl,
-  PaymentGateway: data.paymentGateway,
-  GatewayKey: data.gatewayKey,
-  OwnerProfileId: data.ownerProfileId,
-  TenantId: data.tenantId,
-  // Email: data.email,
-});
+// Academia item with roles for the current user
+type AcademiaListItem = {
+  Id: string;
+  Name: string;
+  Email: string;
+  TenantId: string;
+  LogoUrl: string;
+  Permissions: string[];
+  Phone: string;
+  AddressStreet: string;
+  AddressNumber: string;
+  AddressCity: string;
+  AddressState: string;
+  AddressZip: string;
+  PaymentGateway: string;
+  GatewayKey: string;
+};
 
+function transformToIAcademia(doc: any): AcademiaListItem {
+  return {
+    Id: doc.$id,
+    Name: doc.name,
+    Email: doc.email,
+    TenantId: doc.tenantId,
+    LogoUrl: doc.logoUrl,
+    Permissions: doc.permissions,
+    Phone: doc.phone,
+    AddressStreet: doc.addressStreet,
+    AddressNumber: doc.addressNumber,
+    AddressCity: doc.addressCity,
+    AddressState: doc.addressState,
+    AddressZip: doc.addressZip,
+    PaymentGateway: doc.paymentGateway,
+    GatewayKey: doc.gatewayKey,
+  };
+}
 export async function GET(req: NextRequest) {
-  // 1) Extrai o header Authorization
+  // 1. Simple authentication
   const authHeader = req.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return NextResponse.json(
@@ -40,76 +49,44 @@ export async function GET(req: NextRequest) {
     );
   }
   const token = authHeader.split(' ')[1];
+
   try {
-    // 2) Instancia o client Appwrite já com o JWT
+    // 2. Appwrite SDK with user JWT
     const client = new Client()
-      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!) // e.g. 'https://<REGION>.appwrite.io/v1'
-      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!) // seu Project ID
-      .setJWT(token); // injeta o JWT
-    const databases = new Databases(client);
+      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
+      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
+      .setJWT(token);
+
     const account = new Account(client);
-
-    // Get the current user
-    const user = await account.get();
-    const userId = user.$id;
-
-    // Get the user's profile
-    const userProfile = await databases.listDocuments('treinup', '682161970028be4664f2', [
-      Query.equal('userId', userId),
-    ]);
-
-    if (!userProfile.documents.length) {
-      return apiResponse({ message: 'User profile not found' }, STATUS.ERROR);
-    }
-
-    const profileId = userProfile.documents[0].$id;
+    const databases = new Databases(client);
+    const teams = new Teams(client);
 
     const searchParams = new URL(req.url).searchParams;
-    const validatedParams = validatePaginationParams({
-      page: Number(searchParams.get('page')) || 0,
-      limit: Number(searchParams.get('limit')) || 10,
-      search: searchParams.get('search') || '',
-    });
+    const user = await account.get();
 
-    const { page = 0, limit = 10, search = '' } = validatedParams;
-    const estado = searchParams.get('Estado');
-    const cidade = searchParams.get('Cidade');
+    // Verify if user has a owner on that tenant
+    const tenantId = searchParams.get('TenantId');
 
-    // Construir queries baseadas nos filtros
-    const queries: string[] = [];
-
-    // Add query to filter by owner profile
-    queries.push(Query.equal('ownerProfileId', profileId));
-
-    if (search) {
-      queries.push(Query.search('Nome', search));
+    if (!tenantId) {
+      return apiResponse({ message: 'TenantId is required' }, STATUS.ERROR);
     }
 
-    if (estado) {
-      queries.push(Query.equal('Estado', estado));
+    const query = Query.equal('userId', user.$id);
+    const { memberships } = await teams.listMemberships(tenantId, [query]);
+
+    const team = memberships.find((m) => m.userId === user.$id && m.roles.includes('owner'));
+
+    if (!team) {
+      return apiResponse({ message: 'User is not a member of this tenant' }, STATUS.ERROR);
     }
 
-    if (cidade) {
-      queries.push(Query.equal('Cidade', cidade));
-    }
+    const academias = await databases.listDocuments('treinup', 'academies', [
+      Query.equal('tenantId', tenantId),
+    ]);
 
-    // Adicionar paginação
-    queries.push(Query.limit(limit));
-    queries.push(Query.offset(page * limit));
-
-    const appwriteResponse = await databases.listDocuments('treinup', 'academies', queries);
-
-    return apiResponse(
-      {
-        academias: appwriteResponse.documents.map(transformAcademiaData),
-        total: appwriteResponse.total,
-        page,
-        limit,
-      },
-      STATUS.OK
-    );
-  } catch (error) {
-    console.error('[Academias API]: ', error);
+    return apiResponse({ academias: academias.documents.map(transformToIAcademia) }, STATUS.OK);
+  } catch (err) {
+    console.error('[Academias API]: ', err);
     return apiResponse({ message: 'Internal server error' }, STATUS.ERROR);
   }
 }

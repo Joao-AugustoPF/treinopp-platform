@@ -1,5 +1,4 @@
-import { ID, Query } from 'appwrite';
-import { Client, Databases } from 'node-appwrite';
+import { Account, Client, Databases, ID, Permission, Query, Role } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
@@ -24,7 +23,13 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       .setJWT(token); // injeta o JWT
     const databases = new Databases(client);
 
-    const queries = [Query.equal('trainerProfileId', params.id)];
+    const searchParams = new URL(req.url).searchParams;
+    const tenantId = searchParams.get('tenantId');
+
+    const queries = [
+      Query.equal('trainerProfileId', params.id),
+      Query.equal('tenantId', tenantId || ''),
+    ];
 
     const appwriteResponse = await databases.listDocuments(
       'treinup',
@@ -65,6 +70,10 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     const databases = new Databases(client);
     const data = await req.json();
 
+    const account = new Account(client);
+
+    const currentUser = await account.get();
+
     // Validações
     if (!data.start || !data.end) {
       return apiResponse(
@@ -81,11 +90,30 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       tenantId: data.tenantId,
     };
 
+    const perms = [
+      // -> criação (write) liberada para trainers e owners:
+      Permission.write(Role.team(data.tenantId, 'trainer')),
+      Permission.write(Role.team(data.tenantId, 'owner')),
+
+      // -> leitura liberada para todo mundo no tenant:
+      Permission.read(Role.team(data.tenantId, 'member')),
+      Permission.read(Role.team(data.tenantId, 'trainer')),
+      Permission.read(Role.team(data.tenantId, 'owner')),
+
+      // -> atualização liberada para trainers e owners:
+      Permission.update(Role.team(data.tenantId, 'trainer')),
+      Permission.update(Role.team(data.tenantId, 'owner')),
+
+      // -> deleção restrita **apenas** ao criador do slot:
+      Permission.delete(Role.user(currentUser.$id)),
+    ];
+
     const newDisponibilidade = await databases.createDocument(
       'treinup',
       '68227a80001b40eaaaec', // TrainerAvailability collection
       ID.unique(),
-      appwriteData
+      appwriteData,
+      perms
     );
 
     return apiResponse(

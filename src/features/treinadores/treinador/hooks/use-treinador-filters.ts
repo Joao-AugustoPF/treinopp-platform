@@ -4,7 +4,7 @@ import type { ITreinadorTableFilters } from '../types';
 
 const defaultFilters: ITreinadorTableFilters = {
   search: '',
-  status: '',
+  status: null,
 };
 
 export const useTreinadorFilters = () => {
@@ -16,7 +16,7 @@ export const useTreinadorFilters = () => {
 
   const hasActiveFilters = () => {
     const { state } = filters;
-    return Boolean(state.search || state.status);
+    return Boolean(state.search || (state.status && state.status.length > 0));
   };
 
   return {

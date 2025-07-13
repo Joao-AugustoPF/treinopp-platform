@@ -192,9 +192,22 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  // 1) Extrai o header Authorization
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader?.startsWith('Bearer ')) {
+    return NextResponse.json(
+      { message: 'Authorization token missing or invalid' },
+      { status: 401 }
+    );
+  }
+  const token = authHeader.split(' ')[1];
   try {
-    const client = await createSessionClient();
-    const databases = client.databases;
+    // 2) Instancia o client Appwrite já com o JWT
+    const client = new Client()
+      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!) // e.g. 'https://<REGION>.appwrite.io/v1'
+      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!) // seu Project ID
+      .setJWT(token); // injeta o JWT
+    const databases = new Databases(client);
 
     await databases.deleteDocument(
       'treinup',

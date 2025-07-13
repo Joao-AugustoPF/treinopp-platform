@@ -4,7 +4,7 @@ import type {
 } from 'src/features/treinadores/avaliacao/types/avaliacao';
 
 import { ID, Query } from 'appwrite';
-import { Client, Databases } from 'node-appwrite';
+import { Account, Client, Databases, Permission, Role } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { STATUS, response } from 'src/utils/response';
@@ -190,12 +190,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       allEvaluationQueries.push(Query.equal('status', ['booked', 'cancelled', 'attended']));
     }
 
-    console.log('statusFilter: ', statusFilter);
-    console.log('search: ', search);
-    console.log('dataInicio: ', dataInicio);
-    console.log('dataFim: ', dataFim);
-    console.log('page: ', page, 'limit: ', limit, 'offset: ', offset);
-
     // Get all evaluations first (without pagination)
     const allEvaluations = await databases.listDocuments(
       'treinup',
@@ -251,15 +245,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const endIndex = startIndex + limit;
     const paginatedAvaliacoes = allAvaliacoes.slice(startIndex, endIndex);
 
-    console.log('API Response:', {
-      avaliacoes: paginatedAvaliacoes.length,
-      total: totalFiltered,
-      page,
-      limit,
-      totalPages,
-      startIndex,
-      endIndex,
-    });
 
     return response(
       {
@@ -294,10 +279,17 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!) // seu Project ID
       .setJWT(token); // injeta o JWT
     const databases = new Databases(client);
+    const account = new Account(client);
+
+    const currentUser = await account.get();
 
     const data = await request.json();
 
     console.log('[Avaliações - create] Received data:', JSON.stringify(data, null, 2));
+    console.log('[Avaliações - create] data.TenantId:', data.TenantId);
+    console.log('[Avaliações - create] data.tenantId:', data.tenantId);
+    console.log('[Avaliações - create] TenantId type:', typeof data.TenantId);
+    console.log('[Avaliações - create] TenantId length:', data.TenantId?.length);
 
     // Extract member profile ID (handle both formats)
     const memberProfileId =
@@ -309,7 +301,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return response({ message: 'Perfil do membro é obrigatório' }, STATUS.BAD_REQUEST);
     }
 
-    let slotId = data.SlotAvaliacaoId;
+    let slotId = data.SlotAvaliacaoId?.Id;
 
     // Se não tem um slot selecionado, criar um novo slot com horário personalizado
     if (!slotId && (data.DataInicio || data.start) && (data.DataFim || data.end)) {
@@ -325,6 +317,22 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         tenantId: data.TenantId || data.tenantId,
       });
 
+      const perms = [
+        // -> criação (write) liberada para trainers e owners:
+        Permission.write(Role.team(data.TenantId || data.tenantId, 'trainer')),
+        Permission.write(Role.team(data.TenantId || data.tenantId, 'owner')),
+
+        // -> leitura liberada para todo mundo no tenant:
+        Permission.read(Role.team(data.TenantId || data.tenantId)),
+
+        // -> atualização liberada para trainers e owners:
+        Permission.update(Role.team(data.TenantId || data.tenantId, 'trainer')),
+        Permission.update(Role.team(data.TenantId || data.tenantId, 'owner')),
+
+        // -> deleção restrita **apenas** ao criador do slot:
+        Permission.delete(Role.user(currentUser.$id)),
+      ];
+
       // Criar um novo slot de avaliação
       const newSlot = await databases.createDocument(
         'treinup',
@@ -336,7 +344,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
           location,
           trainerProfileId: params.id,
           tenantId: data.TenantId || data.tenantId,
-        }
+        },
+        perms
       );
 
       slotId = newSlot.$id;
@@ -357,6 +366,26 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     if (existingBookings.documents.length > 0) {
       return response({ message: 'Este horário já está ocupado' }, STATUS.CONFLICT);
     }
+
+    const perms = [
+      // -> criação (write) liberada para trainers e owners:
+      Permission.write(Role.team(data.TenantId || data.tenantId, 'trainer')),
+      Permission.write(Role.team(data.TenantId || data.tenantId, 'owner')),
+
+      // -> leitura liberada para todo mundo no tenant:
+      Permission.read(Role.team(data.TenantId || data.tenantId)),
+
+      // -> atualização liberada para trainers e owners:
+      Permission.update(Role.team(data.TenantId || data.tenantId, 'trainer')),
+      Permission.update(Role.team(data.TenantId || data.tenantId, 'owner')),
+
+      // -> deleção restrita **apenas** ao criador da avaliação:
+      Permission.delete(Role.team(data.TenantId || data.tenantId, 'trainer')),
+      Permission.delete(Role.team(data.TenantId || data.tenantId, 'owner')),
+
+      // -> deleção restrita **apenas** ao criador da avaliação:
+      Permission.delete(Role.user(currentUser.$id)),
+    ];
 
     // Criar a avaliação
     const evaluation = await databases.createDocument(
@@ -385,7 +414,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
                 .filter(Boolean)
             : [],
         medicalHistory: data.HistoricoMedico || '',
-      }
+      },
+      perms
     );
 
     console.log('[Avaliações - create] Created evaluation:', evaluation.$id);

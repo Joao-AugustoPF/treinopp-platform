@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ID, Query, Client, Databases, Account } from 'node-appwrite';
+import { ID, Query, Client, Databases, Account, Permission, Role } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -47,8 +47,7 @@ export async function POST(request: Request) {
       .setJWT(token);
 
     const databases = new Databases(client);
-    const account = new Account(client);
-    const { alunoId, meses } = await request.json();
+    const { alunoId, meses, TenantId } = await request.json();
 
     // Validações iniciais
     if (!alunoId) {
@@ -56,40 +55,7 @@ export async function POST(request: Request) {
     }
 
     if (!meses || meses <= 0 || meses > 12) {
-      return apiResponse(
-        { message: 'Número de meses deve ser entre 1 e 12' },
-        STATUS.BAD_REQUEST
-      );
-    }
-
-    // Buscar dados do usuário atual
-    const user = await account.get();
-    const currentUser = await databases.listDocuments('treinup', '682161970028be4664f2', [
-      Query.equal('userId', user.$id),
-      Query.limit(1),
-    ]);
-
-    if (!currentUser.documents.length) {
-      return apiResponse({ message: 'Usuário não encontrado' }, STATUS.BAD_REQUEST);
-    }
-
-    const currentUserProfile = currentUser.documents[0];
-    const tenantId = currentUserProfile.tenantId;
-
-    // Verificar se o aluno existe
-    const aluno = await databases.getDocument(
-      'treinup',
-      '682161970028be4664f2',
-      alunoId
-    );
-
-    if (!aluno) {
-      return apiResponse('Aluno não encontrado', STATUS.NOT_FOUND);
-    }
-
-    // Verificar se é um aluno (role USER)
-    if (aluno.role !== 'USER') {
-      return apiResponse('Perfil não é um aluno', STATUS.BAD_REQUEST);
+      return apiResponse({ message: 'Número de meses deve ser entre 1 e 12' }, STATUS.BAD_REQUEST);
     }
 
     // Buscar subscription ativa do aluno
@@ -100,10 +66,7 @@ export async function POST(request: Request) {
     ]);
 
     if (!subscriptions.documents.length) {
-      return apiResponse(
-        { message: 'Aluno não possui plano ativo' },
-        STATUS.BAD_REQUEST
-      );
+      return apiResponse({ message: 'Aluno não possui plano ativo' }, STATUS.BAD_REQUEST);
     }
 
     const activeSubscription = subscriptions.documents[0];
@@ -129,12 +92,12 @@ export async function POST(request: Request) {
     const mensalidadesCriadas: IMensalidade[] = [];
     const hoje = new Date();
     const dataInicio = new Date(activeSubscription.startDate);
-    
+
     for (let i = 0; i < meses; i++) {
       // Calcular o mês de referência baseado na data atual
       const mesReferencia = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1);
       const mesReferenciaString = mesReferencia.toISOString().slice(0, 7); // YYYY-MM
-      
+
       // Verificar se já existe mensalidade para este mês
       const existeParaEsteMes = existingMensalidades.documents.some(
         (m) => m.mesReferencia === mesReferenciaString
@@ -154,6 +117,14 @@ export async function POST(request: Request) {
           dataVencimento.setDate(0); // Vai para o último dia do mês anterior
         }
 
+        const perms = [
+          Permission.read(Role.team(TenantId)),
+          Permission.update(Role.team(TenantId, 'owner')),
+          Permission.update(Role.team(TenantId, 'trainer')),
+          Permission.delete(Role.team(TenantId, 'owner')),
+          Permission.delete(Role.team(TenantId, 'trainer')),
+        ];
+
         // Criar mensalidade
         const novaMensalidade = await databases.createDocument(
           'treinup',
@@ -167,10 +138,11 @@ export async function POST(request: Request) {
             valor: plano.price, // Campo price no plano
             status: 'PENDENTE',
             observacoes: `Mensalidade gerada automaticamente para ${mesReferenciaString}`,
-            tenantId,
-            createdBy: user.$id,
-            updatedBy: user.$id,
-          }
+            tenantId: TenantId,
+            // createdBy: user.$id,
+            // updatedBy: user.$id,
+          },
+          perms
         );
 
         mensalidadesCriadas.push(transformToIMensalidade(novaMensalidade));
@@ -189,4 +161,4 @@ export async function POST(request: Request) {
     console.error('[Mensalidades - generate]: ', error);
     return apiResponse('Erro ao gerar mensalidades', STATUS.ERROR);
   }
-} 
+}

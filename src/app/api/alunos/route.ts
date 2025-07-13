@@ -1,7 +1,7 @@
 import type { IAluno } from 'src/features/alunos/types';
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { ID, Query, Client, Account, Databases } from 'node-appwrite';
+import { ID, Query, Client, Account, Databases, Teams, Functions, Users } from 'node-appwrite';
 
 import { validatePaginationParams } from 'src/utils/pagination';
 import { STATUS, response as apiResponse } from 'src/utils/response';
@@ -16,9 +16,6 @@ function transformToIAluno(
 ): IAluno {
   const activeSubscription = activeSubscriptions.get(doc.$id);
   const planDetails = activeSubscription ? plans.get(activeSubscription.planId.$id) : null;
-  console.log('plans', plans);
-  console.log('planDetails', planDetails);
-  console.log('activeSubscription', activeSubscription);
   return {
     Id: doc.$id,
     Nome: doc.name || '',
@@ -66,7 +63,7 @@ function transformToIAluno(
 export const runtime = 'edge';
 
 export async function GET(req: NextRequest) {
-  // 1) Extrai o header Authorization
+  // 1) Verifica header de autenticação
   const authHeader = req.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return NextResponse.json(
@@ -75,138 +72,91 @@ export async function GET(req: NextRequest) {
     );
   }
   const token = authHeader.split(' ')[1];
+
   try {
-    // 2) Instancia o client Appwrite já com o JWT
+    // 2) Inicializa Appwrite com JWT do usuário
     const client = new Client()
       .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
       .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
       .setJWT(token);
-    const searchParams = new URL(req.url).searchParams;
+    // const account = new Account(client);
+    const databases = new Databases(client);
 
-    const validatedParams = validatePaginationParams({
+    // 4) Lê query param "teamId" e valida permissão
+    const searchParams = new URL(req.url).searchParams;
+    const tenantId = searchParams.get('tenantId');
+    const teams = new Teams(client);
+
+    // 3) Descobre todos os Teams (academias) do usuário
+    const { memberships } = await teams.listMemberships(tenantId || '');
+    // Filtra para remover quem tem 'owner' no roles
+    const filteredMemberships = memberships.filter((m) => !m.roles.includes('owner'));
+
+    if (!filteredMemberships.length) {
+      return apiResponse({ alunos: [], total: 0, page: 0, limit: 0 }, STATUS.OK);
+    }
+
+    const userIds = filteredMemberships.map((m) => m.userId);
+
+    // 5) Parâmetros de paginação e filtros
+    const {
+      page = 0,
+      limit = 10,
+      search = '',
+    } = validatePaginationParams({
       page: Number(searchParams.get('page')) || 0,
       limit: Number(searchParams.get('limit')) || 10,
       search: searchParams.get('search') || '',
     });
-
-    const { page = 0, limit = 10, search = '' } = validatedParams;
     const status = searchParams.get('status') || '';
     const plano = searchParams.get('Plano');
     const treinador = searchParams.get('Treinador');
     const cidade = searchParams.get('Cidade');
     const estado = searchParams.get('Estado');
-    const tenantId = searchParams.get('tenantId');
 
-    const databases = new Databases(client);
+    // 6) Monta queries para todos os teams do usuário
+    const queries: string[] = [Query.contains('userId', userIds)];
+    if (search) queries.push(Query.search('name', search));
+    if (status) queries.push(Query.equal('status', status));
+    if (treinador) queries.push(Query.equal('trainerId', treinador));
+    if (cidade) queries.push(Query.equal('addressCity', cidade));
+    if (estado) queries.push(Query.equal('addressState', estado));
+    if (limit > 0) queries.push(Query.limit(limit), Query.offset(page * limit));
 
-    // Construir queries baseadas nos filtros
-    const queries: string[] = [
-      // Sempre filtrar apenas usuários com role USER
-      Query.equal('role', 'USER'),
-    ];
-
-    if (search) {
-      queries.push(Query.search('name', search));
-    }
-
-    if (status) {
-      queries.push(Query.equal('status', status));
-    }
-
-    if (treinador) {
-      queries.push(Query.equal('trainerId', treinador));
-    }
-
-    if (cidade) {
-      queries.push(Query.equal('addressCity', cidade));
-    }
-
-    if (estado) {
-      queries.push(Query.equal('addressState', estado));
-    }
-
-    if (tenantId) {
-      queries.push(Query.equal('tenantId', tenantId));
-    }
-
-    // Adicionar paginação apenas se limit for maior que 0
-    if (limit > 0) {
-      queries.push(Query.limit(limit));
-      queries.push(Query.offset(page * limit));
-    }
-
-    // Buscar os alunos
-    const appwriteResponse = await databases.listDocuments(
+    // 7) Lista perfis filtrados
+    const profilesRes = await databases.listDocuments(
       'treinup',
       '682161970028be4664f2', // Profiles collection
       queries
     );
 
-    console.log('QUERIES-ALUNOS [ API ]: ', queries);
-    console.log('ALUNOS [ API ]: ', appwriteResponse.documents);
-
-    // Buscar todas as assinaturas ativas dos alunos
-    const profileIds = appwriteResponse.documents.map((doc) => doc.$id);
-    const subscriptions = await databases.listDocuments('treinup', 'subscriptions', [
-      Query.equal('profileId', profileIds.length > 0 ? profileIds : ['none']),
+    // 8) Busca assinaturas ativas e planos como antes
+    const profileIds = profilesRes.documents.map((d) => d.$id);
+    const subsRes = await databases.listDocuments('treinup', 'subscriptions', [
+      Query.equal('profileId', profileIds.length ? profileIds : ['none']),
       Query.equal('isActive', true),
     ]);
+    const activeSubscriptions = new Map(subsRes.documents.map((s) => [s.profileId.$id, s]));
 
-    // console.log('Subscriptions:', JSON.stringify(subscriptions.documents, null, 2));
+    const planIds = subsRes.documents.map((s) => s.planId.$id).filter(Boolean);
+    const planQueries = planIds.map((id) => Query.equal('$id', id));
+    const plansRes = planIds.length
+      ? await databases.listDocuments('treinup', 'plans', planQueries)
+      : { documents: [] };
+    const plans = new Map(plansRes.documents.map((p) => [p.$id, p]));
 
-    // Criar um mapa de assinaturas ativas por profileId
-    const activeSubscriptions = new Map(
-      subscriptions.documents.map((sub) => [sub.profileId.$id, sub])
+    // 9) Transforma e retorna
+    const alunos = profilesRes.documents.map((doc) =>
+      transformToIAluno(doc, activeSubscriptions, plans)
     );
-
-    // Buscar todos os planos referenciados nas assinaturas
-    const planIds = subscriptions.documents.map((sub) => sub.planId.$id).filter(Boolean);
-
-    // console.log('Plan IDs:', planIds);
-
-    // Construir queries para buscar os planos
-    const planQueries =
-      planIds.length > 0
-        ? [Query.equal('$id', planIds[0]), ...planIds.slice(1).map((id) => Query.equal('$id', id))]
-        : [];
-
-    console.log('Plan Queries:', planQueries);
-
-    const plansResponse =
-      planIds.length > 0
-        ? await databases.listDocuments('treinup', 'plans', planQueries)
-        : { documents: [] };
-
-    // console.log('Plans Response:', JSON.stringify(plansResponse.documents, null, 2));
-
-    // Criar um mapa de planos por ID
-    const plans = new Map(plansResponse.documents.map((plan) => [plan.$id, plan]));
-
-    // console.log('Plans Map:', Array.from(plans.entries()));
-
-    // Transform Appwrite documents to IAluno
-    const alunos = appwriteResponse.documents.map((doc) => {
-      const activeSubscription = activeSubscriptions.get(doc.$id);
-      // console.log('Active Subscription for', doc.$id, ':', activeSubscription);
-      const planDetails = activeSubscription ? plans.get(activeSubscription.planId.$id) : null;
-      // console.log('Plan Details for', doc.$id, ':', planDetails);
-      return transformToIAluno(doc, activeSubscriptions, plans);
-    });
-
-    // Se tiver filtro por plano, filtrar os alunos que têm o plano especificado
-    const alunosFiltrados = plano ? alunos.filter((aluno) => aluno.Plano.Nome === plano) : alunos;
+    const alunosFiltrados = plano ? alunos.filter((a) => a.Plano.Nome === plano) : alunos;
 
     return apiResponse(
-      {
-        alunos: alunosFiltrados,
-        total: alunosFiltrados.length,
-        page,
-        limit,
-      },
+      { alunos: alunosFiltrados, total: profilesRes.total, page, limit },
       STATUS.OK
     );
-  } catch (error) {
-    console.error('[Alunos API]: ', error);
+  } catch (err) {
+    console.error('[Alunos API]:', err);
     return apiResponse({ message: 'Internal server error' }, STATUS.ERROR);
   }
 }
@@ -221,34 +171,27 @@ export async function POST(request: Request) {
     );
   }
   const token = authHeader.split(' ')[1];
+
   try {
     // 2) Instancia o client Appwrite já com o JWT
     const client = new Client()
       .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
       .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
-      .setJWT(token);
+      .setKey(process.env.NEXT_PUBLIC_APPWRITE_API_KEY!);
+
     const databases = new Databases(client);
     const account = new Account(client);
+    const users = new Users(client);
+    const functions = new Functions(client);
     const data = await request.json();
 
-    const user = await account.get();
+    const tenantId = data.TenantId;
 
-    // Get the current user's profile to get their TenantId
-    const currentUser = await databases.listDocuments('treinup', '682161970028be4664f2', [
-      Query.equal('userId', user.$id),
-      Query.limit(1),
-    ]);
-
-    if (!currentUser.documents.length) {
-      return apiResponse({ message: 'Usuário não encontrado' }, STATUS.BAD_REQUEST);
+    if (!tenantId) {
+      return apiResponse({ message: 'Academia não encontrada' }, STATUS.BAD_REQUEST);
     }
 
-    const currentUserProfile = currentUser.documents[0];
-    const tenantId = currentUserProfile.tenantId;
-
-    console.log('tenantId user: ', tenantId);
-
-    // Validações básicas apenas para campos obrigatórios
+    // Validações
     if (!data.Nome) {
       return apiResponse({ message: 'Nome do aluno é obrigatório' }, STATUS.BAD_REQUEST);
     }
@@ -268,52 +211,133 @@ export async function POST(request: Request) {
       );
     }
 
-    // Criar o perfil do aluno com dados seguros
-    const newAluno = await databases.createDocument(
-      'treinup',
-      '682161970028be4664f2', // Profiles collection
-      ID.unique(),
-      {
+    if (!data.Endereco?.Logradouro) {
+      return apiResponse({ message: 'Endereço do aluno é obrigatório' }, STATUS.BAD_REQUEST);
+    }
+
+    // 3) Verificar se já existe um usuário com este email
+    const { users: existingUsers } = await users.list([Query.equal('email', data.Email)]);
+    let userId: string;
+
+    if (existingUsers.length > 0) {
+      // Usuário já existe
+      userId = existingUsers[0].$id;
+
+      // Verificar se o usuário já tem role de member no time
+      const { memberships } = await new Teams(client).listMemberships(tenantId);
+      const userMembership = memberships.find((m) => m.userId === userId);
+
+      if (userMembership && userMembership.roles.includes('member')) {
+        return apiResponse({ message: 'Usuário já é aluno nesta academia' }, STATUS.CONFLICT);
+      }
+
+      // Se não tem role de member, atualizar para incluir
+      if (userMembership) {
+        const updateRoleResponse = await functions.createExecution(
+          'updateRole', // ID da função Update Role
+          JSON.stringify({
+            userId: userId,
+            teamId: tenantId,
+            roles: ['member'],
+          }),
+          false,
+          '/',
+          undefined
+        );
+
+        if (!updateRoleResponse.responseBody) {
+          return apiResponse({ message: 'Erro ao atualizar role do usuário' }, STATUS.ERROR);
+        }
+      } else {
+        // Se não tem membership, criar
+        await new Teams(client).createMembership(tenantId, ['member'], undefined, userId);
+      }
+    } else {
+      // Usuário não existe, criar novo usuário
+      const createUserResponse = await functions.createExecution(
+        'createUser', // ID da função Create User
+        JSON.stringify({
+          name: data.Nome,
+          email: data.Email,
+          phone: data.Telefone,
+        }),
+        false,
+        '/',
+        undefined
+      );
+
+      if (!createUserResponse.responseBody) {
+        return apiResponse({ message: 'Erro ao criar usuário' }, STATUS.ERROR);
+      }
+
+      const createUserResult = JSON.parse(createUserResponse.responseBody);
+      if (!createUserResult.ok) {
+        return apiResponse(
+          { message: createUserResult.message || 'Erro ao criar usuário' },
+          STATUS.ERROR
+        );
+      }
+
+      userId = createUserResult.userId;
+
+      // Adicionar usuário ao time com role de member
+      await new Teams(client).createMembership(tenantId, ['member'], undefined, userId);
+    }
+
+    // 4) Verificar se já existe um perfil com este email
+    const existingProfile = await databases.listDocuments('treinup', '682161970028be4664f2', [
+      Query.equal('email', data.Email),
+    ]);
+
+    if (existingProfile.documents.length > 0) {
+      return apiResponse({ message: 'Já existe um perfil com este email' }, STATUS.CONFLICT);
+    }
+
+    const createProfileResponse = await functions.createExecution(
+      'createProfile', // ID da função Create User
+      JSON.stringify({
         name: data.Nome,
-        userId: null,
         email: data.Email,
         phoneNumber: data.Telefone,
         birthDate: data.DataNascimento,
-        cpf: data.CPF || '',
-        status: data.Status || Status.PENDING,
+        cpf: data.CPF || null,
+        status: data.Status || 'ACTIVE',
         avatarUrl: data.Foto || null,
-        addressStreet: data.Endereco?.Logradouro || '',
-        addressNeighborhood: data.Endereco?.Bairro || '',
-        addressNumber: data.Endereco?.Numero || '',
-        addressComplement: data.Endereco?.Complemento || '',
-        addressCity: data.Endereco?.Cidade || '',
-        addressState: data.Endereco?.Estado || '',
-        addressZip: data.Endereco?.CEP || '',
-        maxBookings: data.MaxBookings || 0,
-        // trainerId: data.TreinadorId,
+        addressStreet: data.Endereco.Logradouro,
+        addressNumber: data.Endereco.Numero,
+        addressComplement: data.Endereco.Complemento || null,
+        addressNeighborhood: data.Endereco.Bairro,
+        addressCity: data.Endereco.Cidade,
+        addressState: data.Endereco.Estado,
+        addressZip: data.Endereco.Cep,
         role: 'USER',
-        tenantId,
-        stats_workouts: 0,
-        stats_classes: 0,
-        stats_achievements: 0,
-        pref_notifications: true,
-        pref_emailUpdates: true,
-        pref_darkMode: true,
-        pref_offlineMode: false,
-        pref_hapticFeedback: true,
-        pref_autoUpdate: true,
-        pref_language: 'Português',
-        privacy_publicProfile: true,
-        privacy_showWorkouts: true,
-        privacy_showProgress: false,
-        privacy_twoFactorAuth: false,
-      }
+        userId: userId,
+        tenantId: [tenantId],
+      }),
+      false,
+      '/',
+      undefined
     );
+
+    if (!createProfileResponse.responseBody) {
+      return apiResponse({ message: 'Erro ao criar perfil' }, STATUS.ERROR);
+    }
+
+    const createProfileResult = JSON.parse(createProfileResponse.responseBody);
+
+    if (!createProfileResult.ok) {
+      return apiResponse(
+        { message: createProfileResult.message || 'Erro ao criar perfil' },
+        STATUS.ERROR
+      );
+    }
+
+    const newAluno = createProfileResult.profileId;
 
     // Se tiver um plano selecionado, criar a assinatura
     if (data.Plano?.Id) {
       await databases.createDocument('treinup', 'subscriptions', ID.unique(), {
-        profileId: newAluno.$id,
+        profileId: newAluno.profileId,
         planId: data.Plano.Id,
         startDate: data.Plano.DataInicio,
         endDate: data.Plano.DataFim,
@@ -322,27 +346,11 @@ export async function POST(request: Request) {
       });
     }
 
-    // Buscar a assinatura e o plano para retornar os dados completos
-    const subscriptions = await databases.listDocuments('treinup', 'subscriptions', [
-      Query.equal('profileId', newAluno.$id),
-      Query.equal('isActive', true),
-      Query.limit(1),
-    ]);
-
-    const activeSubscription = subscriptions.documents[0];
-    let planDetails = null;
-
-    if (activeSubscription?.planId) {
-      planDetails = await databases.getDocument('treinup', 'plans', activeSubscription.planId.$id);
-    }
-
-    const activeSubscriptions = new Map([[newAluno.$id, activeSubscription]]);
-    const plans = new Map(planDetails ? [[planDetails.$id, planDetails]] : []);
-
     return apiResponse(
       {
         message: 'Aluno criado com sucesso',
-        aluno: transformToIAluno(newAluno, activeSubscriptions, plans),
+        userId: userId,
+        isNewUser: existingUsers.length === 0,
       },
       STATUS.CREATED
     );

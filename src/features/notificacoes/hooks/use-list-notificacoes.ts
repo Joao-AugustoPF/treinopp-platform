@@ -8,7 +8,12 @@ import { PaginationParams } from 'src/types/api';
 type NotificacaoListParams = PaginationParams & INotificacaoTableFilters;
 
 export const useListNotificacoes = (params: NotificacaoListParams) => {
-  const { page = 1, limit = 10, search = '', tipo = '' } = params;
+  const { page = 1, limit = 10, search = '', tipo = null, tenantId } = params;
+
+  // Converte arrays para string se necessário
+  const tipoParam = Array.isArray(tipo)
+    ? tipo.filter((t) => t && t !== 'null' && t.trim() !== '').join(',')
+    : tipo || '';
 
   const { data, isLoading, isValidating, error, mutate } = useSWR(
     [
@@ -18,7 +23,8 @@ export const useListNotificacoes = (params: NotificacaoListParams) => {
           page,
           limit,
           search,
-          tipo,
+          tipo: tipoParam,
+          tenantId,
         },
       },
     ],

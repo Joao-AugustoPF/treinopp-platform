@@ -4,7 +4,7 @@ import type { IAlunoTableFilters } from '../types/aluno';
 
 const defaultFilters: IAlunoTableFilters = {
   search: '',
-  status: '',
+  status: [],
   tenantId: '',
 };
 

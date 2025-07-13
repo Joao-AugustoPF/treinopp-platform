@@ -38,6 +38,7 @@ import {
 } from '../hooks/use-mensalidades';
 import { StatusMensalidade, FormaPagamento, type IMensalidade } from '../types/mensalidade';
 import { type IAluno } from '../types/aluno';
+import { useSettingsContext } from 'src/components/settings';
 
 interface MensalidadeControlProps {
   aluno: IAluno;
@@ -57,6 +58,10 @@ export function MensalidadeControl({ aluno, mensalidades, onRefresh }: Mensalida
   const { deleteMensalidade } = useDeleteMensalidade();
   const { generateMensalidades } = useGenerateMensalidades();
 
+  const { workspace } = useSettingsContext();
+
+  const tenantId = workspace?.id || workspace?.tenantId || '';
+
   const handleOpenDialog = (mensalidade?: IMensalidade) => {
     setSelectedMensalidade(mensalidade || null);
     setOpenDialog(true);
@@ -68,11 +73,13 @@ export function MensalidadeControl({ aluno, mensalidades, onRefresh }: Mensalida
   };
 
   const handleMarkAsPaid = async (mensalidade: IMensalidade) => {
+    console.log('mensalidade: ', mensalidade);
     try {
       await updateMensalidade(mensalidade.Id, {
         Status: StatusMensalidade.PAGO,
         DataPagamento: new Date().toISOString(),
         AlunoId: aluno.Id,
+        TenantId: tenantId,
       });
       toast.success('Mensalidade marcada como paga!');
       onRefresh();
@@ -106,7 +113,7 @@ export function MensalidadeControl({ aluno, mensalidades, onRefresh }: Mensalida
 
   const handleGenerateMensalidades = async (meses: number) => {
     try {
-      await generateMensalidades(aluno.Id, meses);
+      await generateMensalidades(aluno.Id, meses, tenantId);
       toast.success(`${meses} mensalidade(s) gerada(s) com sucesso!`);
       setOpenGenerateDialog(false);
       onRefresh();
@@ -298,7 +305,11 @@ export function MensalidadeControl({ aluno, mensalidades, onRefresh }: Mensalida
                   Editar
                 </Button>
 
-                <Button size="small" color="error" onClick={() => handleOpenDeleteDialog(mensalidade)}>
+                <Button
+                  size="small"
+                  color="error"
+                  onClick={() => handleOpenDeleteDialog(mensalidade)}
+                >
                   Deletar
                 </Button>
               </Stack>
@@ -364,6 +375,9 @@ function MensalidadeDialog({
   const { createMensalidade } = useCreateMensalidade();
   const { updateMensalidade } = useUpdateMensalidade();
 
+  const { workspace } = useSettingsContext();
+  const tenantId = workspace?.id || workspace?.tenantId || '';
+
   const isEditing = !!mensalidade;
 
   const formatDateForInput = (dateString?: string) => {
@@ -391,15 +405,17 @@ function MensalidadeDialog({
 
   const methods = useForm<MensalidadeFormData>({
     defaultValues,
-    values: isEditing ? {
-      MesReferencia: mensalidade?.MesReferencia || getCurrentYearMonth(),
-      DataVencimento: formatDateForInput(mensalidade?.DataVencimento) || '',
-      Valor: mensalidade?.Valor || aluno.Plano.Valor,
-      Status: mensalidade?.Status || StatusMensalidade.PENDENTE,
-      FormaPagamento: mensalidade?.FormaPagamento || '',
-      Observacoes: mensalidade?.Observacoes || '',
-      DataPagamento: formatDateForInput(mensalidade?.DataPagamento) || '',
-    } : defaultValues,
+    values: isEditing
+      ? {
+          MesReferencia: mensalidade?.MesReferencia || getCurrentYearMonth(),
+          DataVencimento: formatDateForInput(mensalidade?.DataVencimento) || '',
+          Valor: mensalidade?.Valor || aluno.Plano.Valor,
+          Status: mensalidade?.Status || StatusMensalidade.PENDENTE,
+          FormaPagamento: mensalidade?.FormaPagamento || '',
+          Observacoes: mensalidade?.Observacoes || '',
+          DataPagamento: formatDateForInput(mensalidade?.DataPagamento) || '',
+        }
+      : defaultValues,
     mode: 'onChange',
   });
 
@@ -417,7 +433,7 @@ function MensalidadeDialog({
   const generateMonthOptions = () => {
     const options = [];
     const now = new Date();
-    
+
     // Gerar de 12 meses atrás até 12 meses no futuro
     for (let i = -12; i <= 12; i++) {
       const date = new Date(now.getFullYear(), now.getMonth() + i, 1);
@@ -425,10 +441,10 @@ function MensalidadeDialog({
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const value = `${year}-${month}`;
       const label = date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      
+
       options.push({ value, label });
     }
-    
+
     return options;
   };
 
@@ -449,6 +465,7 @@ function MensalidadeDialog({
         await updateMensalidade(mensalidade.Id, {
           ...formattedData,
           AlunoId: aluno.Id,
+          TenantId: tenantId,
         });
         toast.success('Mensalidade atualizada com sucesso!');
       } else {
@@ -595,7 +612,11 @@ interface GenerateMensalidadesDialogProps {
   onGenerate: (meses: number) => void;
 }
 
-function GenerateMensalidadesDialog({ open, onClose, onGenerate }: GenerateMensalidadesDialogProps) {
+function GenerateMensalidadesDialog({
+  open,
+  onClose,
+  onGenerate,
+}: GenerateMensalidadesDialogProps) {
   const [meses, setMeses] = useState(6);
 
   const handleGenerate = () => {
@@ -643,11 +664,11 @@ interface DeleteConfirmationDialogProps {
   mensalidade: IMensalidade | null;
 }
 
-function DeleteConfirmationDialog({ 
-  open, 
-  onClose, 
-  onConfirm, 
-  mensalidade 
+function DeleteConfirmationDialog({
+  open,
+  onClose,
+  onConfirm,
+  mensalidade,
 }: DeleteConfirmationDialogProps) {
   const formatMonthYear = (mesReferencia: string) => {
     const [year, month] = mesReferencia.split('-');
@@ -673,10 +694,8 @@ function DeleteConfirmationDialog({
 
       <DialogContent>
         <Stack spacing={2}>
-          <Typography variant="body1">
-            Tem certeza que deseja deletar esta mensalidade?
-          </Typography>
-          
+          <Typography variant="body1">Tem certeza que deseja deletar esta mensalidade?</Typography>
+
           {mensalidade && (
             <Box
               sx={{
@@ -699,9 +718,7 @@ function DeleteConfirmationDialog({
             </Box>
           )}
 
-          <Alert severity="warning">
-            Esta ação não pode ser desfeita!
-          </Alert>
+          <Alert severity="warning">Esta ação não pode ser desfeita!</Alert>
         </Stack>
       </DialogContent>
 
@@ -709,9 +726,9 @@ function DeleteConfirmationDialog({
         <Button variant="outlined" onClick={onClose}>
           Cancelar
         </Button>
-        <Button 
-          variant="contained" 
-          color="error" 
+        <Button
+          variant="contained"
+          color="error"
           onClick={onConfirm}
           startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
         >
@@ -720,4 +737,4 @@ function DeleteConfirmationDialog({
       </DialogActions>
     </Dialog>
   );
-} 
+}

@@ -2,34 +2,36 @@ import { Query } from 'appwrite';
 import { useState, useEffect, useCallback } from 'react';
 
 import { databases } from 'src/lib/client/appwrite';
+import { useTeams } from './use-teams';
+import { useAuthContext } from 'src/auth/hooks';
 
-// import { getCurrentUser } from 'src/auth/actions';
-
-export type UserRole = 'OWNER' | 'TRAINER' | 'USER' | 'SUPPORT';
+export type UserRole = 'OWNER' | 'TRAINER' | 'SUPPORT' | 'MEMBER';
 
 export interface UserProfile {
   $id: string;
   userId: string;
   name: string;
   email: string;
-  role: UserRole;
   tenantId: string;
   avatarUrl?: string;
 }
 
 export function useProfile() {
+  const { user } = useAuthContext();
+  const { permissions } = useTeams(user?.$id);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchProfile = useCallback(async () => {
-    const user = { id: '123' };
+    if (!user?.$id) return;
+
     try {
       setLoading(true);
       const response = await databases.listDocuments(
         'treinup',
         '682161970028be4664f2', // Profiles collection ID
-        [Query.equal('userId', user?.id || '')]
+        [Query.equal('userId', user.$id)]
       );
 
       if (response.documents.length > 0) {
@@ -40,25 +42,24 @@ export function useProfile() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.$id]);
 
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
 
   const hasRole = useCallback(
-    (roles: UserRole | UserRole[]) => {
-      if (!profile) return false;
+    (roles: UserRole | UserRole[], teamId?: string) => {
       const roleArray = Array.isArray(roles) ? roles : [roles];
-      return roleArray.includes(profile.role);
+      return permissions.hasAnyRole(roleArray, teamId);
     },
-    [profile]
+    [permissions]
   );
 
-  const isOwner = useCallback(() => hasRole('OWNER'), [hasRole]);
-  const isSupport = useCallback(() => hasRole('SUPPORT'), [hasRole]);
-  const isTrainer = useCallback(() => hasRole('TRAINER'), [hasRole]);
-  const isUser = useCallback(() => hasRole('USER'), [hasRole]);
+  const isOwner = useCallback((teamId?: string) => permissions.isOwner(teamId), [permissions]);
+  const isSupport = useCallback((teamId?: string) => permissions.isSupport(teamId), [permissions]);
+  const isTrainer = useCallback((teamId?: string) => permissions.isTrainer(teamId), [permissions]);
+  const isStudent = useCallback((teamId?: string) => permissions.isMember(teamId), [permissions]);
 
   return {
     profile,
@@ -68,7 +69,7 @@ export function useProfile() {
     isOwner,
     isSupport,
     isTrainer,
-    isUser,
+    isStudent,
     refetch: fetchProfile,
   };
 }

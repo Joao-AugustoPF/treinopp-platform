@@ -3,7 +3,7 @@ import { CONFIG } from 'src/global-config';
 import { AccountLayout } from 'src/features/account/sections/view/account-layout';
 
 export const metadata: Metadata = {
-  title: `Minha Conta | ${CONFIG.appName}`,
+  title: `Minha Conta`,
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -10,13 +10,14 @@ export interface ListAcademiaParams extends PaginationParams {
   search?: string;
   estado?: string;
   cidade?: string;
+  tenantId?: string;
 }
 
 export const useListAcademias = (params: ListAcademiaParams) => {
-  const { page = 1, limit = 10, search = '', estado = '', cidade = '' } = params;
+  const { page = 1, limit = 10, search = '', estado = '', cidade = '', tenantId = '' } = params;
 
   const { data, isLoading, error, mutate, ...rest } = useSWR<ApiResponse<IAcademia, 'academias'>>(
-    [endpoints.academia.list, { params: { page, limit, search, estado, cidade } }],
+    [endpoints.academia.list, { params: { page, limit, search, estado, cidade, tenantId } }],
     fetcher,
     { keepPreviousData: true }
   );

@@ -86,7 +86,6 @@ export const signUp = async ({
       if (profilesResponse.documents.length > 0) {
         // Se existe um perfil, atualizar com o userId
         const existingProfile = profilesResponse.documents[0];
-        const isTrainer = existingProfile.role === 'TRAINER';
 
         await databases.updateDocument('treinup', '682161970028be4664f2', existingProfile.$id, {
           userId: newUser.$id,
@@ -94,8 +93,8 @@ export const signUp = async ({
           status: 'ACTIVE', // Ativar o perfil
         });
 
-        // Se for treinador, adicionar ao team
-        if (isTrainer && existingProfile.tenantId) {
+        // Adicionar usuário ao team da academia se tiver tenantId
+        if (existingProfile.tenantId) {
           try {
             // Adicionar usuário ao team da academia
             await functions.createExecution(
@@ -103,12 +102,12 @@ export const signUp = async ({
               JSON.stringify({
                 userId: newUser.$id,
                 teamId: existingProfile.tenantId, // Usar o tenantId como teamId
-                role: 'TRAINER', // Especificar role de treinador
+                role: 'MEMBER', // Role padrão, será atualizado conforme necessário
               })
             );
-            console.log('Treinador adicionado ao team:', existingProfile.tenantId);
+            console.log('Usuário adicionado ao team:', existingProfile.tenantId);
           } catch (teamError) {
-            console.error('Erro ao adicionar treinador ao team:', teamError);
+            console.error('Erro ao adicionar usuário ao team:', teamError);
           }
         }
       } else {

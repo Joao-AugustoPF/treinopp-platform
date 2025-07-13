@@ -1,33 +1,21 @@
-'use client';
+import { useSWRConfig } from 'swr';
 
-import { useState } from 'react';
+import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
 
-import axios from 'src/lib/axios';
+import axios, { endpoints } from 'src/lib/axios';
 
-import type { ITreino } from '../types/treino';
+import type { ITreino, TreinoCreateSchemaType } from '../types';
 
-type CreateTreinoData = Omit<ITreino, 'Id' | 'DataCriacao' | 'DataAtualizacao'>;
+export const useCreateTreino = () => {
+  const { mutate } = useSWRConfig();
 
-export function useCreateTreino() {
-  const [isLoading, setIsLoading] = useState(false);
-
-  const createTreino = async (data: CreateTreinoData) => {
-    setIsLoading(true);
-
-    try {
-      const response = await axios.post<ITreino>('/api/treinos', data);
-
-      return response;
-    } catch (error) {
-      console.error('Error creating treino:', error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
+  const createTreino = async (data: TreinoCreateSchemaType) => {
+    const response = await axios.post<ITreino>(endpoints.treino.create, data);
+    await mutate(revalidateEndpoint(endpoints.treino.list));
+    return response.data;
   };
 
   return {
     createTreino,
-    isLoading,
   };
-}
+};

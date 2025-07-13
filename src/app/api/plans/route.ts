@@ -1,7 +1,7 @@
 import type { IPlan } from 'src/features/gym-plans/types/plan';
 
 import { ID, Query } from 'appwrite';
-import { Client, Databases } from 'node-appwrite';
+import { Client, Databases, Permission, Role, Teams } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { STATUS, response } from 'src/utils/response';
@@ -21,63 +21,73 @@ function transformToIPlan(doc: any): IPlan {
 
 export const runtime = 'edge';
 
-export async function GET(req: NextRequest) {
+export async function GET(request: NextRequest) {
   // 1) Extrai o header Authorization
-  const authHeader = req.headers.get('authorization');
+  const authHeader = request.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) {
-    console.log('Authorization token missing or invalid');
     return NextResponse.json(
       { message: 'Authorization token missing or invalid' },
       { status: 401 }
     );
   }
   const token = authHeader.split(' ')[1];
+
   try {
     // 2) Instancia o client Appwrite já com o JWT
     const client = new Client()
-      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!) // e.g. 'https://<REGION>.appwrite.io/v1'
-      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!) // seu Project ID
-      .setJWT(token); // injeta o JWT
-    const searchParams = new URL(req.url).searchParams;
+      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
+      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
+      .setJWT(token);
 
-    const validatedParams = validatePaginationParams({
+    const databases = new Databases(client);
+
+    // Pega os filtros da query string
+    const url = new URL(request.url);
+    const searchParams = url.searchParams;
+
+    const tenantId = searchParams.get('tenantId');
+    if (!tenantId) {
+      return response({ message: 'Tenant ID is required' }, STATUS.BAD_REQUEST);
+    }
+
+    const duracao = searchParams.get('duracao');
+
+    const {
+      page = 0,
+      limit = 10,
+      search = '',
+    } = validatePaginationParams({
       page: Number(searchParams.get('page')) || 0,
       limit: Number(searchParams.get('limit')) || 10,
       search: searchParams.get('search') || '',
     });
 
-    const { page = 0, limit = 10, search = '' } = validatedParams;
-    const tenantId = searchParams.get('tenantId');
-    const duracao = searchParams.get('duracao');
-    const duracaoMin = searchParams.get('duracaoMin');
-    const duracaoMax = searchParams.get('duracaoMax');
+    // Build queries
+    const queries = [Query.equal('tenantId', tenantId), Query.orderDesc('$createdAt')];
 
-    const databases = new Databases(client);
-
-    // Build queries based on filters
-    const queries: string[] = [];
+    if (duracao) {
+      // Se duracao contém vírgulas, é um array
+      if (duracao.includes(',')) {
+        const duracoes = duracao
+          .split(',')
+          .filter((d) => d && d !== 'null')
+          .map((d) => parseInt(d, 10));
+        if (duracoes.length > 0) {
+          queries.push(Query.equal('durationDays', duracoes));
+        }
+      } else {
+        const duracaoInt = parseInt(duracao, 10);
+        queries.push(Query.equal('durationDays', duracaoInt));
+      }
+    }
 
     if (search) {
       queries.push(Query.search('name', search));
     }
 
-    if (tenantId) {
-      queries.push(Query.equal('tenantId', tenantId));
-    }
+    if (limit > 0) queries.push(Query.limit(limit), Query.offset(page * limit));
 
-    // Filtro por range de duração
-    if (duracaoMin && duracaoMax) {
-      queries.push(Query.greaterThanEqual('durationDays', parseInt(duracaoMin)));
-      queries.push(Query.lessThanEqual('durationDays', parseInt(duracaoMax)));
-    } else if (duracao) {
-      // Fallback para filtro exato (mantém compatibilidade)
-      queries.push(Query.equal('durationDays', parseInt(duracao)));
-    }
-
-    // Add pagination
-    queries.push(Query.limit(limit));
-    queries.push(Query.offset(page * limit));
-
+    // Get all plans
     const appwriteResponse = await databases.listDocuments('treinup', 'plans', queries);
 
     // Transform Appwrite documents to IPlan
@@ -119,6 +129,23 @@ export async function POST(request: Request) {
 
     const data = await request.json();
 
+    if (!data.TenantId) {
+      return response({ message: 'Tenant ID é obrigatório' }, STATUS.BAD_REQUEST);
+    }
+
+    const teams = new Teams(client);
+
+    // 3) Descobre todos os Teams onde o usuário é owner
+    const { memberships } = await teams.listMemberships(data.TenantId || '');
+    const ownerMembership = memberships.find((m) => m.roles.includes('owner'));
+    if (!ownerMembership) {
+      return NextResponse.json(
+        { message: 'Forbidden: user is not owner of any team' },
+        { status: 403 }
+      );
+    }
+    const tenantId = data.TenantId || '';
+
     // Validações
     if (!data.Nome) {
       return response({ message: 'Nome do plano é obrigatório' }, STATUS.BAD_REQUEST);
@@ -135,19 +162,28 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!data.TenantId) {
-      return response({ message: 'Tenant ID é obrigatório' }, STATUS.BAD_REQUEST);
-    }
+    const perms = [
+      Permission.read(Role.team(tenantId)),
+      Permission.update(Role.team(tenantId, 'owner')),
+      Permission.write(Role.team(tenantId, 'owner')),
+      Permission.delete(Role.team(tenantId, 'owner')),
+    ];
 
     // Transform to Appwrite document format
     const appwriteData = {
       name: data.Nome,
       price: data.Valor,
       durationDays: data.Duracao,
-      tenantId: data.TenantId,
+      tenantId: tenantId,
     };
 
-    const newPlan = await databases.createDocument('treinup', 'plans', ID.unique(), appwriteData);
+    const newPlan = await databases.createDocument(
+      'treinup',
+      'plans',
+      ID.unique(),
+      appwriteData,
+      perms
+    );
 
     return response(
       {

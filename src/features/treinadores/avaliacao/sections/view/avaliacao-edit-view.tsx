@@ -21,7 +21,6 @@ type Props = {
 
 export function AvaliacaoEditView({ avaliacaoId, treinadorId }: Props) {
   const { avaliacao, metrics, isLoading } = useAvaliacaoById(treinadorId, avaliacaoId);
-  console.log('metrics: ', metrics);
 
   const hasMetrics =
     Object.keys(metrics).length > 0 && Object.values(metrics).some((value) => value > 0);

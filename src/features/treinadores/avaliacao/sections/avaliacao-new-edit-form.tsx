@@ -36,7 +36,7 @@ const AvaliacaoSchema = z.object({
     Nome: z.string(),
     Email: z.string(),
     Role: z.string(),
-    TenantId: z.string(),
+    TenantId: z.array(z.string()),
     Status: z.string(),
   }),
   SlotAvaliacaoId: z.object({
@@ -51,7 +51,7 @@ const AvaliacaoSchema = z.object({
       Nome: z.string(),
       Email: z.string(),
       Role: z.string(),
-      TenantId: z.string(),
+      TenantId: z.array(z.string()),
       Status: z.string(),
     }),
   }),
@@ -59,6 +59,47 @@ const AvaliacaoSchema = z.object({
   Objetivos: z.array(z.string()).optional(),
   Restricoes: z.array(z.string()).optional(),
   HistoricoMedico: z.string().optional(),
+  // Anamnese fields
+  fitnessObjective: z.string().optional(),
+  physicalActivityHours: z.number().optional(),
+  sleepHours: z.number().optional(),
+  sleepQuality: z.string().optional(),
+  workHours: z.number().optional(),
+  professionalActivity: z.string().optional(),
+  fitnessLevel: z.enum(['baixo', 'medio', 'alto']).optional(),
+  eatingHabits: z.string().optional(),
+  alcoholConsumption: z.boolean().optional(),
+  backPain: z.boolean().optional(),
+  restingHeartRate: z.number().optional(),
+  restingBloodPressure: z.string().optional(),
+  pressureChange: z.boolean().optional(),
+  anemia: z.boolean().optional(),
+  respiratoryCrisis: z.boolean().optional(),
+  highCholesterol: z.boolean().optional(),
+  depression: z.boolean().optional(),
+  irregularSleep: z.boolean().optional(),
+  diabetes: z.boolean().optional(),
+  gastritis: z.boolean().optional(),
+  insomnia: z.boolean().optional(),
+  shoulderNeckTension: z.boolean().optional(),
+  thyroid: z.boolean().optional(),
+  constantDizziness: z.boolean().optional(),
+  varicoseVeins: z.boolean().optional(),
+  tachycardia: z.boolean().optional(),
+  degenerativeDisease: z.boolean().optional(),
+  heartDisease: z.boolean().optional(),
+  otherDiseases: z.string().optional(),
+  medicationUse: z.boolean().optional(),
+  medicationDuration: z.string().optional(),
+  surgeryHistory: z.boolean().optional(),
+  surgeryDuration: z.string().optional(),
+  parqQuestion1: z.boolean().optional(),
+  parqQuestion2: z.boolean().optional(),
+  parqQuestion3: z.boolean().optional(),
+  parqQuestion4: z.boolean().optional(),
+  parqQuestion5: z.boolean().optional(),
+  parqQuestion6: z.boolean().optional(),
+  parqQuestion7: z.boolean().optional(),
   Medidas: z
     .object({
       weight: z.number().optional(),
@@ -118,7 +159,7 @@ const adaptApiToForm = (
     Nome: apiData.PerfilMembroId?.name || '',
     Email: apiData.PerfilMembroId?.email || '',
     Role: apiData.PerfilMembroId?.role || '',
-    TenantId: apiData.PerfilMembroId?.tenantId || '',
+    TenantId: apiData.PerfilMembroId?.tenantId || [],
     Status: apiData.PerfilMembroId?.status || '',
   },
   SlotAvaliacaoId: {
@@ -133,7 +174,7 @@ const adaptApiToForm = (
       Nome: apiData.SlotAvaliacaoId?.trainerProfileId?.name || '',
       Email: apiData.SlotAvaliacaoId?.trainerProfileId?.email || '',
       Role: apiData.SlotAvaliacaoId?.trainerProfileId?.role || '',
-      TenantId: apiData.SlotAvaliacaoId?.trainerProfileId?.tenantId || '',
+      TenantId: apiData.SlotAvaliacaoId?.trainerProfileId?.tenantId || [],
       Status: apiData.SlotAvaliacaoId?.trainerProfileId?.status || '',
     },
   },
@@ -141,6 +182,47 @@ const adaptApiToForm = (
   Objetivos: apiData.Objetivos || [],
   Restricoes: apiData.Restricoes || [],
   HistoricoMedico: apiData.HistoricoMedico || '',
+  // Anamnese fields
+  fitnessObjective: apiData.fitnessObjective || '',
+  physicalActivityHours: apiData.physicalActivityHours || undefined,
+  sleepHours: apiData.sleepHours || undefined,
+  sleepQuality: apiData.sleepQuality || '',
+  workHours: apiData.workHours || undefined,
+  professionalActivity: apiData.professionalActivity || '',
+  fitnessLevel: apiData.fitnessLevel || undefined,
+  eatingHabits: apiData.eatingHabits || '',
+  alcoholConsumption: apiData.alcoholConsumption === true,
+  backPain: apiData.backPain === true,
+  restingHeartRate: apiData.restingHeartRate || undefined,
+  restingBloodPressure: apiData.restingBloodPressure || '',
+  pressureChange: apiData.pressureChange === true,
+  anemia: apiData.anemia === true,
+  respiratoryCrisis: apiData.respiratoryCrisis === true,
+  highCholesterol: apiData.highCholesterol === true,
+  depression: apiData.depression === true,
+  irregularSleep: apiData.irregularSleep === true,
+  diabetes: apiData.diabetes === true,
+  gastritis: apiData.gastritis === true,
+  insomnia: apiData.insomnia === true,
+  shoulderNeckTension: apiData.shoulderNeckTension === true,
+  thyroid: apiData.thyroid === true,
+  constantDizziness: apiData.constantDizziness === true,
+  varicoseVeins: apiData.varicoseVeins === true,
+  tachycardia: apiData.tachycardia === true,
+  degenerativeDisease: apiData.degenerativeDisease === true,
+  heartDisease: apiData.heartDisease === true,
+  otherDiseases: apiData.otherDiseases || '',
+  medicationUse: apiData.medicationUse === true,
+  medicationDuration: apiData.medicationDuration || '',
+  surgeryHistory: apiData.surgeryHistory === true,
+  surgeryDuration: apiData.surgeryDuration || '',
+  parqQuestion1: apiData.parqQuestion1 === true,
+  parqQuestion2: apiData.parqQuestion2 === true,
+  parqQuestion3: apiData.parqQuestion3 === true,
+  parqQuestion4: apiData.parqQuestion4 === true,
+  parqQuestion5: apiData.parqQuestion5 === true,
+  parqQuestion6: apiData.parqQuestion6 === true,
+  parqQuestion7: apiData.parqQuestion7 === true,
   Medidas: {
     ...metricsData,
     ...(typeof (apiData as any).Medidas === 'object' ? (apiData as any).Medidas : {}),
@@ -149,9 +231,9 @@ const adaptApiToForm = (
 
 export function AvaliacaoNewEditForm({ currentAvaliacao, metrics, treinadorId, onSuccess }: Props) {
   const { updateAvaliacao } = useUpdateAvaliacao(treinadorId);
-
-  console.log('currentMetrics: ', metrics);
-  const defaultValues: AvaliacaoFormValues = adaptApiToForm(currentAvaliacao, metrics);
+  const defaultValues: AvaliacaoFormValues = {
+    ...adaptApiToForm(currentAvaliacao, metrics),
+  };
 
   const methods = useForm<AvaliacaoFormValues>({
     resolver: zodResolver(AvaliacaoSchema),
@@ -204,8 +286,6 @@ export function AvaliacaoNewEditForm({ currentAvaliacao, metrics, treinadorId, o
   }, [errors]);
 
   const onSubmit = handleSubmit(async (data) => {
-    console.log('Zod validation successful, submitting data:', data);
-
     if (currentAvaliacao) {
       await updateAvaliacao(currentAvaliacao.Id, data as AvaliacaoCreateSchemaType);
       toast.success('Avaliação atualizada com sucesso');
@@ -378,6 +458,130 @@ export function AvaliacaoNewEditForm({ currentAvaliacao, metrics, treinadorId, o
               </LoadingButton>
             </Stack>
             <Field.Text name="HistoricoMedico" label="Histórico Médico" multiline rows={4} />
+          </Stack>
+        </Card>
+
+        {/* Anamnese - Informações do Cliente */}
+        <Card>
+          <CardHeader title="Anamnese - Informações do Cliente" />
+          <Divider />
+          <Stack spacing={3} sx={{ p: 3 }}>
+            <Typography variant="subtitle1" sx={{ mb: 2 }}>
+              Objetivos e Estilo de Vida
+            </Typography>
+            <Stack direction="row" spacing={2}>
+              <Field.Text name="fitnessObjective" label="Objetivo da Atividade Física" fullWidth />
+              <Field.Text
+                type="number"
+                name="physicalActivityHours"
+                label="Horas de Atividade Física"
+              />
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <Field.Text type="number" name="sleepHours" label="Horas de Sono" />
+              <Field.Text name="sleepQuality" label="Qualidade do Sono" />
+              <Field.Text type="number" name="workHours" label="Horas de Trabalho" />
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <Field.Text name="professionalActivity" label="Atividade Profissional" fullWidth />
+              <Field.Select name="fitnessLevel" label="Nível de Aptidão Física" fullWidth>
+                <MenuItem value="baixo">Baixo</MenuItem>
+                <MenuItem value="medio">Médio</MenuItem>
+                <MenuItem value="alto">Alto</MenuItem>
+              </Field.Select>
+            </Stack>
+            <Field.Text name="eatingHabits" label="Hábitos Alimentares" fullWidth />
+
+            <Typography variant="subtitle1" sx={{ mb: 2 }}>
+              Condições de Saúde
+            </Typography>
+            <Stack direction="row" spacing={2}>
+              <Field.Text
+                type="number"
+                name="restingHeartRate"
+                label="Frequência Cardíaca em Repouso"
+              />
+              <Field.Text name="restingBloodPressure" label="Pressão Arterial em Repouso" />
+            </Stack>
+
+            <Typography variant="subtitle2" sx={{ mt: 2 }}>
+              Condições Médicas (Marque se aplicável)
+            </Typography>
+            <Stack direction="row" spacing={2} flexWrap="wrap">
+              <Field.Checkbox name="alcoholConsumption" label="Ingere bebidas alcoólicas" />
+              <Field.Checkbox name="backPain" label="Dores na coluna" />
+              <Field.Checkbox name="pressureChange" label="Alteração da pressão" />
+              <Field.Checkbox name="anemia" label="Anemia" />
+              <Field.Checkbox name="respiratoryCrisis" label="Crise respiratória" />
+              <Field.Checkbox name="highCholesterol" label="Colesterol elevado" />
+              <Field.Checkbox name="depression" label="Depressão" />
+              <Field.Checkbox name="irregularSleep" label="Sono irregular" />
+              <Field.Checkbox name="diabetes" label="Diabetes" />
+              <Field.Checkbox name="gastritis" label="Gastrite" />
+              <Field.Checkbox name="insomnia" label="Insônia" />
+              <Field.Checkbox name="shoulderNeckTension" label="Tensão ombro e pescoço" />
+              <Field.Checkbox name="thyroid" label="Tireóide" />
+              <Field.Checkbox name="constantDizziness" label="Tonturas constantes" />
+              <Field.Checkbox name="varicoseVeins" label="Varizes" />
+              <Field.Checkbox name="tachycardia" label="Taquicardia" />
+              <Field.Checkbox name="degenerativeDisease" label="Doença degenerativa" />
+              <Field.Checkbox name="heartDisease" label="Doenças cardíacas" />
+            </Stack>
+            <Field.Text name="otherDiseases" label="Outras doenças" multiline rows={2} />
+
+            <Typography variant="subtitle2" sx={{ mt: 2 }}>
+              Medicamentos e Cirurgias
+            </Typography>
+            <Stack direction="row" spacing={2}>
+              <Field.Checkbox name="medicationUse" label="Faz uso de medicamentos" />
+              <Field.Text name="medicationDuration" label="Tempo de uso (se aplicável)" fullWidth />
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <Field.Checkbox name="surgeryHistory" label="Fez alguma cirurgia" />
+              <Field.Text
+                name="surgeryDuration"
+                label="Tempo da cirurgia (se aplicável)"
+                fullWidth
+              />
+            </Stack>
+
+            <Typography variant="subtitle1" sx={{ mb: 2 }}>
+              PAR-Q - Questionário de Prontidão para Atividade Física
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Responda SIM ou NÃO para cada pergunta:
+            </Typography>
+            <Stack spacing={2}>
+              <Field.Checkbox
+                value={true}
+                name="parqQuestion1"
+                label="1. Alguma vez um médico disse que você possui um problema no coração e lhe recomendou que só fizesse atividade física sob supervisão médica?"
+              />
+              <Field.Checkbox
+                name="parqQuestion2"
+                label="2. Você sente dor no peito, causada pela prática de atividade física?"
+              />
+              <Field.Checkbox
+                name="parqQuestion3"
+                label="3. Você sentiu dor no peito no último mês?"
+              />
+              <Field.Checkbox
+                name="parqQuestion4"
+                label="4. Você tende a perder a consciência ou cair, como resultado de tonteira ou desmaio?"
+              />
+              <Field.Checkbox
+                name="parqQuestion5"
+                label="5. Você tem algum problema ósseo ou muscular que poderia ser agravado com a prática de atividade física?"
+              />
+              <Field.Checkbox
+                name="parqQuestion6"
+                label="6. Algum médico já lhe recomendou o uso de medicamentos para a sua pressão arterial, para circulação ou coração?"
+              />
+              <Field.Checkbox
+                name="parqQuestion7"
+                label="7. Você tem conhecimento, através da sua própria experiência ou aconselhamento médico, de alguma outra razão física que impeça sua prática de atividade física sem supervisão médica?"
+              />
+            </Stack>
           </Stack>
         </Card>
 

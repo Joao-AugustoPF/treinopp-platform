@@ -2,9 +2,10 @@ import useSWR, { useSWRConfig } from 'swr';
 
 import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
 
-import axios, { endpoints } from 'src/lib/axios';
+import axios, { endpoints, fetcher } from 'src/lib/axios';
 
 import type { IAgenda, AgendaCreateSchemaType, AgendaUpdateSchemaType } from '../types/agenda';
+import { ApiResponse } from 'src/types/api';
 
 export const useCreateAgenda = () => {
   const { mutate } = useSWRConfig();
@@ -125,13 +126,11 @@ export const useDeleteAgenda = () => {
   };
 };
 
-export const useEvaluationSlots = (treinadorId: string) => {
-  const { data, error, mutate } = useSWR(
-    treinadorId ? endpoints.treinador.avaliacoesSlots(treinadorId) : null,
-    async (url) => {
-      const response = await axios.get(url);
-      return response.data;
-    }
+export const useEvaluationSlots = (treinadorId: string, tenantId: string) => {
+  const { data, isLoading, error, mutate, ...rest } = useSWR<ApiResponse<any, 'slots'>>(
+    [endpoints.treinador.avaliacoesSlots(treinadorId), { params: { tenantId } }],
+    fetcher,
+    { keepPreviousData: false }
   );
 
   const checkSlotAvailability = async (start: string, end: string) => {

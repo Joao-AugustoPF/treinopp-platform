@@ -3,7 +3,7 @@
 import type { Theme, SxProps } from '@mui/material/styles';
 import type { ButtonBaseProps } from '@mui/material/ButtonBase';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { usePopover } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -11,6 +11,8 @@ import Avatar from '@mui/material/Avatar';
 import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import ButtonBase from '@mui/material/ButtonBase';
+import CircularProgress from '@mui/material/CircularProgress';
+import Skeleton from '@mui/material/Skeleton';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
@@ -25,21 +27,48 @@ export type WorkspacesPopoverProps = ButtonBaseProps & {
     logo: string;
     plan: string;
   }[];
+  isLoading?: boolean;
+  value?: any; // academia selecionada
+  onChange?: (academia: any) => void;
 };
 
-export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopoverProps) {
+// Utilitário para truncar texto
+function truncateText(text: string, maxLength: number) {
+  if (!text) return '';
+  return text.length > maxLength ? text.slice(0, maxLength - 1) + '…' : text;
+}
+
+export function WorkspacesPopover({
+  data = [],
+  sx,
+  isLoading,
+  value,
+  onChange,
+  ...other
+}: WorkspacesPopoverProps) {
   const mediaQuery = 'sm';
 
   const { open, anchorEl, onClose, onOpen } = usePopover();
 
-  const [workspace, setWorkspace] = useState(data[0]);
+  // Se value for controlado pelo pai, use-o; senão, controle localmente
+  const [workspace, setWorkspace] = useState(value ?? data[0]);
+
+  // Atualiza seleção local se value mudar
+  useEffect(() => {
+    if (value) {
+      setWorkspace(value);
+    } else if (data && data.length > 0) {
+      setWorkspace(data[0]);
+    }
+  }, [value, data]);
 
   const handleChangeWorkspace = useCallback(
     (newValue: (typeof data)[0]) => {
       setWorkspace(newValue);
+      if (onChange) onChange(newValue);
       onClose();
     },
-    [onClose]
+    [onClose, onChange]
   );
 
   const buttonBg: SxProps<Theme> = {
@@ -76,19 +105,31 @@ export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopover
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
       {...other}
+      disabled={isLoading || data.length === 0}
     >
-      <Box
-        component="img"
-        alt={workspace?.name}
-        src={workspace?.logo}
-        sx={{ width: 24, height: 24, borderRadius: '50%' }}
-      />
+      {isLoading ? (
+        <Skeleton variant="circular" width={24} height={24} />
+      ) : (
+        <Box
+          component="img"
+          alt={workspace?.name}
+          src={workspace?.logo}
+          sx={{ width: 24, height: 24, borderRadius: '50%' }}
+        />
+      )}
 
       <Box
         component="span"
-        sx={{ typography: 'subtitle2', display: { xs: 'none', [mediaQuery]: 'inline-flex' } }}
+        sx={{
+          typography: 'subtitle2',
+          display: { xs: 'none', [mediaQuery]: 'inline-flex' },
+          maxWidth: 240,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
       >
-        {workspace?.name}
+        {isLoading ? <Skeleton width={60} /> : truncateText(workspace?.name || '', 30)}
       </Box>
 
       <Label
@@ -99,7 +140,7 @@ export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopover
           display: { xs: 'none', [mediaQuery]: 'inline-flex' },
         }}
       >
-        {workspace?.plan}
+        {isLoading ? <Skeleton width={30} /> : workspace?.plan}
       </Label>
 
       <Iconify width={16} icon="carbon:chevron-sort" sx={{ color: 'text.disabled' }} />
@@ -116,7 +157,7 @@ export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopover
         paper: { sx: { mt: 0.5, ml: -1.55 } },
       }}
     >
-      <MenuList sx={{ width: 240 }}>
+      <MenuList sx={{ width: 320 }}>
         {data.map((option) => (
           <MenuItem
             key={option.id}
@@ -126,8 +167,18 @@ export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopover
           >
             <Avatar alt={option.name} src={option.logo} sx={{ width: 24, height: 24 }} />
 
-            <Box component="span" sx={{ flexGrow: 1, fontWeight: 'fontWeightMedium' }}>
-              {option.name}
+            <Box
+              component="span"
+              sx={{
+                flexGrow: 1,
+                fontWeight: 'fontWeightMedium',
+                maxWidth: 512,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {truncateText(option.name, 40)}
             </Box>
 
             <Label color={option.plan === 'Free' ? 'default' : 'info'}>{option.plan}</Label>
@@ -140,7 +191,7 @@ export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopover
   return (
     <>
       {renderButton()}
-      {renderMenuList()}
+      {!isLoading && renderMenuList()}
     </>
   );
 }

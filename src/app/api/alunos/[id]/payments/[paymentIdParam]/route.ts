@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { Client, Databases } from 'node-appwrite';
+import { Client, Databases, Permission, Role } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -54,6 +54,14 @@ export async function PUT(
     if (currentPayment.memberProfileId !== params.paymentIdParam) {
       return apiResponse('Pagamento não pertence a este aluno', STATUS.FORBIDDEN);
     }
+
+    const perms = [
+      Permission.read(Role.team(payment.TenantId)),
+      Permission.update(Role.team(payment.TenantId, 'owner')),
+      Permission.update(Role.team(payment.TenantId, 'trainer')),
+      Permission.delete(Role.team(payment.TenantId, 'owner')),
+      Permission.delete(Role.team(payment.TenantId, 'trainer')),
+    ];
 
     // Update payment record
     const updatedPayment = await databases.updateDocument(

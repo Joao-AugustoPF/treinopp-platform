@@ -1,52 +1,43 @@
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useBoolean, useDebounce } from 'minimal-shared/hooks';
 
-import Card from '@mui/material/Card';
-import Button from '@mui/material/Button';
-import { Stack, Divider, useTheme } from '@mui/material';
+import { Button, Card } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
-import { useTable } from 'src/hooks/use-table';
-
-import { DashboardContent } from 'src/layouts/dashboard';
-
 import { Iconify } from 'src/components/iconify';
-import { DataGrid } from 'src/components/data-grid/data-grid';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { DataGrid } from 'src/components/data-grid/data-grid';
 
 import { AulaForm } from '../aula-form';
 import { getAulaTableColumns } from '../table-columns';
-import { useListAula, useDeleteAula, useAulaFilters } from '../../hooks';
+import { useListAula, useAulaTable } from '../../hooks';
 import { DeleteAulaDialog } from '../delete-aula-dialog';
 import { useAulaListViewStore } from '../../stores/aula-list-view.store';
-import { AulaFiltersDrawer, AulaFiltersResult, AulaTableToolbar, AulaSort } from '../index';
+import { useAulaTypesStore } from '../../stores/aula-types.store';
+import { AulaToolbar } from '../aula-toolbar';
 
 import type { IAula } from '../../types';
+import { useSettingsContext } from 'src/components/settings';
 
 export function AulaListView() {
-  const theme = useTheme();
+  const { currentAula, setCurrentAula, setAulaToDelete } = useAulaListViewStore();
   const createDialog = useBoolean();
   const deleteDialog = useBoolean();
-  const filtersDrawer = useBoolean();
-
-  const { setCurrentAula, setAulaToDelete } = useAulaListViewStore();
-  const filters = useAulaFilters();
-
-  const table = useTable();
+  const table = useAulaTable();
   const debouncedSearch = useDebounce(table.search, 500);
+  const { workspace } = useSettingsContext();
+  const tenantId = workspace?.tenantId || workspace?.id || '';
+  const { getActiveTypes } = useAulaTypesStore();
+  const activeTypes = getActiveTypes();
 
-  const { aulas, isLoading, total } = useListAula({
-    page: table.pagination.page,
-    limit: table.pagination.pageSize,
-    search: debouncedSearch,
-    tipoAula: filters.state.tipoAula,
-    status: filters.state.status,
-  });
-
-  const { deleteAula } = useDeleteAula();
+  const handleOpenCreate = useCallback(() => {
+    setCurrentAula(null);
+    createDialog.onTrue();
+  }, [createDialog, setCurrentAula]);
 
   const handleOpenEdit = useCallback(
     (aula: IAula) => {
@@ -64,128 +55,78 @@ export function AulaListView() {
     [deleteDialog, setAulaToDelete]
   );
 
-  const handleCloseEdit = useCallback(() => {
+  const handleOpenView = useCallback((aula: IAula) => {
+    // Implementar visualização se necessário
+    console.log('Visualizar aula:', aula);
+  }, []);
+
+  const handleCloseCreateDialog = useCallback(() => {
     setCurrentAula(null);
     createDialog.onFalse();
   }, [createDialog, setCurrentAula]);
 
-  const handleCloseDelete = useCallback(() => {
-    setAulaToDelete(null);
-    deleteDialog.onFalse();
-  }, [deleteDialog, setAulaToDelete]);
-
   const columns = useMemo(
-    () => getAulaTableColumns({ handleOpenEdit, handleOpenDelete }),
-    [handleOpenEdit, handleOpenDelete]
+    () => getAulaTableColumns({ handleOpenEdit, handleOpenDelete, handleOpenView, activeTypes }),
+    [handleOpenEdit, handleOpenDelete, handleOpenView, activeTypes]
   );
 
-  // Opções para os filtros
-  const filterOptions = useMemo(
-    () => ({
-      tipoAula: [
-        { value: 'yoga', label: 'Yoga' },
-        { value: 'funcional', label: 'Funcional' },
-        { value: 'outro', label: 'Outro' },
-      ],
-      status: [
-        { value: 'scheduled', label: 'Agendada' },
-        { value: 'confirmed', label: 'Confirmada' },
-        { value: 'in_progress', label: 'Em Andamento' },
-        { value: 'completed', label: 'Concluída' },
-        { value: 'cancelled', label: 'Cancelada' },
-        { value: 'no_show', label: 'Ausente' },
-      ],
-    }),
-    []
-  );
+  const { aulas, isLoading, total } = useListAula({
+    page: table.pagination.page || 0,
+    limit: table.pagination.pageSize || 10,
+    search: debouncedSearch || '',
+    tipoAula: table.filter.tipoAula,
+    status: table.filter.status,
+    tenantId,
+  });
 
-  // Opções de ordenação
-  const sortOptions = useMemo(
-    () => [
-      { value: 'Nome', label: 'Nome' },
-      { value: 'TipoAula', label: 'Tipo de Aula' },
-      { value: 'DataInicio', label: 'Data de Início' },
-      { value: 'Local', label: 'Local' },
-      { value: 'Status', label: 'Status' },
-      { value: 'CreatedAt', label: 'Data de Cadastro' },
-    ],
-    []
-  );
+  console.log('Filtros:', {
+    tipoAula: table.filter.tipoAula,
+    status: table.filter.status,
+    search: debouncedSearch,
+  });
 
   return (
-    <>
-      <DashboardContent>
-        <CustomBreadcrumbs
-          heading="Aulas"
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Aulas' }]}
-          action={
-            <Button
-              variant="contained"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={createDialog.onTrue}
-            >
-              Nova Aula
-            </Button>
-          }
-        />
-
-        {/* Filtros e Ordenação */}
-        <Card sx={{ mb: 3 }}>
-          <Stack
-            spacing={2}
-            direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            sx={{ p: 2.5 }}
+    <DashboardContent>
+      <CustomBreadcrumbs
+        heading="Aulas"
+        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Aulas' }]}
+        action={
+          <Button
+            variant="contained"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={handleOpenCreate}
           >
-            <AulaSort
-              sort={table.sort[0]?.field || 'Nome'}
-              onSort={(value) => table.onChangeSort([{ field: value, sort: 'asc' }])}
-              sortOptions={sortOptions}
-            />
+            Nova Aula
+          </Button>
+        }
+      />
 
-            <AulaFiltersDrawer
-              open={filtersDrawer.value}
-              onOpen={filtersDrawer.onTrue}
-              onClose={filtersDrawer.onFalse}
-              canReset={filters.hasActiveFilters()}
-              filters={filters}
-              options={filterOptions}
-            />
-          </Stack>
+      <Card
+        sx={{
+          minHeight: 640,
+          flexGrow: { md: 1 },
+          display: { md: 'flex' },
+          height: { xs: 800, md: '1px' },
+          flexDirection: { md: 'column' },
+        }}
+      >
+        <DataGrid
+          {...table}
+          rows={aulas}
+          columns={columns}
+          loading={isLoading}
+          rowCount={total}
+          toolbar={AulaToolbar}
+        />
+      </Card>
 
-          <AulaFiltersResult
-            filters={filters}
-            totalResults={total}
-            options={filterOptions}
-            sx={{ px: 2.5, pb: 2.5 }}
-          />
-        </Card>
+      <AulaForm
+        open={createDialog.value}
+        onClose={handleCloseCreateDialog}
+        currentAula={currentAula}
+      />
 
-        <Card
-          sx={{
-            minHeight: 640,
-            flexGrow: { md: 1 },
-            display: { md: 'flex' },
-            height: { xs: 800, md: '1px' },
-            flexDirection: { md: 'column' },
-          }}
-        >
-          <DataGrid
-            {...table}
-            rows={aulas}
-            columns={columns}
-            loading={isLoading}
-            rowCount={total}
-            toolbar={(props) => (
-              <AulaTableToolbar {...props} filters={filters} options={filterOptions} />
-            )}
-          />
-        </Card>
-      </DashboardContent>
-
-      <AulaForm open={createDialog.value} onClose={handleCloseEdit} />
-
-      <DeleteAulaDialog open={deleteDialog.value} onClose={handleCloseDelete} />
-    </>
+      <DeleteAulaDialog open={deleteDialog.value} onClose={deleteDialog.onFalse} />
+    </DashboardContent>
   );
 }

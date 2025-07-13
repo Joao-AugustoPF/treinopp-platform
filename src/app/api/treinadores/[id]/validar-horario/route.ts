@@ -1,5 +1,5 @@
 import { Query } from 'appwrite';
-import { Client, Databases } from 'node-appwrite';
+import { Client, Databases, Teams } from 'node-appwrite';
 import { NextResponse, type NextRequest } from 'next/server';
 import dayjs from 'dayjs';
 
@@ -40,7 +40,22 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       params.id
     );
 
-    if (treinador.role !== 'TRAINER' && treinador.role !== 'OWNER') {
+    // Verificar se o perfil é um treinador através dos times
+    const teams = new Teams(client);
+    let isTrainer = false;
+
+    try {
+      const userTeams = await teams.listMemberships(treinador.userId);
+      isTrainer = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('TRAINER') || membership.roles.includes('OWNER')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isTrainer = false;
+    }
+
+    if (!isTrainer) {
       return response({ message: 'Perfil não é um treinador' }, STATUS.FORBIDDEN);
     }
 

@@ -1,7 +1,7 @@
 import type { INotificacao } from 'src/features/notificacoes/types';
 
 import { NextResponse } from 'next/server';
-import { Query, Client, Databases, Account } from 'node-appwrite';
+import { Query, Client, Databases, Account, Teams } from 'node-appwrite';
 
 import { STATUS, response as apiResponse } from 'src/utils/response';
 
@@ -52,17 +52,29 @@ export async function GET(request: Request, { params }: { params: { id: string }
       Query.limit(1),
     ]);
 
-    let userRole = 'USER';
     let userTenantId = '';
 
     if (currentUserProfile.documents.length > 0) {
       const userProfile = currentUserProfile.documents[0];
-      userRole = userProfile.role;
       userTenantId = userProfile.tenantId;
     }
 
-    // Verificar se o usuário tem permissão de gerenciamento
-    const isManager = userRole === 'OWNER' || userRole === 'TRAINER' || userRole === 'SUPPORT';
+    // Verificar se o usuário tem permissão de gerenciamento através dos times
+    const teams = new Teams(client);
+    let isManager = false;
+
+    try {
+      const userTeams = await teams.listMemberships(user.$id);
+      isManager = userTeams.memberships.some(
+        (membership: any) =>
+          membership.roles.includes('OWNER') ||
+          membership.roles.includes('TRAINER') ||
+          membership.roles.includes('SUPPORT')
+      );
+    } catch (error) {
+      console.error('Error checking user teams:', error);
+      isManager = false;
+    }
 
     const notificacao = await databases.getDocument(
       'treinup',
@@ -110,8 +122,6 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     const databases = new Databases(client);
     const account = new Account(client);
     const notificacao = await request.json();
-
-    console.log('Updating notificacao:', notificacao);
 
     // Verificar se a notificação existe
     const existingNotificacao = await databases.getDocument(
@@ -202,14 +212,10 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     }
 
     const userProfile = currentUserProfile.documents[0];
-    const userRole = userProfile.role;
     const userTenantId = userProfile.tenantId;
 
-    // Verificar se o usuário tem permissão para excluir
-    const canDelete = userRole === 'OWNER' || userRole === 'TRAINER' || userRole === 'SUPPORT';
-
     // Se o usuário tem permissão de dono/treinador/support E é do mesmo tenant
-    if (canDelete && userTenantId === existingNotificacao.tenantId) {
+    if (userTenantId.includes(existingNotificacao.tenantId)) {
       // Excluir realmente a notificação
       await databases.deleteDocument(
         'treinup',

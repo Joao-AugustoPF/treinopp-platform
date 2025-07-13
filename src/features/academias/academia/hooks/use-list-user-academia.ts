@@ -9,15 +9,13 @@ import type { IAcademia, IAcademiaFilters } from '../types';
 type AcademiaListParams = PaginationParams & IAcademiaFilters;
 
 export const useListUserAcademia = (params: AcademiaListParams) => {
-  const { page = 1, limit = 10, search = '', Cidade = '', Estado = '' } = params;
+  const { page = 1, limit = 10, search = '', Cidade = '', Estado = '', TenantId = '' } = params;
 
   const { data, isLoading, error, mutate, ...rest } = useSWR<ApiResponse<IAcademia, 'academias'>>(
-    [endpoints.academia.me, { params: { page, limit, search, Cidade, Estado } }],
+    [endpoints.academia.me, { params: { page, limit, search, Cidade, Estado, TenantId } }],
     fetcher,
     { keepPreviousData: true }
   );
-
-  console.log(data);
 
   return {
     academia: data?.academias ?? [],

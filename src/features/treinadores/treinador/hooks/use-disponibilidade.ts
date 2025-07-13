@@ -2,7 +2,8 @@ import useSWR, { useSWRConfig } from 'swr';
 
 import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
 
-import axios, { endpoints } from 'src/lib/axios';
+import axios, { endpoints, fetcher } from 'src/lib/axios';
+import { ApiResponse } from 'src/types/api';
 
 export type DisponibilidadeCreateSchemaType = {
   start: string;
@@ -36,15 +37,16 @@ export type DisponibilidadeResponse = {
   };
 };
 
-export const useListDisponibilidade = (treinadorId: string) => {
-  const { data, isLoading, error, mutate } = useSWR<DisponibilidadeResponse>(
-    endpoints.treinador.disponibilidade(treinadorId),
-    axios
+export const useListDisponibilidade = (treinadorId: string, tenantId: string) => {
+  const { data, isLoading, error, mutate, ...rest } = useSWR<ApiResponse<any, 'disponibilidades'>>(
+    [endpoints.treinador.disponibilidade(treinadorId), { params: { tenantId } }],
+    fetcher,
+    { keepPreviousData: false }
   );
 
   return {
-    disponibilidades: data?.data.disponibilidades ?? [],
-    total: data?.data.total ?? 0,
+    disponibilidades: data?.disponibilidades ?? [],
+    total: data?.total ?? 0,
     isLoading,
     error,
     mutate,
