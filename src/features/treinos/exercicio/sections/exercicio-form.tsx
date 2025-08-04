@@ -358,7 +358,10 @@ function adaptExerciseToForm(exercise: IExercise): ExerciseSchemaType {
   return {
     Name: exercise.Name || '',
     TutorialUrl: exercise.TutorialUrl || '',
-    EquipmentId: exercise.EquipmentId.Id || '',
+    EquipmentId:
+      typeof exercise.EquipmentId === 'string'
+        ? exercise.EquipmentId
+        : exercise.EquipmentId?.Id || '',
     VideoFile: null,
   };
 }

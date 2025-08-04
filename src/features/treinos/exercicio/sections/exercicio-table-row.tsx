@@ -43,7 +43,7 @@ export function ExercicioTableRow({ exercicio, onViewRow, onEditRow, onDeleteRow
       <TableRow hover tabIndex={-1} role="checkbox">
         <TableCell>{Name}</TableCell>
 
-        <TableCell>{EquipmentId.Name}</TableCell>
+        <TableCell>{typeof EquipmentId === 'string' ? EquipmentId : EquipmentId?.Name}</TableCell>
 
         <TableCell>{TutorialUrl}</TableCell>
 

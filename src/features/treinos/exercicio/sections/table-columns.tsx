@@ -69,7 +69,9 @@ export const getEquipamentoTableColumns = ({
               {row.Name || 'Exercício não definido'}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>
-              {row.EquipmentId?.Name || ''}
+              {typeof row.EquipmentId === 'string'
+                ? row.EquipmentId
+                : row.EquipmentId?.Name || ''}
             </Typography>
           </Stack>
         </Stack>
@@ -84,7 +86,8 @@ export const getEquipamentoTableColumns = ({
     sortable: false,
     renderCell: (params) => {
       const { row } = params;
-      const equipment = row.EquipmentId?.Name;
+      const equipment =
+        typeof row.EquipmentId === 'string' ? row.EquipmentId : row.EquipmentId?.Name;
       return (
         <Stack direction="row" alignItems="center" spacing={2}>
           <Avatar

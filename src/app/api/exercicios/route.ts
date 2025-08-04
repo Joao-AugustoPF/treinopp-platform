@@ -17,7 +17,7 @@ function transformToIExercise(doc: any): IExercise {
     Name: doc.name,
     TutorialUrl: doc.tutorialUrl,
     TenantId: doc.tenantId,
-    EquipmentId: doc.equipmentId ? transformEquipamento(doc.equipmentId) : null,
+    EquipmentId: doc.equipmentId ? transformEquipamento(doc.equipmentId) : undefined,
     CreatedAt: doc.$createdAt,
     UpdatedAt: doc.$updatedAt,
   };

@@ -21,11 +21,11 @@ export interface IEquipamento {
 }
 
 // Interface para Exercise baseada na coleção Exercises do Appwrite
-export interface IExercise {
+export interface  IExercise {
   Id: string;
   Name: string;
   TutorialUrl?: string;
-  TenantId: string;
+  TenantId: string; 
   EquipmentId?: IEquipamento | string; // Relacionamento opcional com Equipments
   CreatedAt: string;
   UpdatedAt: string;
