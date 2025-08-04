@@ -26,7 +26,7 @@ export interface IExercise {
   Name: string;
   TutorialUrl?: string;
   TenantId: string;
-  EquipmentId: IEquipamento; // Relacionamento obrigatório com Equipments (ID do equipamento)
+  EquipmentId?: IEquipamento | string; // Relacionamento opcional com Equipments
   CreatedAt: string;
   UpdatedAt: string;
 }

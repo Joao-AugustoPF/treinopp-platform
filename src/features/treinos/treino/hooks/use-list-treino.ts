@@ -39,8 +39,8 @@ export const useListTreinos = (params: TreinoListParams) => {
           page,
           limit,
           search,
-          plan: planParam,
-          aluno: alunoParam,
+          // plan: planParam,
+          // aluno: alunoParam,
           tenantId,
           memberProfileId,
         },
@@ -49,6 +49,8 @@ export const useListTreinos = (params: TreinoListParams) => {
     fetcher,
     { keepPreviousData: true }
   );
+
+  console.log('data: ', data);
 
   return {
     treinos: data?.treinos ?? [],

@@ -12,7 +12,7 @@ type ExercicioListParams = PaginationParams & {
 };
 
 export const useListExercicios = (params: ExercicioListParams) => {
-  const { page = 1, limit = 50, search = '', tenantId } = params;
+  const { page = 0, limit = 50, search = '', tenantId } = params;
 
   const { data, isLoading, error, mutate, ...rest } = useSWR<ApiResponse<IExercise, 'exercicios'>>(
     [endpoints.exercicio.list, { params: { page, limit, search, tenantId } }],

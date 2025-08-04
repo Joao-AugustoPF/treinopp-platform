@@ -63,11 +63,16 @@ export function AlunoTreinoForm({ open, onClose, aluno, onSuccess }: Props) {
 
   const { createTreino } = useCreateTreino();
   const { exercicios, isLoading: isLoadingExercicios } = useListExercicios({
-    page: 1,
+    page: 0,
     limit: 100,
     search: '',
     tenantId,
   });
+
+  console.log('[AlunoTreinoForm] - tenantId:', tenantId);
+  console.log('[AlunoTreinoForm] - exercicios:', exercicios);
+  console.log('[AlunoTreinoForm] - exercicios.length:', exercicios.length);
+  console.log('[AlunoTreinoForm] - isLoadingExercicios:', isLoadingExercicios);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

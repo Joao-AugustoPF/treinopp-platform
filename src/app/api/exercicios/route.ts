@@ -17,7 +17,7 @@ function transformToIExercise(doc: any): IExercise {
     Name: doc.name,
     TutorialUrl: doc.tutorialUrl,
     TenantId: doc.tenantId,
-    EquipmentId: transformEquipamento(doc.equipmentId),
+    EquipmentId: doc.equipmentId ? transformEquipamento(doc.equipmentId) : null,
     CreatedAt: doc.$createdAt,
     UpdatedAt: doc.$updatedAt,
   };
@@ -65,7 +65,12 @@ export async function GET(request: NextRequest) {
     });
 
     // Build queries
-    const queries = [Query.equal('tenantId', tenantId), Query.orderDesc('$createdAt')];
+    const queries = [Query.orderDesc('$createdAt')];
+
+    // Temporarily remove tenantId filter to check if there are any exercises
+    // const queries = [Query.equal('tenantId', tenantId), Query.orderDesc('$createdAt')];
+
+    console.log('[Exercicios API] - Building queries for tenantId:', tenantId);
 
     if (equipment) {
       // Se equipment contém vírgulas, é um array
@@ -84,12 +89,65 @@ export async function GET(request: NextRequest) {
     }
     if (limit > 0) queries.push(Query.limit(limit), Query.offset(page * limit));
 
+    console.log('[Exercicios API] - Final queries:', queries);
+
+    console.log('[Exercicios API] - Queries:', queries);
+    console.log('[Exercicios API] - Tenant ID:', tenantId);
+    console.log('[Exercicios API] - Equipment filter:', equipment);
+    console.log('[Exercicios API] - Search:', search);
+
     // Get all exercicios first (without pagination for search)
     const allExercicios = await databases.listDocuments(
       'treinup',
       'exercises', // Exercises collection
       queries
     );
+
+    console.log('[Exercicios API] - Found exercicios:', allExercicios.documents.length);
+    console.log(
+      '[Exercicios API] - Raw documents:',
+      allExercicios.documents.map((doc) => ({
+        id: doc.$id,
+        name: doc.name,
+        tenantId: doc.tenantId,
+      }))
+    );
+
+    // Debug: Check if there are any exercises in the database
+    console.log('[Exercicios API] - Found exercises:', allExercicios.documents.length);
+    console.log(
+      '[Exercicios API] - Exercise names:',
+      allExercicios.documents.map((doc) => doc.name)
+    );
+
+    if (allExercicios.documents.length === 0) {
+      console.log('[Exercicios API] - No exercises found. Checking all exercises in database...');
+
+      // Check both exercise collections
+      const allExercises1 = await databases.listDocuments('treinup', 'exercises', [
+        Query.limit(50),
+      ]);
+      console.log(
+        '[Exercicios API] - Total exercises in collection "exercises":',
+        allExercises1.documents.length
+      );
+      console.log(
+        '[Exercicios API] - Exercise names from "exercises":',
+        allExercises1.documents.map((doc) => doc.name)
+      );
+
+      const allExercises2 = await databases.listDocuments('treinup', '68215f730001584f3d04', [
+        Query.limit(50),
+      ]);
+      console.log(
+        '[Exercicios API] - Total exercises in collection "68215f730001584f3d04":',
+        allExercises2.documents.length
+      );
+      console.log(
+        '[Exercicios API] - Exercise names from "68215f730001584f3d04":',
+        allExercises2.documents.map((doc) => doc.name)
+      );
+    }
 
     // Transform all Appwrite documents to IExercise
     let exercicios = allExercicios.documents.map(transformToIExercise);

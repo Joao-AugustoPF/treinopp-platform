@@ -48,7 +48,7 @@ export function AlunoTreinosSection({ aluno }: Props) {
   const tenantId = workspace?.tenantId || workspace?.id || '';
 
   const { treinos, isLoading, mutate } = useListTreinos({
-    page: 1,
+    page: 0,
     limit: 100,
     search: '',
     plan: [],
@@ -57,14 +57,11 @@ export function AlunoTreinosSection({ aluno }: Props) {
     tenantId,
   });
 
-  // Filter treinos for this specific aluno
-  const alunoTreinos = treinos.filter((treino) => {
-    const memberId =
-      typeof treino.MemberProfileId === 'string'
-        ? treino.MemberProfileId
-        : (treino.MemberProfileId as any)?.$id;
-    return memberId === aluno.Id;
-  });
+  console.log('aluno.Id: ', aluno.Id);
+  console.log('treinos: ', treinos);
+
+  // Se a API já retorna apenas os treinos do aluno, não é necessário filtrar novamente
+  const alunoTreinos = treinos;
 
   const handleViewDetails = (treino: ITreino) => {
     setSelectedTreino(treino);

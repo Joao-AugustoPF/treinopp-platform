@@ -164,6 +164,9 @@ export async function GET(req: NextRequest) {
     console.log('[Treinos API] Member Profile ID:', memberProfileId);
 
     if (memberProfileId) {
+      console.log('[Treinos API] Adding memberProfileId query:', memberProfileId);
+      // For relationship queries, we need to use the relationship ID
+      // Try querying the relationship directly
       queries.push(Query.equal('memberProfileId', memberProfileId));
     }
 
@@ -288,6 +291,13 @@ export async function GET(req: NextRequest) {
       ]);
       console.log('[Treinos API] Total instances for tenant:', allInstances.documents.length);
 
+      // Debug: Check memberProfileId values in existing instances
+      console.log('[Treinos API] Member Profile IDs in existing instances:');
+      allInstances.documents.forEach((doc, index) => {
+        const memberId = doc.memberProfileId?.$id || doc.memberProfileId;
+        console.log(`[Treinos API] Instance ${index + 1}: memberProfileId = ${memberId}`);
+      });
+
       // Buscar os templates usados pelas instâncias existentes
       const usedTemplateIds = [
         ...new Set(allInstances.documents.map((doc) => doc.templateId?.$id || doc.templateId)),
@@ -340,6 +350,8 @@ export async function GET(req: NextRequest) {
       transformToITreino(doc, databases)
     );
     let treinos = await Promise.all(treinosPromises);
+
+    console.log('treinos: ', allWorkoutInstances);
 
     return apiResponse(
       {
