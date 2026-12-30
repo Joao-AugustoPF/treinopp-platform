@@ -1,0 +1,9 @@
+# INTEGRADA
+Versão 063/01/2139c4fcda499c41 064/01/ff9a72ea1d726221
+
+## Aceite conjunto
+
+- Na raiz, `node --test .agents/fluxo.test.mjs qa/painel/preparar-rotas.test.mjs` passou 9/9. Conferi os 139 destinos relativos em nove guias, todos encontrados. Em `backend/` passei novamente `go test -count=1 ./internal/migracoes`, inclusive a leitura dos arquivos reais pelo migrador. Não restou barra invertida nos 62 arquivos SQL.
+- Em `backend/`, `node --experimental-strip-types qa/navegador/navegacao.mjs producao 9` no build local do painel com Node 22.14. Conferi as 30 amostras em Chromium e recalculei as três medianas a partir das nove revisitas de cada tela. Primeira visita e mediana de revisitas do clique ao conteúdo foram 970 e 143 ms em Planos, 233 e 90 ms em Financeiro, 262 e 149 ms em Aulas. No Financeiro o primeiro byte RSC veio em 7 ms e a mediana das revisitas foi de 5 ms. Os formulários abriram e fecharam sem gravar. Este ensaio ocorreu em paralelo ao outro navegador. O [comparativo em desenvolvimento](../../../backend/dev/NAVEGACAO.md) registra as medições antes e depois com caches de compilação independentes, bem como a primeira execução otimizada.
+- Em `backend/`, `node --experimental-strip-types qa/navegador/atendimento.mjs` passou em Chromium com 390 × 844 e 1440 × 960. Conferi conexão Evolution, distribuição, criação da resposta, autorização, envio simulado sem duplicidade na segunda rodada, conversa da aluna com o responsável, edição da sugestão e envio humano, desconexão e passagem à Cloud API. As doze capturas foram geradas em pasta temporária. Sem erro de página, falha HTTP 5xx ou largura excedida.
+- Os dois testes usaram sessões sintéticas, provedores simulados, portas locais aleatórias e bancos descartáveis próprios com 31 migrações e 66 tabelas. A API, o serviço de mensagens e o painel de desenvolvimento permaneceram disponíveis. O ambiente local não mede a latência de serviços externos.

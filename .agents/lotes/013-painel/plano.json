@@ -1,0 +1,37 @@
+{
+  "tarefas": [
+    {
+      "id": "037-grades",
+      "escopo": [
+        "src/components/data-grid/",
+        "src/hooks/use-table.tsx",
+        "src/hooks/tabela.ts",
+        "src/features/alunos/sections/",
+        "src/features/gym-plans/sections/",
+        "src/features/aulas/sections/",
+        "src/theme/core/components/mui-x-data-grid.tsx",
+        "qa/painel/tabela.test.mjs"
+      ]
+    },
+    {
+      "id": "038-navegacao",
+      "escopo": [
+        "src/components/nav-section/",
+        "src/components/progress-bar/",
+        "src/layouts/dashboard/nav-mobile.tsx",
+        "src/layouts/components/menu-button.tsx",
+        "src/layouts/components/nav-toggle-button.tsx",
+        "src/layouts/components/searchbar/",
+        "qa/painel/navegacao.test.mjs"
+      ]
+    },
+    {
+      "id": "039-biblioteca",
+      "escopo": [
+        "src/features/treinos/catalogo.tsx",
+        "src/features/treinos/biblioteca/",
+        "qa/painel/biblioteca.test.mjs"
+      ]
+    }
+  ]
+}

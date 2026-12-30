@@ -9,8 +9,6 @@ import { styled } from '@mui/material/styles';
 
 import { AnimateLogoZoom } from 'src/components/animate';
 
-// ----------------------------------------------------------------------
-
 export type SplashScreenProps = React.ComponentProps<'div'> & {
   portal?: boolean;
   sx?: SxProps<Theme>;
@@ -32,8 +30,6 @@ export function SplashScreen({ portal = true, slotProps, sx, ...other }: SplashS
     </PortalWrapper>
   );
 }
-
-// ----------------------------------------------------------------------
 
 const LoadingWrapper = styled('div')({
   flexGrow: 1,

@@ -1,46 +1,65 @@
-import { Button } from '@mui/material';
+import { useState } from 'react';
 
-import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+
+import { errorMessage } from 'src/lib/treinopp';
 
 import { useDeletePlan } from '../hooks';
-import { usePlanListViewStore } from '../stores/plan-list-view.store';
 
-type DeletePlanDialogProps = {
-  open: boolean;
-  onClose: VoidFunction;
-};
+import type { PlanoGrade } from '../types/plan';
 
-export function DeletePlanDialog({ open, onClose }: DeletePlanDialogProps) {
+type DeletePlanDialogProps = { open: boolean; onClose: VoidFunction; planToDelete: PlanoGrade };
+
+export function DeletePlanDialog({ open, onClose, planToDelete }: DeletePlanDialogProps) {
   const { deletePlan } = useDeletePlan();
-  const { planToDelete, setPlanToDelete } = usePlanListViewStore();
-
-  const handleDelete = async () => {
-    if (!planToDelete) return;
-
+  const [erro, setErro] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fechar = () => {
+    if (!loading) onClose();
+  };
+  const arquivar = async () => {
+    if (loading) return;
+    setLoading(true);
+    setErro('');
     try {
       await deletePlan(planToDelete.Id);
-      handleClose();
-    } catch (error) {
-      console.error(error);
+      onClose();
+    } catch (e) {
+      setErro(errorMessage(e));
+    } finally {
+      setLoading(false);
     }
   };
-
-  const handleClose = () => {
-    setPlanToDelete(null);
-    onClose();
-  };
-
   return (
-    <ConfirmDialog
+    <Dialog
       open={open}
-      onClose={handleClose}
-      title="Excluir Plano"
-      content="Tem certeza que deseja excluir este plano? Esta ação não pode ser desfeita."
-      action={
-        <Button variant="contained" color="error" onClick={handleDelete}>
-          Excluir
+      onClose={fechar}
+      aria-labelledby="arquivar-plano-titulo"
+      maxWidth="xs"
+      fullWidth
+    >
+      <DialogTitle id="arquivar-plano-titulo">Arquivar plano</DialogTitle>
+      <DialogContent>
+        O plano {planToDelete.Nome} deixará de estar disponível para novas assinaturas.
+        {erro && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {erro}
+          </Alert>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={fechar} disabled={loading}>
+          Cancelar
         </Button>
-      }
-    />
+        <Button color="error" variant="contained" loading={loading} onClick={arquivar}>
+          Arquivar
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

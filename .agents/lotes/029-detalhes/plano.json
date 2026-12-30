@@ -1,0 +1,53 @@
+{
+  "tarefas": [
+    {
+      "id": "083-camadas",
+      "escopo": [
+        "src/theme/core/components/drawer.tsx",
+        "src/features/treinos/visual/painel.tsx",
+        "src/features/alunos/sections/aluno-filters-drawer.tsx",
+        "src/features/aulas/sections/aula-filters-drawer.tsx",
+        "src/features/gym-plans/sections/plan-filters-drawer.tsx",
+        "src/layouts/components/account-drawer.tsx",
+        "src/layouts/components/notifications-drawer/index.tsx",
+        "src/components/settings/drawer/settings-drawer.tsx",
+        "src/layouts/dashboard/nav-mobile.tsx",
+        "src/auth/view/jwt/provider-views.tsx",
+        "src/app/financeiro/page.tsx",
+        "src/sections/how-delete-account/view.tsx",
+        "src/sections/privacy-policy/view.tsx"
+      ]
+    },
+    {
+      "id": "084-aluno",
+      "escopo": [
+        "src/features/alunos/sections/view/aluno-details-view.tsx",
+        "src/features/alunos/sections/aluno-profile-home.tsx",
+        "src/features/alunos/sections/aluno-profile-history.tsx",
+        "src/features/alunos/sections/profile-cover.tsx",
+        "src/features/alunos/sections/aluno-acoes.tsx",
+        "src/features/alunos/sections/aluno-convite.tsx",
+        "src/features/financeiro/aluno-financeiro.tsx",
+        "src/features/financeiro/listas-financeiras.tsx",
+        "src/features/financeiro/historico-pagamentos.tsx",
+        "src/features/financeiro/recorrencia-assinatura.tsx",
+        "src/features/financeiro/acao-financeira-dialog.tsx"
+      ]
+    },
+    {
+      "id": "085-treino",
+      "escopo": [
+        "src/features/treinadores/treinador-cadastro.tsx",
+        "src/features/treinadores/treinador-agenda.tsx",
+        "src/features/treinadores/treinador-avaliacoes.tsx",
+        "src/features/treinadores/progresso-clinico.tsx",
+        "src/features/treinadores/treinador/sections/",
+        "src/features/treinadores/avaliacao/sections/",
+        "src/features/treinos/treino-detalhe.tsx",
+        "src/features/treinos/prescricao-form.tsx",
+        "src/features/treinos/sugestao-treino.tsx",
+        "src/features/treinos/treinos-lista.tsx"
+      ]
+    }
+  ]
+}

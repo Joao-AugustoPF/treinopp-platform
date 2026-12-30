@@ -9,8 +9,6 @@ import type {
 
 import type { ThemeOptions } from '../types';
 
-// ----------------------------------------------------------------------
-
 type ComponentSlot<
   Name extends keyof ComponentsOverrides<Theme>,
   Slot extends keyof NonNullable<ComponentsOverrides<Theme>[Name]>,
@@ -24,8 +22,6 @@ function getSlotStyles<
 
   return slotStyles;
 }
-
-// ----------------------------------------------------------------------
 
 export function updateComponentsWithSettings(
   components?: Components<Theme>,

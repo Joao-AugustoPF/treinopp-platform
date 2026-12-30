@@ -1,29 +1,23 @@
 import { useSWRConfig } from 'swr';
 
-import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
+import { useAuthContext } from 'src/auth/hooks';
 
-import axios, { endpoints } from 'src/lib/axios';
+import { academiaDoVinculo } from 'src/types/vinculo';
 
-import type { IPlan, IUpdatePlanInput } from '../types/plan';
+import { dadosPlano, salvarPlano } from '../dados-planos';
+import { podeGerenciarPlanos, chavePlanoDaAcademia } from '../financeiro-regras';
+
+import type { FormPlano } from '../types/plan';
 
 export const useUpdatePlan = () => {
+  const { selection, account, membership } = useAuthContext();
   const { mutate } = useSWRConfig();
-
-  const updatePlan = async (id: string, data: IUpdatePlanInput) => {
-    if (!id) throw new Error('ID é obrigatório');
-
-    try {
-      const response = await axios.put<IPlan>(endpoints.plans.update(id), data);
-      await Promise.all([
-        mutate(revalidateEndpoint(endpoints.plans.list)),
-        mutate(revalidateEndpoint(endpoints.plans.details(id))),
-      ]);
-      return response.data;
-    } catch (error) {
-      console.error('Erro ao atualizar plano:', error);
-      throw error;
-    }
+  const updatePlan = async (id: string, data: FormPlano) => {
+    const academia = academiaDoVinculo(selection, account, membership);
+    if (!academia || !podeGerenciarPlanos(selection?.role) || !/^[1-9][0-9]*$/.test(id))
+      throw new Error('Plano inválido.');
+    await salvarPlano(academia, dadosPlano(data), id);
+    await mutate((key) => chavePlanoDaAcademia(key, academia));
   };
-
   return { updatePlan };
 };

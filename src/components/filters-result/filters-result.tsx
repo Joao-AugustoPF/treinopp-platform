@@ -6,8 +6,6 @@ import { styled } from '@mui/material/styles';
 
 import { Iconify } from 'src/components/iconify';
 
-// ----------------------------------------------------------------------
-
 export const chipProps: ChipProps = { size: 'small', variant: 'soft' };
 
 export type FiltersResultProps = React.ComponentProps<'div'> & {
@@ -44,8 +42,6 @@ export function FiltersResult({
     </ResultRoot>
   );
 }
-
-// ----------------------------------------------------------------------
 
 const ResultRoot = styled('div')``;
 

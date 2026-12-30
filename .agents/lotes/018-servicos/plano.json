@@ -1,0 +1,35 @@
+{
+  "tarefas": [
+    {
+      "id": "051-evolution",
+      "escopo": [
+        "backend/internal/whatsapp/",
+        "backend/db/migrations/024_evolution.up.sql",
+        "backend/db/migrations/024_evolution.down.sql",
+        "backend/api/partes/whatsapp.json",
+        "backend/qa/evolution.mjs",
+        "backend/qa/cenarios/evolution.mjs",
+        "backend/qa/cenarios/whatsapp.mjs"
+      ]
+    },
+    {
+      "id": "052-prescricao",
+      "escopo": [
+        "backend/internal/treinos/ia.go",
+        "backend/internal/treinos/ia_test.go",
+        "backend/api/partes/prescricao-ia.json",
+        "backend/qa/cenarios/prescricao-ia.mjs"
+      ]
+    },
+    {
+      "id": "053-fiscal",
+      "escopo": [
+        "backend/internal/fiscal/",
+        "backend/db/migrations/025_fiscal.up.sql",
+        "backend/db/migrations/025_fiscal.down.sql",
+        "backend/api/partes/fiscal.json",
+        "backend/qa/cenarios/fiscal.mjs"
+      ]
+    }
+  ]
+}

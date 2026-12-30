@@ -1,5 +1,5 @@
-import { AccountAcademia } from 'src/features/account/sections/view/account-academia';
+import { AcademiaAtual } from 'src/features/academias/academias-gestao';
 
-export default function AccountAcademiaPage() {
-  return <AccountAcademia />;
+export default function Page() {
+  return <AcademiaAtual />;
 }

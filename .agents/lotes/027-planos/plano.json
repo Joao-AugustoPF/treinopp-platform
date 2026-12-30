@@ -1,0 +1,31 @@
+{
+  "tarefas": [
+    {
+      "id": "077-planos",
+      "escopo": [
+        "src/features/gym-plans/",
+        "qa/painel/financeiro.test.mjs",
+        "qa/painel/planos.test.mjs"
+      ]
+    },
+    {
+      "id": "078-financeiro",
+      "escopo": [
+        "src/features/caixa/",
+        "src/features/financeiro/controle-academia.tsx",
+        "qa/painel/caixa.test.mjs"
+      ]
+    },
+    {
+      "id": "079-indicadores",
+      "escopo": [
+        "src/components/indicadores/",
+        "src/features/alunos/sections/aluno-card.tsx",
+        "src/features/alunos/sections/view/aluno-list-view.tsx",
+        "src/features/notificacoes/resumo-avisos.tsx",
+        "qa/painel/alunos.test.mjs",
+        "qa/painel/comunicacao.test.mjs"
+      ]
+    }
+  ]
+}

@@ -10,8 +10,6 @@ import { NavSectionHorizontal } from 'src/components/nav-section';
 
 import { layoutClasses } from '../core/classes';
 
-// ----------------------------------------------------------------------
-
 export type NavHorizontalProps = NavSectionProps & {
   layoutQuery?: Breakpoint;
 };

@@ -4,10 +4,6 @@ import type { Breakpoint } from '@mui/material/styles';
 
 import { merge } from 'es-toolkit';
 
-import Alert from '@mui/material/Alert';
-
-import { CONFIG } from 'src/global-config';
-
 import { Logo } from 'src/components/logo';
 
 import { AuthSplitSection } from './section';
@@ -21,8 +17,6 @@ import type { AuthSplitContentProps } from './content';
 import type { MainSectionProps } from '../core/main-section';
 import type { HeaderSectionProps } from '../core/header-section';
 import type { LayoutSectionProps } from '../core/layout-section';
-
-// ----------------------------------------------------------------------
 
 type LayoutBaseProps = Pick<LayoutSectionProps, 'sx' | 'children' | 'cssVars'>;
 
@@ -49,11 +43,6 @@ export function AuthSplitLayout({
     };
 
     const headerSlots: HeaderSectionProps['slots'] = {
-      topArea: (
-        <Alert severity="info" sx={{ display: 'none', borderRadius: 0 }}>
-          This is an info Alert.
-        </Alert>
-      ),
       leftArea: (
         <>
           {/** @slot Logo */}
@@ -91,13 +80,28 @@ export function AuthSplitLayout({
           : [slotProps?.main?.sx]),
       ]}
     >
-      <AuthSplitSection
+      <AuthSplitSection layoutQuery={layoutQuery} {...slotProps?.section} methods={[]} />
+      <AuthSplitContent
         layoutQuery={layoutQuery}
-        method={CONFIG.auth.method}
-        {...slotProps?.section}
-        methods={[]}
-      />
-      <AuthSplitContent layoutQuery={layoutQuery} {...slotProps?.content}>
+        {...slotProps?.content}
+        sx={[
+          (theme) => ({
+            '& a.MuiLink-root': {
+              '&:focus-visible, &.Mui-focusVisible': {
+                outline: '2px solid currentColor',
+                outlineOffset: 2,
+                borderRadius: 0.5,
+              },
+            },
+            ...theme.applyStyles('dark', {
+              '& a.MuiLink-root': { color: theme.vars.palette.primary.light },
+            }),
+          }),
+          ...(Array.isArray(slotProps?.content?.sx)
+            ? (slotProps?.content?.sx ?? [])
+            : [slotProps?.content?.sx]),
+        ]}
+      >
         {children}
       </AuthSplitContent>
     </MainSection>

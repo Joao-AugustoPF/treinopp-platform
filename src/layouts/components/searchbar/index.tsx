@@ -1,7 +1,7 @@
 'use client';
 
-import type { BoxProps } from '@mui/material/Box';
 import type { Breakpoint } from '@mui/material/styles';
+import type { ButtonBaseProps } from '@mui/material/ButtonBase';
 import type { NavSectionProps } from 'src/components/nav-section';
 
 import parse from 'autosuggest-highlight/parse';
@@ -11,11 +11,12 @@ import { useBoolean } from 'minimal-shared/hooks';
 import { useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import SvgIcon from '@mui/material/SvgIcon';
 import MenuList from '@mui/material/MenuList';
 import { useTheme } from '@mui/material/styles';
-import IconButton from '@mui/material/IconButton';
-import useMediaQuery from '@mui/material/useMediaQuery';
+import ButtonBase from '@mui/material/ButtonBase';
+import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 import Dialog, { dialogClasses } from '@mui/material/Dialog';
 import MenuItem, { menuItemClasses } from '@mui/material/MenuItem';
@@ -23,15 +24,11 @@ import InputBase, { inputBaseClasses } from '@mui/material/InputBase';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
-import { Scrollbar } from 'src/components/scrollbar';
-import { SearchNotFound } from 'src/components/search-not-found';
 
 import { ResultItem } from './result-item';
 import { applyFilter, flattenNavSections } from './utils';
 
-// ----------------------------------------------------------------------
-
-export type SearchbarProps = BoxProps & {
+export type SearchbarProps = ButtonBaseProps & {
   data?: NavSectionProps['data'];
 };
 
@@ -39,7 +36,6 @@ const breakpoint: Breakpoint = 'sm';
 
 export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps) {
   const theme = useTheme();
-  const smUp = useMediaQuery(theme.breakpoints.up(breakpoint));
 
   const { value: open, onFalse: onClose, onTrue: onOpen, onToggle } = useBoolean();
   const [searchQuery, setSearchQuery] = useState('');
@@ -51,7 +47,8 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (event.metaKey && event.key.toLowerCase() === 'k') {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
         onToggle();
         setSearchQuery('');
       }
@@ -81,7 +78,9 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
   const notFound = searchQuery && !dataFiltered.length;
 
   const renderButton = () => (
-    <Box
+    <ButtonBase
+      aria-label="Buscar páginas"
+      aria-haspopup="dialog"
       onClick={onOpen}
       sx={[
         {
@@ -106,7 +105,7 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
       {...other}
     >
       <Box
-        component={smUp ? 'span' : IconButton}
+        component="span"
         sx={{
           [theme.breakpoints.up(breakpoint)]: {
             p: 1,
@@ -136,7 +135,7 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
       >
         ⌘K
       </Label>
-    </Box>
+    </ButtonBase>
   );
 
   const renderList = () => (
@@ -174,6 +173,7 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
       {renderButton()}
 
       <Dialog
+        aria-label="Buscar páginas"
         fullWidth
         closeAfterTransition
         maxWidth="sm"
@@ -182,7 +182,12 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
         transitionDuration={{ enter: theme.transitions.duration.shortest, exit: 100 }}
         sx={[
           {
-            [`& .${dialogClasses.paper}`]: { mt: 15, overflow: 'unset' },
+            [`& .${dialogClasses.paper}`]: {
+              mt: { xs: 2, sm: 8 },
+              mb: 2,
+              maxHeight: 'calc(100% - 32px)',
+              minWidth: 0,
+            },
             [`& .${dialogClasses.container}`]: { alignItems: 'flex-start' },
           },
         ]}
@@ -190,7 +195,7 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
         <InputBase
           fullWidth
           autoFocus={open}
-          placeholder="Search..."
+          placeholder="Buscar páginas..."
           value={searchQuery}
           onChange={handleSearch}
           startAdornment={
@@ -198,19 +203,31 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
               <Iconify icon="eva:search-fill" width={24} sx={{ color: 'text.disabled' }} />
             </InputAdornment>
           }
-          endAdornment={<Label sx={{ letterSpacing: 1, color: 'text.secondary' }}>esc</Label>}
-          inputProps={{ id: 'search-input' }}
+          endAdornment={
+            <Button onClick={handleClose} size="small" color="inherit" sx={{ flexShrink: 0 }}>
+              Fechar
+            </Button>
+          }
           sx={{
-            p: 3,
+            p: { xs: 1.5, sm: 3 },
+            flexShrink: 0,
             borderBottom: `solid 1px ${theme.vars.palette.divider}`,
             [`& .${inputBaseClasses.input}`]: { typography: 'h6' },
           }}
+          slotProps={{ input: { id: 'search-input', 'aria-label': 'Buscar páginas' } }}
         />
 
         {notFound ? (
-          <SearchNotFound query={searchQuery} sx={{ py: 15, px: 2.5 }} />
+          <Box role="status" sx={{ py: 4, px: 3, overflowY: 'auto', overflowWrap: 'anywhere' }}>
+            <Typography variant="subtitle1">Nenhuma página encontrada</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Tente buscar por outro nome de página.
+            </Typography>
+          </Box>
         ) : (
-          <Scrollbar sx={{ p: 2.5, height: 400 }}>{renderList()}</Scrollbar>
+          <Box sx={{ p: { xs: 1, sm: 2.5 }, maxHeight: 400, overflowY: 'auto', minHeight: 0 }}>
+            {renderList()}
+          </Box>
         )}
       </Dialog>
     </>

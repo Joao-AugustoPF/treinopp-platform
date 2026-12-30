@@ -1,7 +1,5 @@
 import type { Theme, CSSObject } from '@mui/material/styles';
 
-// ----------------------------------------------------------------------
-
 type NavItemStyles = {
   icon: CSSObject;
   info: CSSObject;

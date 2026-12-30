@@ -8,8 +8,6 @@ import ListSubheader from '@mui/material/ListSubheader';
 import { navSectionClasses } from '../styles';
 import { Iconify, iconifyClasses } from '../../iconify';
 
-// ----------------------------------------------------------------------
-
 export type NavSubheaderProps = ListSubheaderProps & { open?: boolean };
 
 export const NavSubheader = styled(({ open, children, className, ...other }: NavSubheaderProps) => (

@@ -6,107 +6,66 @@ import type {
   GridColumnVisibilityModel,
 } from '@mui/x-data-grid';
 
-import { useMemo, useCallback } from 'react';
-import { useSetState } from 'minimal-shared/hooks';
+import { useState, useCallback } from 'react';
 
-export type UseTableReturn<TFilters extends Record<string, any>> = {
+import { criarTabela, mudarTabela, type MudancaTabela } from './tabela';
+
+export type UseTableReturn = {
   pagination: GridPaginationModel;
   sort: GridSortModel;
   visibleColumns: GridColumnVisibilityModel;
   selectedIds: GridRowSelectionModel;
   filters: GridFilterModel;
-  filter: TFilters;
   onChangeSort: (_sort: GridSortModel) => void;
   onChangePagination: (_pagination: GridPaginationModel) => void;
   onChangeVisibleColumns: (_visibleColumns: GridColumnVisibilityModel) => void;
   onChangeSelectedIds: (_selectedIds: GridRowSelectionModel) => void;
   onChangeFilters: (_filters: GridFilterModel) => void;
-  search: string;
 };
 
-export type UseTableProps = {
-  visibleColumns?: GridColumnVisibilityModel;
-  filters?: GridFilterModel;
+type UseTableProps = {
+  criterios: string;
+  sortInicial?: GridSortModel;
 };
 
-const initialPagination: GridPaginationModel = { page: 0, pageSize: 10 };
-const initialVisibleColumns: GridColumnVisibilityModel = {};
-const initialSort: GridSortModel = [];
-const initialSelectedIds: GridRowSelectionModel = [];
-const initialFilters: GridFilterModel = { items: [] };
+export function useTable({ criterios, sortInicial }: UseTableProps): UseTableReturn {
+  const [estado, setEstado] = useState(() => criarTabela(criterios, sortInicial));
+  const mudar = useCallback((mudanca: MudancaTabela) => {
+    setEstado((anterior) => mudarTabela(anterior, mudanca));
+  }, []);
 
-export const useTable = <TFilters extends Record<string, any>>(
-  props?: UseTableProps
-): UseTableReturn<TFilters> => {
-  const { setField, state } = useSetState({
-    pagination: initialPagination,
-    sort: initialSort,
-    visibleColumns: props?.visibleColumns ?? initialVisibleColumns,
-    selectedIds: initialSelectedIds,
-    filters: props?.filters ?? initialFilters,
-  });
+  // Ajusta a página antes de consultar a API com os novos critérios.
+  if (estado.criterios !== criterios) {
+    setEstado(mudarTabela(estado, { tipo: 'criterios', valor: criterios }));
+  }
 
-  const handleChangePagination = useCallback(
-    (pagination: GridPaginationModel) => {
-      setField('pagination', pagination);
-    },
-    [setField]
+  const onChangeSort = useCallback(
+    (valor: GridSortModel) => mudar({ tipo: 'ordenacao', valor }),
+    [mudar]
   );
-
-  const handleChangeSort = useCallback(
-    (sort: GridSortModel) => {
-      setField('sort', sort);
-    },
-    [setField]
+  const onChangePagination = useCallback(
+    (valor: GridPaginationModel) => mudar({ tipo: 'pagina', valor }),
+    [mudar]
   );
-
-  const handleChangeVisibleColumns = useCallback(
-    (visibleColumns: GridColumnVisibilityModel) => {
-      setField('visibleColumns', visibleColumns);
-    },
-    [setField]
+  const onChangeVisibleColumns = useCallback(
+    (valor: GridColumnVisibilityModel) => mudar({ tipo: 'visibilidade', valor }),
+    [mudar]
   );
-
-  const handleChangeSelectedIds = useCallback(
-    (selectedIds: GridRowSelectionModel) => {
-      setField('selectedIds', selectedIds);
-    },
-    [setField]
+  const onChangeSelectedIds = useCallback(
+    (valor: GridRowSelectionModel) => mudar({ tipo: 'selecao', valor }),
+    [mudar]
   );
-
-  const handleChangeFilters = useCallback(
-    (filters: GridFilterModel) => {
-      setField('filters', filters);
-    },
-    [setField]
-  );
-
-  const search = useMemo(() => {
-    if (!state.filters.quickFilterValues) return '';
-    return state.filters.quickFilterValues.join(' ');
-  }, [state.filters.quickFilterValues]);
-
-  const filter = useMemo(
-    () =>
-      state.filters.items.reduce((acc, item) => {
-        acc[item.field as keyof TFilters] = item.value;
-        return acc;
-      }, {} as TFilters),
-    [state.filters.items]
+  const onChangeFilters = useCallback(
+    (valor: GridFilterModel) => mudar({ tipo: 'filtros', valor }),
+    [mudar]
   );
 
   return {
-    pagination: state.pagination,
-    sort: state.sort,
-    visibleColumns: state.visibleColumns,
-    selectedIds: state.selectedIds,
-    filters: state.filters,
-    filter,
-    onChangePagination: handleChangePagination,
-    onChangeSort: handleChangeSort,
-    onChangeVisibleColumns: handleChangeVisibleColumns,
-    onChangeSelectedIds: handleChangeSelectedIds,
-    onChangeFilters: handleChangeFilters,
-    search,
+    ...estado,
+    onChangeSort,
+    onChangePagination,
+    onChangeVisibleColumns,
+    onChangeSelectedIds,
+    onChangeFilters,
   };
-};
+}

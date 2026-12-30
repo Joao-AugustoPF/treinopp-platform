@@ -1,0 +1,9 @@
+# 059 · Configurar os provedores e revisar um treino sugerido no formulário atual
+
+Leia o [acordo comum](../../lotes/020-painel/integracao.md). Escopo exclusivo de escrita em `src/features/treinos/`, `src/features/inteligencia/`, `src/app/(private)/inteligencia/`, `qa/painel/inteligencia.test.mjs`.
+
+- C1 · Página privada /inteligencia/ de OWNER. Mostrar provedor ChatGPT (OpenAI) ou Claude (Anthropic), disponibilidade, consumo e limite diário, elegibilidade na liberação gradual das respostas, controles separados de treinos e respostas. Ler e salvar pela API, tratar indisponibilidade e cota. Nada de chaves no painel. Informar a etapa de revisão humana e quais dados saem. 
+- C2 · Integrar sugestão de treino com IA no formulário atual de prescrição para OWNER e TRAINER. Permitir objetivo, nível, frequência semanal, orientações opcionais e restringir aos exercícios MoveKit selecionados do catálogo se desejado. Não enviar texto livre ou dados pessoais. Se o fluxo já tem aluno específico, utilizar alunoId. Aceitar ausência de aluno para criação de modelo. Ação explícita, sem repetição automática, com aviso de erro, cota, permissões e espera. 
+- C3 · Prévia editável com nomes de exercícios, séries, repetições, descanso e orientações. Carga inicial zero. Aplicar sugestão ao formulário com confirmação clara, permitir descartar sem alterar edições, revisar, editar e salvar explicitamente pelos caminhos existentes. Nunca publicar treino nem gravar modelo só por gerar uma sugestão. Mostrar resultado somente no contexto de origem. Testes de conversão e edição, limites e reinicialização usando o contrato de backend/qa/cenarios/prescricao-ia.mjs.
+
+Verifique a entrega individual como descrito no acordo. Use `node .agents/fluxo.mjs pedido 059` e `node .agents/fluxo.mjs conferir 059` na raiz.

@@ -1,0 +1,400 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TreinOPP API",
+    "version": "1.2.0",
+    "description": "Contrato para o painel e o aplicativo do aluno. A API exige o vínculo ativo da conta para operações na academia. Dados de exemplo devem ser fictícios."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18980",
+      "description": "API com Keycloak local"
+    },
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Porta padrão sem configuração"
+    }
+  ],
+  "security": [
+    {
+      "accessToken": []
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "description": "Métodos não suportados retornam 405 com GET em Allow.",
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Consultar a saúde da API",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API disponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "description": "Indica se a API está configurada e consegue consultar o banco. O processo de saúde isolado sempre retorna 503.",
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Consultar a prontidão da API",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API disponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ausente ou indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "indisponivel"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token de acesso RS256 do Keycloak ou do emissor de ensaio em modo PEM."
+      }
+    },
+    "parameters": {
+      "page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "description": "Índice da página, a partir de zero.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "pageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "description": "Quantidade por página.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10
+        }
+      },
+      "q": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "description": "Trecho literal do nome.",
+        "schema": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        }
+      },
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Identificador da academia.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "usuarioId": {
+        "name": "usuarioId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "alunoId": {
+        "name": "alunoId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "assinaturaId": {
+        "name": "assinaturaId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "mensalidadeId": {
+        "name": "mensalidadeId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "pagamentoId": {
+        "name": "pagamentoId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "inicio": {
+        "name": "inicio",
+        "in": "query",
+        "required": true,
+        "description": "Início inclusivo do intervalo.",
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "fim": {
+        "name": "fim",
+        "in": "query",
+        "required": true,
+        "description": "Fim exclusivo do intervalo.",
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "ChaveReserva": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "Chave de reenvio por solicitante e academia.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[!-~]+$"
+        }
+      },
+      "aulaId": {
+        "name": "aulaId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "reservaId": {
+        "name": "reservaId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "modeloId": {
+        "name": "modeloId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "treinoId": {
+        "name": "treinoId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "avaliacaoId": {
+        "name": "avaliacaoId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      }
+    },
+    "responses": {
+      "Erro400": {
+        "description": "Parâmetros ou dados inválidos.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Erro401": {
+        "description": "Token ausente ou inválido.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Erro403": {
+        "description": "Operação sem permissão no contexto atual.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Erro404": {
+        "description": "Recurso não encontrado neste contexto.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Erro409": {
+        "description": "Conflito com o estado atual.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Erro500": {
+        "description": "Falha interna.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Identificador": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

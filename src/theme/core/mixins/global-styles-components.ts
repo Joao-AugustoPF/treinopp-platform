@@ -7,8 +7,6 @@ import { checkboxClasses } from '@mui/material/Checkbox';
 import { menuItemClasses } from '@mui/material/MenuItem';
 import { autocompleteClasses } from '@mui/material/Autocomplete';
 
-// ----------------------------------------------------------------------
-
 /**
  * Generates styles for menu items.
  *
@@ -22,7 +20,7 @@ export function menuItemStyles(theme: Theme): CSSObject {
   return {
     ...theme.typography.body2,
     padding: theme.spacing(0.75, 1),
-    borderRadius: theme.shape.borderRadius * 0.75,
+    borderRadius: Number(theme.shape.borderRadius) * 0.75,
     '&:not(:last-of-type)': {
       marginBottom: 4,
     },
@@ -45,8 +43,6 @@ export function menuItemStyles(theme: Theme): CSSObject {
     },
   };
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * Generates styles for paper components.
@@ -91,7 +87,7 @@ export function paperStyles(theme: Theme, options?: PaperStyleOptions): CSSObjec
     ...(dropdown && {
       padding: theme.spacing(0.5),
       boxShadow: theme.vars.customShadows.dropdown,
-      borderRadius: `${theme.shape.borderRadius * 1.25}px`,
+      borderRadius: `${Number(theme.shape.borderRadius) * 1.25}px`,
     }),
   };
 }

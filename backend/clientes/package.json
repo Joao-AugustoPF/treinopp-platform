@@ -1,0 +1,14 @@
+{
+  "name": "@treinopp/clientes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gerar": "node gerar.mjs",
+    "test": "node verificar.mjs && tsc --noEmit -p tsconfig.json && node --test geracao.test.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.10.1",
+    "typescript": "5.9.3"
+  }
+}

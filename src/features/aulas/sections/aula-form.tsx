@@ -1,285 +1,371 @@
 'use client';
 
-import type { ITreinador } from 'src/features/treinadores/treinador/types';
+import { useId, useRef, useMemo, useState } from 'react';
 
-import { useForm } from 'react-hook-form';
-import { useEffect, useCallback } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Box,
+  Alert,
+  Stack,
+  Button,
+  Dialog,
+  MenuItem,
+  TextField,
+  Typography,
+  IconButton,
+  DialogTitle,
+  ToggleButton,
+  DialogContent,
+  DialogActions,
+  ToggleButtonGroup,
+} from '@mui/material';
 
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Dialog from '@mui/material/Dialog';
-import Button from '@mui/material/Button';
-import MenuItem from '@mui/material/MenuItem';
-import LoadingButton from '@mui/lab/LoadingButton';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import CircularProgress from '@mui/material/CircularProgress';
+import { horarioLocal, instanteDaAcademia } from 'src/lib/horarios';
+import { podeGerirTreinadores } from 'src/features/treinadores/treinadores-regras';
+import { FormularioTreinador } from 'src/features/treinadores/formulario-treinador';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Iconify } from 'src/components/iconify';
 
 import { useAuthContext } from 'src/auth/hooks';
 
-import { TipoAula } from '../types';
-import { useAulaListViewStore } from '../stores/aula-list-view.store';
-import { AulaSchema, type AulaSchemaType } from '../schemas/aula-schema';
-import { useCreateAula, useUpdateAula, useListTreinadores } from '../hooks';
+import { useAcoesAulas } from '../hooks';
+import { LocalAula } from './local-aula';
+import { AulaHorario } from './aula-horarios';
+import { mensagemAulas } from '../aulas-erros';
+import { SeletorPessoaAula } from './seletor-pessoa-aula';
+import { tiposAula, type Aula, payloadAula, type FormAula } from '../aulas-dados';
 
-import type { IAula } from '../types';
+type Props = { open: boolean; onClose: VoidFunction; aula: Aula | null; fuso: string };
 
-type Props = {
-  open: boolean;
-  onClose: VoidFunction;
-};
+function instanteEmMs(valor: string, fuso: string): number | null {
+  try {
+    return Date.parse(instanteDaAcademia(valor, fuso));
+  } catch {
+    return null;
+  }
+}
 
-export function AulaForm({ open, onClose }: Props) {
-  const { currentAula, setCurrentAula } = useAulaListViewStore();
-  const { createAula } = useCreateAula();
-  const { updateAula } = useUpdateAula();
-  const { treinadores, isLoading: isLoadingTreinadores } = useListTreinadores();
+function descreverDuracao(minutos: number) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return [horas ? `${horas} h` : '', resto ? `${resto} min` : ''].filter(Boolean).join(', ');
+}
 
-  const { user } = useAuthContext();
-
-  const profile = user?.profile;
-
-  const defaultValues: AulaSchemaType = {
-    Nome: '',
-    TipoAula: TipoAula.YOGA,
-    TreinadorId: '',
-    DataInicio: new Date().toISOString(),
-    DataFim: new Date(new Date().setHours(new Date().getHours() + 1)).toISOString(),
-    Local: '',
-    Capacidade: 4,
-    TenantId: profile?.tenantId || '',
-    Status: 'scheduled' as const,
-  };
-
-  const methods = useForm<AulaSchemaType>({
-    resolver: zodResolver(AulaSchema, {
-      errorMap: (issue, ctx) => {
-        console.log('Zod Validation Error:', {
-          issue,
-          ctx,
-          path: issue.path,
-          message: issue.message,
-        });
-        return { message: issue.message || 'Campo inválido' };
-      },
-    }),
-    defaultValues,
-    values: currentAula ? adaptAulaToForm(currentAula) : undefined,
-  });
-
-  const {
-    reset,
-    handleSubmit,
-    formState: { isSubmitting, errors },
-  } = methods;
-
-  // Log form errors whenever they change
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      console.log('Form Validation Errors:', errors);
-    }
-  }, [errors]);
-
-  // Reset form when currentAula changes
-  useEffect(() => {
-    if (currentAula) {
-      try {
-        const adaptedData = adaptAulaToForm(currentAula);
-        console.log('Adapted Aula Data:', adaptedData);
-        methods.reset(adaptedData);
-      } catch (error) {
-        console.error('Error adapting aula data:', error);
-      }
-    } else {
-      methods.reset(defaultValues);
-    }
-  }, [currentAula, methods]);
-
-  const onSubmit = handleSubmit(
-    async (data) => {
-      try {
-        console.log('Form Data before submission:', data);
-
-        const selectedTreinador = treinadores.find((t) => t.Id === data.TreinadorId);
-
-        if (!selectedTreinador) {
-          throw new Error('Treinador não encontrado');
-        }
-
-        if (!profile?.tenantId) {
-          throw new Error('Tenant ID não encontrado');
-        }
-
-        const aulaData: Omit<IAula, 'Id' | 'CreatedAt' | 'UpdatedAt'> = {
-          Nome: data.Nome,
-          TipoAula: data.TipoAula,
-          TreinadorId: selectedTreinador.Id,
-          DataInicio: data.DataInicio,
-          DataFim: data.DataFim,
-          Local: data.Local,
-          Capacidade: data.Capacidade,
-          Status: data.Status,
-          CreatedBy: currentAula?.CreatedBy || '',
-          UpdatedBy: currentAula?.UpdatedBy || '',
-          IsDeleted: currentAula?.IsDeleted || false,
-          TenantId: profile.tenantId,
-        };
-
-        console.log('Aula Data to be saved:', aulaData);
-
-        if (currentAula?.Id) {
-          await updateAula(currentAula.Id, aulaData);
-        } else {
-          await createAula(aulaData);
-        }
-        handleClose();
-      } catch (error) {
-        console.error('Error saving aula:', error);
-        if (error instanceof Error) {
-          console.error('Error details:', {
-            message: error.message,
-            stack: error.stack,
-          });
-        }
-      }
-    },
-    (validationErrors) => {
-      console.error('Form validation failed:', validationErrors);
-      Object.entries(validationErrors).forEach(([field, error]) => {
-        console.error(`Field ${field}:`, error);
-      });
-    }
-  );
-
-  const handleClose = useCallback(() => {
-    reset();
-    setCurrentAula(null);
-    onClose();
-  }, [onClose, reset, setCurrentAula]);
-
+function nomeDoFuso(fuso: string) {
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <Form methods={methods} onSubmit={onSubmit}>
-        <DialogTitle>{currentAula ? 'Editar Aula' : 'Nova Aula'}</DialogTitle>
-
-        <DialogContent>
-          <Stack spacing={3} sx={{ mt: 1 }}>
-            <Field.Text name="Nome" label="Nome" autoFocus />
-
-            <Field.Select name="TipoAula" label="Tipo de Aula">
-              {Object.values(TipoAula).map((tipo) => (
-                <MenuItem key={tipo} value={tipo}>
-                  {tipo}
-                </MenuItem>
-              ))}
-            </Field.Select>
-
-            <Field.Select
-              name="TreinadorId"
-              label="Treinador"
-              disabled={isLoadingTreinadores}
-              InputProps={{
-                endAdornment: isLoadingTreinadores ? (
-                  <CircularProgress color="inherit" size={20} />
-                ) : null,
-              }}
-            >
-              {treinadores.map((treinador: ITreinador) => (
-                <MenuItem key={treinador.Id} value={treinador.Id}>
-                  {treinador.Nome}
-                </MenuItem>
-              ))}
-            </Field.Select>
-
-            <Box display="grid" gridTemplateColumns={{ xs: '1fr', md: '1fr 1fr' }} gap={2}>
-              <Field.MobileDateTimePicker
-                name="DataInicio"
-                label="Data e Hora de Início"
-                format="DD/MM/YYYY HH:mm"
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    error: false,
-                  },
-                }}
-              />
-
-              <Field.MobileDateTimePicker
-                name="DataFim"
-                label="Data e Hora de Término"
-                format="DD/MM/YYYY HH:mm"
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    error: false,
-                  },
-                }}
-              />
-            </Box>
-
-            <Field.Text name="Local" label="Local" />
-
-            <Field.Text
-              name="Capacidade"
-              label="Capacidade"
-              type="number"
-              inputProps={{ min: 1 }}
-            />
-
-            <Field.Select name="Status" label="Status">
-              <MenuItem value="scheduled">Agendada</MenuItem>
-              <MenuItem value="confirmed">Confirmada</MenuItem>
-              <MenuItem value="in_progress">Em Andamento</MenuItem>
-              <MenuItem value="completed">Concluída</MenuItem>
-              <MenuItem value="cancelled">Cancelada</MenuItem>
-              <MenuItem value="no_show">Ausente</MenuItem>
-            </Field.Select>
-          </Stack>
-        </DialogContent>
-
-        <DialogActions>
-          <Button variant="outlined" onClick={handleClose}>
-            Cancelar
-          </Button>
-
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            {currentAula ? 'Salvar' : 'Criar'}
-          </LoadingButton>
-        </DialogActions>
-      </Form>
-    </Dialog>
+    new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, timeZoneName: 'longGeneric' })
+      .formatToParts()
+      .find((parte) => parte.type === 'timeZoneName')?.value ?? fuso
   );
 }
 
-function adaptAulaToForm(aula: IAula): AulaSchemaType {
-  try {
-    console.log('Adapting aula to form:', aula);
+export function AulaForm(props: Props) {
+  if (!props.open || !props.fuso) return null;
+  return <FormularioAula key={props.aula?.id ?? 'nova'} {...props} />;
+}
 
-    const treinadorId =
-      typeof aula.TreinadorId === 'object'
-        ? (aula.TreinadorId as { $id: string }).$id
-        : aula.TreinadorId;
+function SemTreinador({ cadastrar }: { cadastrar?: VoidFunction }) {
+  return (
+    <Stack
+      direction={{ xs: 'column', sm: 'row' }}
+      spacing={1.5}
+      sx={{
+        alignItems: { sm: 'center' },
+        p: 1.5,
+        borderRadius: 1.5,
+        bgcolor: 'background.neutral',
+      }}
+    >
+      <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', flex: 1 }} role="status">
+        <Iconify icon="solar:user-circle-bold-duotone" width={30} sx={{ color: 'primary.main' }} />
+        <div>
+          <Typography variant="subtitle2">Nenhum treinador ativo</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {cadastrar
+              ? 'Os dados da aula serão mantidos.'
+              : 'Peça ao administrador para cadastrar ou ativar um treinador.'}
+          </Typography>
+        </div>
+      </Stack>
+      {cadastrar && (
+        <Button
+          type="button"
+          variant="soft"
+          color="primary"
+          aria-haspopup="dialog"
+          startIcon={<Iconify icon="mingcute:add-line" />}
+          onClick={cadastrar}
+        >
+          Cadastrar treinador
+        </Button>
+      )}
+    </Stack>
+  );
+}
 
-    const adaptedData = {
-      Nome: aula.Nome,
-      TipoAula: aula.TipoAula,
-      TreinadorId: treinadorId,
-      TenantId: aula.TenantId,
-      DataInicio: aula.DataInicio,
-      DataFim: aula.DataFim,
-      Local: aula.Local,
-      Capacidade: aula.Capacidade,
-      Status: aula.Status,
-    };
+function FormularioAula({ aula, fuso, onClose }: Props) {
+  const tituloId = useId();
+  const { selection } = useAuthContext();
+  const [cadastrando, setCadastrando] = useState(false);
+  const podeCadastrar = !aula && podeGerirTreinadores(selection?.role);
+  const cadastroAberto = cadastrando && podeCadastrar;
+  const enviando = useRef(false);
+  const [form, setForm] = useState<FormAula>(() => ({
+    nome: aula?.nome ?? '',
+    tipo: aula?.tipo ?? 'yoga',
+    status: aula?.status === 'confirmed' ? 'confirmed' : 'scheduled',
+    treinadorId: aula?.treinadorId ?? 0,
+    inicio: horarioLocal(aula?.inicio ?? new Date(Date.now() + 3600000), fuso),
+    fim: horarioLocal(aula?.fim ?? new Date(Date.now() + 7200000), fuso),
+    capacidade: aula?.capacidade ?? 4,
+    local: aula?.local ?? '',
+  }));
+  const acoes = useAcoesAulas();
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const alterar = <K extends keyof FormAula>(campo: K, valor: FormAula[K]) =>
+    setForm((anterior) => ({ ...anterior, [campo]: valor }));
 
-    console.log('Adapted data:', adaptedData);
-    return adaptedData;
-  } catch (error) {
-    console.error('Error in adaptAulaToForm:', error);
-    throw error;
-  }
+  const horario = useMemo(() => {
+    const inicio = instanteEmMs(form.inicio, fuso);
+    const fim = instanteEmMs(form.fim, fuso);
+    const minutos = inicio !== null && fim !== null ? (fim - inicio) / 60000 : null;
+    const erroInicio = inicio === null ? 'Informe uma data e hora válidas.' : undefined;
+    const erroFim =
+      fim === null
+        ? 'Informe uma data e hora válidas.'
+        : minutos !== null && minutos <= 0
+          ? 'O término deve ser posterior ao início.'
+          : undefined;
+    return { minutos, erroInicio, erroFim };
+  }, [form.inicio, form.fim, fuso]);
+
+  const salvar = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (enviando.current || horario.erroInicio || horario.erroFim) return;
+    enviando.current = true;
+    setErro('');
+    setSalvando(true);
+    try {
+      const body = payloadAula(form, fuso, instanteDaAcademia);
+      if (aula) await acoes.editar(aula.id, body);
+      else await acoes.criar(body);
+      await acoes.atualizar();
+      onClose();
+    } catch (e) {
+      setErro(mensagemAulas(e));
+      await acoes.atualizar();
+    } finally {
+      enviando.current = false;
+      setSalvando(false);
+    }
+  };
+
+  const dialogoAula = (
+    <Dialog
+      open={!cadastroAberto}
+      keepMounted
+      onClose={salvando ? undefined : onClose}
+      maxWidth="sm"
+      fullWidth
+      aria-labelledby={tituloId}
+      slotProps={{
+        paper: { sx: { width: 'calc(100% - 32px)', maxHeight: 'calc(100% - 32px)', m: 2 } },
+      }}
+    >
+      <Box
+        component="form"
+        onSubmit={salvar}
+        sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            px: { xs: 2, sm: 3 },
+            py: { xs: 1.25, sm: 2 },
+          }}
+        >
+          <Box
+            sx={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 44,
+              height: 44,
+              borderRadius: 1.5,
+              bgcolor: 'primary.lighter',
+              color: 'primary.main',
+            }}
+          >
+            <Iconify icon="solar:clock-circle-bold-duotone" width={26} />
+          </Box>
+          <DialogTitle id={tituloId} component="h2" variant="h5" sx={{ flexGrow: 1, p: 0 }}>
+            {aula ? 'Editar Aula' : 'Nova Aula'}
+          </DialogTitle>
+          <IconButton aria-label="Fechar" onClick={onClose} disabled={salvando}>
+            <Iconify icon="mingcute:close-line" />
+          </IconButton>
+        </Box>
+        <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 3 } }}>
+          <Stack spacing={{ xs: 1.5, sm: 2.5 }} sx={{ pt: 1 }}>
+            {erro && <Alert severity="error">{erro}</Alert>}
+            <Box
+              sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '3fr 2fr' }, gap: 2 }}
+            >
+              <TextField
+                label="Nome"
+                required
+                value={form.nome}
+                onChange={(e) => alterar('nome', e.target.value)}
+                slotProps={{ htmlInput: { maxLength: 160 } }}
+              />
+              <TextField
+                select
+                id={tituloId + '-tipo'}
+                label="Tipo de Aula"
+                required
+                value={form.tipo}
+                onChange={(e) =>
+                  alterar(
+                    'tipo',
+                    tiposAula.find((t) => t.value === e.target.value)?.value ?? 'outro'
+                  )
+                }
+              >
+                {tiposAula.map((tipo) => (
+                  <MenuItem key={tipo.value} value={tipo.value}>
+                    {tipo.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+            <SeletorPessoaAula
+              recurso="treinadores"
+              label="Treinador"
+              id={form.treinadorId || null}
+              onChange={(p) => alterar('treinadorId', p?.id ?? 0)}
+              estadoVazio={
+                !aula && (
+                  <SemTreinador
+                    cadastrar={podeCadastrar ? () => setCadastrando(true) : undefined}
+                  />
+                )
+              }
+            />
+            <Stack spacing={{ xs: 1, sm: 1.5 }}>
+              <Typography variant="subtitle2">Horário</Typography>
+              <Box
+                sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}
+              >
+                <AulaHorario
+                  label="Início"
+                  value={form.inicio}
+                  onChange={(v) => alterar('inicio', v)}
+                  error={horario.erroInicio}
+                />
+                <AulaHorario
+                  label="Término"
+                  value={form.fim}
+                  onChange={(v) => alterar('fim', v)}
+                  error={horario.erroFim}
+                />
+              </Box>
+              <Typography variant="caption" color="text.secondary" aria-live="polite">
+                {horario.minutos !== null && horario.minutos > 0
+                  ? `Duração: ${descreverDuracao(horario.minutos)} · `
+                  : ''}
+                Fuso da academia: {nomeDoFuso(fuso)}
+              </Typography>
+            </Stack>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '3fr 2fr' },
+                gap: { xs: 1, sm: 2 },
+              }}
+            >
+              <LocalAula value={form.local} onChange={(nome) => alterar('local', nome)} />
+              <TextField
+                label="Capacidade"
+                required
+                type="number"
+                value={form.capacidade || ''}
+                onChange={(e) => alterar('capacidade', Number(e.target.value))}
+                slotProps={{ htmlInput: { min: 1, step: 1 } }}
+              />
+            </Box>
+            <Stack spacing={1}>
+              <Typography variant="subtitle2" id={tituloId + '-status'}>
+                Status
+              </Typography>
+              <ToggleButtonGroup
+                exclusive
+                value={form.status}
+                aria-labelledby={tituloId + '-status'}
+                sx={{
+                  width: '100%',
+                  '& .MuiToggleButton-root': {
+                    flex: 1,
+                    minWidth: 0,
+                    px: { xs: 0.5, sm: 2 },
+                    '&.Mui-selected, &.Mui-selected:hover': {
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                    },
+                  },
+                }}
+                onChange={(_, valor: FormAula['status'] | null) => {
+                  if (valor) alterar('status', valor);
+                }}
+              >
+                <ToggleButton value="scheduled">
+                  <Iconify
+                    icon="solar:clock-circle-bold-duotone"
+                    sx={{ mr: 1, display: { xs: 'none', sm: 'inline-flex' } }}
+                  />
+                  Agendada
+                </ToggleButton>
+                <ToggleButton value="confirmed">
+                  <Iconify
+                    icon="solar:check-circle-bold-duotone"
+                    sx={{ mr: 1, display: { xs: 'none', sm: 'inline-flex' } }}
+                  />
+                  Confirmada
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Stack>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 2 }, flexShrink: 0 }}>
+          <Button variant="outlined" color="inherit" onClick={onClose} disabled={salvando}>
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            loading={salvando}
+            startIcon={<Iconify icon={aula ? 'solar:pen-2-linear' : 'mingcute:add-line'} />}
+            disabled={!!horario.erroInicio || !!horario.erroFim || !form.treinadorId}
+          >
+            {aula ? 'Salvar' : 'Criar'}
+          </Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
+  );
+
+  return (
+    <>
+      {dialogoAula}
+      {cadastroAberto && (
+        <FormularioTreinador
+          fechar={() => setCadastrando(false)}
+          aoSelecionar={(id) => {
+            alterar('treinadorId', id);
+            void acoes.atualizarTreinadores();
+          }}
+        />
+      )}
+    </>
+  );
 }

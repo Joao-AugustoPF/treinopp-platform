@@ -7,8 +7,6 @@ import { styled } from '@mui/material/styles';
 
 import { snackbarClasses } from './classes';
 
-// ----------------------------------------------------------------------
-
 export const SnackbarRoot = styled(Toaster)(({ theme }) => {
   const baseStyles: Record<string, CSSObject> = {
     toastDefault: {

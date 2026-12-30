@@ -1,0 +1,9 @@
+# 038 · Navegação acessível e progresso no Next 16
+
+Leia o [acordo comum](../../lotes/013-painel/integracao.md). Escopo exclusivo de escrita em `src/components/nav-section/`, `src/components/progress-bar/`, `src/layouts/dashboard/nav-mobile.tsx`, `src/layouts/components/menu-button.tsx`, `src/layouts/components/nav-toggle-button.tsx`, `src/layouts/components/searchbar/`, `qa/painel/navegacao.test.mjs`.
+
+- C1 · O componente de progresso faz varreduras do documento e substitui pushState a cada montagem, sem restaurar o método. Remova a mutação do histórico e o observador global. Trate links internos com um ouvinte delegado com limpeza, navegação por teclado, fechamento por rota e query e uma saída limitada em caso de cancelamento. Não iniciar progresso em outra origem, nova guia, download, hash, tecla modificadora ou link sem troca de página. Evite qualquer tipo any.
+- C2 · Corrija o botão sem nome do menu lateral no desktop. Garanta nomes acessíveis em português no botão do menu móvel e na busca em tela estreita. Preserve o layout, cores, animações, rótulos, atalhos e roteamento. Revise o fechamento do menu e os modos mini/vertical/horizontal. Elimine os eslint-disable de hooks e os any do escopo, sem reabrir ou fechar no momento errado. Não mude permissões.
+- C3 · Teste a lógica real para destinos internos e externos, alvos e modificadores, mesma rota, query, hash e navegação cancelada. Se usar um helper sem DOM, deixe-o no diretório de progress-bar. A navegação no Chromium será testada na integração.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 038`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

@@ -1,0 +1,16 @@
+{
+  "tarefas": [
+    {
+      "id": "063-medicoes",
+      "escopo": [
+        "backend/qa/navegador/navegacao.mjs"
+      ]
+    },
+    {
+      "id": "064-roteiro-atendimento",
+      "escopo": [
+        "backend/qa/navegador/atendimento.mjs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "tarefas": [
+    {
+      "id": "045-personal",
+      "escopo": [
+        "backend/internal/acesso/routes.go",
+        "backend/internal/cadastro/",
+        "backend/db/migrations/018_personal.up.sql",
+        "backend/db/migrations/018_personal.down.sql",
+        "backend/api/partes/acesso.json",
+        "backend/api/partes/cadastro.json",
+        "backend/qa/cenarios/personal.mjs"
+      ]
+    },
+    {
+      "id": "046-acompanhamento",
+      "escopo": [
+        "backend/internal/acompanhamento/",
+        "backend/db/migrations/019_acompanhamento.up.sql",
+        "backend/db/migrations/019_acompanhamento.down.sql",
+        "backend/api/partes/acompanhamento.json",
+        "backend/qa/cenarios/acompanhamento.mjs"
+      ]
+    },
+    {
+      "id": "047-caixa",
+      "escopo": [
+        "backend/internal/caixa/",
+        "backend/db/migrations/020_caixa.up.sql",
+        "backend/db/migrations/020_caixa.down.sql",
+        "backend/api/partes/caixa.json",
+        "backend/qa/cenarios/caixa.mjs"
+      ]
+    }
+  ]
+}

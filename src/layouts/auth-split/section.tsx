@@ -10,8 +10,6 @@ import { RouterLink } from 'src/routes/components';
 
 import { CONFIG } from 'src/global-config';
 
-// ----------------------------------------------------------------------
-
 export type AuthSplitSectionProps = BoxProps & {
   title?: string;
   method?: string;
@@ -30,19 +28,18 @@ export function AuthSplitSection({
   method,
   methods,
   layoutQuery = 'md',
-  title = 'Manage the job',
+  title = 'TreinOPP',
   imgUrl = `${CONFIG.assetsDir}/assets/illustrations/illustration-dashboard.webp`,
-  subtitle = 'Sistema de gerenciamento prisional.',
+  subtitle = 'Gestão de academias e treinos.',
   ...other
 }: AuthSplitSectionProps) {
   return (
     <Box
       sx={[
         (theme) => ({
-          // gradient
-          background: `linear-gradient(0deg, ${theme.vars.palette.primary.darker}, ${theme.vars.palette.primary.main})`,
-          backgroundSize: 'cover',
-          color: theme.vars.palette.primary.contrastText,
+          bgcolor: '#f3f7fd',
+          color: '#172b48',
+          ...theme.applyStyles('dark', { bgcolor: '#1c2b40', color: '#ffffff' }),
           px: 3,
           pb: 3,
           width: 1,
@@ -51,7 +48,7 @@ export function AuthSplitSection({
           position: 'relative',
           pt: 'var(--layout-header-desktop-height)',
           [theme.breakpoints.up(layoutQuery)]: {
-            gap: 8,
+            gap: 4,
             display: 'flex',
             alignItems: 'center',
             flexDirection: 'column',
@@ -67,16 +64,14 @@ export function AuthSplitSection({
           {title}
         </Typography>
 
-        {subtitle && (
-          <Typography sx={{ color: 't', textAlign: 'center', mt: 2 }}>{subtitle}</Typography>
-        )}
+        {subtitle && <Typography sx={{ textAlign: 'center', mt: 2 }}>{subtitle}</Typography>}
       </div>
 
       <Box
         component="img"
-        alt="Dashboard illustration"
+        alt=""
         src={imgUrl}
-        sx={{ width: 1, aspectRatio: '4/3', objectFit: 'cover' }}
+        sx={{ width: 1, maxWidth: 400, aspectRatio: '4/3', objectFit: 'contain' }}
       />
 
       {!!methods?.length && method && (

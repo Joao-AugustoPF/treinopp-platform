@@ -1,4 +1,3 @@
-import type { IAulaTableFilters } from '../hooks/use-aula-filters';
 import type { UseSetStateReturn } from 'minimal-shared/hooks';
 
 import { useCallback } from 'react';
@@ -6,22 +5,19 @@ import { useCallback } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Badge from '@mui/material/Badge';
+import Radio from '@mui/material/Radio';
 import Drawer from '@mui/material/Drawer';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import Tooltip from '@mui/material/Tooltip';
-import Radio from '@mui/material/Radio';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 
-import { TipoAula } from '../types';
-
-// ----------------------------------------------------------------------
+import type { IAulaTableFilters } from '../hooks/use-aula-filters';
 
 type Props = {
   open: boolean;
@@ -64,9 +60,12 @@ export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
 
   const renderTipoAula = (
     <Stack spacing={1}>
-      <Typography variant="subtitle2">Tipo de Aula</Typography>
+      <Typography id="filtro-aula-tipo" variant="subtitle2">
+        Tipo de Aula
+      </Typography>
 
       <RadioGroup
+        aria-labelledby="filtro-aula-tipo"
         value={currentFilters.tipoAula}
         onChange={(e) => handleTipoAulaChange(e.target.value)}
       >
@@ -85,9 +84,12 @@ export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
 
   const renderStatus = (
     <Stack spacing={1}>
-      <Typography variant="subtitle2">Status</Typography>
+      <Typography id="filtro-aula-status" variant="subtitle2">
+        Status
+      </Typography>
 
       <RadioGroup
+        aria-labelledby="filtro-aula-status"
         value={currentFilters.status}
         onChange={(e) => handleStatusChange(e.target.value)}
       >
@@ -107,11 +109,20 @@ export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
   return (
     <>
       <Tooltip title="Filtros">
-        <IconButton onClick={onOpen}>
+        <Button
+          variant="outlined"
+          color="inherit"
+          aria-label="Filtrar aulas"
+          onClick={onOpen}
+          sx={{ height: 56, flexShrink: 0 }}
+        >
           <Badge variant="dot" invisible={!canReset} color="error">
-            <Iconify icon="mingcute:filter-line" />
+            <Iconify icon="solar:tuning-2-bold-duotone" />
           </Badge>
-        </IconButton>
+          <Box component="span" data-filtro-texto sx={{ ml: 1 }}>
+            Filtros
+          </Box>
+        </Button>
       </Tooltip>
 
       <Drawer
@@ -119,23 +130,34 @@ export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
         open={open}
         onClose={onClose}
         slotProps={{
-          backdrop: { invisible: true },
-        }}
-        PaperProps={{
-          sx: { width: 280 },
+          paper: {
+            role: 'dialog',
+            'aria-modal': true,
+            'aria-label': 'Filtros de aulas',
+            sx: { width: 'min(320px, 100vw)' },
+          },
         }}
       >
         <Stack
           direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          sx={{ p: 2.5, borderBottom: (theme) => `solid 1px ${theme.palette.divider}` }}
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            p: 2.5,
+            borderBottom: (theme) => `solid 1px ${theme.palette.divider}`,
+          }}
         >
-          <Typography variant="h6"> Filtros </Typography>
+          <Typography variant="h6" sx={{ flex: 1, minWidth: 0 }}>
+            Filtros
+          </Typography>
 
-          <Tooltip title="Limpar">
-            <IconButton onClick={handleReset} disabled={!canReset}>
-              <Iconify icon="mingcute:refresh-line" />
+          <Tooltip title="Limpar filtros">
+            <IconButton
+              aria-label="Limpar filtros de aulas"
+              onClick={handleReset}
+              disabled={!canReset}
+            >
+              <Iconify icon="solar:restart-bold" />
             </IconButton>
           </Tooltip>
         </Stack>
@@ -153,7 +175,7 @@ export function AulaFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
             size="large"
             color="inherit"
             variant="outlined"
-            startIcon={<Iconify icon="mingcute:close-line" />}
+            startIcon={<Iconify icon="solar:close-circle-bold" />}
             onClick={onClose}
           >
             Fechar

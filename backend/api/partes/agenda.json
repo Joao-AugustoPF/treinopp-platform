@@ -1,0 +1,1245 @@
+{
+  "paths": {
+    "/v1/academias/{id}/aulas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "criarAula",
+        "summary": "Cadastrar aula como administrador ou recepção",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "listarAulas",
+        "summary": "Consultar vagas das aulas que intersectam o intervalo",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/inicio"
+          },
+          {
+            "$ref": "#/components/parameters/fim"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/tipoAula"
+          },
+          {
+            "$ref": "#/components/parameters/statusAula"
+          },
+          {
+            "$ref": "#/components/parameters/treinadorFiltro"
+          },
+          {
+            "in": "query",
+            "name": "proximas",
+            "description": "Somente aulas futuras agendadas ou confirmadas com início no intervalo.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/aulas/{aulaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/aulaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "obterAula",
+        "summary": "Consultar aula da academia",
+        "responses": {
+          "200": {
+            "description": "Aula encontrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Aula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "alterarAula",
+        "summary": "Substituir os dados de uma aula futura",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aula alterada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Aula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "cancelarAula",
+        "summary": "Cancelar uma aula futura preservando o histórico",
+        "responses": {
+          "200": {
+            "description": "Aula cancelada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Aula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/aulas/{aulaId}/reservas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/aulaId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "reservarVaga",
+        "summary": "Reservar antes do início da aula",
+        "description": "O próprio aluno envia {}. Administrador ou recepção informa alunoId. Reusar a chave com outros parâmetros gera conflito.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChaveReserva"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoReserva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reenvio do pedido com a mesma chave. Retorna a reserva original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "listarReservas",
+        "summary": "Listar reservas como administração, recepção ou treinador da aula",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaReserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/reservas/{reservaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/reservaId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "cancelarReserva",
+        "summary": "Cancelar antes do início como titular, administração ou recepção",
+        "description": "Presença já registrada impede o cancelamento. Repetir o cancelamento não libera outra vaga.",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/reservas/{reservaId}/presenca": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/reservaId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "confirmarPresenca",
+        "summary": "Registrar presença pela administração, recepção ou treinador da aula",
+        "description": "É permitido confirmar antes do início. Repetir mantém uma única presença.",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinadores/{treinadorId}/disponibilidade": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/TreinadorAgendaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "consultarDisponibilidadeTreinador",
+        "summary": "Consultar horários semanais do treinador",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisponibilidadeTreinador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "salvarDisponibilidadeTreinador",
+        "summary": "Substituir horários semanais no fuso da academia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDisponibilidadeTreinador"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinadores/{treinadorId}/horarios-disponiveis": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/TreinadorAgendaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "listarHorariosDisponiveis",
+        "summary": "Listar horários livres na data local sem dados de alunos",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaHorariosDisponiveis"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinadores/{treinadorId}/agenda": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/TreinadorAgendaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "consultarAgendaTreinador",
+        "summary": "Consultar aulas e avaliações do treinador",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/inicio"
+          },
+          {
+            "$ref": "#/components/parameters/fim"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAgendaTreinador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/locais-aula": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "listarLocaisAula",
+        "summary": "Listar locais da academia para administração e recepção",
+        "responses": {
+          "200": {
+            "description": "Consulta realizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "cadastrarLocalAula",
+        "summary": "Salvar ou reutilizar um local da academia para administração e recepção",
+        "responses": {
+          "200": {
+            "description": "Consulta realizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nome": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
+                  "required": [
+                    "nome"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "nome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "tipoAula": {
+        "name": "tipo",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "yoga",
+            "funcional",
+            "outro"
+          ]
+        }
+      },
+      "statusAula": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "scheduled",
+            "confirmed",
+            "cancelled",
+            "in_progress",
+            "completed"
+          ]
+        }
+      },
+      "treinadorFiltro": {
+        "name": "treinadorId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        }
+      },
+      "TreinadorAgendaId": {
+        "name": "treinadorId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      }
+    },
+    "schemas": {
+      "NovaAula": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "yoga",
+              "funcional",
+              "outro"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "confirmed"
+            ]
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capacidade": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "nome",
+          "treinadorId",
+          "inicio",
+          "fim",
+          "capacidade",
+          "local"
+        ],
+        "additionalProperties": false
+      },
+      "Aula": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "yoga",
+              "funcional",
+              "outro"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "confirmed",
+              "cancelled",
+              "in_progress",
+              "completed"
+            ]
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capacidade": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "vagas": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "status",
+          "treinadorId",
+          "inicio",
+          "fim",
+          "capacidade",
+          "local",
+          "vagas",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "PedidoReserva": {
+        "type": "object",
+        "properties": {
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Reserva": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nomeAluno": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cancelada": {
+            "type": "boolean"
+          },
+          "presenca": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "nomeAluno",
+          "cancelada",
+          "presenca"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaAula": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Aula"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaReserva": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reserva"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "HorarioSemanal": {
+        "type": "object",
+        "properties": {
+          "diaSemana": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "inicioMinuto": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "fimMinuto": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "duracaoMinutos": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 1440
+          },
+          "intervaloMinutos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "diaSemana",
+          "inicioMinuto",
+          "fimMinuto",
+          "duracaoMinutos",
+          "intervaloMinutos",
+          "local"
+        ],
+        "additionalProperties": false
+      },
+      "DisponibilidadeTreinador": {
+        "type": "object",
+        "properties": {
+          "fuso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "horarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HorarioSemanal"
+            }
+          }
+        },
+        "required": [
+          "fuso",
+          "horarios"
+        ],
+        "additionalProperties": false
+      },
+      "PedidoDisponibilidadeTreinador": {
+        "type": "object",
+        "properties": {
+          "horarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HorarioSemanal"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "horarios"
+        ],
+        "additionalProperties": false
+      },
+      "HorarioDisponivel": {
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "inicio",
+          "fim",
+          "local"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaHorariosDisponiveis": {
+        "type": "object",
+        "properties": {
+          "fuso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HorarioDisponivel"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "fuso",
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "CompromissoTreinador": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "aula",
+              "avaliacao"
+            ]
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "inicio",
+          "fim",
+          "local"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaAgendaTreinador": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompromissoTreinador"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

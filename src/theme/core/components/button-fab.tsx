@@ -4,8 +4,6 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { fabClasses } from '@mui/material/Fab';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -18,8 +16,6 @@ export type FabExtendVariant = {
   softExtended: true;
 };
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
 const DEFAULT_COLORS = ['default', 'inherit'];
@@ -28,7 +24,7 @@ const FILLED_VARIANT = ['circular', 'extended'];
 const OUTLINED_VARIANT = ['outlined', 'outlinedExtended'];
 const SOFT_VARIANT = ['soft', 'softExtended'];
 
-const filledVariant: Record<string, ComponentsVariants<Theme>['MuiFab']> = {
+const filledVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled &&
@@ -66,9 +62,9 @@ const filledVariant: Record<string, ComponentsVariants<Theme>['MuiFab']> = {
       }),
     },
   ],
-};
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiFab']>>;
 
-const outlinedVariant: Record<string, ComponentsVariants<Theme>['MuiFab']> = {
+const outlinedVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled &&
@@ -101,9 +97,9 @@ const outlinedVariant: Record<string, ComponentsVariants<Theme>['MuiFab']> = {
       }),
     },
   ],
-};
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiFab']>>;
 
-const softVariant: Record<string, ComponentsVariants<Theme>['MuiFab']> = {
+const softVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled &&
@@ -145,9 +141,9 @@ const softVariant: Record<string, ComponentsVariants<Theme>['MuiFab']> = {
       }),
     },
   ],
-};
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiFab']>>;
 
-const sizes: ComponentsVariants<Theme>['MuiFab'] = [
+const sizes = [
   {
     props: ({ ownerState }) => EXTENDED_VARIANT.includes(ownerState.variant!),
     style: ({ theme }) => ({
@@ -167,7 +163,7 @@ const sizes: ComponentsVariants<Theme>['MuiFab'] = [
       [`&.${fabClasses.sizeMedium}`]: { height: 40, minHeight: 40, borderRadius: 40 / 2 },
     }),
   },
-];
+] satisfies NonNullable<ComponentsVariants<Theme>['MuiFab']>;
 
 const MuiFab: Components<Theme>['MuiFab'] = {
   /** **************************************
@@ -204,7 +200,5 @@ const MuiFab: Components<Theme>['MuiFab'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const fab = { MuiFab };

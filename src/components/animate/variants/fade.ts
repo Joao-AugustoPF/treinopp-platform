@@ -2,8 +2,6 @@ import type { Variants, Transition } from 'framer-motion';
 
 import { transitionExit, transitionEnter } from './transition';
 
-// ----------------------------------------------------------------------
-
 type Direction =
   | 'in'
   | 'inUp'
@@ -31,8 +29,8 @@ export const varFade = (direction: Direction, options?: Options): Variants => {
     /**** In ****/
     in: {
       initial: { opacity: 0 },
-      animate: { opacity: 1, transition: transitionEnter },
-      exit: { opacity: 0, transition: transitionExit },
+      animate: { opacity: 1, transition: transitionEnter(transitionIn) },
+      exit: { opacity: 0, transition: transitionExit(transitionOut) },
     },
     inUp: {
       initial: { y: distance, opacity: 0 },

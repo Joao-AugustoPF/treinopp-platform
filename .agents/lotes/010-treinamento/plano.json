@@ -1,0 +1,28 @@
+{
+  "tarefas": [
+    {
+      "id": "028-treinos",
+      "escopo": [
+        "src/features/treinos/",
+        "src/app/(private)/treino/",
+        "qa/painel/treinos.test.mjs"
+      ]
+    },
+    {
+      "id": "029-treinadores",
+      "escopo": [
+        "src/features/treinadores/",
+        "src/app/(private)/treinador/",
+        "qa/painel/treinadores.test.mjs"
+      ]
+    },
+    {
+      "id": "030-aulas",
+      "escopo": [
+        "src/features/aulas/",
+        "src/app/(private)/aula/",
+        "qa/painel/aulas.test.mjs"
+      ]
+    }
+  ]
+}

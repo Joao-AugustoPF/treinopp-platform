@@ -1,0 +1,32 @@
+TreinOPP · Créditos de conteúdo e ícones
+
+Os nomes, instruções e dados de exercícios são adaptações da base de MoveKit.
+https://movekit.com
+https://github.com/movekit-dev/exercise-database/tree/cbc2d87cd509eee820e0ea661379e3e7842cec09
+Licença Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+O TreinOPP normalizou campos e termos de busca e complementou traduções para português. Os arquivos de demonstração de vídeo e pôsteres de avaliação não fazem parte desta distribuição.
+
+O painel usa um recorte local dos conjuntos de ícones do Iconify. Em cada conjunto foram selecionados os ícones usados no código e adaptados o formato dos dados, o tamanho de apresentação e as cores do tema. Os autores não endossam o TreinOPP.
+
+Solar · 480 Design
+https://www.figma.com/community/file/1166831539721848736
+https://icon-sets.iconify.design/solar/
+Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+MingCute · MingCute Design
+https://github.com/mingcute-design/mingcute-icons
+Apache 2.0 em /licencas/mingcute.txt
+
+Carbon · IBM
+https://github.com/carbon-design-system/carbon/tree/main/packages/icons
+Apache 2.0 em /licencas/carbon.txt
+
+Eva Icons · Akveo
+https://github.com/akveo/eva-icons
+MIT em /licencas/eva.txt
+
+SVG Spinners · Utkarsh Verma
+https://github.com/n3r4zzurr0/svg-spinners
+MIT em /licencas/svg-spinners.txt

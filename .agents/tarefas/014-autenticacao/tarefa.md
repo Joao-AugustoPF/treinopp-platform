@@ -1,0 +1,10 @@
+# 014 · Verificação de acesso Keycloak e identidade do aluno
+
+Leia o [acordo comum](../../lotes/005-identidade/integracao.md). Escopo exclusivo de escrita em `backend/go.mod`, `backend/go.sum`, `backend/cmd/api/`, `backend/internal/acesso/token.go`, `backend/internal/acesso/token_test.go`, `backend/internal/acesso/routes.go`, `backend/internal/acesso/jwks.go`, `backend/internal/acesso/jwks_test.go`, `backend/internal/acesso/README.md`.
+
+- C1 · Preservar autenticação PEM de testes com `at+jwt` e o modo só saúde. Aceitar em alternativa exclusiva `OIDC_JWKS_URL` com descoberta de chaves e rotação por kid usando biblioteca Go mantida, com validação do emissor configurado, audiência, RS256, assinatura, expiração, subject e token de acesso Keycloak (`typ=Bearer` no payload, header JWT, `azp` restrito aos dois clientes). Recusar ID token, emissor ou URL arbitrária do token. Em produção somente HTTPS, exceto loopback de desenvolvimento. Limitar tempo de rede, usar cache e não registrar credenciais.
+- C2 · Para `GET /v1/me` acrescentar `nome` e `email` quando presentes nas claims verificadas e `alunoId` e `treinadorId` opcionais dentro de cada vínculo ativo, a partir dos cadastros dessa academia para o usuário. Papéis vêm do banco e só deles. Sem quebras no PEM.
+- C3 · Chamar `registrarEquipe(mux, db)` em `Register` conforme o acordo. Preservar a proibição de autorrevogação, assegurar que nenhuma operação remova o último admin. Verificar ausência de credenciais em erros. A 015 cuida da equipe.
+- C4 · Cobrir JWKS local em servidor Go de teste, troca de chave, claims inválidas, tipo indevido, parâmetros incompletos e caminho bom. Rodar testes de cmd/api e internal/acesso e documentar uso. Não acessar provedores reais.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 014`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

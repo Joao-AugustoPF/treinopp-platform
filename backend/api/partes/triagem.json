@@ -1,0 +1,571 @@
+{
+  "paths": {
+    "/v1/academias/{id}/alunos/{alunoId}/triagem": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "consultarTriagem",
+        "summary": "Consultar a ficha do aluno sob responsabilidade da equipe",
+        "responses": {
+          "200": {
+            "description": "Consultar a ficha do aluno sob responsabilidade da equipe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "atualizarTriagem",
+        "summary": "Iniciar, responder no balcão ou cancelar a ficha por versão",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcaoTriagem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Iniciar, responder no balcão ou cancelar a ficha por versão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/treino-individual": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "criarTreinoIndividual",
+        "summary": "Salvar uma prescrição revisada por ficha concluída",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreinoIndividual"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Salvar uma prescrição revisada por ficha concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/triagem": {
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "responderTriagem",
+        "summary": "Consultar ou responder só a pergunta atual pelo link individual de 48 horas",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostaTriagem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Consultar ou responder só a pergunta atual pelo link individual de 48 horas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PerguntaTriagem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "texto",
+          "opcoes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "opcoes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "valor",
+                "rotulo"
+              ],
+              "properties": {
+                "valor": {
+                  "type": "string"
+                },
+                "rotulo": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "figura": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          },
+          "ponto": {
+            "$ref": "#/components/schemas/PontoTriagem"
+          }
+        }
+      },
+      "EtapaTriagem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "estado",
+          "versao"
+        ],
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "nova",
+              "aberta",
+              "expirada",
+              "cancelada",
+              "recusada",
+              "concluida"
+            ]
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pergunta": {
+            "$ref": "#/components/schemas/PerguntaTriagem"
+          }
+        }
+      },
+      "FichaTriagem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "estado",
+          "versao",
+          "idade",
+          "whatsapp",
+          "revisao"
+        ],
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "nova",
+              "aberta",
+              "expirada",
+              "cancelada",
+              "recusada",
+              "concluida"
+            ]
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pergunta": {
+            "$ref": "#/components/schemas/PerguntaTriagem"
+          },
+          "idade": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "presencial",
+              "link",
+              "whatsapp"
+            ]
+          },
+          "whatsapp": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "envio": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "enviado",
+              "falha"
+            ]
+          },
+          "atualizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resumo": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "campo",
+                "resposta"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "resposta": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "revisao": {
+            "type": "boolean"
+          },
+          "objetivo": {
+            "type": "string",
+            "enum": [
+              "forca",
+              "hipertrofia",
+              "resistencia",
+              "condicionamento",
+              "mobilidade",
+              "geral"
+            ]
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "iniciante",
+              "intermediario",
+              "avancado"
+            ]
+          },
+          "frequenciaSemanal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "treinoId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "figura": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          },
+          "pontos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PontoTriagem"
+            },
+            "maxItems": 6
+          },
+          "roteiro": {
+            "type": "string",
+            "enum": [
+              "padrao",
+              "personalizado"
+            ]
+          }
+        }
+      },
+      "AcaoTriagem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "acao",
+          "versao"
+        ],
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "iniciar",
+              "responder",
+              "cancelar"
+            ]
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "presencial",
+              "link",
+              "whatsapp"
+            ]
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pergunta": {
+            "type": "string"
+          },
+          "opcao": {
+            "type": "string"
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "esquerdo",
+              "direito",
+              "ambos",
+              "centro"
+            ]
+          },
+          "figura": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          },
+          "personalizar": {
+            "type": "boolean",
+            "description": "Na abertura, solicitar duas perguntas complementares de rotina em uma única geração."
+          }
+        }
+      },
+      "RespostaTriagem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pergunta": {
+            "type": "string"
+          },
+          "opcao": {
+            "type": "string"
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "esquerdo",
+              "direito",
+              "ambos",
+              "centro"
+            ]
+          },
+          "figura": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          }
+        }
+      },
+      "TreinoIndividual": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "versao",
+          "modelo",
+          "revisado"
+        ],
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloTreino"
+          },
+          "revisado": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "PontoTriagem": {
+        "type": "object",
+        "properties": {
+          "regiao": {
+            "type": "string"
+          },
+          "local": {
+            "type": "string"
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "esquerdo",
+              "direito",
+              "ambos",
+              "centro"
+            ]
+          },
+          "sensacao": {
+            "type": "string"
+          },
+          "intensidade": {
+            "type": "string"
+          },
+          "momento": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "regiao",
+          "local",
+          "lado",
+          "sensacao",
+          "intensidade",
+          "momento"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

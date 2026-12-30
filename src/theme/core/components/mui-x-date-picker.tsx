@@ -5,8 +5,6 @@ import SvgIcon from '@mui/material/SvgIcon';
 import { buttonClasses } from '@mui/material/Button';
 import { dialogActionsClasses } from '@mui/material/DialogActions';
 
-// ----------------------------------------------------------------------
-
 /**
  * Icons
  */
@@ -180,22 +178,20 @@ const MuiPickersLayout: Components<Theme>['MuiPickersLayout'] = {
   },
 };
 
-const MuiPickersPopper: Components<Theme>['MuiPickersPopper'] = {
+const MuiPickerPopper: Components<Theme>['MuiPickerPopper'] = {
   /** **************************************
    * DEFAULT PROPS
    *************************************** */
   styleOverrides: {
     paper: ({ theme }) => ({
       boxShadow: theme.vars.customShadows.dropdown,
-      borderRadius: theme.shape.borderRadius * 1.5,
+      borderRadius: Number(theme.shape.borderRadius) * 1.5,
     }),
   },
 };
 
-// ----------------------------------------------------------------------
-
 export const datePicker = {
-  MuiPickersPopper,
+  MuiPickerPopper,
   MuiPickersLayout,
   // Date
   MuiDatePicker,

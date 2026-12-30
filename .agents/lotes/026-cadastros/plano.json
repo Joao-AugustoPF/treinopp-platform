@@ -1,0 +1,38 @@
+{
+  "tarefas": [
+    {
+      "id": "074-alunos",
+      "escopo": [
+        "src/features/alunos/",
+        "src/features/acompanhamento/",
+        "src/components/iconify/icones.json",
+        "qa/painel/alunos.test.mjs",
+        "qa/painel/acompanhamento.test.mjs"
+      ]
+    },
+    {
+      "id": "075-equipe",
+      "escopo": [
+        "src/features/treinadores/",
+        "src/features/atendimento/",
+        "qa/painel/treinadores.test.mjs",
+        "qa/painel/atendimento.test.mjs"
+      ]
+    },
+    {
+      "id": "076-foto",
+      "escopo": [
+        "backend/db/migrations/033_foto_aluno.up.sql",
+        "backend/db/migrations/033_foto_aluno.down.sql",
+        "backend/internal/cadastro/",
+        "backend/internal/arquivos/",
+        "backend/api/partes/cadastro.json",
+        "backend/api/openapi.yaml",
+        "backend/clientes/api.d.ts",
+        "backend/qa/cenarios/arquivos.mjs",
+        "backend/qa/cenarios/cadastro.mjs",
+        "backend/api/contrato.test.mjs"
+      ]
+    }
+  ]
+}

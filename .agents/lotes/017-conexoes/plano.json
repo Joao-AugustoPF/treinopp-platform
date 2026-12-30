@@ -1,0 +1,37 @@
+{
+  "tarefas": [
+    {
+      "id": "048-canal",
+      "escopo": [
+        "backend/internal/whatsapp/",
+        "backend/db/migrations/021_whatsapp.up.sql",
+        "backend/db/migrations/021_whatsapp.down.sql",
+        "backend/api/partes/whatsapp.json",
+        "backend/qa/whatsapp.mjs",
+        "backend/qa/cenarios/whatsapp.mjs"
+      ]
+    },
+    {
+      "id": "049-modelos",
+      "escopo": [
+        "backend/internal/ia/",
+        "backend/db/migrations/022_ia.up.sql",
+        "backend/db/migrations/022_ia.down.sql",
+        "backend/api/partes/ia.json",
+        "backend/qa/ia.mjs",
+        "backend/qa/cenarios/ia.mjs"
+      ]
+    },
+    {
+      "id": "050-recorrencia",
+      "escopo": [
+        "backend/internal/mercadopago/",
+        "backend/db/migrations/023_recorrencia.up.sql",
+        "backend/db/migrations/023_recorrencia.down.sql",
+        "backend/api/partes/mercadopago.json",
+        "backend/qa/mercadopago.mjs",
+        "backend/qa/cenarios/recorrencia.mjs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# CORRIGIR
+Versão b5c06881a8c342ab
+
+- R01 · P1 · C2. Em sugestao-treino.tsx, o callback selecionar de CatalogoExercicios aceita exercício próprio sem ficha movekit. Ao restringir a lista a ele, a API rejeita o ID em consultarCandidatosTreino, pois o SQL usa JOIN catalogo_movekit. Não deixe inserir o exercício incompatível na sugestão. Apresente uma explicação na seleção, sem modificar o fluxo de prescrição manual. Teste dados próprios e MoveKit.
+- R02 · P1 · C3. Em gerar(), setPrevia(null) apaga a edição antes da resposta de uma segunda tentativa, inclusive em falha ou cota. Garanta que uma prévia só seja substituída após ação explícita de descarte, mantenha-a diante de erro e evite aplicar sugestões de parâmetros alterados sem aviso. Uma opção simples é bloquear os parâmetros e o botão de gerar durante a revisão e só liberá-los ao descartar. O fluxo deve permitir aplicar e fechar normalmente.
+- Li o escopo, o contrato e os testes. A leitura dos campos adicionais do painel está correta para o contrato ampliado. Os dois testes puros passaram na raiz, tsc com arquivo próprio detectou apenas o erro de 058 em caixa-view.tsx. Repetir os testes, Prettier e ESLint após as correções e incluir teste das restrições.

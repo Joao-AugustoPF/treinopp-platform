@@ -5,7 +5,6 @@ import utc from 'dayjs/plugin/utc';
 import ptLocale from 'dayjs/locale/pt-br';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/relativeTime';
-// ----------------------------------------------------------------------
 
 /**
  * @Docs
@@ -34,8 +33,6 @@ dayjs.extend(relativeTime);
 dayjs.extend(utc);
 dayjs.locale(ptLocale);
 
-// ----------------------------------------------------------------------
-
 export type DatePickerFormat = Dayjs | Date | string | number | null | undefined;
 
 export const formatPatterns = {
@@ -55,13 +52,9 @@ export const formatPatterns = {
 const isValidDate = (date: DatePickerFormat) =>
   date !== null && date !== undefined && dayjs(date).isValid();
 
-// ----------------------------------------------------------------------
-
 export function today(template?: string): string {
   return dayjs(new Date()).startOf('day').format(template);
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * @output 17 Apr 2022 12:00 am
@@ -76,8 +69,6 @@ export function fDateTime(date: DatePickerFormat, template?: string): string {
     .format(template ?? formatPatterns.dateTime);
 }
 
-// ----------------------------------------------------------------------
-
 /**
  * @output 17 Apr 2022
  */
@@ -88,8 +79,6 @@ export function fDate(date: DatePickerFormat, template?: string): string {
 
   return dayjs(date).format(template ?? formatPatterns.date);
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * @output 12:00 am
@@ -102,8 +91,6 @@ export function fTime(date: DatePickerFormat, template?: string): string {
   return dayjs(date).format(template ?? formatPatterns.time);
 }
 
-// ----------------------------------------------------------------------
-
 /**
  * @output 1713250100
  */
@@ -115,8 +102,6 @@ export function fTimestamp(date: DatePickerFormat): number | 'Invalid date' {
   return dayjs(date).valueOf();
 }
 
-// ----------------------------------------------------------------------
-
 /**
  * @output a few seconds, 2 years
  */
@@ -127,8 +112,6 @@ export function fToNow(date: DatePickerFormat): string {
 
   return dayjs(date).toNow(true);
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * @output boolean
@@ -157,8 +140,6 @@ export function fIsBetween(
   return formattedInputDate >= formattedStartDate && formattedInputDate <= formattedEndDate;
 }
 
-// ----------------------------------------------------------------------
-
 /**
  * @output boolean
  */
@@ -169,8 +150,6 @@ export function fIsAfter(startDate: DatePickerFormat, endDate: DatePickerFormat)
 
   return dayjs(startDate).isAfter(endDate);
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * @output boolean
@@ -223,8 +202,6 @@ export function fDateRangeShortLabel(
 
   return label;
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * @output 2024-05-28T05:55:31+00:00

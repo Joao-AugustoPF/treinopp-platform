@@ -1,0 +1,24 @@
+{
+  "tarefas": [
+    {
+      "id": "068-entrada",
+      "escopo": [
+        "src/features/treinos/treinos-lista.tsx"
+      ]
+    },
+    {
+      "id": "069-cartoes",
+      "escopo": [
+        "src/features/treinos/equipamentos/index.tsx",
+        "src/features/treinos/biblioteca/lista.tsx",
+        "src/features/treinos/catalogo.tsx"
+      ]
+    },
+    {
+      "id": "070-ensaio",
+      "escopo": [
+        "backend/qa/navegador/treinos.mjs"
+      ]
+    }
+  ]
+}

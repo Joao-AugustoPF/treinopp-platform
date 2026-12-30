@@ -1,0 +1,9 @@
+# 021 · Prescrição, disponibilidade e agenda
+
+Leia o [acordo comum](../../lotes/007-produto/integracao.md). Escopo exclusivo de escrita em `backend/internal/treinos/`, `backend/internal/agenda/`, `backend/db/migrations/015_treinos.up.sql`, `backend/db/migrations/015_treinos.down.sql`, `backend/api/partes/treinos.json`, `backend/api/partes/agenda.json`, `backend/qa/cenarios/treinos.mjs`.
+
+- C1 · CRUD de modelos com listagem, detalhe e arquivamento, prescrição, edição de treino sem danificar histórico nem séries registradas, estado de conclusão e datas para o app. Inspecione o painel e C:/src/treinup-app nos serviços e telas de workouts/schedule. Campos adicionais de orientação, descanso e frequência usados pelas telas. Vínculo de equipamentos com a academia. Nome e referências de exercício de MoveKit e personalizado. Não permitir nova prescrição com itens arquivados, aluno inativo nem chave de outra academia.
+- C2 · Gestão de horários semanais do treinador e consulta de sua agenda unificada. Fuso da academia. Incluir funções de agendar/cancelar avaliação pelo titular disponíveis no app e permitir que equipe autorizada consulte sua agenda. Sem informação pessoal de terceiros em disponibilidade. Verifique o que já existe em agenda e treinos, preserve regras de 006 e cubra concorrência e liberação de horário.
+- C3 · Exercitar atribuição e séries, alteração posterior de modelo, exercícios próprios e MoveKit, bloqueio de acesso indevido a treinos e perímetros entre academias, conflitos simultâneos entre aula e avaliação e cancelamento. Restringir acesso aos dados do aluno e documentar papéis e campos dos consumidores.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 021`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

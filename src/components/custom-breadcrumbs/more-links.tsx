@@ -1,8 +1,6 @@
 import Link from '@mui/material/Link';
 import { styled } from '@mui/material/styles';
 
-// ----------------------------------------------------------------------
-
 export type MoreLinksProps = React.ComponentProps<typeof MoreLinksRoot> & {
   links?: string[];
 };
@@ -20,8 +18,6 @@ export function MoreLinks({ links, sx, ...other }: MoreLinksProps) {
     </MoreLinksRoot>
   );
 }
-
-// ----------------------------------------------------------------------
 
 const MoreLinksRoot = styled('ul')(() => ({
   display: 'flex',

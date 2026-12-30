@@ -1,13 +1,10 @@
-import type { ColorSystemOptions } from '@mui/material/styles';
-import type { Channels, PaletteColor } from '@mui/material/styles/createPalette';
+import type { PaletteColor, ColorSystemOptions, PaletteColorChannel } from '@mui/material/styles';
 
 import { varAlpha, createPaletteChannel } from 'minimal-shared/utils';
 
 import { themeConfig } from '../theme-config';
 
 import type { ThemeColorScheme } from '../types';
-
-// ----------------------------------------------------------------------
 
 /**
  * TypeScript (type definition and extension)
@@ -21,7 +18,7 @@ export type PaletteColorKey = 'primary' | 'secondary' | 'info' | 'success' | 'wa
 export type PaletteColorNoChannels = Omit<PaletteColor, 'lighterChannel' | 'darkerChannel'>;
 
 // Palette color with additional channels
-export type PaletteColorWithChannels = PaletteColor & Channels;
+export type PaletteColorWithChannels = PaletteColor & PaletteColorChannel;
 
 // Extended common colors
 export type CommonColorsExtend = {
@@ -61,8 +58,6 @@ export type GreyExtend = {
   '800Channel': string;
   '900Channel': string;
 };
-
-// ----------------------------------------------------------------------
 
 // Primary color
 export const primary = createPaletteChannel(themeConfig.palette.primary);
@@ -116,8 +111,6 @@ export const action = {
   light: { ...baseAction, active: grey[600] },
   dark: { ...baseAction, active: grey[500] },
 };
-
-// ----------------------------------------------------------------------
 
 // Base palette
 export const basePalette = {

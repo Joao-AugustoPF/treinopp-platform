@@ -9,8 +9,6 @@ import { svgColorClasses } from './classes';
 
 import type { SvgColorProps } from './types';
 
-// ----------------------------------------------------------------------
-
 export const SvgColor = forwardRef<HTMLSpanElement, SvgColorProps>((props, ref) => {
   const { src, className, sx, ...other } = props;
 
@@ -29,8 +27,6 @@ export const SvgColor = forwardRef<HTMLSpanElement, SvgColorProps>((props, ref) 
     />
   );
 });
-
-// ----------------------------------------------------------------------
 
 const SvgRoot = styled('span')(() => ({
   width: 24,

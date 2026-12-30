@@ -1,0 +1,39 @@
+{
+  "tarefas": [
+    {
+      "id": "092-reais",
+      "escopo": [
+        "src/components/campos-br/campo-reais.tsx",
+        "src/components/campos-br/reais.ts",
+        "qa/painel/campos-reais.test.mjs",
+        "src/features/gym-plans/sections/plan-form.tsx",
+        "src/features/caixa/caixa-view.tsx",
+        "src/features/treinadores/progresso-clinico.tsx"
+      ]
+    },
+    {
+      "id": "093-espacos",
+      "escopo": [
+        "src/layouts/components/membership-dialog.tsx",
+        "src/features/academias/academias-gestao.tsx",
+        "src/features/academias/campo-fuso.tsx",
+        "src/features/academias/fusos.ts",
+        "qa/painel/fusos.test.mjs",
+        "src/features/automacoes/automacoes-view.tsx",
+        "src/features/atendimento/atendimento-view.tsx",
+        "src/features/atendimento/conversa-view.tsx",
+        "src/features/canais/canal-whatsapp.tsx"
+      ]
+    },
+    {
+      "id": "094-navegacao",
+      "escopo": [
+        "src/sections/overview/app/",
+        "src/layouts/nav-config-dashboard.tsx",
+        "src/layouts/dashboard/nav-vertical.tsx",
+        "src/layouts/dashboard/nav-mobile.tsx",
+        "qa/painel/grupos-menu.test.mjs"
+      ]
+    }
+  ]
+}

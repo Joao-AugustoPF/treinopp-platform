@@ -10,8 +10,6 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 
 import { varContainer } from './variants';
 
-// ----------------------------------------------------------------------
-
 export type MotionViewportProps = BoxProps &
   MotionProps & {
     disableAnimate?: boolean;

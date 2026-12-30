@@ -13,8 +13,6 @@ import { NavSectionMini, NavSectionVertical } from 'src/components/nav-section';
 import { layoutClasses } from '../core/classes';
 import { NavToggleButton } from '../components/nav-toggle-button';
 
-// ----------------------------------------------------------------------
-
 export type NavVerticalProps = React.ComponentProps<'div'> & {
   isNavMini: boolean;
   sx?: SxProps<Theme>;
@@ -42,13 +40,30 @@ export function NavVertical({
   const renderNavVertical = () => (
     <>
       {slots?.topArea ?? (
-        <Box sx={{ pl: 3.5, pt: 2.5, pb: 1 }}>
-          <Logo />
+        <Box sx={{ pl: 3.5, pt: 2.5, pb: 1, overflow: 'hidden' }}>
+          <Logo isSingle={false} />
         </Box>
       )}
 
       <Scrollbar fillContent>
-        <NavSectionVertical data={data} cssVars={cssVars} sx={{ px: 2, flex: '1 1 auto' }} />
+        <NavSectionVertical
+          data={data}
+          cssVars={cssVars}
+          sx={{ px: 2, flex: '1 1 auto', '--nav-item-gap': '4px' }}
+          slotProps={{
+            rootItem: {
+              sx: {
+                minHeight: 40,
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  outlineOffset: -2,
+                },
+              },
+            },
+            subheader: { py: 0.75 },
+          }}
+        />
       </Scrollbar>
     </>
   );
@@ -101,8 +116,6 @@ export function NavVertical({
     </NavRoot>
   );
 }
-
-// ----------------------------------------------------------------------
 
 const NavRoot = styled('div', {
   shouldForwardProp: (prop: string) => !['isNavMini', 'layoutQuery', 'sx'].includes(prop),

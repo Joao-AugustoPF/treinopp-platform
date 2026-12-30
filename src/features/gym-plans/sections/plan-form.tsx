@@ -1,164 +1,225 @@
-import { useForm } from 'react-hook-form';
+'use client';
+
+import { useRef, useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { LoadingButton } from '@mui/lab';
-import { Stack, Dialog, Button, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import Box from '@mui/material/Box';
+import {
+  Alert,
+  Stack,
+  Dialog,
+  Button,
+  MenuItem,
+  TextField,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from '@mui/material';
 
-import { Form, Field } from 'src/components/hook-form';
+import { errorMessage } from 'src/lib/treinopp';
 
+import { Iconify } from 'src/components/iconify';
+import { normalizarReais } from 'src/components/campos-br/reais';
+import { CampoReais } from 'src/components/campos-br/campo-reais';
+
+import { precoDigitadoEmReais } from '../preco-plano';
 import { useCreatePlan, useUpdatePlan } from '../hooks';
 import { PlanSchema, type PlanSchemaType } from '../schemas/plan';
 
-import type { IPlan } from '../types/plan';
+import type { PlanoGrade } from '../types/plan';
 
 interface PlanFormProps {
   open: boolean;
   onClose: VoidFunction;
-  currentPlan?: IPlan | null;
-  tenantId: string;
+  currentPlan?: PlanoGrade | null;
 }
 
-export function PlanForm({ open, onClose, currentPlan, tenantId }: PlanFormProps) {
+export function PlanForm(props: PlanFormProps) {
+  if (!props.open) return null;
+  return <PlanFormAberto key={props.currentPlan?.Id ?? 'novo'} {...props} />;
+}
+
+function PlanFormAberto({ open, onClose, currentPlan }: PlanFormProps) {
   const { createPlan } = useCreatePlan();
   const { updatePlan } = useUpdatePlan();
-
-  const defaultValues: PlanSchemaType = {
-    Nome: '',
-    Valor: 0,
-    Duracao: 30,
-    TenantId: tenantId,
-  };
-
-  const methods = useForm<PlanSchemaType>({
-    resolver: zodResolver(PlanSchema, {
-      errorMap: (error, ctx) => {
-        console.log('Zod Validation Error:', {
-          error,
-          ctx,
-          path: error.path,
-          message: error.message,
-        });
-        return { message: error.message ?? 'Campo inválido' };
-      },
-    }),
-    defaultValues,
-    values: currentPlan ? adaptPlanToForm(currentPlan, tenantId) : undefined,
-    mode: 'onSubmit',
-  });
-
+  const [erro, setErro] = useState('');
+  const [preco, setPreco] = useState(
+    currentPlan ? currentPlan.Valor.toFixed(2).replace('.', ',') : ''
+  );
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
+  const enviando = useRef(false);
+  const campoPreco = useRef<HTMLInputElement>(null);
   const {
-    reset,
-    handleSubmit,
-    formState: { isSubmitting, errors },
-    watch,
+    register,
+    control,
     setValue,
-  } = methods;
-
-  // const features = watch('features');
-  const duracao = watch('Duracao');
-
-  const onSubmit = handleSubmit(
-    async (data) => {
+    setFocus,
+    handleSubmit,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<PlanSchemaType>({
+    resolver: zodResolver(PlanSchema),
+    shouldFocusError: false,
+    defaultValues: {
+      Nome: currentPlan?.Nome ?? '',
+      Valor: currentPlan?.Valor ?? 0,
+      Duracao: currentPlan?.Duracao ?? 1,
+      Condicoes: currentPlan?.Condicoes ?? '',
+      Ativo: currentPlan?.Ativo ?? true,
+    },
+  });
+  const solicitarSaida = () => {
+    if (enviando.current) return;
+    if (
+      isDirty ||
+      normalizarReais(preco) !== (currentPlan ? currentPlan.Valor.toFixed(2).replace('.', ',') : '')
+    )
+      setConfirmarSaida(true);
+    else onClose();
+  };
+  const salvar = handleSubmit(
+    async (dados) => {
+      if (enviando.current) return;
+      enviando.current = true;
+      setErro('');
       try {
-        if (currentPlan?.Id) {
-          await updatePlan(currentPlan.Id, data);
-        } else {
-          await createPlan(data);
-        }
-
-        reset();
+        if (currentPlan) await updatePlan(currentPlan.Id, dados);
+        else await createPlan(dados);
         onClose();
-      } catch (error) {
-        console.error('Erro ao salvar:', error);
+      } catch (e) {
+        setErro(errorMessage(e));
+      } finally {
+        enviando.current = false;
       }
     },
-    (validationErrors) => {
-      console.log('Form Validation Errors:', validationErrors);
+    (invalidos) => {
+      if (invalidos.Nome) setFocus('Nome');
+      else if (invalidos.Valor) campoPreco.current?.focus();
+      else if (invalidos.Duracao) setFocus('Duracao');
+      else if (invalidos.Condicoes) setFocus('Condicoes');
     }
   );
-
-  // const handleAddFeature = () => {
-  //   setValue('features', [...features, '']);
-  // };
-
-  // const handleRemoveFeature = (index: number) => {
-  //   setValue(
-  //     'features',
-  //     features.filter((_: string, i: number) => i !== index)
-  //   );
-  // };
-
-  // const handleFeatureChange = (index: number, value: string) => {
-  //   const newFeatures = [...features];
-  //   newFeatures[index] = value;
-  //   setValue('features', newFeatures);
-  // };
-
-  const handleDurationChange = (days: number) => {
-    if (!isNaN(days)) {
-      setValue('Duracao', days);
-    }
-  };
-
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <Form methods={methods} onSubmit={onSubmit}>
-        <DialogTitle>{currentPlan ? 'Editar' : 'Novo'} Plano</DialogTitle>
-
-        <DialogContent>
-          <Stack spacing={3} sx={{ mt: 1 }}>
-            <Field.Text name="Nome" label="Nome" autoFocus />
-
-            <Field.Text
-              name="Valor"
-              label="Preço"
-              type="number"
-              InputProps={{
-                startAdornment: 'R$',
-                inputProps: {
-                  min: 0,
-                  step: 0.01,
-                },
-              }}
-              onChange={(e) => {
-                const value = parseFloat(e.target.value);
-                if (!isNaN(value)) {
-                  setValue('Valor', value);
-                }
-              }}
-            />
-
-            <Field.Text
-              name="Duration"
-              label="Duração (dias)"
-              type="number"
-              value={duracao}
-              onChange={(e) => handleDurationChange(parseInt(e.target.value, 10))}
-              error={!!errors.Duracao}
-              helperText={errors.Duracao?.message}
-            />
-          </Stack>
-        </DialogContent>
-
+    <>
+      <Dialog
+        open={open}
+        onClose={solicitarSaida}
+        maxWidth="sm"
+        fullWidth
+        aria-labelledby="plano-titulo"
+      >
+        <DialogTitle id="plano-titulo" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Iconify icon="solar:document-text-bold-duotone" width={28} />
+          {currentPlan ? 'Editar' : 'Novo'} Plano
+        </DialogTitle>
+        <Box
+          component="form"
+          onSubmit={salvar}
+          noValidate
+          sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
+        >
+          <DialogContent>
+            <Stack spacing={2.5} sx={{ pt: 1 }}>
+              {erro && <Alert severity="error">{erro}</Alert>}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '2fr 1fr' },
+                  gap: 2,
+                }}
+              >
+                <TextField
+                  label="Nome"
+                  required
+                  autoFocus
+                  fullWidth
+                  {...register('Nome')}
+                  error={!!errors.Nome}
+                  helperText={errors.Nome?.message}
+                />
+                <Controller
+                  name="Ativo"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      select
+                      label="Situação"
+                      required
+                      value={String(field.value)}
+                      onChange={(e) => field.onChange(e.target.value === 'true')}
+                      onBlur={field.onBlur}
+                      inputRef={field.ref}
+                    >
+                      <MenuItem value="true">Ativo</MenuItem>
+                      <MenuItem value="false">Arquivado</MenuItem>
+                    </TextField>
+                  )}
+                />
+              </Box>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' },
+                  gap: 2,
+                }}
+              >
+                <CampoReais
+                  label="Preço (R$)"
+                  inputRef={campoPreco}
+                  value={preco}
+                  onChange={(texto) => {
+                    setPreco(texto);
+                    setValue('Valor', precoDigitadoEmReais(normalizarReais(texto)), {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                  }}
+                  error={!!errors.Valor}
+                />
+                <TextField
+                  label="Duração (meses)"
+                  required
+                  type="number"
+                  {...register('Duracao', { valueAsNumber: true })}
+                  error={!!errors.Duracao}
+                  helperText={errors.Duracao?.message ?? 'De 1 a 1.200 meses'}
+                  slotProps={{ htmlInput: { min: 1, max: 1200, step: 1 } }}
+                />
+              </Box>
+              <TextField
+                label="Condições"
+                multiline
+                rows={3}
+                {...register('Condicoes')}
+                error={!!errors.Condicoes}
+                helperText={errors.Condicoes?.message}
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={solicitarSaida} disabled={isSubmitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" variant="contained" loading={isSubmitting}>
+              Salvar
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
+      <Dialog
+        open={confirmarSaida}
+        onClose={() => setConfirmarSaida(false)}
+        aria-labelledby="descartar-plano"
+      >
+        <DialogTitle id="descartar-plano">Descartar alterações?</DialogTitle>
+        <DialogContent>As alterações deste formulário serão perdidas.</DialogContent>
         <DialogActions>
-          <Button variant="outlined" onClick={onClose}>
-            Cancelar
+          <Button onClick={() => setConfirmarSaida(false)}>Continuar editando</Button>
+          <Button color="error" onClick={onClose}>
+            Descartar
           </Button>
-
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
-            {currentPlan ? 'Salvar' : 'Criar'}
-          </LoadingButton>
         </DialogActions>
-      </Form>
-    </Dialog>
+      </Dialog>
+    </>
   );
-}
-
-function adaptPlanToForm(plan: IPlan, tenantId: string): PlanSchemaType {
-  return {
-    Nome: plan.Nome,
-    Valor: plan.Valor,
-    Duracao: plan.Duracao,
-    TenantId: tenantId,
-  };
 }

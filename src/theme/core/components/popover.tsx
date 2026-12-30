@@ -2,8 +2,6 @@ import type { Theme, Components } from '@mui/material/styles';
 
 import { listClasses } from '@mui/material/List';
 
-// ----------------------------------------------------------------------
-
 const MuiPopover: Components<Theme>['MuiPopover'] = {
   /** **************************************
    * STYLE
@@ -15,7 +13,5 @@ const MuiPopover: Components<Theme>['MuiPopover'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const popover = { MuiPopover };

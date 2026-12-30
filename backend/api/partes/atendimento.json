@@ -1,0 +1,792 @@
+{
+  "paths": {
+    "/v1/academias/{id}/whatsapp/conversas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listarConversasWhatsApp",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "in": "query",
+            "name": "alunoId",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aberta",
+                "encerrada"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "minhas",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaConversasWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/conversas/{conversaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "in": "path",
+          "name": "conversaId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "detalharConversaWhatsApp",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalheConversaWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/conversas/{conversaId}/acao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "in": "path",
+          "name": "conversaId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "agirConversaWhatsApp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcaoAtendimentoWhatsApp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaAtendimentoWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/equipe": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listarEquipeAtendimentoWhatsApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipeAtendimentoWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/equipe/disponibilidade": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "put": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "alterarDisponibilidadeAtendimentoWhatsApp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisponibilidadeAtendimentoWhatsApp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtendenteWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/distribuicao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "consultarDistribuicaoWhatsApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistribuicaoAtendimentoWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "alterarDistribuicaoWhatsApp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistribuicaoAtendimentoWhatsApp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistribuicaoAtendimentoWhatsApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConversaAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "alunoId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alunoNome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "responsavelId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsavelNome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provedor": {
+            "type": "string",
+            "enum": [
+              "oficial",
+              "evolution"
+            ]
+          },
+          "ultimaEntrada": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ultimaMensagem": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "aberta",
+              "encerrada"
+            ]
+          },
+          "bloqueio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "encerrada",
+                  "desconectado",
+                  "contato_alterado",
+                  "opt_out",
+                  "janela"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "telefone",
+          "responsavelId",
+          "responsavelNome",
+          "provedor",
+          "ultimaEntrada",
+          "ultimaMensagem",
+          "resumo",
+          "estado",
+          "bloqueio"
+        ],
+        "additionalProperties": false
+      },
+      "MensagemAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "direcao": {
+            "type": "string",
+            "enum": [
+              "entrada",
+              "saida"
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "texto",
+              "imagem",
+              "audio",
+              "video",
+              "documento",
+              "outro",
+              "template"
+            ]
+          },
+          "conteudo": {
+            "type": "string"
+          },
+          "autorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autorNome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ocorridaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "recebida",
+              "reservada",
+              "incerta",
+              "enviada",
+              "entregue",
+              "lida",
+              "falha"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "direcao",
+          "tipo",
+          "conteudo",
+          "autorId",
+          "autorNome",
+          "ocorridaEm",
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "AtendenteWhatsApp": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disponivel": {
+            "type": "boolean"
+          },
+          "carga": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "usuarioId",
+          "nome",
+          "treinadorId",
+          "disponivel",
+          "carga"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaConversasWhatsApp": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversaAtendimentoWhatsApp"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaMensagensAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MensagemAtendimentoWhatsApp"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "DetalheConversaWhatsApp": {
+        "type": "object",
+        "properties": {
+          "conversa": {
+            "$ref": "#/components/schemas/ConversaAtendimentoWhatsApp"
+          },
+          "mensagens": {
+            "$ref": "#/components/schemas/PaginaMensagensAtendimentoWhatsApp"
+          }
+        },
+        "required": [
+          "conversa",
+          "mensagens"
+        ],
+        "additionalProperties": false
+      },
+      "EquipeAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AtendenteWhatsApp"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "DisponibilidadeAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "disponivel": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "disponivel"
+        ],
+        "additionalProperties": false
+      },
+      "DistribuicaoAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "menor_carga",
+              "treinador"
+            ]
+          }
+        },
+        "required": [
+          "modo"
+        ],
+        "additionalProperties": false
+      },
+      "AcaoAtendimentoWhatsApp": {
+        "type": "object",
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "assumir",
+              "transferir",
+              "enfileirar",
+              "encerrar",
+              "reabrir"
+            ]
+          },
+          "estadoEsperado": {
+            "type": "string",
+            "enum": [
+              "aberta",
+              "encerrada"
+            ]
+          },
+          "responsavelEsperadoId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsavelId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "acao",
+          "estadoEsperado",
+          "responsavelEsperadoId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

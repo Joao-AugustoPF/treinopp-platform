@@ -6,8 +6,6 @@ import SvgIcon from '@mui/material/SvgIcon';
 
 import { BackgroundShape } from './background-shape';
 
-// ----------------------------------------------------------------------
-
 type SvgProps = SvgIconProps & { hideBackground?: boolean };
 
 const UploadIllustration = forwardRef<SVGSVGElement, SvgProps>((props, ref) => {

@@ -1,0 +1,9 @@
+# 037 · Grades, ordenação e filtros do MUI X 9
+
+Leia o [acordo comum](../../lotes/013-painel/integracao.md). Escopo exclusivo de escrita em `src/components/data-grid/`, `src/hooks/use-table.tsx`, `src/hooks/tabela.ts`, `src/features/alunos/sections/`, `src/features/gym-plans/sections/`, `src/features/aulas/sections/`, `src/theme/core/components/mui-x-data-grid.tsx`, `qa/painel/tabela.test.mjs`.
+
+- C1 · Revise as grades reais de alunos, aulas e planos e o uso de DataGrid em MUI X 9. Sem any, props do hook repassadas ao DOM ou dependência de GridToolbar legado. A grade deve suportar seleção no modelo atual e os filtros, sem controles sem função. Mantenha busca, ordenação, seletores de página, estado de carregamento, linhas e contagem corretos ao digitar ou trocar a página. Não acrescente botões de exportação ou ações em massa. Remova código morto de toolbar após verificar consumidores.
+- C2 · A busca de aluno só tem placeholder no celular. Dê nomes acessíveis a campos, filtros e ações. Mantenha opções de filtro legíveis e úteis na tela de 390px. Confira botões de limpar, ordenação do cabeçalho e do seletor. Preserve rotas, cartões, menu de ações e diálogos de cadastro, sem alterar as regras nem reescrever as telas.
+- C3 · Exercite a lógica de mudanças de estado da tabela com testes positivos e negativos. O servidor começa na página zero. Uma nova busca, ordenação ou filtro não pode deixar o usuário preso numa página vazia. Não bloqueie as transições válidas de página. Use uma função pura pequena em src/hooks/tabela.ts se necessário. Confira todos os consumidores antes de remover opções.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 037`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

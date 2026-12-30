@@ -7,11 +7,10 @@ import { merge } from 'es-toolkit';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
-import Alert from '@mui/material/Alert';
 import { useTheme } from '@mui/material/styles';
 import { iconButtonClasses } from '@mui/material/IconButton';
 
-import { _notifications } from 'src/_mock';
+import { usePerfilAcademia } from 'src/features/account/perfil-contexto';
 
 import { Logo } from 'src/components/logo';
 import { useSettingsContext } from 'src/components/settings';
@@ -30,14 +29,13 @@ import { HeaderSection } from '../core/header-section';
 import { LayoutSection } from '../core/layout-section';
 import { AccountDrawer } from '../components/account-drawer';
 import { SettingsButton } from '../components/settings-button';
+import { WorkspacesPopover } from '../components/workspaces-popover';
 import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
-// import { NotificationsDrawer } from '../components/notifications-drawer';
+import { NotificationsDrawer } from '../components/notifications-drawer';
 
 import type { MainSectionProps } from '../core/main-section';
 import type { HeaderSectionProps } from '../core/header-section';
 import type { LayoutSectionProps } from '../core/layout-section';
-
-// ----------------------------------------------------------------------
 
 type LayoutBaseProps = Pick<LayoutSectionProps, 'sx' | 'children' | 'cssVars'>;
 
@@ -62,6 +60,7 @@ export function DashboardLayout({
   const theme = useTheme();
 
   const settings = useSettingsContext();
+  const { data: perfil } = usePerfilAcademia();
 
   const navVars = dashboardNavColorVars(theme, settings.state.navColor, settings.state.navLayout);
 
@@ -90,11 +89,6 @@ export function DashboardLayout({
     };
 
     const headerSlots: HeaderSectionProps['slots'] = {
-      topArea: (
-        <Alert severity="info" sx={{ display: 'none', borderRadius: 0 }}>
-          This is an info Alert.
-        </Alert>
-      ),
       bottomArea: isNavHorizontal ? (
         <NavHorizontal data={navData} layoutQuery={layoutQuery} cssVars={navVars.section} />
       ) : null,
@@ -121,6 +115,7 @@ export function DashboardLayout({
           {isNavHorizontal && (
             <VerticalDivider sx={{ [theme.breakpoints.up(layoutQuery)]: { display: 'flex' } }} />
           )}
+          <WorkspacesPopover />
         </>
       ),
       rightArea: (
@@ -129,7 +124,7 @@ export function DashboardLayout({
           <Searchbar data={navData} />
 
           {/** @slot Notifications popover */}
-          {/* <NotificationsDrawer data={_notifications} /> */}
+          {perfil?.preferencias.showNotificationIcon !== false && <NotificationsDrawer />}
 
           {/** @slot Settings button */}
           <SettingsButton />

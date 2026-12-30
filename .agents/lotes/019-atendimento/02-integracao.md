@@ -1,0 +1,6 @@
+# INTEGRADA
+Versão 054/02/b1b39d963726a140 055/02/a405754355c22186 056/01/7f6efca422d5bc79
+
+- I01 resolvido. O cenário existente de WhatsApp voltou a registrar 409 no opt-out do contato. O novo cenário confirma a preservação da escolha manual ao reabrir por mensagem, a volta à fila quando o atendente fica indisponível e a redistribuição nos modos automáticos.
+- Repeti em backend/ a instalação npm --prefix api ci --ignore-scripts, gofmt -l cmd internal, go mod verify, go mod tidy -diff, go vet ./..., go test -count=1 ./..., go build ./..., node --test api/verificar.test.mjs api/contrato.test.mjs e node qa/testar.mjs. Passaram os 12 testes Node e a verificação das 143 operações privadas com os dois processos e PostgreSQL temporário. As 30 migrações foram aplicadas, revertidas e reaplicadas, com 66 tabelas.
+- Validei caixa e equipe, concorrência, histórico, limite e edição da sugestão, consentimento, horário local, bloqueio, pagamento e envio único. O cenário do personal recuperou a parcela e registrou uma NFS-e mesmo com duas rotinas concorrentes. Os provedores eram simulados. A etapa de ligação dos módulos acrescenta isolamento quando o titular do telefone muda e sincroniza os tipos dos clientes.

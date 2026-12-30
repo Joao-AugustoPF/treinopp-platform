@@ -9,8 +9,6 @@ import Box from '@mui/material/Box';
 
 import { layoutClasses } from '../core/classes';
 
-// ----------------------------------------------------------------------
-
 export type AuthSplitContentProps = BoxProps & { layoutQuery?: Breakpoint };
 
 export function AuthSplitContent({

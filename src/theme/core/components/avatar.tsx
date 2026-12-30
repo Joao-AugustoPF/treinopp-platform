@@ -4,8 +4,6 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { avatarGroupClasses } from '@mui/material/AvatarGroup';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -14,8 +12,6 @@ import { avatarGroupClasses } from '@mui/material/AvatarGroup';
 export type AvatarGroupExtendVariant = {
   compact: true;
 };
-
-// ----------------------------------------------------------------------
 
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
@@ -34,9 +30,7 @@ const colorByName = (name?: string): PaletteColor => {
   return 'default';
 };
 
-// ----------------------------------------------------------------------
-
-const avatarColors: Record<string, ComponentsVariants<Theme>['MuiAvatar']> = {
+const avatarColors = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) => ownerState.color === color,
     style: ({ theme }) => ({
@@ -53,7 +47,7 @@ const avatarColors: Record<string, ComponentsVariants<Theme>['MuiAvatar']> = {
       }),
     },
   ],
-};
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiAvatar']>>;
 
 const MuiAvatar: Components<Theme>['MuiAvatar'] = {
   /** **************************************
@@ -61,7 +55,7 @@ const MuiAvatar: Components<Theme>['MuiAvatar'] = {
    *************************************** */
   styleOverrides: {
     root: { variants: [avatarColors.defaultColor, avatarColors.colors].flat() },
-    rounded: ({ theme }) => ({ borderRadius: theme.shape.borderRadius * 1.5 }),
+    rounded: ({ theme }) => ({ borderRadius: Number(theme.shape.borderRadius) * 1.5 }),
     colorDefault: ({ ownerState, theme }) => {
       const color = colorByName(ownerState.alt);
 
@@ -81,8 +75,6 @@ const MuiAvatar: Components<Theme>['MuiAvatar'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 const MuiAvatarGroup: Components<Theme>['MuiAvatarGroup'] = {
   /** **************************************
@@ -121,7 +113,5 @@ const MuiAvatarGroup: Components<Theme>['MuiAvatarGroup'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const avatar = { MuiAvatar, MuiAvatarGroup };

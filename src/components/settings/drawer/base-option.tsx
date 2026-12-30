@@ -13,8 +13,6 @@ import { Iconify } from 'src/components/iconify';
 
 import { SvgColor } from '../../svg-color';
 
-// ----------------------------------------------------------------------
-
 export type BaseOptionProps = ButtonBaseProps & {
   icon: string;
   label: string;
@@ -33,10 +31,24 @@ export function BaseOption({
   ...other
 }: BaseOptionProps) {
   return (
-    <ItemRoot disableRipple selected={selected} onClick={onChangeOption} sx={sx} {...other}>
+    <ItemRoot
+      disableRipple
+      aria-pressed={selected}
+      selected={selected}
+      onClick={onChangeOption}
+      sx={sx}
+      {...other}
+    >
       <TopContainer>
         <SvgColor src={`${CONFIG.assetsDir}/assets/icons/settings/ic-${icon}.svg`} />
-        <Switch name={label} size="small" color="default" checked={selected} sx={{ mr: -0.75 }} />
+        <Switch
+          size="small"
+          color="default"
+          checked={selected}
+
+          sx={{ mr: -0.75, pointerEvents: 'none' }}
+          slotProps={{ input: { tabIndex: -1, 'aria-hidden': true, readOnly: true } }}
+        />
       </TopContainer>
 
       <BottomContainer>
@@ -60,8 +72,6 @@ export function BaseOption({
   );
 }
 
-// ----------------------------------------------------------------------
-
 const ItemRoot = styled(ButtonBase, {
   shouldForwardProp: (prop: string) => !['selected', 'sx'].includes(prop),
 })<{ selected: boolean }>(({ selected, theme }) => ({
@@ -69,7 +79,7 @@ const ItemRoot = styled(ButtonBase, {
   flexDirection: 'column',
   alignItems: 'flex-start',
   padding: theme.spacing(2, 2.5),
-  borderRadius: theme.shape.borderRadius * 2,
+  borderRadius: Number(theme.shape.borderRadius) * 2,
   border: `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)}`,
   '&:hover': {
     backgroundColor: varAlpha(theme.vars.palette.grey['500Channel'], 0.08),

@@ -10,8 +10,6 @@ import { Logo } from '../logo';
 
 import type { LogoProps } from '../logo';
 
-// ----------------------------------------------------------------------
-
 export type AnimateLogoProps = React.ComponentProps<'div'> & {
   sx?: SxProps<Theme>;
   logo?: React.ReactNode;
@@ -93,8 +91,6 @@ const LogoZoomSecondaryOutline = styled(m.span)(({ theme }) => ({
   position: 'absolute',
   border: `solid 8px ${varAlpha(theme.vars.palette.primary.darkChannel, 0.24)}`,
 }));
-
-// ----------------------------------------------------------------------
 
 export const AnimateLogoRotate = forwardRef<HTMLDivElement, AnimateLogoProps>((props, ref) => {
   const { logo, sx, slotProps, ...other } = props;

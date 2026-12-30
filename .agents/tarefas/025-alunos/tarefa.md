@@ -1,0 +1,9 @@
+# 025 · Cadastro, listagem e convites dos alunos
+
+Leia o [acordo comum](../../lotes/009-operacao-painel/integracao.md). Escopo exclusivo de escrita em `src/features/alunos/`, `src/app/(private)/aluno/`, `qa/painel/alunos.test.mjs`.
+
+- C1 · Conserve o visual das telas de alunos, tabela, cards, formulário e detalhe com abas. Faça a adaptação integral ao contrato de alunos. Componentes e hooks curtos e tipados. Inclua listagem paginada real, busca por nome, status e ordenação compatíveis, 23º aluno e revalidação após alterações. Identifique o subconjunto permitido para o treinador. Sem cache compartilhado indevidamente. Revise os itens de MELHORIAS.md ligados aos alunos. Leia QA e permissões da API.
+- C2 · Cadastro exige nome, e-mail, telefone e nascimento coerentes. Ofereça campos e endereço disponíveis, limite de reservas e treinador responsável a partir da lista real de treinadores. Edição, inativação e reativação, convite de aluno por código copiável sem registro em logs, feedback de erros. Usuário autenticado não deve depender de chaves de clientes. Preserve contratos de `useListAlunos` para os dois consumidores em treinadores e os tipos exigidos pelas rotas antigas até retirada. 
+- C3 · Use o ponto de encontro do acordo no detalhe e na listagem. Remova no seu escopo hooks e lógica financeira substituídos que ficaram sem uso. Elimine placeholders do perfil mostrando apenas dados disponíveis. Preserve ações do usuário que a API cobre. Cubra paginação, mapeamento de datas e campos obrigatórios, permissões e erros em testes.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 025`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

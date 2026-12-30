@@ -7,8 +7,6 @@ import IconButton from '@mui/material/IconButton';
 
 import { Iconify } from 'src/components/iconify';
 
-// ----------------------------------------------------------------------
-
 export function FullScreenButton() {
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -23,8 +21,12 @@ export function FullScreenButton() {
   }, []);
 
   return (
-    <Tooltip title={fullscreen ? 'Exit' : 'Full Screen'}>
-      <IconButton onClick={onToggleFullScreen} color={fullscreen ? 'primary' : 'default'}>
+    <Tooltip title={fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}>
+      <IconButton
+        aria-label={fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+        onClick={onToggleFullScreen}
+        color={fullscreen ? 'primary' : 'default'}
+      >
         <Iconify
           icon={
             fullscreen

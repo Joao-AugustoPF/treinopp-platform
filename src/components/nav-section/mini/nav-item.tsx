@@ -13,8 +13,6 @@ import { navItemStyles, navSectionClasses } from '../styles';
 
 import type { NavItemProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>((props, ref) => {
   const {
     path,
@@ -59,6 +57,8 @@ export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>((props, ref) 
     <ItemRoot
       ref={ref}
       aria-label={title}
+      aria-expanded={hasChild ? !!open : undefined}
+      aria-current={active && !hasChild ? 'page' : undefined}
       {...ownerState}
       {...navItem.baseProps}
       className={mergeClasses([navSectionClasses.item.root, className], {
@@ -109,8 +109,6 @@ export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>((props, ref) 
     </ItemRoot>
   );
 });
-
-// ----------------------------------------------------------------------
 
 type StyledState = Pick<NavItemProps, 'open' | 'active' | 'disabled'> & {
   variant: 'rootItem' | 'subItem';

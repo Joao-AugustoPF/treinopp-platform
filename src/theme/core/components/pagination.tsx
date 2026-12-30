@@ -4,8 +4,6 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { paginationItemClasses } from '@mui/material/PaginationItem';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -22,11 +20,9 @@ export type PaginationExtendColor = {
   error: true;
 };
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
-const softVariant: Record<string, ComponentsVariants<Theme>['MuiPagination']> = {
+const softVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled && ownerState.variant === 'soft' && ownerState.color === color,
@@ -58,9 +54,7 @@ const softVariant: Record<string, ComponentsVariants<Theme>['MuiPagination']> = 
       }),
     },
   ],
-};
-
-// ----------------------------------------------------------------------
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiPagination']>>;
 
 const MuiPagination: Components<Theme>['MuiPagination'] = {
   /** **************************************
@@ -112,7 +106,5 @@ const MuiPagination: Components<Theme>['MuiPagination'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const pagination = { MuiPagination };

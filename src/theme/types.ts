@@ -1,15 +1,13 @@
-import type { DefaultColorScheme } from '@mui/material/styles/createThemeWithVars';
 import type {
   Shadows,
   Direction,
   ColorSystemOptions,
   CssVarsThemeOptions,
+  SupportedColorScheme,
   ThemeOptions as MuiThemeOptions,
 } from '@mui/material/styles';
 
 import type { CustomShadows } from './core/custom-shadows';
-
-// ----------------------------------------------------------------------
 
 /**
  * Theme options
@@ -18,7 +16,7 @@ import type { CustomShadows } from './core/custom-shadows';
  * @see https://github.com/mui/material-ui/blob/master/packages/mui-material/src/styles/createTheme.ts
  */
 
-export type ThemeColorScheme = DefaultColorScheme;
+export type ThemeColorScheme = SupportedColorScheme;
 export type ThemeDirection = Direction;
 export type ThemeCssVariables = Pick<
   CssVarsThemeOptions,
@@ -30,7 +28,7 @@ type ColorSchemeOptionsExtended = ColorSystemOptions & {
   customShadows?: CustomShadows;
 };
 
-export type ThemeOptions = Omit<MuiThemeOptions, 'components'> &
+export type ThemeOptions = Omit<MuiThemeOptions, 'components' | 'colorSchemes' | 'cssVariables'> &
   Pick<CssVarsThemeOptions, 'defaultColorScheme' | 'components'> & {
     colorSchemes?: Record<ThemeColorScheme, ColorSchemeOptionsExtended>;
     cssVariables?: ThemeCssVariables;

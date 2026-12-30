@@ -1,116 +1,143 @@
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import type { Dayjs } from 'dayjs';
+
+import dayjs from 'dayjs';
+import dynamic from 'next/dynamic';
+import { useRef, useMemo, useState } from 'react';
 import { useBoolean, useDebounce } from 'minimal-shared/hooks';
 
-import Card from '@mui/material/Card';
-import Button from '@mui/material/Button';
-import { Stack, Divider, useTheme } from '@mui/material';
+import CircularProgress from '@mui/material/CircularProgress';
+import { Card, Alert, Button, Typography } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
 import { useTable } from 'src/hooks/use-table';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { horarioLocal, instanteDaAcademia } from 'src/lib/horarios';
+import { useEspacoAtual } from 'src/features/academias/use-espaco-atual';
 
 import { Iconify } from 'src/components/iconify';
 import { DataGrid } from 'src/components/data-grid/data-grid';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { AulaForm } from '../aula-form';
-import { getAulaTableColumns } from '../table-columns';
-import { useListAula, useDeleteAula, useAulaFilters } from '../../hooks';
-import { DeleteAulaDialog } from '../delete-aula-dialog';
-import { useAulaListViewStore } from '../../stores/aula-list-view.store';
-import { AulaFiltersDrawer, AulaFiltersResult, AulaTableToolbar, AulaSort } from '../index';
+import { useAuthContext } from 'src/auth/hooks';
 
-import type { IAula } from '../../types';
+import { mensagemAulas } from '../../aulas-erros';
+import { getAulaTableColumns } from '../table-columns';
+import { useAulas, useAulaFilters } from '../../hooks';
+import { DeleteAulaDialog } from '../delete-aula-dialog';
+import { AulaTableToolbar } from '../aula-table-toolbar';
+import { SeletorPessoaAula } from '../seletor-pessoa-aula';
+import { AulaFiltersDrawer, AulaFiltersResult } from '../index';
+import { tiposAula, somarDias, estadosAula, periodoAulas, type AulaGrade } from '../../aulas-dados';
+
+const AulaForm = dynamic(() => import('../aula-form').then((mod) => mod.AulaForm), {
+  loading: () => <CircularProgress size={24} aria-label="Carregando" />,
+});
+
+const AulaDetalhe = dynamic(() => import('../aula-detalhe').then((mod) => mod.AulaDetalhe), {
+  loading: () => <CircularProgress size={24} aria-label="Carregando" />,
+});
 
 export function AulaListView() {
-  const theme = useTheme();
-  const createDialog = useBoolean();
-  const deleteDialog = useBoolean();
-  const filtersDrawer = useBoolean();
+  const { data: academia, error, isLoading, mutate } = useEspacoAtual();
+  if (error)
+    return (
+      <DashboardContent>
+        <Alert severity="error">
+          {mensagemAulas(error)} <Button onClick={() => mutate()}>Tentar novamente</Button>
+        </Alert>
+      </DashboardContent>
+    );
+  if (isLoading || !academia)
+    return (
+      <DashboardContent>
+        <Typography>Carregando academia…</Typography>
+      </DashboardContent>
+    );
+  return <ListaAulas key={academia.id + ':' + academia.fuso} fuso={academia.fuso} />;
+}
 
-  const { setCurrentAula, setAulaToDelete } = useAulaListViewStore();
+function dataCivil(data: Dayjs | null) {
+  if (!data?.isValid() || data.year() < 1900 || data.year() > 2099) return '';
+  return data.format('YYYY-MM-DD');
+}
+
+function ListaAulas({ fuso }: { fuso: string }) {
+  const { selection, account } = useAuthContext();
+  const papel = selection?.role ?? '';
+  const equipe = papel === 'OWNER' || papel === 'SUPPORT';
+  const hoje = horarioLocal(new Date(), fuso).slice(0, 10);
+  const [dataPrimeiro, setPrimeiro] = useState<Dayjs | null>(() => dayjs(hoje));
+  const [dataUltimo, setUltimo] = useState<Dayjs | null>(() => dayjs(somarDias(hoje, 30)));
+  const primeiro = dataCivil(dataPrimeiro);
+  const ultimo = dataCivil(dataUltimo);
+  const [busca, setBusca] = useState('');
+  const buscaDebounce = useDebounce(busca, 500);
+  const buscaConsulta = busca ? buscaDebounce : '';
+  const [formAberto, setFormAberto] = useState(false);
+  const [editar, setEditar] = useState<AulaGrade | null>(null);
+  const [cancelar, setCancelar] = useState<AulaGrade | null>(null);
+  const [detalhe, setDetalhe] = useState<number | null>(null);
+  const drawer = useBoolean();
   const filters = useAulaFilters();
-
-  const table = useTable();
-  const debouncedSearch = useDebounce(table.search, 500);
-
-  const { aulas, isLoading, total } = useListAula({
+  const table = useTable({
+    criterios: JSON.stringify([
+      account?.id,
+      selection?.academyId,
+      papel,
+      primeiro,
+      ultimo,
+      busca,
+      buscaConsulta,
+      filters.state,
+    ]),
+  });
+  let periodo = { inicio: '', fim: '' };
+  let erroPeriodo = '';
+  try {
+    periodo = periodoAulas(primeiro, ultimo, fuso, instanteDaAcademia);
+  } catch (e) {
+    erroPeriodo = mensagemAulas(e);
+  }
+  const { aulas, total, isLoading, isValidating, error, mutate } = useAulas({
     page: table.pagination.page,
     limit: table.pagination.pageSize,
-    search: debouncedSearch,
-    tipoAula: filters.state.tipoAula,
+    ...periodo,
+    q: buscaConsulta,
+    tipo: filters.state.tipoAula,
     status: filters.state.status,
+    treinadorId: filters.state.treinadorId,
   });
-
-  const { deleteAula } = useDeleteAula();
-
-  const handleOpenEdit = useCallback(
-    (aula: IAula) => {
-      setCurrentAula(aula);
-      createDialog.onTrue();
-    },
-    [createDialog, setCurrentAula]
+  const escopo = JSON.stringify([
+    account?.id,
+    selection?.academyId,
+    papel,
+    periodo,
+    buscaConsulta,
+    filters.state,
+    table.pagination.pageSize,
+  ]);
+  const anterior = useRef<{ escopo: string; total: number } | null>(null);
+  if (anterior.current?.escopo !== escopo) anterior.current = null;
+  if (total !== undefined) anterior.current = { escopo, total };
+  const colunas = useMemo(
+    () =>
+      getAulaTableColumns({
+        fuso,
+        papel,
+        abrirDetalhe: (a) => setDetalhe(a.id),
+        editar: (a) => {
+          setEditar(a);
+          setFormAberto(true);
+        },
+        cancelar: setCancelar,
+      }),
+    [fuso, papel]
   );
-
-  const handleOpenDelete = useCallback(
-    (aula: IAula) => {
-      setAulaToDelete(aula);
-      deleteDialog.onTrue();
-    },
-    [deleteDialog, setAulaToDelete]
-  );
-
-  const handleCloseEdit = useCallback(() => {
-    setCurrentAula(null);
-    createDialog.onFalse();
-  }, [createDialog, setCurrentAula]);
-
-  const handleCloseDelete = useCallback(() => {
-    setAulaToDelete(null);
-    deleteDialog.onFalse();
-  }, [deleteDialog, setAulaToDelete]);
-
-  const columns = useMemo(
-    () => getAulaTableColumns({ handleOpenEdit, handleOpenDelete }),
-    [handleOpenEdit, handleOpenDelete]
-  );
-
-  // Opções para os filtros
-  const filterOptions = useMemo(
-    () => ({
-      tipoAula: [
-        { value: 'yoga', label: 'Yoga' },
-        { value: 'funcional', label: 'Funcional' },
-        { value: 'outro', label: 'Outro' },
-      ],
-      status: [
-        { value: 'scheduled', label: 'Agendada' },
-        { value: 'confirmed', label: 'Confirmada' },
-        { value: 'in_progress', label: 'Em Andamento' },
-        { value: 'completed', label: 'Concluída' },
-        { value: 'cancelled', label: 'Cancelada' },
-        { value: 'no_show', label: 'Ausente' },
-      ],
-    }),
-    []
-  );
-
-  // Opções de ordenação
-  const sortOptions = useMemo(
-    () => [
-      { value: 'Nome', label: 'Nome' },
-      { value: 'TipoAula', label: 'Tipo de Aula' },
-      { value: 'DataInicio', label: 'Data de Início' },
-      { value: 'Local', label: 'Local' },
-      { value: 'Status', label: 'Status' },
-      { value: 'CreatedAt', label: 'Data de Cadastro' },
-    ],
-    []
-  );
+  const opcoes = { tipoAula: [...tiposAula], status: [...estadosAula] };
 
   return (
     <>
@@ -119,48 +146,73 @@ export function AulaListView() {
           heading="Aulas"
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Aulas' }]}
           action={
-            <Button
-              variant="contained"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={createDialog.onTrue}
-            >
-              Nova Aula
-            </Button>
+            equipe && (
+              <Button
+                variant="contained"
+                startIcon={<Iconify icon="mingcute:add-line" />}
+                onClick={() => {
+                  setEditar(null);
+                  setFormAberto(true);
+                }}
+              >
+                Nova Aula
+              </Button>
+            )
           }
         />
-
-        {/* Filtros e Ordenação */}
         <Card sx={{ mb: 3 }}>
-          <Stack
-            spacing={2}
-            direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            sx={{ p: 2.5 }}
+          <AulaTableToolbar
+            primeiro={dataPrimeiro}
+            ultimo={dataUltimo}
+            busca={busca}
+            onPrimeiro={setPrimeiro}
+            onUltimo={setUltimo}
+            onBusca={setBusca}
           >
-            <AulaSort
-              sort={table.sort[0]?.field || 'Nome'}
-              onSort={(value) => table.onChangeSort([{ field: value, sort: 'asc' }])}
-              sortOptions={sortOptions}
+            <SeletorPessoaAula
+              recurso="treinadores"
+              label="Filtrar por treinador"
+              id={filters.state.treinadorId}
+              somenteAtivos={false}
+              onChange={(p) => filters.setState({ treinadorId: p?.id ?? null })}
             />
-
             <AulaFiltersDrawer
-              open={filtersDrawer.value}
-              onOpen={filtersDrawer.onTrue}
-              onClose={filtersDrawer.onFalse}
+              open={drawer.value}
+              onOpen={drawer.onTrue}
+              onClose={drawer.onFalse}
               canReset={filters.hasActiveFilters()}
               filters={filters}
-              options={filterOptions}
+              options={opcoes}
             />
-          </Stack>
-
-          <AulaFiltersResult
-            filters={filters}
-            totalResults={total}
-            options={filterOptions}
-            sx={{ px: 2.5, pb: 2.5 }}
-          />
+          </AulaTableToolbar>
+          {(filters.hasActiveFilters() ||
+            busca !== '' ||
+            primeiro !== hoje ||
+            ultimo !== somarDias(hoje, 30)) && (
+            <AulaFiltersResult
+              filters={filters}
+              totalResults={total ?? 0}
+              options={opcoes}
+              sx={{ px: 2.5, pb: 2.5 }}
+              onReset={() => {
+                setBusca('');
+                setPrimeiro(dayjs(hoje));
+                setUltimo(dayjs(somarDias(hoje, 30)));
+                table.onChangePagination({ ...table.pagination, page: 0 });
+              }}
+            />
+          )}
         </Card>
-
+        {erroPeriodo && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {erroPeriodo}
+          </Alert>
+        )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {mensagemAulas(error)} <Button onClick={() => mutate()}>Tentar novamente</Button>
+          </Alert>
+        )}
         <Card
           sx={{
             minHeight: 640,
@@ -171,21 +223,29 @@ export function AulaListView() {
           }}
         >
           <DataGrid
-            {...table}
-            rows={aulas}
-            columns={columns}
-            loading={isLoading}
-            rowCount={total}
-            toolbar={(props) => (
-              <AulaTableToolbar {...props} filters={filters} options={filterOptions} />
-            )}
+            table={table}
+            rows={busca === buscaConsulta && !erroPeriodo ? aulas : []}
+            columns={colunas}
+            loading={busca !== buscaConsulta || isLoading || isValidating}
+            rowCount={busca === buscaConsulta && !erroPeriodo ? (anterior.current?.total ?? 0) : 0}
           />
         </Card>
       </DashboardContent>
-
-      <AulaForm open={createDialog.value} onClose={handleCloseEdit} />
-
-      <DeleteAulaDialog open={deleteDialog.value} onClose={handleCloseDelete} />
+      {formAberto && (
+        <AulaForm
+          open={formAberto}
+          aula={editar}
+          fuso={fuso}
+          onClose={() => {
+            setFormAberto(false);
+            setEditar(null);
+          }}
+        />
+      )}
+      <DeleteAulaDialog aula={cancelar} onClose={() => setCancelar(null)} />
+      {detalhe !== null && (
+        <AulaDetalhe aulaId={detalhe} fuso={fuso} onClose={() => setDetalhe(null)} />
+      )}
     </>
   );
 }

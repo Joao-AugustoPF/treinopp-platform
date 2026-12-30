@@ -4,8 +4,6 @@ import { memo, forwardRef } from 'react';
 
 import SvgIcon from '@mui/material/SvgIcon';
 
-// ----------------------------------------------------------------------
-
 const CheckInIllustration = forwardRef<SVGSVGElement, SvgIconProps>((props, ref) => {
   const { sx, ...other } = props;
 

@@ -1,0 +1,755 @@
+{
+  "paths": {
+    "/v1/academias/{id}/ia/mesa": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "consultarMesaIA",
+        "summary": "Consultar a mesa de trabalho do usuário no espaço ativo",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MesaIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/ia/agentes/{codigo}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "codigo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "salvarAgenteIA",
+        "summary": "Criar ou atualizar agente pessoal por versão",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaAgenteIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgenteIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "removerAgenteIA",
+        "summary": "Remover agente pessoal sem alterar tarefas existentes",
+        "responses": {
+          "204": {
+            "description": "Agente removido."
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/ia/tarefas/{codigo}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "codigo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "criarTarefaIA",
+        "summary": "Criar tarefa privada e opcionalmente colocar na fila",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaTarefaIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarefaIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Erro 429.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "alterarTarefaIA",
+        "summary": "Executar ou revisar tarefa pela versão conhecida",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MudancaTarefaIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarefaIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Erro 429.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PerfilAgenteIA": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 48
+          },
+          "instrucoes": {
+            "type": "string",
+            "maxLength": 800
+          },
+          "fontes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "planos",
+                "aulas"
+              ]
+            },
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "nome",
+          "instrucoes",
+          "fontes"
+        ],
+        "additionalProperties": false
+      },
+      "AgenteIA": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilAgenteIA"
+          }
+        },
+        "required": [
+          "id",
+          "versao",
+          "perfil"
+        ],
+        "additionalProperties": false
+      },
+      "EntradaAgenteIA": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilAgenteIA"
+          }
+        },
+        "required": [
+          "versao",
+          "perfil"
+        ],
+        "additionalProperties": false
+      },
+      "OrdemIA": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "pedido": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "agente": {
+            "$ref": "#/components/schemas/PerfilAgenteIA"
+          }
+        },
+        "required": [
+          "titulo",
+          "pedido",
+          "agente"
+        ],
+        "additionalProperties": false
+      },
+      "EntregaIA": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "ajuste": {
+            "type": "string",
+            "maxLength": 800
+          },
+          "criadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fontes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fonte": {
+                  "type": "string",
+                  "enum": [
+                    "planos",
+                    "aulas"
+                  ]
+                },
+                "itens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 8
+                }
+              },
+              "required": [
+                "fonte",
+                "itens"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "texto",
+          "ajuste",
+          "criadaEm",
+          "fontes"
+        ],
+        "additionalProperties": false
+      },
+      "TarefaIA": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "fila",
+              "gerando",
+              "revisar",
+              "concluida",
+              "falha",
+              "arquivada"
+            ]
+          },
+          "atualizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "trabalho": {
+            "type": "object",
+            "properties": {
+              "titulo": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "pedido": {
+                "type": "string",
+                "maxLength": 1800
+              },
+              "agente": {
+                "$ref": "#/components/schemas/PerfilAgenteIA"
+              },
+              "ajuste": {
+                "type": "string",
+                "maxLength": 800
+              },
+              "falha": {
+                "type": "string"
+              },
+              "entregas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntregaIA"
+                },
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "titulo",
+              "pedido",
+              "agente",
+              "ajuste",
+              "falha",
+              "entregas"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "versao",
+          "estado",
+          "atualizadaEm",
+          "trabalho"
+        ],
+        "additionalProperties": false
+      },
+      "MesaIA": {
+        "type": "object",
+        "properties": {
+          "agentes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgenteIA"
+            }
+          },
+          "tarefas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TarefaIA"
+            }
+          },
+          "aulasHoje": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "planosAtivos": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "agentes",
+          "tarefas",
+          "aulasHoje",
+          "planosAtivos"
+        ],
+        "additionalProperties": false
+      },
+      "EntradaTarefaIA": {
+        "type": "object",
+        "properties": {
+          "ordem": {
+            "$ref": "#/components/schemas/OrdemIA"
+          },
+          "executar": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ordem",
+          "executar"
+        ],
+        "additionalProperties": false
+      },
+      "MudancaTarefaIA": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "acao": {
+            "type": "string",
+            "enum": [
+              "editar",
+              "executar",
+              "retirar",
+              "ajustar",
+              "concluir",
+              "reabrir",
+              "arquivar"
+            ]
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "ordem": {
+            "$ref": "#/components/schemas/OrdemIA"
+          }
+        },
+        "required": [
+          "versao",
+          "acao"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

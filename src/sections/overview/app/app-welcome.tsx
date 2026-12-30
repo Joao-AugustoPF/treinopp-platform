@@ -1,4 +1,3 @@
-
 import type { BoxProps } from '@mui/material/Box';
 
 import { varAlpha } from 'minimal-shared/utils';
@@ -6,28 +5,21 @@ import { varAlpha } from 'minimal-shared/utils';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-import { CONFIG } from 'src/global-config';
-
-// ----------------------------------------------------------------------
-
 type Props = BoxProps & {
   title?: string;
   description?: string;
+  subtitle?: string;
   img?: React.ReactNode;
   action?: React.ReactNode;
 };
 
-export function AppWelcome({ title, description, action, img, sx, ...other }: Props) {
+export function AppWelcome({ title, description, subtitle, action, img, sx, ...other }: Props) {
   return (
     <Box
       sx={[
         (theme) => ({
-          ...theme.mixins.bgGradient({
-            images: [
-              `linear-gradient(to right, ${varAlpha(theme.vars.palette.grey['900Channel'], 0.88)} 0%, ${theme.vars.palette.grey[900]} 75%)`,
-              `url(${CONFIG.assetsDir}/assets/background/background-5.webp)`,
-            ],
-          }),
+          bgcolor: 'background.paper',
+          backgroundImage: `linear-gradient(115deg, ${varAlpha(theme.vars.palette.primary.mainChannel, 0.08)}, transparent 75%)`,
           pt: 5,
           pb: 5,
           pr: 3,
@@ -38,10 +30,10 @@ export function AppWelcome({ title, description, action, img, sx, ...other }: Pr
           position: 'relative',
           pl: { xs: 3, md: 5 },
           alignItems: 'center',
-          color: 'common.white',
-          textAlign: { xs: 'center', md: 'left' },
-          flexDirection: { xs: 'column', md: 'row' },
-          border: `solid 1px ${theme.vars.palette.grey[800]}`,
+          color: 'text.primary',
+          textAlign: 'left',
+          flexDirection: 'row',
+          border: `solid 1px ${theme.vars.palette.divider}`,
         }),
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
@@ -51,17 +43,29 @@ export function AppWelcome({ title, description, action, img, sx, ...other }: Pr
         sx={{
           display: 'flex',
           flex: '1 1 auto',
+          minWidth: 0,
+          overflowWrap: 'anywhere',
           flexDirection: 'column',
-          alignItems: { xs: 'center', md: 'flex-start' },
+          alignItems: 'flex-start',
         }}
       >
         <Typography variant="h4" sx={{ whiteSpace: 'pre-line', mb: 1 }}>
           {title}
         </Typography>
 
-        <Typography variant="body2" sx={{ opacity: 0.64, maxWidth: 360, ...(action && { mb: 3 }) }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ maxWidth: 360, ...(action && { mb: 3 }) }}
+        >
           {description}
         </Typography>
+
+        {subtitle && (
+          <Typography variant="caption" sx={{ mt: 1, maxWidth: 360 }}>
+            {subtitle}
+          </Typography>
+        )}
 
         {action && action}
       </Box>

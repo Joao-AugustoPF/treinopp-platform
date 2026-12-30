@@ -5,7 +5,6 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { listClasses } from '@mui/material/List';
 import { paperClasses } from '@mui/material/Paper';
-import { textFieldClasses } from '@mui/material/TextField';
 import { inputBaseClasses } from '@mui/material/InputBase';
 import { inputLabelClasses } from '@mui/material/InputLabel';
 import { iconButtonClasses } from '@mui/material/IconButton';
@@ -14,8 +13,6 @@ import { listItemIconClasses } from '@mui/material/ListItemIcon';
 import { circularProgressClasses } from '@mui/material/CircularProgress';
 import { formControlLabelClasses } from '@mui/material/FormControlLabel';
 
-// ----------------------------------------------------------------------
-
 const MuiDataGrid: Components<Theme>['MuiDataGrid'] = {
   /** **************************************
    * DEFAULT PROPS
@@ -23,54 +20,84 @@ const MuiDataGrid: Components<Theme>['MuiDataGrid'] = {
   defaultProps: {
     slots: {
       /* Column */
-      columnSortedAscendingIcon: (props: SvgIconProps) => (
-        <DataGridArrowUpIcon sx={{ color: 'text.primary' }} {...props} />
+      columnSortedAscendingIcon: (props) => (
+        <DataGridArrowUpIcon
+          sx={{ color: 'text.primary' }}
+          className={props.className}
+          fontSize={props.fontSize}
+        />
       ),
-      columnSortedDescendingIcon: (props: SvgIconProps) => (
-        <DataGridArrowDownIcon sx={{ color: 'text.primary' }} {...props} />
+      columnSortedDescendingIcon: (props) => (
+        <DataGridArrowDownIcon
+          sx={{ color: 'text.primary' }}
+          className={props.className}
+          fontSize={props.fontSize}
+        />
       ),
-      columnUnsortedIcon: (props: SvgIconProps) => (
+      columnUnsortedIcon: (props) => (
         <DataGridArrowUpIcon
           fontSize={props.fontSize}
           className={props.className}
           sx={{ color: 'text.disabled' }}
         />
       ),
-      columnMenuIcon: (props: SvgIconProps) => <DataGridMoreIcon width={20} {...props} />,
-      columnMenuSortAscendingIcon: (props: SvgIconProps) => <DataGridArrowUpIcon {...props} />,
-      columnMenuSortDescendingIcon: (props: SvgIconProps) => <DataGridArrowDownIcon {...props} />,
-      columnMenuFilterIcon: (props: SvgIconProps) => <DataGridFilterIcon {...props} />,
-      columnMenuHideIcon: (props: SvgIconProps) => <DataGridEyeCloseIcon {...props} />,
-      columnMenuManageColumnsIcon: (props: SvgIconProps) => <DataGridEyeIcon {...props} />,
-      columnSelectorIcon: (props: SvgIconProps) => <DataGridEyeIcon {...props} />,
+      columnMenuIcon: (props) => (
+        <DataGridMoreIcon width={20} className={props.className} fontSize={props.fontSize} />
+      ),
+      columnMenuSortAscendingIcon: (props) => (
+        <DataGridArrowUpIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      columnMenuSortDescendingIcon: (props) => (
+        <DataGridArrowDownIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      columnMenuFilterIcon: (props) => (
+        <DataGridFilterIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      columnMenuHideIcon: (props) => (
+        <DataGridEyeCloseIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      columnMenuManageColumnsIcon: (props) => (
+        <DataGridEyeIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      columnSelectorIcon: (props) => (
+        <DataGridEyeIcon className={props.className} fontSize={props.fontSize} />
+      ),
       /* Filter */
-      filterPanelDeleteIcon: (props: SvgIconProps) => <DataGridCloseIcon {...props} />,
-      openFilterButtonIcon: (props: SvgIconProps) => <DataGridFilterIcon {...props} />,
-      columnFilteredIcon: (props: SvgIconProps) => (
-        <DataGridFilterIcon sx={{ width: 16, color: 'text.primary' }} {...props} />
+      filterPanelDeleteIcon: (props) => (
+        <DataGridCloseIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      openFilterButtonIcon: (props) => (
+        <DataGridFilterIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      columnFilteredIcon: (props) => (
+        <DataGridFilterIcon
+          sx={{ width: 16, color: 'text.primary' }}
+          className={props.className}
+          fontSize={props.fontSize}
+        />
       ),
       /* Density */
-      densityCompactIcon: (props: SvgIconProps) => <DataGridDensityCompactIcon {...props} />,
-      densityStandardIcon: (props: SvgIconProps) => <DataGridDensityStandardIcon {...props} />,
-      densityComfortableIcon: (props: SvgIconProps) => (
-        <DataGridDensityComfortableIcon {...props} />
+      densityCompactIcon: (props) => (
+        <DataGridDensityCompactIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      densityStandardIcon: (props) => (
+        <DataGridDensityStandardIcon className={props.className} fontSize={props.fontSize} />
+      ),
+      densityComfortableIcon: (props) => (
+        <DataGridDensityComfortableIcon className={props.className} fontSize={props.fontSize} />
       ),
       /* Export */
-      exportIcon: (props: SvgIconProps) => <DataGridExportIcon {...props} />,
-      /*  Quick Filter */
-      quickFilterIcon: (props: SvgIconProps) => (
-        <DataGridSearchIcon sx={{ width: 24, height: 24, color: 'text.secondary' }} {...props} />
+      exportIcon: (props) => (
+        <DataGridExportIcon className={props.className} fontSize={props.fontSize} />
       ),
-      quickFilterClearIcon: (props: SvgIconProps) => <DataGridCloseIcon {...props} />,
     },
     slotProps: {
       basePopper: { placement: 'bottom-end' },
       baseChip: { size: 'small' },
       baseSwitch: { size: 'small' },
-      baseCheckbox: { size: 'small', disableRipple: true },
-      baseInputLabel: { shrink: true },
-      baseTextField: { variant: 'outlined' },
-      baseSelect: { native: true, variant: 'outlined' },
+      baseCheckbox: { size: 'small' },
+
+      baseSelect: { native: true },
     },
   },
 
@@ -155,22 +182,6 @@ const MuiDataGrid: Components<Theme>['MuiDataGrid'] = {
       },
     }),
     /**
-     * Toolbar
-     */
-    toolbarContainer: ({ theme }) => ({
-      gap: theme.spacing(2),
-      padding: theme.spacing(2),
-      [`& .${textFieldClasses.root}`]: {
-        padding: 0,
-        width: '100%',
-        [`& .${inputBaseClasses.input}`]: {
-          paddingTop: theme.spacing(2),
-          paddingBottom: theme.spacing(2),
-        },
-        [theme.breakpoints.up('md')]: { width: 'unset' },
-      },
-    }),
-    /**
      * Paper
      */
     paper: ({ theme }) => ({ ...theme.mixins.paperStyles(theme, { dropdown: true }), padding: 0 }),
@@ -248,8 +259,6 @@ const MuiDataGrid: Components<Theme>['MuiDataGrid'] = {
 };
 
 export const dataGrid = { MuiDataGrid };
-
-// ----------------------------------------------------------------------
 
 const svgIconProps = (props: SvgIconProps) => ({
   ...props,
@@ -336,16 +345,6 @@ const DataGridEyeCloseIcon = (props: SvgIconProps) => (
       fillRule="evenodd"
       d="M1.606 6.08a1 1 0 0 1 1.313.526L2 7l.92-.394v-.001c0-.001 0 0 0 0l.003.009l.021.045c.02.042.051.108.094.194c.086.172.219.424.4.729a13.37 13.37 0 0 0 1.67 2.237a11.966 11.966 0 0 0 .59.592C7.18 11.8 9.251 13 12 13a8.706 8.706 0 0 0 3.22-.602c1.227-.483 2.254-1.21 3.096-1.998a13.053 13.053 0 0 0 2.733-3.725l.027-.058l.005-.011a1 1 0 0 1 1.838.788L22 7l.92.394l-.003.005l-.004.008l-.011.026l-.04.087a14.045 14.045 0 0 1-.741 1.348a15.368 15.368 0 0 1-1.711 2.256l.797.797a1 1 0 0 1-1.414 1.415l-.84-.84a11.81 11.81 0 0 1-1.897 1.256l.782 1.202a1 1 0 1 1-1.676 1.091l-.986-1.514c-.679.208-1.404.355-2.176.424V16.5a1 1 0 0 1-2 0v-1.544c-.775-.07-1.5-.217-2.177-.425l-.985 1.514a1 1 0 0 1-1.676-1.09l.782-1.203c-.7-.37-1.332-.8-1.897-1.257l-.84.84a1 1 0 0 1-1.414-1.414l.797-.797a15.406 15.406 0 0 1-1.87-2.519a13.457 13.457 0 0 1-.591-1.107a5.418 5.418 0 0 1-.033-.072l-.01-.021l-.002-.007l-.001-.002v-.001C1.08 7.395 1.08 7.394 2 7l-.919.395a1 1 0 0 1 .525-1.314"
       clipRule="evenodd"
-    />
-  </SvgIcon>
-);
-
-/* https://icon-sets.iconify.design/eva/search-fill */
-const DataGridSearchIcon = (props: SvgIconProps) => (
-  <SvgIcon {...svgIconProps(props)}>
-    <path
-      fill="currentColor"
-      d="m20.71 19.29l-3.4-3.39A7.92 7.92 0 0 0 19 11a8 8 0 1 0-8 8a7.92 7.92 0 0 0 4.9-1.69l3.39 3.4a1 1 0 0 0 1.42 0a1 1 0 0 0 0-1.42M5 11a6 6 0 1 1 6 6a6 6 0 0 1-6-6"
     />
   </SvgIcon>
 );

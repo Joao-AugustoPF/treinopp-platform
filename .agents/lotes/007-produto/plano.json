@@ -1,0 +1,40 @@
+{
+  "tarefas": [
+    {
+      "id": "019-mercadopago",
+      "escopo": [
+        "backend/internal/mercadopago/",
+        "backend/db/migrations/013_mercadopago.up.sql",
+        "backend/db/migrations/013_mercadopago.down.sql",
+        "backend/api/partes/mercadopago.json",
+        "backend/qa/cenarios/mercadopago.mjs",
+        "backend/qa/mercadopago.mjs",
+        "backend/qa/servidor.mjs",
+        "backend/qa/testar.mjs",
+        "backend/cmd/api/config.go"
+      ]
+    },
+    {
+      "id": "020-social",
+      "escopo": [
+        "backend/internal/social/",
+        "backend/db/migrations/014_social.up.sql",
+        "backend/db/migrations/014_social.down.sql",
+        "backend/api/partes/social.json",
+        "backend/qa/cenarios/social.mjs"
+      ]
+    },
+    {
+      "id": "021-treinos",
+      "escopo": [
+        "backend/internal/treinos/",
+        "backend/internal/agenda/",
+        "backend/db/migrations/015_treinos.up.sql",
+        "backend/db/migrations/015_treinos.down.sql",
+        "backend/api/partes/treinos.json",
+        "backend/api/partes/agenda.json",
+        "backend/qa/cenarios/treinos.mjs"
+      ]
+    }
+  ]
+}

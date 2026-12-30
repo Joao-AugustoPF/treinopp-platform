@@ -1,7 +1,5 @@
 import type { CSSObject } from '@mui/material/styles';
 
-// ----------------------------------------------------------------------
-
 /**
  * Generates a background gradient CSS object.
  *
@@ -37,8 +35,6 @@ export function bgGradient({ sizes, repeats, images, positions }: BgGradientProp
     backgroundPosition: positions?.join(', ') ?? 'center',
   };
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * Generates a background blur CSS object.

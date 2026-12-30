@@ -6,8 +6,6 @@ import { Iconify } from '../iconify';
 import { SnackbarRoot } from './styles';
 import { snackbarClasses } from './classes';
 
-// ----------------------------------------------------------------------
-
 export function Snackbar() {
   return (
     <Portal>

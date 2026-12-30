@@ -1,0 +1,10 @@
+# 007 · Planos, assinaturas e cobranças
+
+Leia o [acordo comum](../../lotes/003-operacao/integracao.md). Escopo exclusivo de escrita em `backend/internal/financeiro/`, `backend/internal/httpapi/`, `backend/cmd/api/config.go`, `backend/db/migrations/005_financeiro.up.sql`, `backend/db/migrations/005_financeiro.down.sql`.
+
+- C1 · `POST /planos` com `{nome,valorCentavos,duracaoMeses}` por admin, `GET /planos` para membros. `POST /assinaturas` com `{alunoId,planoId,inicio}` por admin/recepcao congela condições do plano por aluno. Valor em centavos inteiros positivos, início civil, duração em meses.
+- C2 · `POST /assinaturas/{assinaturaId}/mensalidades` com `{competencia:"YYYY-MM"}` por admin ou recepcao. Vencimento no dia do início ajustado para o último dia do mês quando necessário. Impedir competência fora do período. Unicidade por assinatura/competência mesmo em concorrência, retornar 201 na primeira e 200 com mesmo id em repetição. `GET /alunos/{alunoId}/mensalidades` para admin, recepcao ou próprio aluno, inclui id, valorCentavos, vencimento, competencia, status (pendente, atrasado ou pago), usando fuso da academia.
+- C3 · `POST /mensalidades/{mensalidadeId}/pagamentos` com `{forma:"pix"}` ou dinheiro, baixa integral manual pela equipe financeira, impedir segunda baixa ativa com 409. `POST /pagamentos/{pagamentoId}/estorno` por admin com `{motivo}`, 204, reabrir cobrança sem perder histórico. `GET /mensalidades/{mensalidadeId}/pagamentos` por admin, recepcao ou titular, com estornos e proteção de dados de terceiros. Nenhum gateway ou efeito financeiro externo.
+- C4 · Montar os três módulos (financeiro, agenda e treinos) na configuração HTTP autenticada. Testar calendário, limites financeiros, erros e revalidação. Não criar rotas fictícias para compilar.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 007`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

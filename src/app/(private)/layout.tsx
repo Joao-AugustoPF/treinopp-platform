@@ -1,7 +1,10 @@
-import { Metadata } from 'next';
-import { DashboardLayout } from 'src/layouts/dashboard';
-import { AuthGuard } from 'src/auth/guard';
+import type { Metadata } from 'next';
+
 import { CONFIG } from 'src/global-config';
+import { DashboardLayout } from 'src/layouts/dashboard';
+import { AcademyAccess } from 'src/layouts/components/academy-onboarding';
+
+import { AuthGuard } from 'src/auth/guard';
 
 export const metadata: Metadata = {
   title: {
@@ -13,7 +16,9 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
-      <DashboardLayout>{children}</DashboardLayout>
+      <AcademyAccess>
+        <DashboardLayout>{children}</DashboardLayout>
+      </AcademyAccess>
     </AuthGuard>
   );
 }

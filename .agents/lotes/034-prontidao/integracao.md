@@ -1,0 +1,5 @@
+# 034 · Correção da prontidão do PostgreSQL de teste
+
+Correção do obstáculo observado nos ensaios adicionais da estabilização para personal online. Escopo limitado à configuração do banco descartável e teste da configuração na CI. Somente o Codex prepara os índices e, após os testes, realiza os dois commits locais autorizados. Não tocar em dados persistentes, serviços externos, dependências, app ou fontes do painel. Leia AGENTS.md e .agents/luna.md. Ferramentas no PowerShell com $env:Path="$env:LOCALAPPDATA\treinopp-tools\node-v22.14.0-win-x64;$env:LOCALAPPDATA\treinopp-tools\go1.27.5\go\bin;"+$env:Path.
+
+Com as edições congeladas, repetir em backend node ci/verificar.mjs rapido e node qa/testar.mjs no conjunto exportado do Git. Confirmar saúde via TCP, arranque e limpeza de projetos temporários independentes. Repetir os ensaios de navegador de treinos e atendimento com Chromium local, conferir demais resultados e repetir a medição de 24 alunos após as compilações. Confirmar índices, cliente do Expo e fontes de produto inalterados desde a validação do lote 033. Preservar histórico. Publicação fora do escopo.

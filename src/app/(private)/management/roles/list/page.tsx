@@ -1,12 +1,5 @@
-import type { Metadata } from 'next';
-
-import { CONFIG } from 'src/global-config';
-import { RolesListView } from 'src/features/management/roles/sections/view/roles-list-view';
-
-// ----------------------------------------------------------------------
-
-export const metadata: Metadata = { title: `Perfis | Gerenciamento - ${CONFIG.appName}` };
+import { EquipeGestao } from 'src/features/management/equipe-gestao';
 
 export default function Page() {
-  return <RolesListView />;
+  return <EquipeGestao titulo="Papéis da equipe" />;
 }

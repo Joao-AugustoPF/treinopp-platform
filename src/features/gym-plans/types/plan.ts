@@ -1,19 +1,10 @@
-export interface IPlan {
+export type PlanoGrade = {
   Id: string;
   Nome: string;
   Valor: number;
   Duracao: number;
-  // features: string[];
-  // isActive: boolean;
-  CreatedAt: string;
-  UpdatedAt: string;
-}
+  Ativo: boolean;
+  Condicoes: string;
+};
 
-export interface ICreatePlanInput {
-  Nome: string;
-  Valor: number;
-  Duracao: number;
-  TenantId: string;
-}
-
-export interface IUpdatePlanInput extends Partial<ICreatePlanInput> {}
+export type FormPlano = Omit<PlanoGrade, 'Id'>;

@@ -1,125 +1,108 @@
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useBoolean, useDebounce } from 'minimal-shared/hooks';
 
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
+import Chip from '@mui/material/Chip';
+import Alert from '@mui/material/Alert';
+import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import { Stack, Divider, useTheme } from '@mui/material';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import InputAdornment from '@mui/material/InputAdornment';
+import TablePagination from '@mui/material/TablePagination';
+import CircularProgress from '@mui/material/CircularProgress';
 
 import { paths } from 'src/routes/paths';
 
 import { useTable } from 'src/hooks/use-table';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { ControleFinanceiroAcademia } from 'src/features/financeiro/controle-academia';
 
 import { Iconify } from 'src/components/iconify';
-import { DataGrid } from 'src/components/data-grid/data-grid';
+import { EmptyContent } from 'src/components/empty-content';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { useAuthContext } from 'src/auth/hooks';
 
-import { PlanForm } from '../plan-form';
 import { PlanCard } from '../plan-card';
-import { useListPlans, usePlanFilters } from '../../hooks';
-import { getPlanTableColumns } from '../table-columns';
+import { PlanSort, PlanFiltersDrawer } from '../index';
 import { DeletePlanDialog } from '../delete-plan-dialog';
-import { usePlanListViewStore } from '../../stores/plan-list-view.store';
-import {
-  PlanFiltersDrawer,
-  PlanFiltersResult,
-  PlanTableToolbar,
-  PlanTableFiltersResult,
-  PlanSearch,
-  PlanSort,
-} from '../index';
+import { useListPlans, usePlanFilters } from '../../hooks';
+import { podeGerenciarPlanos } from '../../financeiro-regras';
 
-import type { IPlan } from '../../types/plan';
+import type { PlanoGrade } from '../../types/plan';
+
+const PlanForm = dynamic(() => import('../plan-form').then((mod) => mod.PlanForm), {
+  loading: () => <CircularProgress size={24} aria-label="Carregando" />,
+});
+
+const opcoesDuracao = [
+  { value: '1', label: '1 mês' },
+  { value: '3', label: '2–3 meses' },
+  { value: '6', label: '4–6 meses' },
+  { value: '12', label: '7–12 meses' },
+  { value: '1200', label: '13 meses ou mais' },
+];
+
+const sortOptions = [
+  { value: 'Nome', label: 'Nome' },
+  { value: 'Valor', label: 'Preço' },
+  { value: 'Duracao', label: 'Duração' },
+];
 
 export function PlanListView() {
-  const theme = useTheme();
-  const { currentPlan, setCurrentPlan, setPlanToDelete } = usePlanListViewStore();
+  const { selection, account } = useAuthContext();
+  return (
+    <PlanosDaAcademia key={JSON.stringify([account?.id, selection?.academyId, selection?.role])} />
+  );
+}
+
+function PlanosDaAcademia() {
+  const { selection, account } = useAuthContext();
+  const gerencia = podeGerenciarPlanos(selection?.role);
+  const [planToDelete, setPlanToDelete] = useState<PlanoGrade | null>(null);
+  const [currentPlan, setCurrentPlan] = useState<PlanoGrade | null>(null);
   const createDialog = useBoolean();
   const deleteDialog = useBoolean();
   const filtersDrawer = useBoolean();
-  const { user } = useAuthContext();
-
-  const profile = user?.profile;
-
-  const table = useTable();
   const filters = usePlanFilters();
-
-  const debouncedSearch = useDebounce(table.search, 500);
-
-  // Opções para os filtros
-  const filterOptions = useMemo(
-    () => ({
-      duracao: [
-        { value: '30', label: 'Até 30 dias', min: 1, max: 30 },
-        { value: '60', label: '31-60 dias', min: 31, max: 60 },
-        { value: '90', label: '61-90 dias', min: 61, max: 90 },
-        { value: '180', label: '91-180 dias', min: 91, max: 180 },
-        { value: '365', label: '181-365 dias', min: 181, max: 365 },
-      ],
-    }),
-    []
-  );
-
-  // Obter range de duração baseado no filtro selecionado
-  const duracaoRange = useMemo(() => {
-    if (!filters.state.duracao) return null;
-    return filters.getDuracaoRange(filters.state.duracao);
-  }, [filters.state.duracao, filters.getDuracaoRange]);
-
-  const { plans, isLoading, total } = useListPlans({
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 500);
+  const table = useTable({
+    criterios: JSON.stringify([
+      account?.id,
+      selection?.academyId,
+      selection?.role,
+      debouncedSearch,
+      filters.state.duracao,
+    ]),
+    sortInicial: [{ field: 'Nome', sort: 'asc' }],
+  });
+  const duracaoRange = filters.getDuracaoRange(filters.state.duracao);
+  const { plans, isLoading, total, error, mutate } = useListPlans({
     page: table.pagination.page,
     limit: table.pagination.pageSize,
     search: debouncedSearch,
+    sort: table.sort[0]?.field,
+    direcao: table.sort[0]?.sort ?? 'asc',
     duracao: filters.state.duracao,
     duracaoMin: duracaoRange?.min,
     duracaoMax: duracaoRange?.max,
   });
-
-  const handleOpenCreate = useCallback(() => {
-    setCurrentPlan(null);
+  const abrirFormulario = (plano: PlanoGrade | null) => {
+    setCurrentPlan(plano);
     createDialog.onTrue();
-  }, [createDialog, setCurrentPlan]);
-
-  const handleOpenEdit = useCallback(
-    (plan: IPlan) => {
-      setCurrentPlan(plan);
-      createDialog.onTrue();
-    },
-    [createDialog, setCurrentPlan]
-  );
-
-  const handleOpenDelete = useCallback(
-    (plan: IPlan) => {
-      setPlanToDelete(plan);
-      deleteDialog.onTrue();
-    },
-    [deleteDialog, setPlanToDelete]
-  );
-
-  const columns = useMemo(
-    () =>
-      getPlanTableColumns({
-        handleOpenEdit,
-        handleOpenDelete,
-      }),
-    [handleOpenEdit, handleOpenDelete]
-  );
-
-  // Opções de ordenação
-  const sortOptions = useMemo(
-    () => [
-      { value: 'Nome', label: 'Nome' },
-      { value: 'Valor', label: 'Valor' },
-      { value: 'Duracao', label: 'Duração' },
-      { value: 'CreatedAt', label: 'Data de Cadastro' },
-    ],
-    []
-  );
+  };
+  const arquivar = (plano: PlanoGrade) => {
+    setPlanToDelete(plano);
+    deleteDialog.onTrue();
+  };
+  const carregando = search !== debouncedSearch || isLoading;
 
   return (
     <>
@@ -128,105 +111,199 @@ export function PlanListView() {
           heading="Planos"
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Planos' }]}
           action={
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={handleOpenCreate}
-            >
-              Novo Plano
-            </Button>
+            gerencia && (
+              <Button
+                variant="contained"
+                startIcon={<Iconify icon="mingcute:add-line" />}
+                onClick={() => abrirFormulario(null)}
+              >
+                Novo Plano
+              </Button>
+            )
           }
         />
-
-        <Card sx={{ mb: { xs: 3, md: 5 } }}>
-          <Stack
-            divider={<Divider orientation="vertical" flexItem sx={{ borderStyle: 'dashed' }} />}
-            sx={{ py: 2, flexDirection: 'row' }}
-          >
-            <PlanCard
-              percent={100}
-              title="Total"
-              total={total}
-              value={total}
-              icon="solar:document-text-bold-duotone"
-              color={theme.vars.palette.primary.main}
-            />
-          </Stack>
-        </Card>
-
-        {/* Filtros e Busca */}
         <Card sx={{ mb: 3 }}>
           <Stack
             spacing={2}
             direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            sx={{ p: 2.5 }}
+            sx={{ alignItems: { md: 'center' }, p: 2.5 }}
           >
-            {/* <PlanSearch
-              redirectPath={paths.planos.details}
-              options={plans}
-              loading={isLoading}
+            <TextField
+              size="small"
+              label="Buscar planos"
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Iconify icon="eva:search-fill" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               sx={{ flexGrow: 1 }}
-            /> */}
-
-            <PlanSort
-              sort={table.sort[0]?.field || 'Nome'}
-              onSort={(value) => table.onChangeSort([{ field: value, sort: 'asc' }])}
-              sortOptions={sortOptions}
             />
-
-            <PlanFiltersDrawer
-              open={filtersDrawer.value}
-              onOpen={filtersDrawer.onTrue}
-              onClose={filtersDrawer.onFalse}
-              canReset={filters.hasActiveFilters()}
-              filters={filters}
-              options={filterOptions}
-            />
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+            >
+              <PlanSort
+                sort={table.sort[0]?.field || 'Nome'}
+                direction={table.sort[0]?.sort ?? 'asc'}
+                onSort={(field, sort) => table.onChangeSort([{ field, sort }])}
+                sortOptions={sortOptions}
+              />
+              <PlanFiltersDrawer
+                open={filtersDrawer.value}
+                onOpen={filtersDrawer.onTrue}
+                onClose={filtersDrawer.onFalse}
+                canReset={filters.hasActiveFilters()}
+                filters={filters}
+                options={{ duracao: opcoesDuracao }}
+              />
+            </Stack>
           </Stack>
-
-          <PlanFiltersResult
-            filters={filters}
-            totalResults={total}
-            options={filterOptions}
-            sx={{ px: 2.5, pb: 2.5 }}
-          />
+          {!carregando && !error && (
+            <Stack spacing={1} sx={{ px: 2.5, pb: 2 }}>
+              <Typography variant="body2" color="text.secondary">
+                {total} {total === 1 ? 'plano encontrado' : 'planos encontrados'}
+              </Typography>
+              {(filters.hasActiveFilters() || search) && (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+                >
+                  {filters.hasActiveFilters() && (
+                    <Chip
+                      size="small"
+                      label={
+                        opcoesDuracao.find((opcao) => opcao.value === filters.state.duracao)?.label
+                      }
+                      onDelete={() => filters.resetState()}
+                    />
+                  )}
+                  <Button
+                    size="small"
+                    color="inherit"
+                    onClick={() => {
+                      filters.resetState();
+                      setSearch('');
+                    }}
+                  >
+                    Limpar filtros
+                  </Button>
+                </Stack>
+              )}
+            </Stack>
+          )}
         </Card>
-
-        <Card
-          sx={{
-            minHeight: 640,
-            flexGrow: { md: 1 },
-            display: { md: 'flex' },
-            height: { xs: 800, md: '1px' },
-            flexDirection: { md: 'column' },
-          }}
-        >
-          <DataGrid
-            {...table}
-            rows={plans}
-            columns={columns}
-            loading={isLoading}
-            rowCount={total}
-            toolbar={(props) => (
-              <PlanTableToolbar {...props} filters={filters} options={filterOptions} />
-            )}
+        {carregando ? (
+          <Stack sx={{ alignItems: 'center', py: 5 }}>
+            <CircularProgress aria-label="Carregando planos" />
+          </Stack>
+        ) : error ? (
+          <Alert
+            severity="error"
+            action={<Button onClick={() => mutate()}>Tentar novamente</Button>}
+          >
+            Não foi possível carregar os planos.
+          </Alert>
+        ) : plans.length === 0 ? (
+          <Card sx={{ py: 3 }}>
+            <EmptyContent
+              title="Nenhum plano encontrado"
+              description={
+                gerencia
+                  ? 'Confira a busca e os filtros ou cadastre um plano.'
+                  : 'Confira a busca e os filtros.'
+              }
+            />
+          </Card>
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(2, minmax(0, 1fr))',
+                lg: 'repeat(3, minmax(0, 1fr))',
+              },
+              gap: 2,
+            }}
+          >
+            {plans.map((plano) => (
+              <PlanCard
+                key={plano.Id}
+                plano={plano}
+                gerencia={gerencia}
+                onEdit={abrirFormulario}
+                onArchive={arquivar}
+              />
+            ))}
+          </Box>
+        )}
+        {!carregando && !error && total > 0 && (
+          <TablePagination
+            component="div"
+            count={total}
+            page={table.pagination.page}
+            rowsPerPage={table.pagination.pageSize}
+            rowsPerPageOptions={[5, 10, 20]}
+            labelRowsPerPage="Por página"
+            getItemAriaLabel={(type) =>
+              type === 'next'
+                ? 'Próxima página'
+                : type === 'previous'
+                  ? 'Página anterior'
+                  : type === 'first'
+                    ? 'Primeira página'
+                    : 'Última página'
+            }
+            sx={{
+              '& .MuiTablePagination-toolbar': {
+                flexWrap: 'wrap',
+                justifyContent: 'flex-end',
+                px: { xs: 0, sm: 2 },
+              },
+              '& .MuiTablePagination-spacer': { display: 'none' },
+              '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': { m: 0.5 },
+            }}
+            labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+            onPageChange={(_, page) => table.onChangePagination({ ...table.pagination, page })}
+            onRowsPerPageChange={(e) =>
+              table.onChangePagination({ page: 0, pageSize: Number(e.target.value) })
+            }
           />
-        </Card>
+        )}
+        <Stack sx={{ mt: 3 }}>
+          <ControleFinanceiroAcademia />
+        </Stack>
       </DashboardContent>
-
-      <PlanForm
-        open={createDialog.value}
-        onClose={() => {
-          setCurrentPlan(null);
-          createDialog.onFalse();
-        }}
-        currentPlan={currentPlan}
-        tenantId={profile?.tenantId ?? ''}
-      />
-
-      <DeletePlanDialog open={deleteDialog.value} onClose={deleteDialog.onFalse} />
+      {createDialog.value && (
+        <PlanForm
+          open
+          onClose={() => {
+            setCurrentPlan(null);
+            createDialog.onFalse();
+          }}
+          currentPlan={currentPlan}
+        />
+      )}
+      {deleteDialog.value && planToDelete && (
+        <DeletePlanDialog
+          open
+          planToDelete={planToDelete}
+          onClose={() => {
+            setPlanToDelete(null);
+            deleteDialog.onFalse();
+          }}
+        />
+      )}
     </>
   );
 }

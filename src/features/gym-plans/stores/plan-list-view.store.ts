@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 
-import type { IPlan } from '../types/plan';
+import type { PlanoGrade } from '../types/plan';
 
 type PlanListViewStore = {
-  currentPlan: IPlan | null;
-  setCurrentPlan: (plan: IPlan | null) => void;
-  planToDelete: IPlan | null;
-  setPlanToDelete: (plan: IPlan | null) => void;
+  currentPlan: PlanoGrade | null;
+  setCurrentPlan: (plan: PlanoGrade | null) => void;
+  planToDelete: PlanoGrade | null;
+  setPlanToDelete: (plan: PlanoGrade | null) => void;
 };
 
 export const usePlanListViewStore = create<PlanListViewStore>((set) => ({

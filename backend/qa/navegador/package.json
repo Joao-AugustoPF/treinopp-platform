@@ -1,0 +1,12 @@
+{
+  "name": "@treinopp/navegador",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "identidade": "node identidade.cjs",
+    "painel": "node painel.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,8 @@
+# INTEGRADA
+Versão 086/01/10c5e358592ab380 087/02/0ffc7fe6e0b1c194 088/02/ce31823c539e4e82
+
+## Resultado
+I01 e I02 corrigidos. No navegador, o contraste dos links de cadastro e recuperação chegou a 7,73 para 1 no tema escuro. O destaque da busca alcançou 6,85 para 1. A altura com um resultado acompanha o conteúdo, inclusive a 320 px. Nenhum estouro no cenário com 300 caracteres.
+Na raiz passaram npm run test (171/171), npm run typecheck, npm run icones:check (72), npm run lint, npm run fm:check, npm run build e git diff --check nos arquivos alterados. O teste de fluxo node --test .agents/fluxo.test.mjs passou nos 8 casos. Em backend/ passou node --experimental-strip-types qa/navegador/produto.mjs com personal, cadastro, IA e pagamentos simulados.
+No Chromium os cenários adicionais bEntrada e bMarcas, executados em backend/ por node --experimental-strip-types --input-type=module com comPainel, verificaram Ctrl+K, Escape, retorno por link e teclado, busca por Planos, texto longo e altura reduzida, conta sem vínculo, espaço de personal e academia, convite de equipe, seleção, recepção sem direito à IA, aluno inexistente e 404. Conferidos os quatro links de autenticação e o destino de retorno, privacidade, exclusão de conta e quatro retornos do financeiro. Larguras emuladas de 320 a 1440 px e temas claro e escuro. As telas auxiliares de erro 403 e 500 não têm rotas próprias. Foi validado o bloqueio real por permissões, sem forçar panes no servidor.
+Galeria local externa validada pela decodificação de 224 imagens, 54 telas e estados, com comparações em 33 casos. Não houve envio de mensagens, cobrança, publicação ou mudança na base real.

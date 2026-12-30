@@ -1,0 +1,4 @@
+# 098 · PostgreSQL disponível ao iniciar ensaios
+
+- C1 · Em dois ensaios de navegador o Docker marcou o banco como saudável e o primeiro psql falhou com FATAL the database system is shutting down. O compose de QA usa o socket da instância de inicialização. Ajustar a sonda para o servidor definitivo por TCP local, como no ambiente dev. Manter banco, usuário, imagem, volumes e isolamento originais. Não contornar com espera fixa ou repetição da operação de negócio.
+- C2 · Acrescentar teste de regressão à suíte de configuração já executada na CI, com o YAML real. Comprovar a falha antes e a correção depois. Rodar node --test ci/configuracao.test.mjs em backend e verificar o comando efetivo da sonda no docker compose config sem expor segredos. Não executar integração Docker ou alterar índices, o coordenador é responsável pela integração.

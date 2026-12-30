@@ -1,0 +1,453 @@
+{
+  "paths": {
+    "/v1/academias/{id}/ia/assistente": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "consultarAssistente",
+        "summary": "Consultar assistente e modelos do espaço sem expor as chaves",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistenteIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "salvarAssistente",
+        "summary": "Salvar instruções e finalidades do espaço como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaAssistenteIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistenteIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          },
+          "503": {
+            "description": "Serviço indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/ia/chat": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "conversarAssistente",
+        "summary": "Gerar uma resposta para a equipe, sem executar ações nem persistir o diálogo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaChatIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaChatIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "429": {
+            "description": "Cota diária atingida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          },
+          "502": {
+            "description": "Falha no provedor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssistenteIA": {
+        "type": "object",
+        "properties": {
+          "provedor": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic"
+            ]
+          },
+          "respostasHabilitadas": {
+            "type": "boolean"
+          },
+          "treinosHabilitados": {
+            "type": "boolean"
+          },
+          "provedoresDisponiveis": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "openai",
+                "anthropic"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "cotaRestante": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consumoDiario": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Gerações contabilizadas no dia UTC."
+          },
+          "limiteDiario": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "respostasElegiveis": {
+            "type": "boolean",
+            "description": "O espaço participa da liberação gradual, independentemente da ativação e das credenciais."
+          },
+          "respostasLiberadas": {
+            "type": "boolean"
+          },
+          "chat": {
+            "type": "boolean"
+          },
+          "aoAbrir": {
+            "type": "boolean"
+          },
+          "tom": {
+            "type": "string",
+            "enum": [
+              "acolhedor",
+              "direto",
+              "formal"
+            ]
+          },
+          "instrucoes": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "cofre": {
+            "type": "boolean"
+          },
+          "conexoes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provedor": {
+                  "type": "string",
+                  "enum": [
+                    "openai",
+                    "anthropic"
+                  ]
+                },
+                "origem": {
+                  "type": "string",
+                  "enum": [
+                    "ausente",
+                    "servidor",
+                    "academia",
+                    "bloqueada"
+                  ]
+                },
+                "modelo": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "provedor",
+                "origem",
+                "modelo"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "provedor",
+          "respostasHabilitadas",
+          "treinosHabilitados",
+          "provedoresDisponiveis",
+          "cotaRestante",
+          "consumoDiario",
+          "limiteDiario",
+          "respostasElegiveis",
+          "respostasLiberadas",
+          "chat",
+          "aoAbrir",
+          "tom",
+          "instrucoes",
+          "cofre",
+          "conexoes"
+        ],
+        "additionalProperties": false
+      },
+      "EntradaAssistenteIA": {
+        "type": "object",
+        "properties": {
+          "provedor": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic"
+            ]
+          },
+          "respostasHabilitadas": {
+            "type": "boolean"
+          },
+          "treinosHabilitados": {
+            "type": "boolean"
+          },
+          "chat": {
+            "type": "boolean"
+          },
+          "aoAbrir": {
+            "type": "boolean"
+          },
+          "tom": {
+            "type": "string",
+            "enum": [
+              "acolhedor",
+              "direto",
+              "formal"
+            ]
+          },
+          "instrucoes": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "credencial": {
+            "type": "object",
+            "properties": {
+              "modelo": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "chave": {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 12,
+                "writeOnly": true
+              }
+            },
+            "required": [
+              "modelo",
+              "chave"
+            ],
+            "additionalProperties": false
+          },
+          "removerCredencial": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provedor",
+          "respostasHabilitadas",
+          "treinosHabilitados",
+          "chat",
+          "aoAbrir",
+          "tom",
+          "instrucoes"
+        ],
+        "additionalProperties": false
+      },
+      "EntradaChatIA": {
+        "type": "object",
+        "properties": {
+          "pedido": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "fontes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "planos",
+                "aulas"
+              ]
+            },
+            "maxItems": 2
+          },
+          "historico": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pedido": {
+                  "type": "string",
+                  "maxLength": 1800
+                },
+                "resposta": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              },
+              "required": [
+                "pedido",
+                "resposta"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 6
+          }
+        },
+        "required": [
+          "pedido"
+        ],
+        "additionalProperties": false
+      },
+      "RespostaChatIA": {
+        "type": "object",
+        "properties": {
+          "resposta": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "fontes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fonte": {
+                  "type": "string",
+                  "enum": [
+                    "planos",
+                    "aulas"
+                  ]
+                },
+                "itens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 8
+                }
+              },
+              "required": [
+                "fonte",
+                "itens"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "resposta",
+          "fontes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

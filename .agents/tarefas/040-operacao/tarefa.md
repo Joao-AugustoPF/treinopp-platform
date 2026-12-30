@@ -1,0 +1,9 @@
+# 040 · Prontidão, limites e diagnósticos da API
+
+Leia o [acordo comum](../../lotes/014-homologacao/integracao.md). Escopo exclusivo de escrita em `backend/cmd/api/`, `backend/internal/httpapi/`, `backend/internal/web/web.go`.
+
+- C1 · Manter GET /healthz como sinal de processo vivo. Implementar GET /readyz público conforme backend/api/partes/comum.json. Status 200 {"status":"ok"} apenas com banco configurado que responde ao PingContext sob timeout curto. Em modo somente saúde, sem banco ou indisponível, 503 {"status":"indisponivel"}. Ignorar informações sensíveis da falha. Garantir 405 com Allow no método errado, Content-Type e Cache-Control no-store. Preservar o funcionamento do modo sem banco e 404 nas demais rotas.
+- C2 · Conservar timeouts de API, uploads e desligamento. Estabelecer limite explícito de bytes nos cabeçalhos. Adicionar diagnóstico estruturado de falhas 5xx e requisições lentas com duração, código e grupo fixo de operação, permitindo alarme local. Nunca registrar URL, parâmetro, query, IDs, token, conta, erro cru ou corpo, nem em logging de erro de resposta. Preserve escrita, streaming, http.Flusher/ResponseController e códigos. Sem logs de payload ou de todos os sucessos por padrão. Não colidir com rotas privadas nem alterar o contrato de /v1.
+- C3 · Teste positivo, indisponível, cancelamento, comportamento da resposta e ausência de dados privados. Teste falha e lentidão com controle de relógio ou limite injetado, inclusive log não expondo marcadores no path/query/cabeçalhos. Execute testes dos pacotes e registre como acionar e interpretar o alarme. Deixe limites simples e explícitos.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 040`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

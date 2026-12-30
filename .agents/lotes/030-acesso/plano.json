@@ -1,0 +1,32 @@
+{
+  "tarefas": [
+    {
+      "id": "086-acesso",
+      "escopo": [
+        "src/layouts/components/academy-onboarding.tsx",
+        "src/layouts/components/membership-dialog.tsx",
+        "src/layouts/components/workspaces-popover.tsx"
+      ]
+    },
+    {
+      "id": "087-busca",
+      "escopo": [
+        "src/layouts/components/searchbar/",
+        "src/sections/error/",
+        "src/layouts/simple/layout.tsx",
+        "src/auth/guard/role-based-guard.tsx"
+      ]
+    },
+    {
+      "id": "088-marca",
+      "escopo": [
+        "src/layouts/auth-split/section.tsx",
+        "src/layouts/auth-split/layout.tsx",
+        "src/app/(public)/auth/jwt/sign-in/layout.tsx",
+        "src/app/(public)/auth/jwt/sign-up/layout.tsx",
+        "src/app/(public)/auth/jwt/reset-password/layout.tsx",
+        "src/app/(public)/auth/jwt/update-password/layout.tsx"
+      ]
+    }
+  ]
+}

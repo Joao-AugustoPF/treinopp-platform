@@ -1,4 +1,3 @@
-import type { IPlanTableFilters } from '../hooks/use-plan-filters';
 import type { UseSetStateReturn } from 'minimal-shared/hooks';
 import type { FiltersResultProps } from 'src/components/filters-result';
 
@@ -8,7 +7,7 @@ import Chip from '@mui/material/Chip';
 
 import { chipProps, FiltersBlock, FiltersResult } from 'src/components/filters-result';
 
-// ----------------------------------------------------------------------
+import type { IPlanTableFilters } from '../hooks/use-plan-filters';
 
 type Props = FiltersResultProps & {
   filters: UseSetStateReturn<IPlanTableFilters>;
@@ -20,7 +19,7 @@ type Props = FiltersResultProps & {
   };
 };
 
-export function PlanFiltersResult({ filters, totalResults, sx, options }: Props) {
+export function PlanFiltersResult({ filters, totalResults, sx, options, onReset }: Props) {
   const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
 
   const handleRemoveDuracao = useCallback(() => {
@@ -29,7 +28,8 @@ export function PlanFiltersResult({ filters, totalResults, sx, options }: Props)
 
   const handleRemoveAll = useCallback(() => {
     resetFilters();
-  }, [resetFilters]);
+    onReset?.();
+  }, [onReset, resetFilters]);
 
   // Função para obter o label correto baseado no valor
   const getDuracaoLabel = (value: string) => {

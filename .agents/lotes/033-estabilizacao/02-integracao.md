@@ -1,0 +1,16 @@
+# INTEGRADA
+Versão 095/03/4fd4bc971d3d9d86 096/02/c3dc7f0c29b52ca4 097/01/07b2d1cab54c6dd3
+
+## Reprodução local
+
+Índices preparados e exportados com git checkout-index para duas novas pastas de teste. Árvores Git antes deste parecer 14dcff79544aef1fc9ae8165906cbc8cad13ac66 e 414992500ee431bbf4432f8017db4c2ed6d00636. Node 22.14.0, Yarn 1.22.22 e Go 1.27.5. Instalação dos clientes por yarn install --frozen-lockfile --non-interactive --offline. Nenhum banco pessoal acessado.
+
+- I01 resolvido na exportação com autocrlf. Manifestos Go idênticos byte a byte. O inventário manteve a API, as migrações, os fluxos de CI e ambos os tipos, com os diretórios locais e certificados excluídos. git diff --cached --check passou no Expo e nos arquivos do lote. Sobre a reconstrução inteira do painel, retornou 47 avisos anteriores de espaçamento em 34 arquivos. Foram preservados 42 avisos no histórico de agentes e cinco linhas vazias em três migrações com controle de integridade, um cenário de caixa e a licença Eva.
+- Raiz · node --test qa/git.test.mjs passou nos dois testes. npm test passou em 197 casos. npm run typecheck, lint, fm:check, icones:check e build passaram com 96 ícones e 32 páginas geradas.
+- backend · node ci/verificar.mjs rapido passou com formatação e módulos Go, análise, 25 pacotes com testes, build e 30 testes Node. node clientes/sincronizar.mjs ../../treinup-app --check e node clientes/verificar.mjs api/openapi.yaml ../../treinup-app/types/treinopp-api.d.ts passaram. node qa/testar.mjs confirmou 41 migrações, 72 tabelas após reaplicação e 162 operações privadas. Na raiz do Expo, npm test passou em 11 casos, npm run typecheck e npm run lint passaram. A exportação pelo CLI Expo gerou os dois pacotes JS. Não houve assinatura, distribuição ou ensaio nativo com credenciais reais.
+
+## Ensaios adicionais
+
+- Em backend, node --test qa/carga.test.mjs qa/recuperacao.test.mjs passou em seis casos. node qa/recuperacao.mjs restaurou duas academias e verificou isolamento, arquivo privado e independência. node qa/carga.mjs completou 120 leituras com concorrência seis. P95 local de identidade 11,66 ms, alunos 18,96 ms, catálogo 51,79 ms e isolamento 17,22 ms.
+- O cenário persistente personal-online.mjs cobre duas identidades. Em ensaio complementar temporário, o cliente HTTP e os serviços reais de treino do Expo, com configuração e sessão sintéticas, acessaram a API real. Duas sessões, quatro séries, bloqueio cruzado, conclusão precoce negada e conferência final pelo titular passaram. Outro ensaio local criou 24 convites, paginou em 10, 10 e 4, gravou 24 séries em paralelo em 136 ms, recusou 48 acessos cruzados e 24 duplicatas. Houve uma resposta de cadastro lenta durante as compilações. Uma amostra local não mede capacidade de produção.
+- Chromium com provedores simulados passou em produto e triagem. Os testes adicionais de treinos e atendimento expuseram uma falha intermitente anterior à abertura da tela. O Postgres de teste aceitava a sonda local enquanto o servidor inicial ainda encerrava. A correção de infraestrutura e a conclusão dos ensaios ficam no acompanhamento 034, sem reabrir o escopo congelado destes três IDs. Os commits autorizados aguardam essa verificação.

@@ -8,8 +8,6 @@ import { CONFIG } from 'src/global-config';
 
 import { BackgroundShape } from './background-shape';
 
-// ----------------------------------------------------------------------
-
 type SvgProps = SvgIconProps & { hideBackground?: boolean };
 
 const MaintenanceIllustration = forwardRef<SVGSVGElement, SvgProps>((props, ref) => {

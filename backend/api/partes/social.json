@@ -1,0 +1,1504 @@
+{
+  "paths": {
+    "/v1/academias/{id}/perfil": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "obterPerfilSocial",
+        "summary": "Consultar o perfil próprio e suas preferências",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Perfil"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "alterarPerfilSocial",
+        "summary": "Alterar parcialmente o perfil próprio; fotoId nulo remove a foto. Contato exige cadastro de aluno vinculado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlteracaoPerfil"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Perfil"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "listarPublicacoes",
+        "summary": "Consultar publicações visíveis da academia, paginadas a partir de zero",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPublicacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "criarPublicacao",
+        "summary": "Publicar como administrador ou treinador; texto ou mídia local obrigatórios. notificar solicita notificação aos seguidores.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaPublicacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/publicacaoId"
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "editarPublicacao",
+        "summary": "Substituir texto e mídia em até cinco minutos, como autor ou administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoPublicacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "excluirPublicacao",
+        "summary": "Excluir publicação como autor ou administrador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}/curtida": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/publicacaoId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "curtirPublicacao",
+        "summary": "Adicionar curtida própria de forma idempotente",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "descurtirPublicacao",
+        "summary": "Remover curtida própria de forma idempotente",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/treinadores": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "listarTreinadoresDestaque",
+        "summary": "Consultar treinadores ativos com perfil visível",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaTreinadorDestaque"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/treinadores/{treinadorId}/seguimento": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/treinadorId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "seguirTreinador",
+        "summary": "Seguir treinador de forma idempotente",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "deixarSeguirTreinador",
+        "summary": "Deixar de seguir treinador de forma idempotente",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/metricas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "listarMetricas",
+        "summary": "Consultar histórico privado do titular ou treinador responsável",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMetrica"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "registrarMetrica",
+        "summary": "Registrar dados físicos do titular ou treinador responsável",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaMetrica"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metrica"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/avaliacoes-fisicas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "listarAvaliacoesFisicas",
+        "summary": "Consultar histórico privado do titular ou treinador responsável",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAvaliacaoFisica"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "registrarAvaliacaoFisica",
+        "summary": "Registrar dados físicos do titular ou treinador responsável",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAvaliacaoFisica"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvaliacaoFisica"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "publicacaoId": {
+        "name": "publicacaoId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        }
+      }
+    },
+    "schemas": {
+      "PreferenciasPerfil": {
+        "type": "object",
+        "properties": {
+          "notifications": {
+            "type": "boolean"
+          },
+          "emailUpdates": {
+            "type": "boolean"
+          },
+          "darkMode": {
+            "type": "boolean"
+          },
+          "offlineMode": {
+            "type": "boolean"
+          },
+          "hapticFeedback": {
+            "type": "boolean"
+          },
+          "autoUpdate": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "showNotificationIcon": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "notifications",
+          "emailUpdates",
+          "darkMode",
+          "offlineMode",
+          "hapticFeedback",
+          "autoUpdate",
+          "language",
+          "showNotificationIcon"
+        ],
+        "additionalProperties": false,
+        "description": "Preferências de interface e notificações do titular. PATCH aceita apenas os campos alterados."
+      },
+      "PrivacidadePerfil": {
+        "type": "object",
+        "properties": {
+          "publicProfile": {
+            "type": "boolean"
+          },
+          "showWorkouts": {
+            "type": "boolean"
+          },
+          "showProgress": {
+            "type": "boolean"
+          },
+          "showClasses": {
+            "type": "boolean"
+          },
+          "showEvaluation": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "publicProfile",
+          "showWorkouts",
+          "showProgress",
+          "showClasses",
+          "showEvaluation"
+        ],
+        "additionalProperties": false,
+        "description": "Preferências do titular. publicProfile=false oculta o perfil e suas publicações de outras pessoas. Progresso e avaliações permanecem restritos ao titular e ao treinador responsável, independentemente das preferências."
+      },
+      "AlteracaoPerfil": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "preferencias": {
+            "type": "object",
+            "properties": {
+              "notifications": {
+                "type": "boolean"
+              },
+              "emailUpdates": {
+                "type": "boolean"
+              },
+              "darkMode": {
+                "type": "boolean"
+              },
+              "offlineMode": {
+                "type": "boolean"
+              },
+              "hapticFeedback": {
+                "type": "boolean"
+              },
+              "autoUpdate": {
+                "type": "boolean"
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "showNotificationIcon": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "privacidade": {
+            "type": "object",
+            "properties": {
+              "publicProfile": {
+                "type": "boolean"
+              },
+              "showWorkouts": {
+                "type": "boolean"
+              },
+              "showProgress": {
+                "type": "boolean"
+              },
+              "showClasses": {
+                "type": "boolean"
+              },
+              "showEvaluation": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "endereco": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnderecoCadastro"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Altera somente o titular. fotoId e endereco aceitam null para remoção. telefone, dataNascimento e endereco exigem vínculo com cadastro de aluno."
+      },
+      "Perfil": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "usuarioId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "preferencias": {
+            "$ref": "#/components/schemas/PreferenciasPerfil"
+          },
+          "privacidade": {
+            "$ref": "#/components/schemas/PrivacidadePerfil"
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "endereco": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnderecoCadastro"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "usuarioId",
+          "nome",
+          "fotoId",
+          "preferencias",
+          "privacidade"
+        ],
+        "additionalProperties": false,
+        "description": "Perfil próprio da academia. telefone, dataNascimento e endereco vêm do cadastro do aluno vinculado e são omitidos quando indisponíveis. fotoId nulo indica ausência de foto."
+      },
+      "AutorPublicacao": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "treinador",
+              "recepcao",
+              "aluno"
+            ]
+          }
+        },
+        "required": [
+          "usuarioId",
+          "nome",
+          "fotoId",
+          "papel"
+        ],
+        "additionalProperties": false
+      },
+      "Publicacao": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "conteudo": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          },
+          "midiaId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": {
+            "$ref": "#/components/schemas/AutorPublicacao"
+          },
+          "curtidas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "curtida": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "conteudo",
+          "midiaId",
+          "criadoEm",
+          "atualizadoEm",
+          "autor",
+          "curtidas",
+          "curtida"
+        ],
+        "additionalProperties": false
+      },
+      "NovaPublicacao": {
+        "type": "object",
+        "properties": {
+          "conteudo": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          },
+          "midiaId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "notificar": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "conteudo"
+            ],
+            "properties": {
+              "conteudo": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            }
+          },
+          {
+            "required": [
+              "midiaId"
+            ],
+            "properties": {
+              "midiaId": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ],
+        "description": "Informe texto ou mídia local. notificar solicita notificação aos seguidores. A autoria é definida pelo token."
+      },
+      "EdicaoPublicacao": {
+        "type": "object",
+        "properties": {
+          "conteudo": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          },
+          "midiaId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "conteudo"
+            ],
+            "properties": {
+              "conteudo": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            }
+          },
+          {
+            "required": [
+              "midiaId"
+            ],
+            "properties": {
+              "midiaId": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              }
+            }
+          }
+        ],
+        "description": "Substitui texto e mídia. Omitir midiaId remove a mídia anterior."
+      },
+      "TreinadorDestaque": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "seguindo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "fotoId",
+          "seguindo"
+        ],
+        "additionalProperties": false
+      },
+      "NovaMetrica": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "weight",
+              "body_fat_pct",
+              "lean_mass_pct",
+              "bmi",
+              "muscle_mass",
+              "bone_mass",
+              "body_water_pct",
+              "bmr",
+              "metabolic_age",
+              "visceral_fat",
+              "waist_circ",
+              "hip_circ",
+              "wh_ratio",
+              "chest_circ",
+              "arm_circ",
+              "thigh_circ",
+              "calf_circ",
+              "rest_hr",
+              "bp_systolic",
+              "bp_diastolic",
+              "vo2max",
+              "height",
+              "body_temp"
+            ]
+          },
+          "valor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unidade": {
+            "type": "string",
+            "enum": [
+              "kg",
+              "%",
+              "kg/m2",
+              "kcal/dia",
+              "anos",
+              "nivel",
+              "cm",
+              "razao",
+              "bpm",
+              "mmHg",
+              "ml/kg/min",
+              "°C"
+            ]
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "tipo",
+          "valor",
+          "unidade",
+          "registradoEm"
+        ],
+        "additionalProperties": false,
+        "description": "Unidade fixa por tipo: weight (kg), body_fat_pct (%), lean_mass_pct (%), bmi (kg/m2), muscle_mass (kg), bone_mass (kg), body_water_pct (%), bmr (kcal/dia), metabolic_age (anos), visceral_fat (nivel), waist_circ (cm), hip_circ (cm), wh_ratio (razao), chest_circ (cm), arm_circ (cm), thigh_circ (cm), calf_circ (cm), rest_hr (bpm), bp_systolic (mmHg), bp_diastolic (mmHg), vo2max (ml/kg/min), height (cm), body_temp (°C)."
+      },
+      "MetricaFisicaEntrada": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "weight",
+              "body_fat_pct",
+              "lean_mass_pct",
+              "bmi",
+              "muscle_mass",
+              "bone_mass",
+              "body_water_pct",
+              "bmr",
+              "metabolic_age",
+              "visceral_fat",
+              "waist_circ",
+              "hip_circ",
+              "wh_ratio",
+              "chest_circ",
+              "arm_circ",
+              "thigh_circ",
+              "calf_circ",
+              "rest_hr",
+              "bp_systolic",
+              "bp_diastolic",
+              "vo2max",
+              "height",
+              "body_temp"
+            ]
+          },
+          "valor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unidade": {
+            "type": "string",
+            "enum": [
+              "kg",
+              "%",
+              "kg/m2",
+              "kcal/dia",
+              "anos",
+              "nivel",
+              "cm",
+              "razao",
+              "bpm",
+              "mmHg",
+              "ml/kg/min",
+              "°C"
+            ]
+          }
+        },
+        "required": [
+          "tipo",
+          "valor",
+          "unidade"
+        ],
+        "additionalProperties": false,
+        "description": "Unidade fixa por tipo: weight (kg), body_fat_pct (%), lean_mass_pct (%), bmi (kg/m2), muscle_mass (kg), bone_mass (kg), body_water_pct (%), bmr (kcal/dia), metabolic_age (anos), visceral_fat (nivel), waist_circ (cm), hip_circ (cm), wh_ratio (razao), chest_circ (cm), arm_circ (cm), thigh_circ (cm), calf_circ (cm), rest_hr (bpm), bp_systolic (mmHg), bp_diastolic (mmHg), vo2max (ml/kg/min), height (cm), body_temp (°C)."
+      },
+      "Metrica": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "weight",
+              "body_fat_pct",
+              "lean_mass_pct",
+              "bmi",
+              "muscle_mass",
+              "bone_mass",
+              "body_water_pct",
+              "bmr",
+              "metabolic_age",
+              "visceral_fat",
+              "waist_circ",
+              "hip_circ",
+              "wh_ratio",
+              "chest_circ",
+              "arm_circ",
+              "thigh_circ",
+              "calf_circ",
+              "rest_hr",
+              "bp_systolic",
+              "bp_diastolic",
+              "vo2max",
+              "height",
+              "body_temp"
+            ]
+          },
+          "valor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unidade": {
+            "type": "string",
+            "enum": [
+              "kg",
+              "%",
+              "kg/m2",
+              "kcal/dia",
+              "anos",
+              "nivel",
+              "cm",
+              "razao",
+              "bpm",
+              "mmHg",
+              "ml/kg/min",
+              "°C"
+            ]
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "avaliacaoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "valor",
+          "unidade",
+          "registradoEm",
+          "avaliacaoId"
+        ],
+        "additionalProperties": false,
+        "description": "Unidade fixa por tipo: weight (kg), body_fat_pct (%), lean_mass_pct (%), bmi (kg/m2), muscle_mass (kg), bone_mass (kg), body_water_pct (%), bmr (kcal/dia), metabolic_age (anos), visceral_fat (nivel), waist_circ (cm), hip_circ (cm), wh_ratio (razao), chest_circ (cm), arm_circ (cm), thigh_circ (cm), calf_circ (cm), rest_hr (bpm), bp_systolic (mmHg), bp_diastolic (mmHg), vo2max (ml/kg/min), height (cm), body_temp (°C)."
+      },
+      "NovaAvaliacaoFisica": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metricas": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 23,
+            "items": {
+              "$ref": "#/components/schemas/MetricaFisicaEntrada"
+            }
+          },
+          "observacoes": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "data",
+          "metricas"
+        ],
+        "additionalProperties": false,
+        "description": "Registra uma avaliação com pelo menos uma métrica de cada tipo informado. Datas devem conter fuso explícito e não podem estar no futuro."
+      },
+      "AvaliacaoFisica": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "data": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metricas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Metrica"
+            }
+          },
+          "observacoes": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "metricas",
+          "observacoes"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaPublicacao": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Publicacao"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaTreinadorDestaque": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TreinadorDestaque"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaMetrica": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Metrica"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaAvaliacaoFisica": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvaliacaoFisica"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

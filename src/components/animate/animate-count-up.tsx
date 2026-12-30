@@ -6,8 +6,6 @@ import { m, animate, useInView, useTransform, useMotionValue } from 'framer-moti
 
 import Typography from '@mui/material/Typography';
 
-// ----------------------------------------------------------------------
-
 export type AnimateCountUpProps = TypographyProps & {
   to: number;
   from?: number;
@@ -69,8 +67,6 @@ export function AnimateCountUp({
     </Typography>
   );
 }
-
-// ----------------------------------------------------------------------
 
 function isFloat(n: number | string) {
   return typeof n === 'number' && !Number.isInteger(n);

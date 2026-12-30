@@ -1,36 +1,26 @@
 import { useSWRConfig } from 'swr';
 
-import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
+import { request, academyPath } from 'src/lib/treinopp';
 
-import axios, { endpoints } from 'src/lib/axios';
+import { useAuthContext } from 'src/auth/hooks';
+
+import { academiaDoVinculo } from 'src/types/vinculo';
+
+import { podeGerenciarPlanos, chavePlanoDaAcademia } from '../financeiro-regras';
 
 export const useDeletePlan = () => {
+  const { selection, account, membership } = useAuthContext();
   const { mutate } = useSWRConfig();
-
   const deletePlan = async (id: string) => {
-    if (!id) throw new Error('ID é obrigatório');
-
-    try {
-      await axios.delete(endpoints.plans.delete(id));
-      await mutate(revalidateEndpoint(endpoints.plans.list));
-    } catch (error) {
-      console.error('Erro ao excluir plano:', error);
-      throw error;
-    }
+    const academia = academiaDoVinculo(selection, account, membership);
+    if (!academia || !podeGerenciarPlanos(selection?.role) || !/^[1-9][0-9]*$/.test(id))
+      throw new Error('Plano inválido.');
+    await request(academyPath(academia, '/planos/' + id), { method: 'DELETE' });
+    await mutate((key) => chavePlanoDaAcademia(key, academia));
   };
-
   const deletePlans = async (ids: string[]) => {
-    if (!ids.length) throw new Error('Nenhum item selecionado');
-
-    try {
-      const promises = ids.map((id) => axios.delete(endpoints.plans.delete(id)));
-      await Promise.all(promises);
-      await mutate(revalidateEndpoint(endpoints.plans.list));
-    } catch (error) {
-      console.error('Erro ao excluir planos:', error);
-      throw error;
-    }
+    if (!ids.length) throw new Error('Nenhum plano selecionado.');
+    for (const id of ids) await deletePlan(id);
   };
-
   return { deletePlan, deletePlans };
 };

@@ -1,0 +1,9 @@
+# 046 · Identificar inatividade e acompanhar retorno
+
+Leia o [acordo comum](../../lotes/016-personal/integracao.md). Escopo exclusivo de escrita em `backend/internal/acompanhamento/`, `backend/db/migrations/019_acompanhamento.up.sql`, `backend/db/migrations/019_acompanhamento.down.sql`, `backend/api/partes/acompanhamento.json`, `backend/qa/cenarios/acompanhamento.mjs`.
+
+- C1 · GET /acompanhamento/inativos?dias=14&page=0&pageSize=10 e GET /alunos/{alunoId}/acompanhamento com visão individual do aluno e histórico cronológico paginado dos contatos internos e retorno planejado. Última atividade é a mais recente entre séries realizadas e presença confirmada, usando o cadastro como referência sem treinos, dias civis no fuso da academia. Liste alunos ativos sem atividade há pelo menos dias (1 a 365, padrão 14) e alunos com status inativo identificados separadamente, exclua bloqueados e pendentes. Incluir nome, id, status, treinador, data da última atividade, dias, última anotação e próximo retorno se existirem. Use consulta em lote sem N+1 e limite. Extraia visão SQL `atividade_alunos` com academia_id, aluno_id, ultima_atividade (timestamptz, nula quando ausente) e dias_sem_atividade para as futuras automações.
+- C2 · POST /alunos/{alunoId}/acompanhamento registra anotação de contato com texto limitado, data opcional do próximo retorno, autor da sessão, identificação de operação repetida por chave sem duplicar. Nunca exponha o conteúdo ao aluno. Admin e recepção veem os do espaço, treinador ativo apenas seus alunos. Testar aluno sem responsável, equipe, rejeição cruzada e autor.
+- C3 · Cobrir limites, paginação e desempate, aluno sem atividade, retorno por presença ou série, data e isolamento por aluno, autorizações e anotações. Não enviar mensagem por este módulo.
+
+Verifique a entrega individual como descrito no acordo. Use `node .agents/fluxo.mjs pedido 046` e `node .agents/fluxo.mjs conferir 046` na raiz.

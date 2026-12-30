@@ -8,18 +8,17 @@ import MenuItem from '@mui/material/MenuItem';
 import { Iconify } from 'src/components/iconify';
 import { CustomPopover } from 'src/components/custom-popover';
 
-// ----------------------------------------------------------------------
-
 type Props = {
   sort: string;
-  onSort: (newValue: string) => void;
+  direction: 'asc' | 'desc';
+  onSort: (field: string, direction: 'asc' | 'desc') => void;
   sortOptions: {
     value: string;
     label: string;
   }[];
 };
 
-export function PlanSort({ sort, onSort, sortOptions }: Props) {
+export function PlanSort({ sort, direction, onSort, sortOptions }: Props) {
   const menuActions = usePopover();
 
   const sortLabel = sortOptions.find((option) => option.value === sort)?.label;
@@ -31,18 +30,25 @@ export function PlanSort({ sort, onSort, sortOptions }: Props) {
       onClose={menuActions.onClose}
     >
       <MenuList>
-        {sortOptions.map((option) => (
-          <MenuItem
-            key={option.value}
-            selected={option.value === sort}
-            onClick={() => {
-              menuActions.onClose();
-              onSort(option.value);
-            }}
-          >
-            {option.label}
-          </MenuItem>
-        ))}
+        {sortOptions.flatMap((option) =>
+          (
+            [
+              ['asc', 'crescente'],
+              ['desc', 'decrescente'],
+            ] as const
+          ).map(([ordem, label]) => (
+            <MenuItem
+              key={option.value + ordem}
+              selected={option.value === sort && ordem === direction}
+              onClick={() => {
+                menuActions.onClose();
+                onSort(option.value, ordem);
+              }}
+            >
+              {option.label} · {label}
+            </MenuItem>
+          ))
+        )}
       </MenuList>
     </CustomPopover>
   );
@@ -52,6 +58,8 @@ export function PlanSort({ sort, onSort, sortOptions }: Props) {
       <Button
         disableRipple
         color="inherit"
+        aria-haspopup="menu"
+        aria-expanded={menuActions.open}
         onClick={menuActions.onOpen}
         endIcon={
           <Iconify
@@ -62,7 +70,7 @@ export function PlanSort({ sort, onSort, sortOptions }: Props) {
       >
         Ordenar por:
         <Box component="span" sx={{ ml: 0.5, fontWeight: 'fontWeightBold' }}>
-          {sortLabel}
+          {sortLabel} {direction === 'asc' ? '↑' : '↓'}
         </Box>
       </Button>
 

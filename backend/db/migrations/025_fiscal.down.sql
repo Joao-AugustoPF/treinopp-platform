@@ -1,0 +1,11 @@
+BEGIN;
+DROP TRIGGER fiscal_pagamento_estornado ON pagamentos;
+DROP FUNCTION fiscal_sinalizar_estorno();
+DROP TRIGGER fiscal_pagamento_confirmado ON pagamentos;
+DROP FUNCTION fiscal_enfileirar_pagamento();
+DROP TABLE fiscal_notas;
+DROP TABLE fiscal_sequencias;
+DROP TABLE fiscal_planos;
+DROP TABLE fiscal_configuracoes;
+ALTER TABLE pagamentos DROP CONSTRAINT pagamentos_academia_identidade;
+COMMIT;

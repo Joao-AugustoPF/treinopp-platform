@@ -8,8 +8,6 @@ import Portal from '@mui/material/Portal';
 import { styled } from '@mui/material/styles';
 import LinearProgress from '@mui/material/LinearProgress';
 
-// ----------------------------------------------------------------------
-
 export type LoadingScreenProps = React.ComponentProps<'div'> & {
   portal?: boolean;
   sx?: SxProps<Theme>;
@@ -26,8 +24,6 @@ export function LoadingScreen({ portal, sx, ...other }: LoadingScreenProps) {
     </PortalWrapper>
   );
 }
-
-// ----------------------------------------------------------------------
 
 const LoadingContent = styled('div')(({ theme }) => ({
   flexGrow: 1,

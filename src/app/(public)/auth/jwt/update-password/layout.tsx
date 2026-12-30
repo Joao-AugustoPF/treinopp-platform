@@ -2,8 +2,6 @@ import { AuthSplitLayout } from 'src/layouts/auth-split';
 
 import { GuestGuard } from 'src/auth/guard';
 
-// ----------------------------------------------------------------------
-
 type Props = {
   children: React.ReactNode;
 };
@@ -13,7 +11,7 @@ export default function Layout({ children }: Props) {
     <GuestGuard>
       <AuthSplitLayout
         slotProps={{
-          section: { title: 'Atualizar senha' },
+          section: { title: 'Atualize seu acesso', subtitle: 'Continue no seu espaço TreinOPP.' },
         }}
       >
         {children}

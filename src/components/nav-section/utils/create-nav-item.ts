@@ -4,13 +4,16 @@ import { RouterLink } from 'src/routes/components';
 
 import type { NavItemDataProps, NavItemOptionsProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 type CreateNavItemReturn = {
   subItem: boolean;
   rootItem: boolean;
   subDeepItem: boolean;
-  baseProps: Record<string, any>;
+  baseProps: {
+    component: 'div' | 'a' | typeof RouterLink;
+    href?: string;
+    target?: string;
+    rel?: string;
+  };
   renderIcon: React.ReactNode;
   renderInfo: React.ReactNode;
 };
@@ -32,10 +35,10 @@ export function createNavItem({
   const subDeepItem = Number(depth) > 2;
 
   const linkProps = externalLink
-    ? { href: path, target: '_blank', rel: 'noopener' }
+    ? { component: 'a' as const, href: path, target: '_blank', rel: 'noopener' }
     : { component: RouterLink, href: path };
 
-  const baseProps = hasChild && !enabledRootRedirect ? { component: 'div' } : linkProps;
+  const baseProps = hasChild && !enabledRootRedirect ? { component: 'div' as const } : linkProps;
 
   /**
    * Render @icon

@@ -6,8 +6,6 @@ import { varAlpha } from 'minimal-shared/utils';
 import SvgIcon, { svgIconClasses } from '@mui/material/SvgIcon';
 import { autocompleteClasses } from '@mui/material/Autocomplete';
 
-// ----------------------------------------------------------------------
-
 /**
  * Icons
  * https://icon-sets.iconify.design/eva/arrow-ios-downward-fill/
@@ -20,8 +18,6 @@ const ArrowDownIcon = (props: SvgIconProps) => (
     />
   </SvgIcon>
 );
-
-// ----------------------------------------------------------------------
 
 const MuiAutocomplete: Components<Theme>['MuiAutocomplete'] = {
   /** **************************************
@@ -54,7 +50,5 @@ const MuiAutocomplete: Components<Theme>['MuiAutocomplete'] = {
     endAdornment: { [`& .${svgIconClasses.root}`]: { width: 18, height: 18 } },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const autocomplete = { MuiAutocomplete };

@@ -1,0 +1,35 @@
+{
+  "tarefas": [
+    {
+      "id": "057-personal",
+      "escopo": [
+        "src/layouts/components/academy-onboarding.tsx",
+        "src/layouts/components/membership-dialog.tsx",
+        "src/layouts/components/workspaces-popover.tsx",
+        "src/features/academias/",
+        "src/features/alunos/",
+        "src/features/acompanhamento/",
+        "src/app/(private)/acompanhamento/",
+        "qa/painel/acompanhamento.test.mjs"
+      ]
+    },
+    {
+      "id": "058-financas",
+      "escopo": [
+        "src/features/financeiro/",
+        "src/features/caixa/",
+        "src/app/(private)/caixa/",
+        "qa/painel/caixa.test.mjs"
+      ]
+    },
+    {
+      "id": "059-inteligencia",
+      "escopo": [
+        "src/features/treinos/",
+        "src/features/inteligencia/",
+        "src/app/(private)/inteligencia/",
+        "qa/painel/inteligencia.test.mjs"
+      ]
+    }
+  ]
+}

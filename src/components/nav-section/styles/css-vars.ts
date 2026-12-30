@@ -2,8 +2,6 @@ import type { Theme } from '@mui/material/styles';
 
 import { varAlpha } from 'minimal-shared/utils';
 
-// ----------------------------------------------------------------------
-
 export const bulletColor = { dark: '#282F37', light: '#EDEFF2' };
 
 function colorVars(theme: Theme, variant?: 'vertical' | 'mini' | 'horizontal') {
@@ -35,8 +33,6 @@ function colorVars(theme: Theme, variant?: 'vertical' | 'mini' | 'horizontal') {
   };
 }
 
-// ----------------------------------------------------------------------
-
 function verticalVars(theme: Theme) {
   const { shape } = theme;
 
@@ -62,8 +58,6 @@ function verticalVars(theme: Theme) {
   };
 }
 
-// ----------------------------------------------------------------------
-
 function miniVars(theme: Theme) {
   const { shape } = theme;
 
@@ -84,8 +78,6 @@ function miniVars(theme: Theme) {
   };
 }
 
-// ----------------------------------------------------------------------
-
 function horizontalVars(theme: Theme) {
   const { shape } = theme;
 
@@ -93,7 +85,7 @@ function horizontalVars(theme: Theme) {
     ...colorVars(theme, 'horizontal'),
     '--nav-item-gap': '6px',
     '--nav-height': '56px',
-    '--nav-item-radius': `${shape.borderRadius * 0.75}px`,
+    '--nav-item-radius': `${Number(shape.borderRadius) * 0.75}px`,
     // root
     '--nav-item-root-height': '32px',
     '--nav-item-root-padding': '0 6px',
@@ -106,8 +98,6 @@ function horizontalVars(theme: Theme) {
     '--nav-icon-root-margin': '0 8px 0 0',
   };
 }
-
-// ----------------------------------------------------------------------
 
 export const navSectionCssVars = {
   mini: miniVars,

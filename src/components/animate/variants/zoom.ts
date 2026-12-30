@@ -2,8 +2,6 @@ import type { Variants, Transition } from 'framer-motion';
 
 import { transitionExit, transitionEnter } from './transition';
 
-// ----------------------------------------------------------------------
-
 type Direction =
   | 'in'
   | 'inUp'

@@ -13,8 +13,6 @@ import { ServerErrorIllustration } from 'src/assets/illustrations';
 
 import { varBounce, MotionContainer } from 'src/components/animate';
 
-// ----------------------------------------------------------------------
-
 export function View500() {
   return (
     <SimpleLayout
@@ -24,14 +22,14 @@ export function View500() {
     >
       <Container component={MotionContainer}>
         <m.div variants={varBounce('in')}>
-          <Typography variant="h3" sx={{ mb: 2 }}>
-            500 Internal server error
+          <Typography component="h1" variant="h3" sx={{ mb: 2 }}>
+            Erro interno do servidor
           </Typography>
         </m.div>
 
         <m.div variants={varBounce('in')}>
           <Typography sx={{ color: 'text.secondary' }}>
-            There was an error, please try again later.
+            Não foi possível concluir a solicitação. Tente novamente mais tarde.
           </Typography>
         </m.div>
 
@@ -40,7 +38,7 @@ export function View500() {
         </m.div>
 
         <Button component={RouterLink} href="/" size="large" variant="contained">
-          Go to home
+          Voltar ao painel
         </Button>
       </Container>
     </SimpleLayout>

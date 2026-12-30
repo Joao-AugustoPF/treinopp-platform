@@ -1,171 +1,126 @@
 'use client';
 
 import type { GridColDef } from '@mui/x-data-grid';
-import { getGridSingleSelectOperators } from '@mui/x-data-grid';
 
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale/pt-BR';
-
+import { Chip } from '@mui/material';
 import { GridActionsCellItem } from '@mui/x-data-grid';
+
+import { horarioLocal } from 'src/lib/horarios';
 
 import { Iconify } from 'src/components/iconify';
 
-import type { IAula } from '../types';
+import {
+  tiposAula,
+  estadosAula,
+  vagasDaAula,
+  podeEditarAula,
+  type AulaGrade,
+  formatarHorarioAula,
+} from '../aulas-dados';
 
 type Props = {
-  handleOpenEdit: (aula: IAula) => void;
-  handleOpenDelete: (aula: IAula) => void;
+  fuso: string;
+  papel: string;
+  abrirDetalhe: (aula: AulaGrade) => void;
+  editar: (aula: AulaGrade) => void;
+  cancelar: (aula: AulaGrade) => void;
 };
 
-export const getAulaTableColumns = ({
-  handleOpenEdit,
-  handleOpenDelete,
-}: Props): GridColDef<IAula>[] => [
-  {
-    field: 'Nome',
-    headerName: 'Nome',
-    flex: 1,
-    minWidth: 260,
-    filterable: true,
-    sortable: true,
-  },
-  {
-    field: 'TipoAula',
-    headerName: 'Tipo',
-    flex: 1,
-    minWidth: 120,
-    filterable: true,
-    sortable: true,
-    type: 'singleSelect',
-    valueOptions: [
-      { value: 'yoga', label: 'Yoga' },
-      { value: 'funcional', label: 'Funcional' },
-      { value: 'outro', label: 'Outro' },
-    ],
-    filterOperators: getGridSingleSelectOperators().filter((operator) => operator.value === 'is'),
-  },
-  {
-    field: 'DataInicio',
-    headerName: 'Início',
-    flex: 1,
-    minWidth: 150,
-    filterable: false,
-    sortable: true,
-    valueGetter: (value) => {
-      if (!value) return '';
-      const date = new Date(value);
-      return format(date, 'dd/MM/yyyy HH:mm', { locale: ptBR });
+export function getAulaTableColumns({
+  fuso,
+  papel,
+  abrirDetalhe,
+  editar,
+  cancelar,
+}: Props): GridColDef<AulaGrade>[] {
+  const data = (v: string) => formatarHorarioAula(horarioLocal(v, fuso));
+  return [
+    { field: 'nome', headerName: 'Nome', flex: 1, minWidth: 200, sortable: false },
+    {
+      field: 'tipo',
+      headerName: 'Tipo',
+      minWidth: 110,
+      flex: 0.5,
+      sortable: false,
+      valueFormatter: (v: string) => tiposAula.find((t) => t.value === v)?.label ?? v,
     },
-  },
-  {
-    field: 'DataFim',
-    headerName: 'Fim',
-    flex: 1,
-    minWidth: 150,
-    filterable: false,
-    sortable: true,
-    valueGetter: (value) => {
-      if (!value) return '';
-      const date = new Date(value);
-      return format(date, 'dd/MM/yyyy HH:mm', { locale: ptBR });
+    {
+      field: 'inicio',
+      headerName: 'Início',
+      minWidth: 155,
+      flex: 0.7,
+      sortable: false,
+      valueFormatter: data,
     },
-  },
-  {
-    field: 'Local',
-    headerName: 'Local',
-    flex: 1,
-    minWidth: 150,
-    filterable: true,
-    sortable: true,
-  },
-  {
-    field: 'Capacidade',
-    headerName: 'Capacidade',
-    flex: 1,
-    minWidth: 100,
-    filterable: false,
-    sortable: true,
-  },
-  {
-    field: 'Status',
-    headerName: 'Status',
-    flex: 1,
-    minWidth: 120,
-    filterable: true,
-    sortable: true,
-    type: 'singleSelect',
-    valueOptions: [
-      { value: 'scheduled', label: 'Agendada' },
-      { value: 'confirmed', label: 'Confirmada' },
-      { value: 'in_progress', label: 'Em Andamento' },
-      { value: 'completed', label: 'Concluída' },
-      { value: 'cancelled', label: 'Cancelada' },
-      { value: 'no_show', label: 'Ausente' },
-    ],
-    filterOperators: getGridSingleSelectOperators().filter((operator) => operator.value === 'is'),
-    renderCell: (params) => {
-      const status = params.row.Status;
-      let color = 'text.primary';
-      let displayText = '';
-
-      switch (status) {
-        case 'scheduled':
-          color = 'info.main';
-          displayText = 'Agendada';
-          break;
-        case 'confirmed':
-          color = 'success.main';
-          displayText = 'Confirmada';
-          break;
-        case 'in_progress':
-          color = 'warning.main';
-          displayText = 'Em Andamento';
-          break;
-        case 'completed':
-          color = 'success.main';
-          displayText = 'Concluída';
-          break;
-        case 'cancelled':
-          color = 'error.main';
-          displayText = 'Cancelada';
-          break;
-        case 'no_show':
-          color = 'error.main';
-          displayText = 'Ausente';
-          break;
-        default:
-          displayText = status;
-      }
-
-      return <span style={{ color: `var(--mui-palette-${color})` }}>{displayText}</span>;
+    {
+      field: 'fim',
+      headerName: 'Fim',
+      minWidth: 155,
+      flex: 0.7,
+      sortable: false,
+      valueFormatter: data,
     },
-  },
-  {
-    type: 'actions',
-    field: 'actions',
-    headerName: 'Ações',
-    align: 'right',
-    headerAlign: 'right',
-    width: 80,
-    sortable: false,
-    filterable: false,
-    disableColumnMenu: true,
-    hideable: false,
-    getActions: (params) => [
-      <GridActionsCellItem
-        key="edit"
-        showInMenu
-        icon={<Iconify icon="solar:pen-bold" />}
-        label="Editar"
-        onClick={() => handleOpenEdit(params.row)}
-      />,
-      <GridActionsCellItem
-        key="delete"
-        showInMenu
-        icon={<Iconify icon="solar:trash-bin-trash-bold" />}
-        label="Excluir"
-        onClick={() => handleOpenDelete(params.row)}
-      />,
-    ],
-  },
-];
+    { field: 'local', headerName: 'Local', minWidth: 130, flex: 0.7, sortable: false },
+    {
+      field: 'vagas',
+      headerName: 'Vagas',
+      minWidth: 100,
+      sortable: false,
+      valueGetter: (_, row) => vagasDaAula(row) + ' / ' + row.capacidade,
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      minWidth: 135,
+      sortable: false,
+      renderCell: ({ row }) => (
+        <Chip
+          size="small"
+          label={estadosAula.find((s) => s.value === row.status)?.label ?? row.status}
+          color={
+            row.status === 'cancelled'
+              ? 'error'
+              : row.status === 'confirmed'
+                ? 'success'
+                : row.status === 'in_progress'
+                  ? 'warning'
+                  : 'default'
+          }
+        />
+      ),
+    },
+    {
+      type: 'actions',
+      field: 'actions',
+      headerName: 'Ações',
+      width: 80,
+      getActions: ({ row }) => [
+        <GridActionsCellItem
+          key="detalhe"
+          showInMenu
+          icon={<Iconify icon="solar:eye-bold" />}
+          label="Detalhes e reservas"
+          onClick={() => abrirDetalhe(row)}
+        />,
+        ...(podeEditarAula(row, papel)
+          ? [
+              <GridActionsCellItem
+                key="editar"
+                showInMenu
+                icon={<Iconify icon="solar:pen-bold" />}
+                label="Editar"
+                onClick={() => editar(row)}
+              />,
+              <GridActionsCellItem
+                key="cancelar"
+                showInMenu
+                icon={<Iconify icon="solar:trash-bin-trash-bold" />}
+                label="Cancelar aula"
+                onClick={() => cancelar(row)}
+              />,
+            ]
+          : []),
+      ],
+    },
+  ];
+}

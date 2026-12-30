@@ -1,0 +1,30 @@
+{
+  "tarefas": [
+    {
+      "id": "007-financeiro",
+      "escopo": [
+        "backend/internal/financeiro/",
+        "backend/internal/httpapi/",
+        "backend/cmd/api/config.go",
+        "backend/db/migrations/005_financeiro.up.sql",
+        "backend/db/migrations/005_financeiro.down.sql"
+      ]
+    },
+    {
+      "id": "008-agenda",
+      "escopo": [
+        "backend/internal/agenda/",
+        "backend/db/migrations/006_agenda.up.sql",
+        "backend/db/migrations/006_agenda.down.sql"
+      ]
+    },
+    {
+      "id": "009-treinos",
+      "escopo": [
+        "backend/internal/treinos/",
+        "backend/db/migrations/007_treinos.up.sql",
+        "backend/db/migrations/007_treinos.down.sql"
+      ]
+    }
+  ]
+}

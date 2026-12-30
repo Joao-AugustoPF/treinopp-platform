@@ -1,16 +1,7 @@
-import { AcademiaDetailsView } from 'src/features/academias/academia/sections/view/academia-details-view';
-
-
-type AcademiaDetailsPageProps = {
-  params: {
-    id: string;
-  };
-};
+import { AcademiaDetalhe } from 'src/features/academias/academias-gestao';
 
 export const dynamic = 'force-dynamic';
 
-export default function AcademiaDetailsPage({ params }: AcademiaDetailsPageProps) {
-  return (
-      <AcademiaDetailsView id={params.id} />
-  );
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return <AcademiaDetalhe id={(await params).id} />;
 }

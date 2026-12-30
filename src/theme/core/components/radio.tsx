@@ -4,8 +4,6 @@ import type { Theme, Components } from '@mui/material/styles';
 import SvgIcon from '@mui/material/SvgIcon';
 import { radioClasses } from '@mui/material/Radio';
 
-// ----------------------------------------------------------------------
-
 /**
  * Icons
  */
@@ -29,8 +27,6 @@ const RadioCheckedIcon = (props: SvgIconProps) => (
   </SvgIcon>
 );
 
-// ----------------------------------------------------------------------
-
 const MuiRadio: Components<Theme>['MuiRadio'] = {
   /** **************************************
    * DEFAULT PROPS
@@ -50,7 +46,5 @@ const MuiRadio: Components<Theme>['MuiRadio'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const radio = { MuiRadio };

@@ -10,8 +10,6 @@ import { navSectionClasses, navSectionCssVars } from '../styles';
 
 import type { NavGroupProps, NavSectionProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 export function NavSectionVertical({
   sx,
   data,
@@ -50,8 +48,6 @@ export function NavSectionVertical({
   );
 }
 
-// ----------------------------------------------------------------------
-
 function Group({
   items,
   render,
@@ -85,7 +81,16 @@ function Group({
           <NavSubheader
             data-title={subheader}
             open={groupOpen.value}
+            role="button"
+            tabIndex={0}
+            aria-expanded={groupOpen.value}
             onClick={groupOpen.onToggle}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                groupOpen.onToggle();
+              }
+            }}
             sx={slotProps?.subheader}
           >
             {subheader}

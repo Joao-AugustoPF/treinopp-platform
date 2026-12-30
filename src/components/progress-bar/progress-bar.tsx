@@ -3,84 +3,76 @@
 import './styles.css';
 
 import NProgress from 'nprogress';
-import { Suspense, useEffect } from 'react';
+import { useRef, Suspense, useEffect, useCallback } from 'react';
 
-import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
+import { usePathname, useSearchParams } from 'src/routes/hooks';
 
-// ----------------------------------------------------------------------
-
-type PushStateInput = [data: any, unused: string, url?: string | URL | null | undefined];
-
-/**
- * Handles anchor click events to start the progress bar if the target URL is different from the current URL.
- * @param event - The mouse event triggered by clicking an anchor element.
- */
-const handleAnchorClick = (event: MouseEvent) => {
-  const targetUrl = (event.currentTarget as HTMLAnchorElement).href;
-  const currentUrl = window.location.href;
-
-  if (targetUrl !== currentUrl) {
-    NProgress.start();
-  }
-};
-
-/**
- * Handles DOM mutations to add click event listeners to anchor elements.
- */
-const handleMutation = () => {
-  const anchorElements: NodeListOf<HTMLAnchorElement> = document.querySelectorAll('a[href]');
-
-  const filteredAnchors = Array.from(anchorElements).filter((element) => {
-    const rel = element.getAttribute('rel');
-    const href = element.getAttribute('href');
-    const target = element.getAttribute('target');
-
-    return href?.startsWith('/') && target !== '_blank' && rel !== 'noopener';
-  });
-
-  filteredAnchors.forEach((anchor) => anchor.addEventListener('click', handleAnchorClick));
-};
+import { isPageNavigation, createNavigationProgress } from './navigation';
 
 export function ProgressBar() {
+  const progressRef = useRef<ReturnType<typeof createNavigationProgress> | null>(null);
+
+  const finish = useCallback(() => progressRef.current?.finish(), []);
+
   useEffect(() => {
     NProgress.configure({ showSpinner: false });
 
-    const mutationObserver = new MutationObserver(handleMutation);
-
-    mutationObserver.observe(document, { childList: true, subtree: true });
-
-    window.history.pushState = new Proxy(window.history.pushState, {
-      apply: (target, thisArg, argArray: PushStateInput) => {
-        NProgress.done();
-        return target.apply(thisArg, argArray);
+    const progress = createNavigationProgress({
+      start: () => NProgress.start(),
+      done: () => NProgress.done(),
+      schedule: (callback) => {
+        const timeout = window.setTimeout(callback, 8000);
+        return () => window.clearTimeout(timeout);
       },
     });
+    progressRef.current = progress;
 
-    // Cleanup function to remove event listeners and observer
+    function handleClick(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest('a[href]');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+
+      if (
+        isPageNavigation({
+          href: anchor.getAttribute('href') ?? '',
+          currentUrl: window.location.href,
+          target: anchor.target,
+          download: anchor.hasAttribute('download'),
+          defaultPrevented: event.defaultPrevented,
+          button: event.button,
+          altKey: event.altKey,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          shiftKey: event.shiftKey,
+        })
+      ) {
+        progress.start();
+      }
+    }
+
+    // Capture também os links do Next, que cancelam a navegação nativa ao usar o roteador.
+    document.addEventListener('click', handleClick, true);
     return () => {
-      mutationObserver.disconnect();
-      const anchorElements: NodeListOf<HTMLAnchorElement> = document.querySelectorAll('a[href]');
-      anchorElements.forEach((anchor) => anchor.removeEventListener('click', handleAnchorClick));
+      document.removeEventListener('click', handleClick, true);
+      progress.finish();
+      progressRef.current = null;
     };
   }, []);
 
   return (
     <Suspense fallback={null}>
-      <NProgressDone />
+      <NProgressDone onComplete={finish} />
     </Suspense>
   );
 }
 
-// ----------------------------------------------------------------------
-
-function NProgressDone() {
-  const router = useRouter();
+function NProgressDone({ onComplete }: { onComplete: () => void }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const search = useSearchParams().toString();
 
   useEffect(() => {
-    NProgress.done();
-  }, [pathname, router, searchParams]);
+    onComplete();
+  }, [pathname, search, onComplete]);
 
   return null;
 }

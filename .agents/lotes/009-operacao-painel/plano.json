@@ -1,0 +1,33 @@
+{
+  "tarefas": [
+    {
+      "id": "025-alunos",
+      "escopo": [
+        "src/features/alunos/",
+        "src/app/(private)/aluno/",
+        "qa/painel/alunos.test.mjs"
+      ]
+    },
+    {
+      "id": "026-financeiro",
+      "escopo": [
+        "src/features/gym-plans/",
+        "src/features/financeiro/",
+        "src/app/(private)/plans/",
+        "qa/painel/financeiro.test.mjs"
+      ]
+    },
+    {
+      "id": "027-avisos",
+      "escopo": [
+        "backend/internal/avisos/",
+        "backend/cmd/api/config.go",
+        "backend/cmd/avisos/",
+        "backend/db/migrations/017_avisos.up.sql",
+        "backend/db/migrations/017_avisos.down.sql",
+        "backend/qa/cenarios/avisos.mjs",
+        "backend/api/partes/avisos.json"
+      ]
+    }
+  ]
+}

@@ -1,13 +1,10 @@
 'use client';
 
-// core (MUI)
-
+import { ptBR as ptBRMaterial } from '@mui/material/locale';
 // date pickers (MUI)
 import { ptBR as ptBRDate } from '@mui/x-date-pickers/locales';
 // data grid (MUI)
 import { ptBR as ptBRDataGrid } from '@mui/x-data-grid/locales';
-
-// ----------------------------------------------------------------------
 
 export const allLangs = [
   {
@@ -17,7 +14,11 @@ export const allLangs = [
     adapterLocale: 'pt-br',
     numberFormat: { code: 'pt-BR', currency: 'BRL' },
     systemValue: {
-      components: { ...ptBRDate.components, ...ptBRDataGrid.components },
+      components: {
+        ...ptBRMaterial.components,
+        ...ptBRDate.components,
+        ...ptBRDataGrid.components,
+      },
     },
   },
 ];

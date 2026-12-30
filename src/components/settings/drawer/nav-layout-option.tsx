@@ -11,7 +11,8 @@ import { SvgColor } from '../../svg-color';
 
 import type { SettingsState } from '../types';
 
-// ----------------------------------------------------------------------
+const layoutLabels = { vertical: 'Vertical', horizontal: 'Horizontal', mini: 'Compacta' };
+const colorLabels = { integrate: 'Integrada', apparent: 'Destacada' };
 
 export type NavLayoutOptionProps = BoxProps & {
   value: SettingsState['navLayout'];
@@ -45,6 +46,8 @@ export function NavLayoutOptions({
           <OptionButton
             key={option}
             selected={selected}
+            aria-label={option && layoutLabels[option]}
+            aria-pressed={selected}
             onClick={() => onChangeOption(option)}
             sx={[
               (theme) => ({
@@ -63,8 +66,6 @@ export function NavLayoutOptions({
     </Box>
   );
 }
-
-// ----------------------------------------------------------------------
 
 export type NavColorOptionProps = BoxProps & {
   value: SettingsState['navColor'];
@@ -98,13 +99,14 @@ export function NavColorOptions({
           <OptionButton
             key={option}
             selected={selected}
+            aria-pressed={selected}
             onClick={() => onChangeOption(option)}
             sx={{ gap: 1.5, height: 56, textTransform: 'capitalize' }}
           >
             <SvgColor
               src={`${CONFIG.assetsDir}/assets/icons/settings/ic-sidebar-${option === 'integrate' ? 'outline' : 'filled'}.svg`}
             />
-            {option}
+            {option && colorLabels[option]}
           </OptionButton>
         );
       })}

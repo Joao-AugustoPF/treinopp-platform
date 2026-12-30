@@ -1,0 +1,34 @@
+{
+  "tarefas": [
+    {
+      "id": "004-identidade",
+      "escopo": [
+        "backend/go.mod",
+        "backend/go.sum",
+        "backend/README.md",
+        "backend/cmd/api/",
+        "backend/internal/httpapi/",
+        "backend/internal/acesso/",
+        "backend/internal/web/",
+        "backend/db/migrations/002_acesso.up.sql",
+        "backend/db/migrations/002_acesso.down.sql"
+      ]
+    },
+    {
+      "id": "005-cadastro",
+      "escopo": [
+        "backend/internal/cadastro/",
+        "backend/db/migrations/003_cadastro.up.sql",
+        "backend/db/migrations/003_cadastro.down.sql"
+      ]
+    },
+    {
+      "id": "006-catalogo",
+      "escopo": [
+        "backend/internal/catalogo/",
+        "backend/db/migrations/004_catalogo.up.sql",
+        "backend/db/migrations/004_catalogo.down.sql"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 
 import { CONFIG } from 'src/global-config';
-import { AccountNotifications } from 'src/features/account/sections/view/account-notifications';
+import { PerfilGestao } from 'src/features/account/perfil-gestao';
 
-export const metadata: Metadata = { title: `Minha Conta - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: `Notificações | ${CONFIG.appName}` };
 
-export default async function Page() {
-  return <AccountNotifications />;
+export default function Page() {
+  return <PerfilGestao notifications />;
 }

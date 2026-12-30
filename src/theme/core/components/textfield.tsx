@@ -6,8 +6,6 @@ import { inputBaseClasses } from '@mui/material/InputBase';
 import { filledInputClasses } from '@mui/material/FilledInput';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 
-// ----------------------------------------------------------------------
-
 const MuiInputBase: Components<Theme>['MuiInputBase'] = {
   /** **************************************
    * STYLE
@@ -28,8 +26,6 @@ const MuiInputBase: Components<Theme>['MuiInputBase'] = {
   },
 };
 
-// ----------------------------------------------------------------------
-
 const MuiInput: Components<Theme>['MuiInput'] = {
   /** **************************************
    * STYLE
@@ -41,8 +37,6 @@ const MuiInput: Components<Theme>['MuiInput'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 const MuiOutlinedInput: Components<Theme>['MuiOutlinedInput'] = {
   /** **************************************
@@ -74,8 +68,6 @@ const MuiOutlinedInput: Components<Theme>['MuiOutlinedInput'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 const MuiFilledInput: Components<Theme>['MuiFilledInput'] = {
   /** **************************************
@@ -118,8 +110,6 @@ const MuiTextField: Components<Theme>['MuiTextField'] = {
    *************************************** */
   styleOverrides: {},
 };
-
-// ----------------------------------------------------------------------
 
 export const textfield = {
   MuiInput,

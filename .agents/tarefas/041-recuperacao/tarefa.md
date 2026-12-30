@@ -1,0 +1,9 @@
+# 041 · Restaurar uma cópia do piloto em PostgreSQL isolado
+
+Leia o [acordo comum](../../lotes/014-homologacao/integracao.md). Escopo exclusivo de escrita em `backend/qa/banco.mjs`, `backend/qa/recuperacao.mjs`, `backend/qa/recuperacao.test.mjs`, `backend/qa/recuperacao/`.
+
+- C1 · Criar o ensaio executável `node qa/recuperacao.mjs` com withDatabase e withServer. Dentro do contêiner de teste com projeto, nome de banco e usuário conferidos por banco.mjs, usar pg_dump -Fc em fluxo binário e pg_restore com parada em erro em OUTRO banco novo do MESMO contêiner descartável. Use nomes e escopo rígidos. Não apontar para alvos por argumento ou ambiente e nunca imprimir o arquivo ou a conexão. Preserve limpeza de withDatabase. Não apagar nem restaurar sobre a origem. É permitido estender o callback de banco.mjs sem alterar o contrato atual dos consumidores nem expor o DSN nos erros.
+- C2 · Criar pelo HTTP duas academias com catálogo inicial, vínculos e aluno e usar pelo menos uma operação de negócio que persista (por exemplo plano ou aula). Demonstrar que a cópia restaurada é independente e não inclui uma alteração posterior ao backup. Subir API para a cópia, conferir por HTTP identidades sintéticas, isolamento, quantidade de exercícios e a operação. Confirme integridade de um arquivo privado persistido se viável. Não incluir credenciais de gateway.
+- C3 · Mostrar um resumo de resultado verificável sem dados pessoais. Testes unitários sem Docker com caso negativo da proteção de alvo ou da validação de cópia. Verifique que o comando propaga falhas sem vazar dados. O coordenador executará o script de integração em Docker.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 041`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

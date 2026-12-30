@@ -1,181 +1,66 @@
 import { z } from 'zod';
 
-import { Status } from '../types/aluno';
+import type { Status } from '../types/aluno';
 
-// Helper function to log validation errors
-const logValidationError = (error: z.ZodError) => {
-  console.error('Validation Error:', {
-    errors: error.errors.map((err) => ({
-      path: err.path.join('.'),
-      message: err.message,
-      code: err.code,
-    })),
-  });
+export function dataNascimentoValida(value: string, hoje: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value > hoje || value.startsWith('0000')) return false;
+  const data = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === value;
+}
+
+const hoje = () => {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-');
 };
-
-const enderecoSchema = z.object({
-  Logradouro: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-  Numero: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-  Complemento: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-  Bairro: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-  Cidade: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-  Estado: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-  CEP: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) => val || ''),
-});
-
-const planoSchema = z
-  .object({
-    Id: z
+export const criarAlunoSchema = (
+  telefoneAnterior?: string,
+  cepAnterior?: string,
+  telefoneValido?: (valor: string) => boolean
+) =>
+  z.object({
+    nome: z.string().trim().min(1, 'Informe o nome.').max(120),
+    email: z.string().trim().email('E-mail inválido.').max(254),
+    telefone: z
       .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    Nome: z
+      .trim()
+      .min(1, 'Informe o telefone.')
+      .max(40)
+      .refine((v) => {
+        if (v && v === telefoneAnterior) return true;
+        return telefoneValido ? telefoneValido(v) : true;
+      }, 'Informe um telefone válido com DDD.'),
+    dataNascimento: z
       .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    Valor: z
-      .number()
-      .nullable()
-      .optional()
-      .transform((val) => val || 0),
-    DataInicio: z
+      .refine((v) => dataNascimentoValida(v, hoje()), 'Informe uma data de nascimento válida.'),
+    cpf: z
       .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    DataFim: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-  })
-  .refine((data) => {
-    console.log('Validating plano data:', data);
-    return true;
+      .refine((v) => !v || /^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/.test(v), 'CPF inválido.'),
+    endereco: z.object({
+      logradouro: z.string().max(160),
+      numero: z.string().max(20),
+      complemento: z.string().max(120),
+      bairro: z.string().max(100),
+      cidade: z.string().max(100),
+      estado: z.string().max(2),
+      cep: z
+        .string()
+        .max(10)
+        .refine(
+          (v) => !v || v === cepAnterior || /^\d{5}-?\d{3}$/.test(v),
+          'Informe um CEP completo.'
+        ),
+    }),
+    treinadorId: z.string().refine((v) => !v || /^[1-9]\d*$/.test(v), 'Treinador inválido.'),
+    status: z.custom<Status>(
+      (value) =>
+        typeof value === 'string' && ['ACTIVE', 'INACTIVE', 'PENDING', 'BLOCKED'].includes(value)
+    ),
+    maxReservas: z.number().int().min(0).max(2147483647),
   });
-
-export const AlunoSchema = z
-  .object({
-    Nome: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    Email: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    Telefone: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    DataNascimento: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    CPF: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    Endereco: enderecoSchema.optional(),
-    Plano: planoSchema.optional(),
-    TreinadorId: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((val) => val || ''),
-    Status: z.nativeEnum(Status).optional(),
-    Foto: z.union([z.instanceof(File), z.string().nullable()]).optional(),
-    MaxBookings: z
-      .number()
-      .min(0, 'Quantidade de agendamentos deve ser maior ou igual a 0')
-      .optional()
-      .nullable()
-      .transform((val) => val || 0),
-  })
-  .refine((data) => {
-    console.log('Validating form data:', {
-      Nome: data.Nome,
-      Email: data.Email,
-      Telefone: data.Telefone,
-      DataNascimento: data.DataNascimento,
-      CPF: data.CPF,
-      Endereco: data.Endereco,
-      Plano: data.Plano,
-      TreinadorId: data.TreinadorId,
-      Status: data.Status,
-      Foto: data.Foto,
-      MaxBookings: data.MaxBookings,
-    });
-    return true;
-  })
-  .refine(
-    (data) => {
-      // Only validate email if it's provided and not empty
-      if (data.Email && typeof data.Email === 'string' && data.Email.trim() !== '') {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return emailRegex.test(data.Email);
-      }
-      return true;
-    },
-    {
-      message: 'Email inválido',
-      path: ['Email'],
-    }
-  )
-  .superRefine((data, ctx) => {
-    // Log validation errors if any
-    if (ctx.path.length > 0) {
-      console.error('Validation Error in path:', ctx.path.join('.'), {
-        value: data,
-      });
-    }
-  });
-
-// Wrap the schema to add logging
-export const AlunoSchemaWithLogging = AlunoSchema.transform((data) => {
-  try {
-    return AlunoSchema.parse(data);
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      logValidationError(error);
-    }
-    throw error;
-  }
-});
-
+export const AlunoSchema = criarAlunoSchema();
+export const AlunoSchemaWithLogging = AlunoSchema;
 export type AlunoSchemaType = z.infer<typeof AlunoSchema>;

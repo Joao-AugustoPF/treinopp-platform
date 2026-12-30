@@ -10,8 +10,6 @@ import { SvgColor } from '../../svg-color';
 
 import type { SettingsState } from '../types';
 
-// ----------------------------------------------------------------------
-
 export type PresetsOptionsProps = BoxProps & {
   value: SettingsState['primaryColor'];
   options: { name: SettingsState['primaryColor']; value: string }[];
@@ -43,6 +41,12 @@ export function PresetsOptions({
         return (
           <OptionButton
             key={option.name}
+            aria-label={
+              option.name === 'default'
+                ? 'Cor padrão'
+                : `Cor predefinida ${option.name?.replace('preset', '')}`
+            }
+            aria-pressed={selected}
             onClick={() => onChangeOption(option.name)}
             sx={{
               height: 64,

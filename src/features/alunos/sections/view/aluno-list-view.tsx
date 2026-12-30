@@ -1,181 +1,150 @@
 'use client';
 
-import { useMemo, useCallback, useEffect } from 'react';
-import { useBoolean, useDebounce } from 'minimal-shared/hooks';
+import { useMemo, useState } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { useRouter, useSearchParams } from 'next/navigation';
 
-import Card from '@mui/material/Card';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import IconButton from '@mui/material/IconButton';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import { Stack, Divider, useTheme, Typography } from '@mui/material';
+import { Box, Card, Alert, Stack, Button, useTheme, TextField } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
 import { useTable } from 'src/hooks/use-table';
 
+import { errorMessage } from 'src/lib/treinopp';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useAcademiaListViewStore } from 'src/features/academias/academia/stores/academia-list-view.store';
 
 import { Iconify } from 'src/components/iconify';
-import { Scrollbar } from 'src/components/scrollbar';
 import { DataGrid } from 'src/components/data-grid/data-grid';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { proporcaoIndicador } from 'src/components/indicadores/proporcao';
+import { BarraIndicadores } from 'src/components/indicadores/barra-indicadores';
 
 import { useAuthContext } from 'src/auth/hooks';
 
-import { AlunoForm } from '../aluno-form';
+import { AlunoSort } from '../aluno-sort';
 import { AlunoCard } from '../aluno-card';
+import { AlunoForm } from '../aluno-form';
+import { Status, type IAluno } from '../../types/aluno';
+import { podeGerenciarAlunos } from '../../alunos-dados';
 import { useListAlunos, useAlunoFilters } from '../../hooks';
-import { getAlunoTableColumns } from '../table-columns';
-import { DeleteAlunoDialog } from '../delete-aluno-dialog';
-import { MensalidadeControl } from '../mensalidade-control';
-import { useListMensalidades } from '../../hooks/use-mensalidades';
-import { useAlunoListViewStore } from '../../stores/aluno-list-view.store';
-import {
-  AlunoFiltersDrawer,
-  AlunoFiltersResult,
-  AlunoTableToolbar,
-  AlunoTableFiltersResult,
-  AlunoSearch,
-  AlunoSort,
-} from '../index';
-
-import type { IAluno, IAlunoTableFilters } from '../../types/aluno';
-import { Status } from '../../types/aluno';
+import { AlunoFiltersDrawer } from '../aluno-filters-drawer';
+import { AlunoFiltersResult } from '../aluno-filters-result';
+import { type AcaoAluno, AlunoAcoesDialog } from '../aluno-acoes';
+import { statusLabels, getAlunoTableColumns } from '../table-columns';
 
 export function AlunoListView() {
+  const { selection, membership, account } = useAuthContext();
+  const router = useRouter();
+  const param = useSearchParams().get('treinadorId');
+  const treinadorId =
+    selection?.role === 'TRAINER' ? membership?.treinadorId : param ? Number(param) : undefined;
+  if (
+    (selection?.role === 'TRAINER' || param !== null) &&
+    (!treinadorId || !Number.isSafeInteger(treinadorId) || treinadorId < 1)
+  ) {
+    return (
+      <Alert
+        severity="warning"
+        action={<Button onClick={() => router.replace(paths.aluno.list)}>Voltar</Button>}
+      >
+        Treinador inválido ou sem vínculo ativo.
+      </Alert>
+    );
+  }
+  return (
+    <AlunosDaAcademia
+      key={[account?.id, selection?.academyId, selection?.role, treinadorId].join(':')}
+      treinadorId={treinadorId}
+    />
+  );
+}
+
+function AlunosDaAcademia({ treinadorId }: { treinadorId?: number }) {
   const theme = useTheme();
-  const { setCurrentAluno, setAlunoToDelete, currentAluno } = useAlunoListViewStore();
-  const { selectedAcademia } = useAcademiaListViewStore();
-  const { user } = useAuthContext();
-
-  const isSupport = () => user?.profile?.role === 'SUPPORT';
-
-  const createDialog = useBoolean();
-  const deleteDialog = useBoolean();
-  const mensalidadeDialog = useBoolean();
-  const filtersDrawer = useBoolean();
-
-  const table = useTable<IAlunoTableFilters>();
+  const { selection, account } = useAuthContext();
+  const router = useRouter();
+  const gerencia = podeGerenciarAlunos(selection?.role);
   const filters = useAlunoFilters();
-
-  const debouncedSearch = useDebounce(table.search, 500);
-
-  const { alunos, isLoading, isValidating, total } = useListAlunos({
-    page: table.pagination.page || 0,
-    limit: table.pagination.pageSize || 10,
-    search: debouncedSearch || '',
-    status: filters.state.status || '',
-    tenantId: isSupport() ? selectedAcademia?.Id || '' : '',
+  const [busca, setBusca] = useState('');
+  const query = useDebounce(busca, 400);
+  const table = useTable({
+    criterios: JSON.stringify([
+      account?.id,
+      selection?.academyId,
+      selection?.role,
+      busca,
+      query,
+      filters.state.status,
+      treinadorId,
+    ]),
+    sortInicial: [{ field: 'Nome', sort: 'asc' }],
   });
-
-  // Hook para mensalidades do aluno selecionado
-  const { mensalidades, mutate: refreshMensalidades } = useListMensalidades(currentAluno?.Id || '');
-
-  // Calcular estatísticas baseadas nos dados reais
-  const stats = useMemo(() => {
-    const ativos = alunos.filter((aluno: IAluno) => aluno.Status === Status.ACTIVE).length;
-    const inativos = alunos.filter((aluno: IAluno) => aluno.Status === Status.INACTIVE).length;
-    const pendentes = alunos.filter((aluno: IAluno) => aluno.Status === Status.PENDING).length;
-    const bloqueados = alunos.filter((aluno: IAluno) => aluno.Status === Status.BLOCKED).length;
-
-    return {
-      total: alunos.length,
-      ativos,
-      inativos,
-      pendentes,
-      bloqueados,
-    };
-  }, [alunos]);
-
-  const handleOpenCreate = useCallback(() => {
-    setCurrentAluno(null);
-    createDialog.onTrue();
-  }, [createDialog, setCurrentAluno]);
-
-  const handleOpenEdit = useCallback(
-    (aluno: IAluno) => {
-      setCurrentAluno(aluno);
-      createDialog.onTrue();
-    },
-    [createDialog, setCurrentAluno]
-  );
-
-  const handleOpenDelete = useCallback(
-    (aluno: IAluno) => {
-      setAlunoToDelete(aluno);
-      deleteDialog.onTrue();
-    },
-    [deleteDialog, setAlunoToDelete]
-  );
-
-  const handleOpenMensalidades = useCallback(
-    (aluno: IAluno) => {
-      setCurrentAluno(aluno);
-      mensalidadeDialog.onTrue();
-    },
-    [mensalidadeDialog, setCurrentAluno]
-  );
-
+  const sort = table.sort[0]?.field ?? 'Nome';
+  const direction = table.sort[0]?.sort ?? 'asc';
+  const [drawer, setDrawer] = useState(false);
+  const [acao, setAcao] = useState<{ tipo: AcaoAluno; aluno: IAluno } | null>(null);
+  const [novo, setNovo] = useState(false);
+  const { alunos, total, isLoading, isValidating, error, mutate } = useListAlunos({
+    page: table.pagination.page,
+    limit: table.pagination.pageSize,
+    search: query,
+    sort,
+    direction,
+    status: filters.state.status,
+    treinadorId,
+  });
   const columns = useMemo(
     () =>
       getAlunoTableColumns({
-        handleOpenEdit,
-        handleOpenDelete,
-        handleOpenMensalidades,
+        gerencia,
+        editar: (aluno) => setAcao({ tipo: 'editar', aluno }),
+        inativar: (aluno) => setAcao({ tipo: 'inativar', aluno }),
+        reativar: (aluno) => setAcao({ tipo: 'reativar', aluno }),
+        convite: (aluno) => setAcao({ tipo: 'convite', aluno }),
+        financeiro: (aluno) => setAcao({ tipo: 'financeiro', aluno }),
       }),
-    [handleOpenDelete, handleOpenEdit, handleOpenMensalidades]
+    [gerencia]
   );
-
-  // Opções para os filtros
-  const filterOptions = useMemo(
-    () => ({
-      status: [
-        { value: 'ACTIVE', label: 'Ativo' },
-        { value: 'INACTIVE', label: 'Inativo' },
-        { value: 'PENDING', label: 'Pendente' },
-        { value: 'BLOCKED', label: 'Bloqueado' },
-      ],
-    }),
-    []
-  );
-
-  // Opções de ordenação
-  const sortOptions = useMemo(
-    () => [
-      { value: 'Nome', label: 'Nome' },
-      { value: 'Status', label: 'Status' },
-      { value: 'Plano.Nome', label: 'Plano' },
-      { value: 'CreatedAt', label: 'Data de Cadastro' },
-    ],
-    []
-  );
-
-  if (isSupport() && !selectedAcademia) {
-    return (
-      <DashboardContent>
-        <CustomBreadcrumbs heading="Selecione uma Academia" links={[{ name: 'Alunos' }]} />
-        <Card sx={{ p: 3 }}>
-          <Stack spacing={2}>
-            <Typography variant="h6">
-              Para visualizar os alunos, selecione uma academia primeiro.
-            </Typography>
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              href={paths.academia.list}
-            >
-              Ir para Lista de Academias
-            </Button>
-          </Stack>
-        </Card>
-      </DashboardContent>
-    );
-  }
-
+  const options = {
+    status: Object.values(Status).map((value) => ({ value, label: statusLabels[value] })),
+  };
+  const cards = [
+    {
+      title: 'Total',
+      descricao: 'Total de alunos que correspondem à busca e aos filtros.',
+      value: total,
+      icon: 'solar:user-bold-duotone',
+      color: theme.vars.palette.primary.main,
+    },
+    {
+      title: 'Ativos',
+      descricao: 'Alunos ativos na página atual.',
+      value: alunos.filter((a) => a.Status === Status.ACTIVE).length,
+      icon: 'solar:check-circle-bold-duotone',
+      color: theme.vars.palette.success.main,
+    },
+    {
+      title: 'Inativos',
+      descricao: 'Alunos inativos na página atual.',
+      value: alunos.filter((a) => a.Status === Status.INACTIVE).length,
+      icon: 'solar:close-circle-bold-duotone',
+      color: theme.vars.palette.error.main,
+    },
+    {
+      title: 'Pendentes',
+      descricao: 'Alunos pendentes na página atual.',
+      value: alunos.filter((a) => a.Status === Status.PENDING).length,
+      icon: 'solar:clock-circle-bold-duotone',
+      color: theme.vars.palette.warning.main,
+    },
+    {
+      title: 'Bloqueados',
+      descricao: 'Alunos bloqueados na página atual.',
+      value: alunos.filter((a) => a.Status === Status.BLOCKED).length,
+      icon: 'solar:forbidden-bold-duotone',
+      color: theme.vars.palette.grey[600],
+    },
+  ];
   return (
     <>
       <DashboardContent>
@@ -183,101 +152,87 @@ export function AlunoListView() {
           heading="Ficha cadastral"
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Alunos' }]}
           action={
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={handleOpenCreate}
-            >
-              Novo Aluno
-            </Button>
+            gerencia && (
+              <Button
+                variant="contained"
+                startIcon={<Iconify icon="mingcute:add-line" />}
+                onClick={() => setNovo(true)}
+              >
+                Novo Aluno
+              </Button>
+            )
           }
         />
-
-        <Card sx={{ mb: { xs: 3, md: 5 } }}>
-          <Scrollbar>
-            <Stack
-              divider={<Divider orientation="vertical" flexItem sx={{ borderStyle: 'dashed' }} />}
-              sx={{ py: 2, flexDirection: 'row' }}
-            >
+        {treinadorId && selection?.role !== 'TRAINER' && (
+          <Alert
+            severity="info"
+            sx={{ mb: 2 }}
+            action={<Button onClick={() => router.replace(paths.aluno.list)}>Ver todos</Button>}
+          >
+            Alunos vinculados ao treinador #{treinadorId}
+          </Alert>
+        )}
+        <Box sx={{ mb: 3 }}>
+          <BarraIndicadores titulo="Indicadores de alunos">
+            {cards.map((c) => (
               <AlunoCard
-                percent={100}
-                title="Total"
-                total={total}
-                value={stats.total}
-                icon="solar:user-bold-duotone"
-                color={theme.vars.palette.primary.main}
+                key={c.title}
+                {...c}
+                carregando={isLoading}
+                percent={
+                  c.title === 'Total'
+                    ? total
+                      ? 100
+                      : 0
+                    : Math.round(proporcaoIndicador(c.value, alunos.length))
+                }
               />
-              <AlunoCard
-                percent={stats.total > 0 ? Math.round((stats.ativos / stats.total) * 100) : 0}
-                title="Ativos"
-                total={stats.total}
-                value={stats.ativos}
-                icon="solar:check-circle-bold-duotone"
-                color={theme.vars.palette.success.main}
-              />
-              <AlunoCard
-                percent={stats.total > 0 ? Math.round((stats.inativos / stats.total) * 100) : 0}
-                title="Inativos"
-                total={stats.total}
-                value={stats.inativos}
-                icon="solar:close-circle-bold-duotone"
-                color={theme.vars.palette.error.main}
-              />
-              <AlunoCard
-                percent={stats.total > 0 ? Math.round((stats.pendentes / stats.total) * 100) : 0}
-                title="Pendentes"
-                total={stats.total}
-                value={stats.pendentes}
-                icon="solar:clock-circle-bold-duotone"
-                color={theme.vars.palette.warning.main}
-              />
-              <AlunoCard
-                percent={stats.total > 0 ? Math.round((stats.bloqueados / stats.total) * 100) : 0}
-                title="Bloqueados"
-                total={stats.total}
-                value={stats.bloqueados}
-                icon="solar:forbidden-bold-duotone"
-                color={theme.vars.palette.grey[600]}
-              />
-            </Stack>
-          </Scrollbar>
-        </Card>
-
-        {/* Filtros e Busca */}
+            ))}
+          </BarraIndicadores>
+        </Box>
         <Card sx={{ mb: 3 }}>
           <Stack
             spacing={2}
             direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            sx={{ p: 2.5 }}
+
+            sx={{ alignItems: { xs: 'stretch', md: 'center' }, p: 2.5 }}
           >
-            <AlunoSearch
-              redirectPath={paths.aluno.details}
-              options={alunos}
-              loading={isLoading}
+            <TextField
+              label="Buscar aluno"
+              placeholder="Buscar aluno..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
               sx={{ flexGrow: 1 }}
             />
-
             <AlunoSort
-              sort={table.sort[0]?.field || 'Nome'}
-              onSort={(value) => table.onChangeSort([{ field: value, sort: 'asc' }])}
-              sortOptions={sortOptions}
+              sort={sort}
+              direction={direction}
+              onSort={(field, order) => table.onChangeSort([{ field, sort: order }])}
             />
-
             <AlunoFiltersDrawer
-              open={filtersDrawer.value}
-              onOpen={filtersDrawer.onTrue}
-              onClose={filtersDrawer.onFalse}
+              open={drawer}
+              onOpen={() => setDrawer(true)}
+              onClose={() => setDrawer(false)}
               canReset={filters.hasActiveFilters()}
               filters={filters}
-              options={filterOptions}
+              options={options}
             />
           </Stack>
-
-          <AlunoFiltersResult filters={filters} totalResults={total} sx={{ px: 2.5, pb: 2.5 }} />
+          <AlunoFiltersResult
+            busca={busca}
+            onReset={() => setBusca('')}
+            filters={filters}
+            totalResults={total}
+          />
         </Card>
-
+        {error && (
+          <Alert
+            severity="error"
+            action={<Button onClick={() => mutate()}>Tentar novamente</Button>}
+          >
+            {errorMessage(error)}
+          </Alert>
+        )}
         <Card
           sx={{
             minHeight: 640,
@@ -288,85 +243,23 @@ export function AlunoListView() {
           }}
         >
           <DataGrid
-            {...table}
-            rows={alunos}
+            table={table}
+            rows={busca === query ? alunos : []}
             columns={columns}
-            loading={isLoading || isValidating}
-            rowCount={total}
-            toolbar={(props) => (
-              <AlunoTableToolbar {...props} filters={filters} options={filterOptions} />
-            )}
+            loading={busca !== query || isLoading || isValidating}
+            rowCount={busca === query ? total : 0}
           />
         </Card>
       </DashboardContent>
-
-      <AlunoForm
-        open={createDialog.value}
-        onClose={createDialog.onFalse}
-        currentAluno={currentAluno}
-      />
-
-      <DeleteAlunoDialog dialog={deleteDialog} />
-
-      {/* Dialog para gerenciar mensalidades */}
-      {currentAluno && (
-        <MensalidadeDialog
-          open={mensalidadeDialog.value}
-          onClose={mensalidadeDialog.onFalse}
-          aluno={currentAluno}
-          mensalidades={mensalidades}
-          onRefresh={refreshMensalidades}
+      {novo && <AlunoForm open onClose={() => setNovo(false)} />}
+      {acao && (
+        <AlunoAcoesDialog
+          key={acao.tipo + acao.aluno.Id}
+          acao={acao.tipo}
+          aluno={acao.aluno}
+          onClose={() => setAcao(null)}
         />
       )}
     </>
-  );
-}
-
-// Dialog específico para mensalidades na lista
-interface MensalidadeDialogProps {
-  open: boolean;
-  onClose: VoidFunction;
-  aluno: IAluno;
-  mensalidades: any[];
-  onRefresh: VoidFunction;
-}
-
-function MensalidadeDialog({
-  open,
-  onClose,
-  aluno,
-  mensalidades,
-  onRefresh,
-}: MensalidadeDialogProps) {
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="lg"
-      fullWidth
-      PaperProps={{
-        sx: { height: '80vh' },
-      }}
-    >
-      <DialogTitle>
-        Mensalidades - {aluno.Nome}
-        <IconButton
-          aria-label="close"
-          onClick={onClose}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <Iconify icon="mingcute:close-line" />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent>
-        <MensalidadeControl aluno={aluno} mensalidades={mensalidades} onRefresh={onRefresh} />
-      </DialogContent>
-    </Dialog>
   );
 }

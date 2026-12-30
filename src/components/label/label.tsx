@@ -7,8 +7,6 @@ import { LabelRoot, LabelIcon } from './styles';
 
 import type { LabelProps } from './types';
 
-// ----------------------------------------------------------------------
-
 export const Label = forwardRef<HTMLSpanElement, LabelProps>((props, ref) => {
   const {
     endIcon,

@@ -1,120 +1,101 @@
-import type { IAulaTableFilters } from '../hooks/use-aula-filters';
-import type { SelectChangeEvent } from '@mui/material/Select';
-import type { UseSetStateReturn } from 'minimal-shared/hooks';
+'use client';
 
-import { useCallback } from 'react';
+import type { Dayjs } from 'dayjs';
 
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
-import InputLabel from '@mui/material/InputLabel';
-import FormControl from '@mui/material/FormControl';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import { Stack } from '@mui/material';
+import Box from '@mui/material/Box';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import { Iconify } from 'src/components/iconify';
+import { diaDaSemana } from 'src/components/campos-br/calendario';
 
-// ----------------------------------------------------------------------
+import { estiloDataAula } from './aula-horarios';
 
 type Props = {
-  filters: UseSetStateReturn<IAulaTableFilters>;
-  options: {
-    tipoAula: {
-      value: string;
-      label: string;
-    }[];
-    status: {
-      value: string;
-      label: string;
-    }[];
-  };
+  primeiro: Dayjs | null;
+  ultimo: Dayjs | null;
+  busca: string;
+  onPrimeiro: (valor: Dayjs | null) => void;
+  onUltimo: (valor: Dayjs | null) => void;
+  onBusca: (valor: string) => void;
+  children: React.ReactNode;
 };
 
-export function AulaTableToolbar({ filters, options }: Props) {
-  const { state: currentFilters, setState: updateFilters } = filters;
-
-  const handleChangeTipoAula = useCallback(
-    (event: SelectChangeEvent) => {
-      const {
-        target: { value },
-      } = event;
-
-      updateFilters({ tipoAula: value });
-    },
-    [updateFilters]
-  );
-
-  const handleChangeStatus = useCallback(
-    (event: SelectChangeEvent) => {
-      const {
-        target: { value },
-      } = event;
-
-      updateFilters({ status: value });
-    },
-    [updateFilters]
-  );
-
-  const renderTipoAula = (
-    <FormControl fullWidth>
-      <InputLabel>Tipo de Aula</InputLabel>
-
-      <Select
-        value={currentFilters.tipoAula}
-        onChange={handleChangeTipoAula}
-        input={<OutlinedInput label="Tipo de Aula" />}
-      >
-        <MenuItem value="">
-          <em>Todos</em>
-        </MenuItem>
-        {options.tipoAula.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  );
-
-  const renderStatus = (
-    <FormControl fullWidth>
-      <InputLabel>Status</InputLabel>
-
-      <Select
-        value={currentFilters.status}
-        onChange={handleChangeStatus}
-        input={<OutlinedInput label="Status" />}
-      >
-        <MenuItem value="">
-          <em>Todos</em>
-        </MenuItem>
-        {options.status.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  );
-
+// Adaptado do OrderTableToolbar do Minimal.cc.
+export function AulaTableToolbar({
+  primeiro,
+  ultimo,
+  busca,
+  onPrimeiro,
+  onUltimo,
+  onBusca,
+  children,
+}: Props) {
   return (
-    <>
-      <Stack
-        spacing={2}
-        alignItems={{ xs: 'flex-end', md: 'center' }}
-        direction={{
-          xs: 'column',
-          md: 'row',
-        }}
+    <Box sx={{ p: 2.5, containerType: 'inline-size' }}>
+      <Box
         sx={{
-          p: 2.5,
-          pr: { xs: 2.5, md: 1 },
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr)',
+          alignItems: 'center',
+          gap: 2,
+          '& .MuiOutlinedInput-root': { height: 56, boxSizing: 'border-box' },
+          '@container (min-width: 540px)': {
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          },
+          '@container (min-width: 950px)': {
+            gridTemplateColumns: '190px 190px minmax(160px, 1fr) minmax(300px, 1.2fr)',
+          },
         }}
       >
-        <Stack direction="row" spacing={1} flexGrow={1} alignItems="center">
-          {renderTipoAula}
-          {renderStatus}
-        </Stack>
-      </Stack>
-    </>
+        {(
+          [
+            ['De', primeiro, onPrimeiro],
+            ['Até', ultimo, onUltimo],
+          ] as const
+        ).map(([label, valor, alterar]) => (
+          <DatePicker
+            key={label}
+            label={label}
+            format="DD/MM/YYYY"
+            dayOfWeekFormatter={diaDaSemana}
+            value={valor}
+            onChange={alterar}
+            slotProps={{ textField: { fullWidth: true }, toolbar: { toolbarFormat: 'DD/MM/YYYY' } }}
+            sx={[estiloDataAula, { width: 1, minWidth: 0 }]}
+          />
+        ))}
+        <TextField
+          label="Pesquisar aulas"
+          value={busca}
+          onChange={(event) => onBusca(event.target.value)}
+          sx={{ width: 1, minWidth: 0 }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Iconify icon="solar:magnifier-bold" sx={{ color: 'text.disabled' }} />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+        <Box sx={{ minWidth: 0, containerType: 'inline-size' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              '@container (max-width: 319px)': {
+                '& [data-filtro-texto]': { display: 'none' },
+              },
+            }}
+          >
+            {children}
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }

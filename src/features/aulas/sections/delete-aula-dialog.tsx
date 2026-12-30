@@ -1,59 +1,51 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useRef, useState } from 'react';
 
-import LoadingButton from '@mui/lab/LoadingButton';
+import { Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 
-import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
+import { useAcoesAulas } from '../hooks';
+import { mensagemAulas } from '../aulas-erros';
 
-import { useDeleteAula } from '../hooks';
-import { useAulaListViewStore } from '../stores/aula-list-view.store';
+import type { Aula } from '../aulas-dados';
 
-type Props = {
-  open: boolean;
-  onClose: VoidFunction;
-};
-
-export function DeleteAulaDialog({ open, onClose }: Props) {
-  const [isDeleting, setIsDeleting] = useState(false);
-  const { aulaToDelete, setAulaToDelete } = useAulaListViewStore();
-  const { deleteAula } = useDeleteAula();
-
-  const handleDelete = useCallback(async () => {
-    if (!aulaToDelete) return;
-
+export function DeleteAulaDialog({ aula, onClose }: { aula: Aula | null; onClose: VoidFunction }) {
+  const acoes = useAcoesAulas();
+  const [erro, setErro] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const trava = useRef(false);
+  const cancelar = async () => {
+    if (!aula || trava.current) return;
+    trava.current = true;
+    setOcupado(true);
+    setErro('');
     try {
-      setIsDeleting(true);
-      await deleteAula(aulaToDelete.Id);
+      await acoes.cancelarAula(aula.id);
+      await acoes.atualizar();
       onClose();
-    } catch (error) {
-      console.error('Erro ao excluir aula:', error);
+    } catch (e) {
+      setErro(mensagemAulas(e));
+      await acoes.atualizar();
     } finally {
-      setIsDeleting(false);
+      trava.current = false;
+      setOcupado(false);
     }
-  }, [aulaToDelete, deleteAula, onClose]);
-
-  const handleClose = useCallback(() => {
-    setAulaToDelete(null);
-    onClose();
-  }, [onClose, setAulaToDelete]);
-
+  };
   return (
-    <ConfirmDialog
-      open={open}
-      onClose={handleClose}
-      title="Excluir Aula"
-      content={`Tem certeza que deseja excluir a aula "${aulaToDelete?.Nome}"?`}
-      action={
-        <LoadingButton
-          variant="contained"
-          color="error"
-          onClick={handleDelete}
-          loading={isDeleting}
-        >
-          Excluir
-        </LoadingButton>
-      }
-    />
+    <Dialog open={!!aula} onClose={ocupado ? undefined : onClose} fullWidth maxWidth="xs">
+      <DialogTitle>Cancelar aula</DialogTitle>
+      <DialogContent>
+        {erro && <Alert severity="error">{erro}</Alert>}
+        Deseja cancelar a aula “{aula?.nome}”? As reservas serão canceladas.
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={ocupado}>
+          Voltar
+        </Button>
+        <Button color="error" variant="contained" onClick={cancelar} disabled={ocupado}>
+          Confirmar cancelamento
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

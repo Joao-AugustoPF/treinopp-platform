@@ -1,0 +1,12 @@
+# 005 · Identidade real, equipe e sessão
+
+O usuário escolheu Keycloak em Docker local, Mercado Pago com recebimento direto por academia e preservação das funções do Expo, incluindo comunidade e progresso. O escopo desta etapa é identidade, equipe e retorno à sessão. Manter os dois clientes e os serviços anteriores intactos.
+
+- `backend/` é o diretório de execução. Endereços locais para o Keycloak `http://127.0.0.1:18981/realms/treinopp`, API `http://127.0.0.1:18980`, painel `http://127.0.0.1:8082`, PostgreSQL `127.0.0.1:18983` e caixa de e-mail local `http://127.0.0.1:18984`. Android via `adb reverse`. Não enviar dados a provedores externos. Nenhum serviço real do usuário será alterado.
+- Os clientes públicos `treinopp-web` (redirecionamento exato `http://127.0.0.1:8082/api/auth/callback/`) e `treinopp-app` (`treinopp://auth/callback`) usam código de autorização e PKCE S256, escopos openid profile email. Ambos precisam de audiência `treinopp-api` somente no token de acesso. Logout volta a `http://127.0.0.1:8082/auth/jwt/sign-in/` ou `treinopp://auth/logout`. Sem senha direta nem fluxo implícito. Manter a autenticação com PEM do ensaio Go.
+- 013 prepara a infraestrutura. 014 é responsável por go.mod, go.sum, configuração da API, validação do JWT, middleware e `/v1/me`. A 015 acrescenta o arquivo `internal/acesso/equipe.go` com função privada `registrarEquipe(mux *http.ServeMux, db *sql.DB)` chamada pela 014 no início de `Register`. Não editar o arquivo do outro responsável. A assinatura deve existir cedo. As rotas atuais permanecem compatíveis. A 015 é a única autora da migração 008. O coordenador consolida OpenAPI, tipos e ensaios HTTP após a integração.
+- Manter `web.Error`, `web.Decode`, `web.Pagination`, `web.JSON` e `acesso.Require`. Nenhum papel decidido pelo token ou pelo frontend. Conferir o usuário ativo e a academia em cada ação. IDs numéricos positivos e erros sem dados internos. Testes do próprio pacote com `gofmt -l`, `go vet` e `go test -count=1` para as tarefas Go. Não usar dados reais ou inserir segredos em arquivos rastreados.
+
+## Integração do Codex
+
+Repetir CI local, testes do controlador, CLI de migração, TypeScript e diffs do painel. Validar localmente o Keycloak em Docker, fluxo de autorização PKCE, token de acesso real e rejeição de token de identidade. Testar criação da primeira academia, convites concorrentes, vencidos, revogação, vínculo duplo, reservas próprias e isolamento entre academias na API real. Conferir persistência ao reiniciar. Completar as verificações de interface no lote dos clientes.

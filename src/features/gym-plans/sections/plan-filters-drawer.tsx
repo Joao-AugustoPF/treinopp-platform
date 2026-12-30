@@ -1,4 +1,3 @@
-import type { IPlanTableFilters } from '../hooks/use-plan-filters';
 import type { UseSetStateReturn } from 'minimal-shared/hooks';
 
 import { useCallback } from 'react';
@@ -6,20 +5,19 @@ import { useCallback } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Badge from '@mui/material/Badge';
+import Radio from '@mui/material/Radio';
 import Drawer from '@mui/material/Drawer';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import Tooltip from '@mui/material/Tooltip';
-import Radio from '@mui/material/Radio';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 
-// ----------------------------------------------------------------------
+import type { IPlanTableFilters } from '../hooks/use-plan-filters';
 
 type Props = {
   open: boolean;
@@ -53,9 +51,12 @@ export function PlanFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
 
   const renderDuracao = (
     <Stack spacing={1}>
-      <Typography variant="subtitle2">Duração</Typography>
+      <Typography id="filtro-plano-duracao" variant="subtitle2">
+        Duração
+      </Typography>
 
       <RadioGroup
+        aria-labelledby="filtro-plano-duracao"
         value={currentFilters.duracao}
         onChange={(e) => handleDuracaoChange(e.target.value)}
       >
@@ -75,11 +76,12 @@ export function PlanFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
   return (
     <>
       <Tooltip title="Filtros">
-        <IconButton onClick={onOpen}>
+        <Button color="inherit" variant="outlined" aria-label="Filtrar planos" onClick={onOpen}>
           <Badge variant="dot" invisible={!canReset} color="error">
             <Iconify icon="mingcute:filter-line" />
           </Badge>
-        </IconButton>
+          Filtros
+        </Button>
       </Tooltip>
 
       <Drawer
@@ -87,23 +89,34 @@ export function PlanFiltersDrawer({ open, onOpen, onClose, canReset, filters, op
         open={open}
         onClose={onClose}
         slotProps={{
-          backdrop: { invisible: true },
-        }}
-        PaperProps={{
-          sx: { width: 280 },
+          paper: {
+            role: 'dialog',
+            'aria-modal': true,
+            'aria-label': 'Filtros de planos',
+            sx: { width: 'min(320px, 100vw)' },
+          },
         }}
       >
         <Stack
           direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          sx={{ p: 2.5, borderBottom: (theme) => `solid 1px ${theme.palette.divider}` }}
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            p: 2.5,
+            borderBottom: (theme) => `solid 1px ${theme.palette.divider}`,
+          }}
         >
-          <Typography variant="h6"> Filtros </Typography>
+          <Typography variant="h6" sx={{ flex: 1, minWidth: 0 }}>
+            Filtros
+          </Typography>
 
-          <Tooltip title="Limpar">
-            <IconButton onClick={handleReset} disabled={!canReset}>
-              <Iconify icon="mingcute:refresh-line" />
+          <Tooltip title="Limpar filtros">
+            <IconButton
+              aria-label="Limpar filtros de planos"
+              onClick={handleReset}
+              disabled={!canReset}
+            >
+              <Iconify icon="mingcute:refresh-1-line" />
             </IconButton>
           </Tooltip>
         </Stack>

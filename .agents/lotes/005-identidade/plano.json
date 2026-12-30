@@ -1,0 +1,34 @@
+{
+  "tarefas": [
+    {
+      "id": "013-keycloak",
+      "escopo": [
+        "backend/dev/"
+      ]
+    },
+    {
+      "id": "014-autenticacao",
+      "escopo": [
+        "backend/go.mod",
+        "backend/go.sum",
+        "backend/cmd/api/",
+        "backend/internal/acesso/token.go",
+        "backend/internal/acesso/token_test.go",
+        "backend/internal/acesso/routes.go",
+        "backend/internal/acesso/jwks.go",
+        "backend/internal/acesso/jwks_test.go",
+        "backend/internal/acesso/README.md"
+      ]
+    },
+    {
+      "id": "015-equipe",
+      "escopo": [
+        "backend/internal/acesso/equipe.go",
+        "backend/internal/acesso/equipe_test.go",
+        "backend/internal/acesso/equipe.md",
+        "backend/db/migrations/008_equipe.up.sql",
+        "backend/db/migrations/008_equipe.down.sql"
+      ]
+    }
+  ]
+}

@@ -1,131 +1,53 @@
 'use client';
 
-import type { IconButtonProps } from '@mui/material/IconButton';
-
+import Link from 'next/link';
+import { useState } from 'react';
 import { m } from 'framer-motion';
-import { useState, useCallback } from 'react';
-import { useBoolean } from 'minimal-shared/hooks';
 
-import Tab from '@mui/material/Tab';
-import Box from '@mui/material/Box';
-import Badge from '@mui/material/Badge';
-import Drawer from '@mui/material/Drawer';
-import Button from '@mui/material/Button';
-import SvgIcon from '@mui/material/SvgIcon';
-import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
+import {
+  Box,
+  Tab,
+  Tabs,
+  Alert,
+  Badge,
+  Stack,
+  Button,
+  Drawer,
+  SvgIcon,
+  Tooltip,
+  IconButton,
+  Typography,
+  CircularProgress,
+} from '@mui/material';
 
-import { Label } from 'src/components/label';
+import { erroComunicacao } from 'src/features/notificacoes/erros';
+import { useAcoesCaixa } from 'src/features/notificacoes/acoes-caixa';
+import { AvisoItem, AvisosVazios } from 'src/features/notificacoes/aviso-item';
+import { useCaixaAvisos, usePaginaAvisos } from 'src/features/notificacoes/dados';
+
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { CustomTabs } from 'src/components/custom-tabs';
 import { varTap, varHover, transitionTap } from 'src/components/animate';
 
-import { NotificationItem } from './notification-item';
-
-import type { NotificationItemProps } from './notification-item';
-
-// ----------------------------------------------------------------------
-
-const TABS = [
-  { value: 'all', label: 'All', count: 22 },
-  { value: 'unread', label: 'Unread', count: 12 },
-  { value: 'archived', label: 'Archived', count: 10 },
-];
-
-// ----------------------------------------------------------------------
-
-export type NotificationsDrawerProps = IconButtonProps & {
-  data?: NotificationItemProps['notification'][];
-};
-
-export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDrawerProps) {
-  const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
-
-  const [currentTab, setCurrentTab] = useState('all');
-
-  const handleChangeTab = useCallback((event: React.SyntheticEvent, newValue: string) => {
-    setCurrentTab(newValue);
-  }, []);
-
-  const [notifications, setNotifications] = useState(data);
-
-  const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
-
-  const handleMarkAllAsRead = () => {
-    setNotifications(notifications.map((notification) => ({ ...notification, isUnRead: false })));
-  };
-
-  const renderHead = () => (
-    <Box
-      sx={{
-        py: 2,
-        pr: 1,
-        pl: 2.5,
-        minHeight: 68,
-        display: 'flex',
-        alignItems: 'center',
-      }}
-    >
-      <Typography variant="h6" sx={{ flexGrow: 1 }}>
-        Notifications
-      </Typography>
-
-      {!!totalUnRead && (
-        <Tooltip title="Mark all as read">
-          <IconButton color="primary" onClick={handleMarkAllAsRead}>
-            <Iconify icon="eva:done-all-fill" />
-          </IconButton>
-        </Tooltip>
-      )}
-
-      <IconButton onClick={onClose} sx={{ display: { xs: 'inline-flex', sm: 'none' } }}>
-        <Iconify icon="mingcute:close-line" />
-      </IconButton>
-
-      <IconButton>
-        <Iconify icon="solar:settings-bold-duotone" />
-      </IconButton>
-    </Box>
+export function NotificationsDrawer() {
+  const [aberto, setAberto] = useState(false);
+  const [aba, setAba] = useState<'todos' | 'naoLidos'>('todos');
+  const [pagina, setPagina] = useState(0);
+  const caixa = useCaixaAvisos();
+  const acoes = useAcoesCaixa();
+  const naoLidas = caixa.data?.naoLidas;
+  const total = aba === 'todos' ? caixa.data?.total : naoLidas;
+  const paginaAtual = Math.min(pagina, Math.max(0, Math.ceil((total ?? 0) / 10) - 1));
+  const paginaSolicitada = aba !== 'todos' || paginaAtual > 0;
+  const lista = usePaginaAvisos(
+    paginaAtual,
+    10,
+    '',
+    '',
+    aba === 'naoLidos' ? false : undefined,
+    aberto && paginaSolicitada
   );
-
-  const renderTabs = () => (
-    <CustomTabs variant="fullWidth" value={currentTab} onChange={handleChangeTab}>
-      {TABS.map((tab) => (
-        <Tab
-          key={tab.value}
-          iconPosition="end"
-          value={tab.value}
-          label={tab.label}
-          icon={
-            <Label
-              variant={((tab.value === 'all' || tab.value === currentTab) && 'filled') || 'soft'}
-              color={
-                (tab.value === 'unread' && 'info') ||
-                (tab.value === 'archived' && 'success') ||
-                'default'
-              }
-            >
-              {tab.count}
-            </Label>
-          }
-        />
-      ))}
-    </CustomTabs>
-  );
-
-  const renderList = () => (
-    <Scrollbar>
-      <Box component="ul">
-        {notifications?.map((notification) => (
-          <Box component="li" key={notification.id} sx={{ display: 'flex' }}>
-            <NotificationItem notification={notification} />
-          </Box>
-        ))}
-      </Box>
-    </Scrollbar>
-  );
+  const consulta = paginaSolicitada ? lista : caixa;
 
   return (
     <>
@@ -134,18 +56,15 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
         whileTap={varTap(0.96)}
         whileHover={varHover(1.04)}
         transition={transitionTap()}
-        aria-label="Notifications button"
-        onClick={onOpen}
-        sx={sx}
-        {...other}
+        aria-label="Abrir notificações"
+        onClick={() => setAberto(true)}
       >
-        <Badge badgeContent={totalUnRead} color="error">
+        <Badge badgeContent={naoLidas} color="error">
           <SvgIcon>
-            {/* https://icon-sets.iconify.design/solar/bell-bing-bold-duotone/ */}
             <path
               fill="currentColor"
-              d="M18.75 9v.704c0 .845.24 1.671.692 2.374l1.108 1.723c1.011 1.574.239 3.713-1.52 4.21a25.794 25.794 0 0 1-14.06 0c-1.759-.497-2.531-2.636-1.52-4.21l1.108-1.723a4.393 4.393 0 0 0 .693-2.374V9c0-3.866 3.022-7 6.749-7s6.75 3.134 6.75 7"
               opacity="0.5"
+              d="M18.75 9v.704c0 .845.24 1.671.692 2.374l1.108 1.723c1.011 1.574.239 3.713-1.52 4.21a25.794 25.794 0 0 1-14.06 0c-1.759-.497-2.531-2.636-1.52-4.21l1.108-1.723a4.393 4.393 0 0 0 .693-2.374V9c0-3.866 3.022-7 6.749-7s6.75 3.134 6.75 7"
             />
             <path
               fill="currentColor"
@@ -154,23 +73,116 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
           </SvgIcon>
         </Badge>
       </IconButton>
-
       <Drawer
-        open={open}
-        onClose={onClose}
         anchor="right"
-        slotProps={{ backdrop: { invisible: true } }}
-        PaperProps={{ sx: { width: 1, maxWidth: 420 } }}
+        open={aberto}
+        onClose={() => setAberto(false)}
+        slotProps={{
+          paper: {
+            role: 'dialog',
+            'aria-modal': true,
+            'aria-label': 'Notificações',
+            sx: { width: 1, maxWidth: 420 },
+          },
+        }}
       >
-        {renderHead()}
-        {renderTabs()}
-        {renderList()}
-
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', flexWrap: 'wrap', px: 2.5, py: 2, minHeight: 68 }}
+        >
+          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+            Notificações
+          </Typography>
+          <Tooltip title="Marcar todas como lidas">
+            <span>
+              <IconButton
+                color="primary"
+                aria-label="Marcar todas como lidas"
+                disabled={!naoLidas || acoes.ocupado}
+                onClick={acoes.lerTodas}
+              >
+                <Iconify icon="eva:done-all-fill" />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip title="Limpar caixa">
+            <span>
+              <IconButton
+                aria-label="Limpar caixa"
+                disabled={!caixa.data?.total || acoes.ocupado}
+                onClick={() => acoes.escolher('todos')}
+              >
+                <Iconify icon="solar:trash-bin-trash-bold" />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <IconButton aria-label="Fechar" onClick={() => setAberto(false)}>
+            <Iconify icon="mingcute:close-line" />
+          </IconButton>
+        </Stack>
+        <Tabs
+          value={aba}
+          onChange={(_, valor: 'todos' | 'naoLidos') => {
+            setAba(valor);
+            setPagina(0);
+          }}
+          variant="fullWidth"
+        >
+          <Tab value="todos" label={'Todos' + (caixa.data ? ' (' + caixa.data.total + ')' : '')} />
+          <Tab
+            value="naoLidos"
+            label={'Não lidos' + (naoLidas !== undefined ? ' (' + naoLidas + ')' : '')}
+          />
+        </Tabs>
+        {acoes.alerta}
+        {consulta.isError && (
+          <Alert
+            severity="error"
+            action={<Button onClick={() => consulta.refetch()}>Tentar</Button>}
+          >
+            {erroComunicacao(consulta.error)}
+          </Alert>
+        )}
+        {consulta.isLoading && (
+          <Box sx={{ p: 3, textAlign: 'center' }}>
+            <CircularProgress size={24} />
+          </Box>
+        )}
+        <Scrollbar>
+          {consulta.data?.items.map((aviso) => (
+            <AvisoItem
+              key={aviso.id}
+              aviso={aviso}
+              ocupado={acoes.ocupado}
+              aoLer={() => acoes.ler(aviso.id)}
+              aoApagar={() => acoes.escolher(aviso.id)}
+            />
+          ))}
+          {consulta.data && !consulta.data.items.length && <AvisosVazios />}
+        </Scrollbar>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', px: 2 }}>
+          <Button disabled={!paginaAtual} onClick={() => setPagina(paginaAtual - 1)}>
+            Anterior
+          </Button>
+          <Button
+            disabled={(paginaAtual + 1) * 10 >= (total ?? 0)}
+            onClick={() => setPagina(paginaAtual + 1)}
+          >
+            Próxima
+          </Button>
+        </Stack>
         <Box sx={{ p: 1 }}>
-          <Button fullWidth size="large">
-            View all
+          <Button
+            component={Link}
+            href="/notificacao/list/"
+            fullWidth
+            size="large"
+            onClick={() => setAberto(false)}
+          >
+            Ver todas
           </Button>
         </Box>
+        {acoes.dialogo}
       </Drawer>
     </>
   );

@@ -1,0 +1,16 @@
+{
+  "tarefas": [
+    {
+      "id": "043-plano-catalogo",
+      "escopo": [
+        "PROXIMAS-ETAPAS.md"
+      ]
+    },
+    {
+      "id": "044-roteiro-catalogo",
+      "escopo": [
+        "HOMOLOGACAO.md"
+      ]
+    }
+  ]
+}

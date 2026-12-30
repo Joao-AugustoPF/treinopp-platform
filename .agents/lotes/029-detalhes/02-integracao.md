@@ -1,0 +1,7 @@
+# INTEGRADA
+Versão 083/02/308243885e4347a0 084/02/0ae4513be6048995 085/03/459f2588cb7ec043
+
+## Resultado
+I01 e I02 solucionados. Em 320 px o horário selecionado não excede o campo, a sala é exibida integralmente na sua própria linha e o nome e status do treinador estão legíveis sobre a capa.
+Na raiz passaram npm run test (171/171), npm run typecheck, npm run icones:check (72), npm run lint, npm run fm:check e npm run build. Em backend/ passaram node --experimental-strip-types qa/navegador/produto.mjs, treinos.mjs e navegacao.mjs. Na raiz, conferência por AST dos textos e links públicos contra base29 sem diferenças.
+No Chromium, node --experimental-strip-types --input-type=module em backend/ com roteiros bDetTelas, bDetFlow e bDetPaineis registrados fora do repositório junto às capturas. Verificadas oito rotas em 320, 390, 768 e 1440 px, incluindo agendamento com troca e leitura do horário, disponibilidade, pesquisa do aluno, ficha expansível por teclado, edição da prescrição com cancelamento, convite, histórico, mensalidades e diálogo de nova assinatura, e modo escuro. Nos 14 casos de filtros e menus, o fundo cobre a navegação em desktop, há identificação do diálogo, foco interno e retorno após fechar. Dez combinações de rotas públicas incluindo todos os retornos financeiros. Serviços simulados, sessão e banco isolados. Emulação de larguras, sem acesso a dispositivos físicos. A marca pública e os estados de acesso são tratados separadamente.

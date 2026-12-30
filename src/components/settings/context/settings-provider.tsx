@@ -1,16 +1,14 @@
 'use client';
 
 import { isEqual } from 'es-toolkit';
-import { getCookie, getStorage } from 'minimal-shared/utils';
-import { useMemo, useState, useEffect, useCallback } from 'react';
-import { useCookies, useLocalStorage } from 'minimal-shared/hooks';
+import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
+import { setCookie, setStorage, removeStorage } from 'minimal-shared/utils';
 
 import { SettingsContext } from './settings-context';
 import { SETTINGS_STORAGE_KEY } from '../settings-config';
+import { normalizeSettings, deserializeSettings } from '../settings-serialization';
 
 import type { SettingsState, SettingsProviderProps } from '../types';
-
-// ----------------------------------------------------------------------
 
 export function SettingsProvider({
   children,
@@ -18,49 +16,59 @@ export function SettingsProvider({
   defaultSettings,
   storageKey = SETTINGS_STORAGE_KEY,
 }: SettingsProviderProps) {
-  const isCookieEnabled = !!cookieSettings;
-  const useStorage = isCookieEnabled ? useCookies : useLocalStorage;
-  const initialSettings = isCookieEnabled ? cookieSettings : defaultSettings;
-  const getStorageValue = isCookieEnabled ? getCookie : getStorage;
-
-  const { state, setState, resetState, setField } = useStorage<SettingsState>(
-    storageKey,
-    initialSettings
+  const useCookie = !!cookieSettings;
+  // O servidor fornece o estado inicial, inclusive na primeira renderização do cliente.
+  const [state, updateState] = useState(() =>
+    normalizeSettings(cookieSettings ?? defaultSettings, defaultSettings)
   );
-
+  const currentState = useRef(state);
   const [openDrawer, setOpenDrawer] = useState(false);
 
-  const onToggleDrawer = useCallback(() => {
-    setOpenDrawer((prev) => !prev);
-  }, []);
+  useEffect(() => {
+    if (useCookie) return;
 
-  const onCloseDrawer = useCallback(() => {
-    setOpenDrawer(false);
-  }, []);
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem(storageKey);
+    } catch {
+      // O navegador pode bloquear o armazenamento local.
+    }
+    const restored = deserializeSettings(raw, defaultSettings);
+    currentState.current = restored;
+    updateState(restored);
+  }, [defaultSettings, storageKey, useCookie]);
 
-  const canReset = !isEqual(state, defaultSettings);
+  const setState = useCallback(
+    (update: Partial<SettingsState>) => {
+      const next = normalizeSettings({ ...currentState.current, ...update }, defaultSettings);
+      currentState.current = next;
+      updateState(next);
+      if (useCookie) setCookie(storageKey, next);
+      else setStorage(storageKey, next);
+    },
+    [defaultSettings, storageKey, useCookie]
+  );
+
+  const setField = useCallback(
+    (name: keyof SettingsState, value: SettingsState[keyof SettingsState]) => {
+      setState({ [name]: value });
+    },
+    [setState]
+  );
 
   const onReset = useCallback(() => {
-    resetState(defaultSettings);
-  }, [defaultSettings, resetState]);
+    const next = { ...defaultSettings };
+    currentState.current = next;
+    updateState(next);
+    if (useCookie) setCookie(storageKey, next);
+    else removeStorage(storageKey);
+  }, [defaultSettings, storageKey, useCookie]);
 
-  // Version check and reset handling
-  useEffect(() => {
-    const storedValue = getStorageValue<SettingsState>(storageKey);
+  const onToggleDrawer = useCallback(() => setOpenDrawer((prev) => !prev), []);
+  const onCloseDrawer = useCallback(() => setOpenDrawer(false), []);
+  const canReset = !isEqual(state, defaultSettings);
 
-    if (storedValue) {
-      try {
-        if (!storedValue.version || storedValue.version !== defaultSettings.version) {
-          onReset();
-        }
-      } catch {
-        onReset();
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const memoizedValue = useMemo(
+  const value = useMemo(
     () => ({
       canReset,
       onReset,
@@ -71,8 +79,8 @@ export function SettingsProvider({
       setState,
       setField,
     }),
-    [canReset, onReset, openDrawer, onCloseDrawer, onToggleDrawer, state, setField, setState]
+    [canReset, onReset, openDrawer, onCloseDrawer, onToggleDrawer, state, setState, setField]
   );
 
-  return <SettingsContext.Provider value={memoizedValue}>{children}</SettingsContext.Provider>;
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

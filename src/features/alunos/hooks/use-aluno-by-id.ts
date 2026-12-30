@@ -1,18 +1,23 @@
+'use client';
+
 import useSWR from 'swr';
 
-import { fetcher, endpoints } from 'src/lib/axios';
+import { request, type Api, academyPath } from 'src/lib/treinopp';
 
-import type { IAluno } from '../types/aluno';
+import { useAuthContext } from 'src/auth/hooks';
 
-export const useAlunoById = (id: string) => {
-  const { data, isLoading, error } = useSWR<{ aluno: IAluno }>(
-    endpoints.aluno.details(id),
-    fetcher
+import { academiaDoVinculo } from 'src/types/vinculo';
+
+import { paraPainel } from '../alunos-dados';
+
+export function useAlunoById(id: string) {
+  const { selection, account, membership } = useAuthContext();
+  const academia = academiaDoVinculo(selection, account, membership);
+  const { data, isLoading, error, mutate } = useSWR(
+    academia && account && selection && /^[1-9]\d*$/.test(id)
+      ? ['aluno', account.id, academia, selection.role, id]
+      : null,
+    async () => paraPainel(await request<Api['Aluno']>(academyPath(academia!, '/alunos/' + id)))
   );
-
-  return {
-    aluno: data?.aluno ?? null,
-    isLoading,
-    error,
-  };
-};
+  return { aluno: data ?? null, isLoading, error, mutate };
+}

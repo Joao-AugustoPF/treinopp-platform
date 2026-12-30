@@ -1,0 +1,10 @@
+# 029 · Treinadores, horários e avaliações
+
+Leia o [acordo comum](../../lotes/010-treinamento/integracao.md). Escopo exclusivo de escrita em `src/features/treinadores/`, `src/app/(private)/treinador/`, `qa/painel/treinadores.test.mjs`.
+
+- C1 · Preserve a listagem, formulários e perfil de treinadores, com busca e paginação, criação, edição, inativação e ativação conforme o backend, dados de contato e campos opcionais autorizados. A criação de convite de equipe fica no módulo de gestão do próximo lote. Alunos vinculados são editados em /aluno/list/. Exiba as informações e conexões disponíveis com rotas reais e sem fixtures.
+- C2 · Adapte a agenda, incluindo disponibilidade semanal editável em minutos, intervalos e local via GET e PUT. Mostre agenda unificada com discretização e fuso real. Selecione horários disponíveis do treinador. O administrador e o treinador permitido editam disponibilidade, respeitando o contrato. Distinguir o próprio treinador do admin pelo membership.treinadorId. 
+- C3 · Mantenha a navegação de avaliações, escolha de aluno pesquisável, agenda, criação, reagendamento, cancelamento e histórico de avaliações com início e fim, fuso, treinador e local. Respeite vínculos, colisões com aulas, privacidade e 409. Separe compromissos e os dados clínicos que a API permite consultar. Para o treinador responsável, apresente e registre as métricas e avaliações físicas autorizadas em /alunos/{id}/metricas e /avaliacoes-fisicas, respeitando o acesso de backend/internal/social/progresso.go. Nunca exiba medidas privadas a administrador ou recepção sem direito. Preserve rotas sob /treinador/[id]. 
+- C4 · Testes puros de mapeamentos de formulário, validações, acesso, conflitos de horários e fuso. Separe UI e acesso ao contrato. Limpe no escopo código do SDK e simulações sem consumidor. Não dependa de credenciais antigas.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 029`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

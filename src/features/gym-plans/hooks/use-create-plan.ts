@@ -1,25 +1,24 @@
 import { useSWRConfig } from 'swr';
 
-import { revalidateEndpoint } from 'src/utils/revalidate-endpoint';
+import { useAuthContext } from 'src/auth/hooks';
 
-import axios, { endpoints } from 'src/lib/axios';
+import { academiaDoVinculo } from 'src/types/vinculo';
 
-// import { toast } from 'src/components/toast';
-import type { IPlan, ICreatePlanInput } from '../types/plan';
+import { dadosPlano, salvarPlano } from '../dados-planos';
+import { podeGerenciarPlanos, chavePlanoDaAcademia } from '../financeiro-regras';
+
+import type { FormPlano } from '../types/plan';
 
 export const useCreatePlan = () => {
+  const { selection, account, membership } = useAuthContext();
   const { mutate } = useSWRConfig();
-
-  const createPlan = async (data: ICreatePlanInput) => {
-    try {
-      const response = await axios.post<IPlan>(endpoints.plans.create, data);
-      await mutate(revalidateEndpoint(endpoints.plans.list));
-      return response.data;
-    } catch (error) {
-      console.error('Erro ao criar plano:', error);
-      throw error;
-    }
+  const createPlan = async (data: FormPlano) => {
+    const academia = academiaDoVinculo(selection, account, membership);
+    if (!academia || !podeGerenciarPlanos(selection?.role))
+      throw new Error('Acesso ao plano restrito.');
+    const result = await salvarPlano(academia, dadosPlano(data));
+    await mutate((key) => chavePlanoDaAcademia(key, academia));
+    return result;
   };
-
   return { createPlan };
 };

@@ -1,7 +1,5 @@
 import type { Theme, CSSObject, Components } from '@mui/material/styles';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -14,8 +12,6 @@ export type BadgeExtendVariant = {
   offline: true;
   invisible: true;
 };
-
-// ----------------------------------------------------------------------
 
 const dotBaseStyles = (theme: Theme): CSSObject => ({
   width: 10,
@@ -82,7 +78,5 @@ const MuiBadge: Components<Theme>['MuiBadge'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const badge = { MuiBadge };

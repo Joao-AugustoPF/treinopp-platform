@@ -18,8 +18,6 @@ import { useTheme } from '@mui/material/styles';
 
 import { createClasses } from 'src/theme/create-classes';
 
-// ----------------------------------------------------------------------
-
 const animateBorderClasses = {
   root: createClasses('border__animation__root'),
   primaryBorder: createClasses('border__animation__primary'),
@@ -162,8 +160,6 @@ export function AnimateBorder({
   );
 }
 
-// ----------------------------------------------------------------------
-
 type MovingBorderProps = BoxProps<'span'> & {
   rx?: string;
   ry?: string;
@@ -239,9 +235,7 @@ const MovingBorder = forwardRef<HTMLSpanElement, MovingBorderProps>((props, ref)
   );
 });
 
-// ----------------------------------------------------------------------
-
-function useComputedElementStyles(theme: Theme, ref: React.RefObject<HTMLSpanElement>) {
+function useComputedElementStyles(theme: Theme, ref: React.RefObject<HTMLSpanElement | null>) {
   const [computedStyles, setComputedStyles] = useState<CSSObject | null>(null);
 
   const isRtl = theme.direction === 'rtl';

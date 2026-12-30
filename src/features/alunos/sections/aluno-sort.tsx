@@ -8,21 +8,22 @@ import MenuItem from '@mui/material/MenuItem';
 import { Iconify } from 'src/components/iconify';
 import { CustomPopover } from 'src/components/custom-popover';
 
-// ----------------------------------------------------------------------
+import { ordensAluno } from '../alunos-dados';
 
 type Props = {
   sort: string;
-  onSort: (newValue: string) => void;
-  sortOptions: {
-    value: string;
-    label: string;
-  }[];
+  direction: 'asc' | 'desc';
+  onSort: (field: string, direction: 'asc' | 'desc') => void;
 };
 
-export function AlunoSort({ sort, onSort, sortOptions }: Props) {
+export function AlunoSort({ sort, direction, onSort }: Props) {
   const menuActions = usePopover();
 
-  const sortLabel = sortOptions.find((option) => option.value === sort)?.label;
+  const sortLabel = ordensAluno.find((option) => option.campo === sort)?.label;
+  const direcoes = [
+    { valor: 'asc', label: 'crescente' },
+    { valor: 'desc', label: 'decrescente' },
+  ] as const;
 
   const renderMenuActions = () => (
     <CustomPopover
@@ -31,18 +32,20 @@ export function AlunoSort({ sort, onSort, sortOptions }: Props) {
       onClose={menuActions.onClose}
     >
       <MenuList>
-        {sortOptions.map((option) => (
-          <MenuItem
-            key={option.value}
-            selected={option.value === sort}
-            onClick={() => {
-              menuActions.onClose();
-              onSort(option.value);
-            }}
-          >
-            {option.label}
-          </MenuItem>
-        ))}
+        {ordensAluno.flatMap(({ campo, label }) =>
+          direcoes.map((opcao) => (
+            <MenuItem
+              key={campo + opcao.valor}
+              selected={campo === sort && opcao.valor === direction}
+              onClick={() => {
+                menuActions.onClose();
+                onSort(campo, opcao.valor);
+              }}
+            >
+              {label} · {opcao.label}
+            </MenuItem>
+          ))
+        )}
       </MenuList>
     </CustomPopover>
   );
@@ -52,6 +55,8 @@ export function AlunoSort({ sort, onSort, sortOptions }: Props) {
       <Button
         disableRipple
         color="inherit"
+        aria-haspopup="menu"
+        aria-expanded={menuActions.open}
         onClick={menuActions.onOpen}
         endIcon={
           <Iconify
@@ -60,9 +65,9 @@ export function AlunoSort({ sort, onSort, sortOptions }: Props) {
         }
         sx={{ fontWeight: 'fontWeightSemiBold' }}
       >
-        Ordenar por:
+        Ordenar por
         <Box component="span" sx={{ ml: 0.5, fontWeight: 'fontWeightBold' }}>
-          {sortLabel}
+          {sortLabel} {direction === 'asc' ? '↑' : '↓'}
         </Box>
       </Button>
 

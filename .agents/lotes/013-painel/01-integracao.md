@@ -1,0 +1,11 @@
+# INTEGRADA
+Versão 037/01/9e8c9ceaff0e38b7 038/01/2d9f7e841e5485f4 039/01/815baeb2ac41ce99
+
+Integração no Windows com Node 22.14 e Yarn Classic. O painel foi atualizado para Next.js 16.5.3, React e React DOM 19.3.1, Material UI 9.6.0, MUI X 9.20.0 e TypeScript 5.9.3. O tema e a dashboard existentes foram preservados.
+
+- Na raiz passaram a instalação com yarn.lock congelado, a conferência dos 46 ícones empacotados, 110 testes, geração de tipos de rotas, TypeScript, ESLint com zero avisos, Prettier e os dois git diff --check. O build limpo com Turbopack terminou sem variáveis de Appwrite. A verificação de imports alcançou 468 arquivos de src sem referência local quebrada.
+- Keycloak emitindo sessões para o painel de produção em loopback, PostgreSQL descartável e API Go. Chromium em 1440 e 390 px conferiu a dashboard, menu lateral e móvel, atalho de busca, troca de rota e progresso, perfil, troca de academia, cor após recarga e restauração com cookie inválido. Conferi visualmente as capturas nas duas larguras.
+- Alunos · comparei os IDs e a ordem de duas páginas com a API. Verifiquei busca após mudar a página, duas direções de ordenação, seleção entre páginas, filtro, detalhes e cadastro. Planos · ordenação por valor e cadastro com centavos. Aulas e agenda · grade do administrador e calendário do treinador. Recepção · criação de avisos disponível e acesso a planos negado.
+- Aluno · alteração de nome, foto e preferências. A primeira tentativa procurava o papel checkbox. O MUI atual identifica o controle como switch. Selecionei pelo rótulo, confirmei a inversão do valor, os dois PATCH 200 e a persistência. Restaurei os dados de teste.
+- Biblioteca · 708 exercícios iniciais e um vídeo próprio adicional no cenário. O filtro avançado retornou 50 itens. Verifiquei a segunda página, busca por barbell bench press, ficha Supino reto com barra, licença, visualização em largura estreita e carregamento parcial de vídeo da academia com HTTP 206. O navegador também simulou 503 numa busca, acionou Tentar novamente e abriu a ficha.
+- P3 · O botão Novo exercício ocupa duas linhas no desktop. Na preparação da homologação, alinhar o botão e mostrar o total da consulta junto aos créditos, sem duplicar o catálogo nem alterar o modelo de autorização.

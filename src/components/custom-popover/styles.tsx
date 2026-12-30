@@ -6,8 +6,6 @@ import { styled } from '@mui/material/styles';
 
 import type { PopoverArrow } from './types';
 
-// ----------------------------------------------------------------------
-
 const centerStyles: Record<string, CSSObject> = {
   hCenter: { left: 0, right: 0, margin: 'auto' },
   vCenter: { top: 0, bottom: 0, margin: 'auto' },

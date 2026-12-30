@@ -1,146 +1,120 @@
 'use client';
 
-import type { Theme, SxProps } from '@mui/material/styles';
 import type { ButtonBaseProps } from '@mui/material/ButtonBase';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { usePopover } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
+import Alert from '@mui/material/Alert';
 import Avatar from '@mui/material/Avatar';
+import Divider from '@mui/material/Divider';
 import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import ButtonBase from '@mui/material/ButtonBase';
+import Typography from '@mui/material/Typography';
 
-import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { CustomPopover } from 'src/components/custom-popover';
 
-// ----------------------------------------------------------------------
+import { useAuthContext } from 'src/auth/hooks';
+import { roleLabels, membershipRoles } from 'src/auth/session';
 
-export type WorkspacesPopoverProps = ButtonBaseProps & {
-  data?: {
-    id: string;
-    name: string;
-    logo: string;
-    plan: string;
-  }[];
-};
+import { MembershipDialog } from './membership-dialog';
 
-export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopoverProps) {
-  const mediaQuery = 'sm';
+import type { MembershipAction } from './membership-dialog';
 
+export function WorkspacesPopover({ sx, ...props }: ButtonBaseProps) {
+  const { account, selection, selectMembership, membership } = useAuthContext();
   const { open, anchorEl, onClose, onOpen } = usePopover();
+  const [action, setAction] = useState<MembershipAction | null>(null);
+  const [error, setError] = useState('');
 
-  const [workspace, setWorkspace] = useState(data[0]);
-
-  const handleChangeWorkspace = useCallback(
-    (newValue: (typeof data)[0]) => {
-      setWorkspace(newValue);
-      onClose();
-    },
-    [onClose]
-  );
-
-  const buttonBg: SxProps<Theme> = {
-    height: 1,
-    zIndex: -1,
-    opacity: 0,
-    content: "''",
-    borderRadius: 1,
-    position: 'absolute',
-    visibility: 'hidden',
-    bgcolor: 'action.hover',
-    width: 'calc(100% + 8px)',
-    transition: (theme) =>
-      theme.transitions.create(['opacity', 'visibility'], {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.shorter,
-      }),
-    ...(open && {
-      opacity: 1,
-      visibility: 'visible',
-    }),
-  };
-
-  const renderButton = () => (
-    <ButtonBase
-      disableRipple
-      onClick={onOpen}
-      sx={[
-        {
-          py: 0.5,
-          gap: { xs: 0.5, [mediaQuery]: 1 },
-          '&::before': buttonBg,
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-      {...other}
-    >
-      <Box
-        component="img"
-        alt={workspace?.name}
-        src={workspace?.logo}
-        sx={{ width: 24, height: 24, borderRadius: '50%' }}
-      />
-
-      <Box
-        component="span"
-        sx={{ typography: 'subtitle2', display: { xs: 'none', [mediaQuery]: 'inline-flex' } }}
-      >
-        {workspace?.name}
-      </Box>
-
-      <Label
-        color={workspace?.plan === 'Free' ? 'default' : 'info'}
-        sx={{
-          height: 22,
-          cursor: 'inherit',
-          display: { xs: 'none', [mediaQuery]: 'inline-flex' },
-        }}
-      >
-        {workspace?.plan}
-      </Label>
-
-      <Iconify width={16} icon="carbon:chevron-sort" sx={{ color: 'text.disabled' }} />
-    </ButtonBase>
-  );
-
-  const renderMenuList = () => (
-    <CustomPopover
-      open={open}
-      anchorEl={anchorEl}
-      onClose={onClose}
-      slotProps={{
-        arrow: { placement: 'top-left' },
-        paper: { sx: { mt: 0.5, ml: -1.55 } },
-      }}
-    >
-      <MenuList sx={{ width: 240 }}>
-        {data.map((option) => (
-          <MenuItem
-            key={option.id}
-            selected={option.id === workspace?.id}
-            onClick={() => handleChangeWorkspace(option)}
-            sx={{ height: 48 }}
-          >
-            <Avatar alt={option.name} src={option.logo} sx={{ width: 24, height: 24 }} />
-
-            <Box component="span" sx={{ flexGrow: 1, fontWeight: 'fontWeightMedium' }}>
-              {option.name}
-            </Box>
-
-            <Label color={option.plan === 'Free' ? 'default' : 'info'}>{option.plan}</Label>
-          </MenuItem>
-        ))}
-      </MenuList>
-    </CustomPopover>
-  );
+  function openAction(next: MembershipAction) {
+    onClose();
+    setAction(next);
+  }
 
   return (
     <>
-      {renderButton()}
-      {renderMenuList()}
+      <ButtonBase
+        onClick={onOpen}
+        aria-label="Selecionar academia"
+        aria-description={
+          selection && membership ? `${membership.nome} · ${roleLabels[selection.role]}` : undefined
+        }
+        aria-haspopup="menu"
+        aria-expanded={open}
+        sx={[
+          { gap: 1, borderRadius: 1, px: 1, py: 0.5, '&:hover': { bgcolor: 'action.hover' } },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+        {...props}
+      >
+        <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main', fontSize: 14 }}>
+          {membership?.nome.charAt(0).toUpperCase()}
+        </Avatar>
+        <Box
+          component="span"
+          sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'left', maxWidth: 160 }}
+        >
+          <Typography component="span" variant="subtitle2" noWrap sx={{ display: 'block' }}>
+            {membership?.nome}
+          </Typography>
+          <Typography component="span" variant="caption" color="text.secondary">
+            {selection && roleLabels[selection.role]}
+          </Typography>
+        </Box>
+        <Iconify icon="carbon:chevron-sort" width={16} />
+      </ButtonBase>
+      <CustomPopover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={onClose}
+        slotProps={{
+          arrow: { placement: 'top-left' },
+          paper: { sx: { width: 320, maxWidth: 'calc(100vw - 32px)', maxHeight: '80vh' } },
+        }}
+      >
+        <MenuList sx={{ p: 1 }}>
+          <Typography variant="subtitle2" sx={{ px: 1, py: 1 }}>
+            Seus espaços
+          </Typography>
+          {error && (
+            <Alert severity="error" sx={{ mb: 1 }}>
+              {error}
+            </Alert>
+          )}
+          {account?.vinculos.flatMap((item) =>
+            membershipRoles(item).map((role) => (
+              <MenuItem
+                key={item.academiaId + ':' + role}
+                selected={selection?.academyId === item.academiaId && selection.role === role}
+                onClick={() => {
+                  if (!selectMembership(item.academiaId, role))
+                    setError('Não foi possível selecionar a academia. Tente novamente.');
+                }}
+                sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+              >
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="body2">{item.nome}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {item.tipo === 'personal' ? 'Personal trainer' : 'Academia'} ·{' '}
+                    {roleLabels[role]}
+                    {selection?.academyId === item.academiaId &&
+                      selection.role === role &&
+                      ' · Atual'}
+                  </Typography>
+                </Box>
+              </MenuItem>
+            ))
+          )}
+          <Divider sx={{ my: 1 }} />
+          <MenuItem onClick={() => openAction('create')}>Criar espaço</MenuItem>
+          <MenuItem onClick={() => openAction('invite')}>Aceitar convite</MenuItem>
+        </MenuList>
+      </CustomPopover>
+      <MembershipDialog action={action} onClose={() => setAction(null)} />
     </>
   );
 }

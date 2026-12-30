@@ -1,0 +1,10 @@
+# 013 · Ambiente local com Keycloak, PostgreSQL e e-mail capturado
+
+Leia o [acordo comum](../../lotes/005-identidade/integracao.md). Escopo exclusivo de escrita em `backend/dev/`.
+
+- C1 · Criar Compose de desenvolvimento com projeto próprio `treinopp-local`, volumes persistentes exclusivos e rede com subnet configurável (padrão 10.218.52.0/24, o Docker local está sem pool padrão). Usar `quay.io/keycloak/keycloak:26.8.4`, `postgres:17.10-alpine` e Mailpit fixado. Portas publicadas apenas no loopback conforme o acordo. Não usar portas, redes, volumes, bancos ou credenciais de outros projetos.
+- C2 · Preparar realm reproduzível por importação no primeiro início. Cadastro e recuperação por e-mail local, clientes, audiência e logout do acordo. Configurar SMTP para Mailpit. Não ativar concessão direta de senha. Manter dados e chaves de assinatura no volume da instância de desenvolvimento. Contas fictícias opcionais exclusivamente de desenvolvimento, sem credenciais fixas no Git.
+- C3 · Em `backend/`, `node dev/ambiente.mjs up` inicializa a pilha e grava configuração local ignorada `dev/.local/api.env` com DATABASE_URL, OIDC_ISSUER, OIDC_AUDIENCE, OIDC_JWKS_URL (URL de certs do Keycloak) e PORT. `node dev/ambiente.mjs down` preserva dados. Gerar segredos localmente e uma única vez, sem imprimir. Não aplicar migrações nem iniciar a API, isso será verificado pelo coordenador. Conferir projeto e daemon antes de agir. Documentar comandos, endereços, recuperação e renovação de chave em desenvolvimento.
+- C4 · Validar configuração, inicialização, descoberta de emissor e JWKS, login por código com PKCE via navegador do coordenador. Conferir persistência local sem apagar volumes. Verificar que segredos ficam ignorados. Deixar o ambiente local pronto para os testes do coordenador.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 013`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

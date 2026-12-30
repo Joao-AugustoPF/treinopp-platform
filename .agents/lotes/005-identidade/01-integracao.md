@@ -1,0 +1,9 @@
+# INTEGRADA
+Versão 013/01/3c06e5843b19cbb0 014/01/62dca2fe20abccfb 015/01/7951fc44e4d000e2
+
+## Resultado do coordenador
+
+- `backend/` · `node ci/verificar.mjs rapido` passou com Go, 11 testes do contrato, verificação de tipos, três testes da CI e sete do controlador. O ensaio concorrente da CLI aplicou as oito migrações uma vez, preservou os registros da API na reaplicação e recusou SQL alterado ou incompleto.
+- A suíte HTTP executada sobre a cópia de integração do contrato atualizada pelo coordenador passou em todas as **39 operações privadas**, oito migrações nos dois sentidos e 22 tabelas após a reaplicação. Os dados vêm de PostgreSQL temporário e os pedidos usam a API compilada. Testei os 23 cadastros, o titular com dois papéis, a última vaga, a presença, a baixa, os treinos, os convites concomitantes, expirados e substituídos, o emissor desativado, a revogação cruzada entre dois administradores e as reservas próprias. O controlador mantém os artefatos gerados fora das tarefas. O contrato e os testes desta cópia serão consolidados na raiz antes da próxima distribuição.
+- Repeti `node dev/ambiente.mjs down`, `up` e `check` com o ambiente identificado como local. Usuários, configuração e chaves persistiram. Os seis testes de desenvolvimento passaram. Com Chromium e Playwright, o cadastro, a confirmação por e-mail, a redefinição e o novo login funcionaram via Mailpit. Após `go run ./cmd/migrate up`, a API em 18980 confirmou o mesmo ID nos dois clientes PKCE e no refresh. Ambos os ID tokens receberam 401.
+- Raiz · `yarn tsc --noEmit` passou e `git diff --exit-code HEAD -- src public functions appwrite.json package.json yarn.lock tsconfig.json next.config.mjs` ficou vazio. O ensaio dos clientes nesta etapa cobre o protocolo OIDC. As telas ainda aguardam a adaptação. Nada foi publicado ou enviado a provedores de pagamento.

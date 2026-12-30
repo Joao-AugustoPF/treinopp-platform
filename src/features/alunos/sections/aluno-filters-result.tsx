@@ -1,45 +1,58 @@
-import type { IAlunoTableFilters } from '../types/aluno';
 import type { UseSetStateReturn } from 'minimal-shared/hooks';
-import type { FiltersResultProps } from 'src/components/filters-result';
 
-import { useCallback } from 'react';
+import { Box, Chip, Stack, Button, Typography } from '@mui/material';
 
-import Chip from '@mui/material/Chip';
+import { Iconify } from 'src/components/iconify';
 
-import { chipProps, FiltersBlock, FiltersResult } from 'src/components/filters-result';
+import { statusLabels } from './table-columns';
 
-// ----------------------------------------------------------------------
+import type { Status, IAlunoTableFilters } from '../types/aluno';
 
-type Props = FiltersResultProps & {
+type Props = {
+  busca: string;
   filters: UseSetStateReturn<IAlunoTableFilters>;
+  totalResults: number;
+  onReset: () => void;
 };
 
-export function AlunoFiltersResult({ filters, totalResults, sx }: Props) {
-  const { state: currentFilters, setState: updateFilters, resetState: resetFilters } = filters;
+export function AlunoFiltersResult({ busca, filters, totalResults, onReset }: Props) {
+  const { state, setState, resetState } = filters;
+  if (!busca.trim() && !state.status) return null;
 
-  const handleRemoveStatus = useCallback(() => {
-    updateFilters({ status: '' });
-  }, [updateFilters]);
-
-  const handleRemoveAll = useCallback(() => {
-    resetFilters();
-  }, [resetFilters]);
-
-  const renderStatus = currentFilters.status && (
-    <FiltersBlock label="Status:" isShow={!!currentFilters.status}>
-      <Chip
-        key={currentFilters.status}
-        label={currentFilters.status}
-        size="small"
-        onDelete={handleRemoveStatus}
-        {...chipProps}
-      />
-    </FiltersBlock>
-  );
+  function limpar() {
+    resetState();
+    onReset();
+  }
 
   return (
-    <FiltersResult totalResults={totalResults} onReset={handleRemoveAll} sx={sx}>
-      {renderStatus}
-    </FiltersResult>
+    <Stack spacing={1.5} sx={{ px: 2.5, pb: 2.5 }}>
+      <Typography variant="body2" color="text.secondary">
+        <Box component="strong" sx={{ color: 'text.primary' }}>
+          {totalResults}
+        </Box>{' '}
+        {totalResults === 1 ? 'resultado encontrado' : 'resultados encontrados'}
+      </Typography>
+      <Stack direction="row" useFlexGap sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        {busca.trim() && (
+          <Chip size="small" variant="soft" label={'Busca: ' + busca.trim()} onDelete={onReset} />
+        )}
+        {state.status && (
+          <Chip
+            size="small"
+            variant="soft"
+            label={statusLabels[state.status as Status]}
+            onDelete={() => setState({ status: '' })}
+          />
+        )}
+        <Button
+          color="error"
+          size="small"
+          startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
+          onClick={limpar}
+        >
+          Limpar
+        </Button>
+      </Stack>
+    </Stack>
   );
 }

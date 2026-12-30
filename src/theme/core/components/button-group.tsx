@@ -5,8 +5,6 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { buttonGroupClasses } from '@mui/material/ButtonGroup';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -16,13 +14,9 @@ export type ButtonGroupExtendVariant = {
   soft: true;
 };
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
 type PaletteColor = (typeof COLORS)[number];
-
-// ----------------------------------------------------------------------
 
 function styleColors(ownerState: ButtonGroupProps, styles: (val: PaletteColor) => CSSObject) {
   const outputStyle = COLORS.reduce((acc, color) => {
@@ -37,7 +31,7 @@ function styleColors(ownerState: ButtonGroupProps, styles: (val: PaletteColor) =
 
 const buttonClasses = `& .${buttonGroupClasses.firstButton}, & .${buttonGroupClasses.middleButton}`;
 
-const softVariant: Record<string, ComponentsVariants<Theme>['MuiButtonGroup']> = {
+const softVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled && ownerState.variant === 'soft' && ownerState.color === color,
@@ -80,9 +74,7 @@ const softVariant: Record<string, ComponentsVariants<Theme>['MuiButtonGroup']> =
       }),
     },
   ],
-};
-
-// ----------------------------------------------------------------------
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiButtonGroup']>>;
 
 const MuiButtonGroup: Components<Theme>['MuiButtonGroup'] = {
   /** **************************************
@@ -173,7 +165,5 @@ const MuiButtonGroup: Components<Theme>['MuiButtonGroup'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const buttonGroup = { MuiButtonGroup };

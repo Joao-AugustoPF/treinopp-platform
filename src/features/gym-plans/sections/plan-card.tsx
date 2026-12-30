@@ -1,72 +1,102 @@
-import { varAlpha } from 'minimal-shared/utils';
+import { useId, useState } from 'react';
 
 import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
 
-import { fShortenNumber } from 'src/utils/format-number';
-
+import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 
-// ----------------------------------------------------------------------
+import { duracaoEmMeses } from '../financeiro-regras';
+
+import type { PlanoGrade } from '../types/plan';
 
 type Props = {
-  icon: string;
-  title: string;
-  total: number;
-  value: number;
-  color?: string;
-  percent: number;
+  plano: PlanoGrade;
+  gerencia: boolean;
+  onEdit: (plano: PlanoGrade) => void;
+  onArchive: (plano: PlanoGrade) => void;
 };
 
-export function PlanCard({ title, total, icon, color, percent, value }: Props) {
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export function PlanCard({ plano, gerencia, onEdit, onArchive }: Props) {
+  const [expandido, setExpandido] = useState(false);
+  const condicoesId = useId();
+  const longa = plano.Condicoes.length > 160;
   return (
-    <Box
-      sx={{
-        width: 1,
-        gap: 2.5,
-        minWidth: 200,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Stack alignItems="center" justifyContent="center" sx={{ position: 'relative' }}>
-        <Iconify icon={icon} width={32} sx={{ color, position: 'absolute' }} />
-
-        <CircularProgress
-          size={56}
-          thickness={2}
-          value={percent}
-          variant="determinate"
-          sx={{ color, opacity: 0.48 }}
-        />
-
-        <CircularProgress
-          size={56}
-          value={100}
-          thickness={3}
-          variant="determinate"
-          sx={[
-            (theme) => ({
-              top: 0,
-              left: 0,
-              opacity: 0.48,
-              position: 'absolute',
-              color: varAlpha(theme.vars.palette.grey['500Channel'], 0.16),
-            }),
-          ]}
-        />
+    <Card sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        useFlexGap
+        sx={{ alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' }}
+      >
+        <Typography variant="h6" component="h3" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+          {plano.Nome}
+        </Typography>
+        <Label color={plano.Ativo ? 'success' : 'default'}>
+          {plano.Ativo ? 'Ativo' : 'Arquivado'}
+        </Label>
       </Stack>
-
-      <Stack spacing={0.5}>
-        <Typography variant="subtitle1">{title}</Typography>
-
-        <Box component="span" sx={{ color: 'text.disabled', typography: 'body2' }}>
-          {fShortenNumber(total)} planos
-        </Box>
-      </Stack>
-    </Box>
+      <Box sx={{ overflowWrap: 'anywhere', minWidth: 0 }}>
+        <Typography variant="h4">{moeda.format(plano.Valor)}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {duracaoEmMeses(plano.Duracao)}
+        </Typography>
+      </Box>
+      <Divider sx={{ borderStyle: 'dashed' }} />
+      <Box sx={{ flexGrow: 1, overflowWrap: 'anywhere', minWidth: 0 }}>
+        <Typography variant="subtitle2">Condições</Typography>
+        <Typography
+          id={condicoesId}
+          variant="body2"
+          color="text.secondary"
+          sx={{ whiteSpace: 'pre-wrap' }}
+        >
+          {longa && !expandido
+            ? plano.Condicoes.slice(0, 160) + '…'
+            : plano.Condicoes || 'Sem condições adicionais'}
+        </Typography>
+        {longa && (
+          <Button
+            size="small"
+            aria-expanded={expandido}
+            aria-controls={condicoesId}
+            aria-label={`${expandido ? 'Recolher condições' : 'Ver condições completas'} de ${plano.Nome}`}
+            onClick={() => setExpandido(!expandido)}
+          >
+            {expandido ? 'Recolher condições' : 'Ver condições completas'}
+          </Button>
+        )}
+      </Box>
+      {gerencia && (
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<Iconify icon="solar:pen-bold" />}
+            aria-label={`Editar ${plano.Nome}`}
+            onClick={() => onEdit(plano)}
+          >
+            Editar
+          </Button>
+          {plano.Ativo && (
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<Iconify icon="solar:archive-bold" />}
+              aria-label={`Arquivar ${plano.Nome}`}
+              onClick={() => onArchive(plano)}
+            >
+              Arquivar
+            </Button>
+          )}
+        </Stack>
+      )}
+    </Card>
   );
 }

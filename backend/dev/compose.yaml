@@ -1,0 +1,75 @@
+name: treinopp-local
+
+x-rotulos: &rotulos
+  org.treinopp.local.instancia: ${TREINOPP_INSTANCIA:?Execute ambiente.mjs up}
+
+services:
+  db:
+    image: postgres:17.10-alpine
+    labels: *rotulos
+    environment:
+      POSTGRES_USER: treinopp_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Execute ambiente.mjs up}
+      POSTGRES_DB: postgres
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Execute ambiente.mjs up}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Execute ambiente.mjs up}
+    ports:
+      - "127.0.0.1:18983:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/01-bancos.sql:/docker-entrypoint-initdb.d/01-bancos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U treinopp_admin -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+    networks: [local]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start-dev", "--import-realm"]
+    labels: *rotulos
+    mem_limit: 1g
+    environment:
+      JAVA_OPTS_KC_HEAP: "-XX:InitialRAMPercentage=10 -XX:MaxRAMPercentage=55"
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/treinopp_keycloak
+      KC_DB_USERNAME: treinopp_keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Execute ambiente.mjs up}
+      KC_HOSTNAME: http://127.0.0.1:18981
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Execute ambiente.mjs up}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Execute ambiente.mjs up}
+    ports:
+      - "127.0.0.1:18981:8080"
+    volumes:
+      - ./keycloak/treinopp-realm.json:/opt/keycloak/data/import/treinopp-realm.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks: [local]
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    labels: *rotulos
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "127.0.0.1:18984:8025"
+    volumes:
+      - mailpit_data:/data
+    networks: [local]
+
+volumes:
+  postgres_data:
+    labels: *rotulos
+  mailpit_data:
+    labels: *rotulos
+
+networks:
+  local:
+    labels: *rotulos
+    ipam:
+      config:
+        - subnet: ${TREINOPP_SUBNET:-10.218.52.0/24}

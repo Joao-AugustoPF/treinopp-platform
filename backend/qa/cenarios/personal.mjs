@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+
+export default async function personal({ owner, second, post, get, request, me }) {
+  const nome = 'Personal titular de ensaio';
+  const p = await post(owner, '/academias', { nome, tipo: 'personal', emailProfissional: 'titular-personal@example.org' });
+  const path = '/academias/' + p.id;
+  assert.equal(p.tipo, 'personal');
+  assert.equal((await get(owner, path)).tipo, 'personal');
+  const vinculo = (await me(owner)).vinculos.find((v) => v.academiaId === p.id);
+  assert.equal(vinculo.tipo, 'personal');
+  assert.deepEqual([...vinculo.papeis].sort(), ['admin', 'treinador']);
+  assert.ok(vinculo.treinadorId);
+  const treinador = await get(owner, path + '/treinadores/' + vinculo.treinadorId);
+  assert.equal(treinador.nome, nome);
+  assert.equal(treinador.email, 'titular-personal@example.org');
+  assert.equal(treinador.status, 'ativo');
+  assert.equal((await get(owner, path + '/exercicios')).total, 708);
+  const aluno = { nome: 'Aluno pessoal', email: 'aluno-personal@example.org', telefone: '11999999999', dataNascimento: '1995-01-01' };
+  const criado = await post(owner, path + '/alunos', aluno);
+  assert.equal(criado.treinadorId, vinculo.treinadorId);
+  const equipe = await post(owner, path + '/treinadores', { nome: 'Treinador auxiliar', email: 'auxiliar-personal@example.org' });
+  const assistido = await post(owner, path + '/alunos', { ...aluno, email: 'assistido-personal@example.org', treinadorId: equipe.id });
+  assert.equal(assistido.treinadorId, equipe.id);
+  await request(owner, 'PUT', path + '/alunos/' + criado.id, aluno, 204);
+  assert.equal((await get(owner, path + '/alunos/' + criado.id)).treinadorId, undefined);
+  await request(owner, 'PUT', path, { nome, tipo: 'academia' }, 400);
+  await request(owner, 'PUT', path, { nome: nome + ' atualizado' }, 204);
+  assert.equal((await get(owner, path)).tipo, 'personal');
+  await post(owner, '/academias', { nome, tipo: 'personal', emailProfissional: 'invalido' }, 400);
+  await post(owner, '/academias', { nome, tipo: 'outro' }, 400);
+  await get(second, path, 403);
+  const a = await post(second, '/academias', { nome: 'Academia de ensaio', tipo: 'academia' });
+  const ap = '/academias/' + a.id;
+  assert.equal(a.tipo, 'academia');
+  const av = (await me(second)).vinculos.find((v) => v.academiaId === a.id);
+  assert.deepEqual(av.papeis, ['admin']);
+  assert.equal(av.treinadorId, undefined);
+  const aa = await post(second, ap + '/alunos', aluno);
+  assert.equal(aa.treinadorId, undefined);
+  await post(second, ap + '/alunos', { ...aluno, email: 'outro-personal@example.org', treinadorId: vinculo.treinadorId }, 404);
+  await request(owner, 'DELETE', path + '/treinadores/' + vinculo.treinadorId, undefined, 204);
+  const semTitular = await post(owner, path + '/alunos', { ...aluno, email: 'sem-titular-personal@example.org' });
+  assert.equal(semTitular.treinadorId, undefined);
+}

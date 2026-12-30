@@ -1,8 +1,6 @@
 import type { Theme, SxProps } from '@mui/material/styles';
 import type { ThemeDirection, ThemeColorScheme } from 'src/theme/types';
 
-// ----------------------------------------------------------------------
-
 export type SettingsState = {
   version?: string;
   fontSize?: number;

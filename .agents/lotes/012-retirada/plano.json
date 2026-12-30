@@ -1,0 +1,36 @@
+{
+  "tarefas": [
+    {
+      "id": "034-perfil",
+      "escopo": [
+        "src/auth/session.ts",
+        "src/auth/context/",
+        "src/features/account/",
+        "src/layouts/components/account-drawer.tsx",
+        "src/layouts/components/account-button.tsx",
+        "src/sections/overview/app/view/overview-app-view.tsx",
+        "qa/painel/sessao.test.mjs",
+        "qa/painel/identidade.test.mjs"
+      ]
+    },
+    {
+      "id": "035-tipos",
+      "escopo": [
+        "src/features/alunos/",
+        "src/features/gym-plans/",
+        "src/types/",
+        "qa/painel/alunos.test.mjs",
+        "qa/painel/financeiro.test.mjs",
+        "qa/painel/cadastros.test.mjs"
+      ]
+    },
+    {
+      "id": "036-preferencias",
+      "escopo": [
+        "src/components/settings/",
+        "src/layouts/components/settings-button.tsx",
+        "qa/painel/preferencias.test.mjs"
+      ]
+    }
+  ]
+}

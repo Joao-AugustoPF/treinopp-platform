@@ -1,0 +1,65 @@
+{
+  "paths": {
+    "/v1/academias/{id}/ia/configuracao": {
+      "parameters": [{ "$ref": "#/components/parameters/id" }],
+      "get": {
+        "tags": ["IA"],
+        "operationId": "consultarConfiguracaoIA",
+        "summary": "Consultar as opções de geração do espaço",
+        "description": "Disponível à equipe ativa. A cota diária é calculada em UTC.",
+        "responses": {
+          "200": { "description": "Configuração atual.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfiguracaoIA" } } } },
+          "400": { "$ref": "#/components/responses/Erro400" },
+          "401": { "$ref": "#/components/responses/Erro401" },
+          "403": { "$ref": "#/components/responses/Erro403" },
+          "500": { "$ref": "#/components/responses/Erro500" }
+        }
+      },
+      "put": {
+        "tags": ["IA"],
+        "operationId": "alterarConfiguracaoIA",
+        "summary": "Definir o provedor e as opções de geração",
+        "description": "Exige administrador. A liberação gradual de respostas é controlada pelo servidor.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EntradaConfiguracaoIA" } } } },
+        "responses": {
+          "200": { "description": "Configuração atualizada.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfiguracaoIA" } } } },
+          "400": { "$ref": "#/components/responses/Erro400" },
+          "401": { "$ref": "#/components/responses/Erro401" },
+          "403": { "$ref": "#/components/responses/Erro403" },
+          "503": { "description": "Provedor indisponível.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "500": { "$ref": "#/components/responses/Erro500" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EntradaConfiguracaoIA": {
+        "type": "object",
+        "properties": {
+          "provedor": { "type": "string", "enum": ["openai", "anthropic"] },
+          "respostasHabilitadas": { "type": "boolean" },
+          "treinosHabilitados": { "type": "boolean" }
+        },
+        "required": ["provedor", "respostasHabilitadas", "treinosHabilitados"],
+        "additionalProperties": false
+      },
+      "ConfiguracaoIA": {
+        "type": "object",
+        "properties": {
+          "provedor": { "type": "string", "enum": ["openai", "anthropic"] },
+          "respostasHabilitadas": { "type": "boolean" },
+          "treinosHabilitados": { "type": "boolean" },
+          "provedoresDisponiveis": { "type": "array", "items": { "type": "string", "enum": ["openai", "anthropic"] }, "uniqueItems": true },
+          "cotaRestante": { "type": "integer", "minimum": 0 },
+          "consumoDiario": { "type": "integer", "minimum": 0, "description": "Gerações contabilizadas no dia UTC." },
+          "limiteDiario": { "type": "integer", "minimum": 1 },
+          "respostasElegiveis": { "type": "boolean", "description": "O espaço participa da liberação gradual, independentemente da ativação e das credenciais." },
+          "respostasLiberadas": { "type": "boolean" }
+        },
+        "required": ["provedor", "respostasHabilitadas", "treinosHabilitados", "provedoresDisponiveis", "cotaRestante", "consumoDiario", "limiteDiario", "respostasElegiveis", "respostasLiberadas"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

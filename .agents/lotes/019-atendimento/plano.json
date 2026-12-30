@@ -1,0 +1,42 @@
+{
+  "tarefas": [
+    {
+      "id": "054-atendimento",
+      "escopo": [
+        "backend/internal/whatsapp/atendimento.go",
+        "backend/internal/whatsapp/distribuicao.go",
+        "backend/internal/whatsapp/atendimento_test.go",
+        "backend/internal/whatsapp/webhook.go",
+        "backend/db/migrations/028_atendimento.up.sql",
+        "backend/db/migrations/028_atendimento.down.sql",
+        "backend/api/partes/atendimento.json",
+        "backend/qa/cenarios/atendimento.mjs"
+      ]
+    },
+    {
+      "id": "055-respostas",
+      "escopo": [
+        "backend/internal/whatsapp/respostas.go",
+        "backend/internal/whatsapp/sugestao.go",
+        "backend/internal/whatsapp/respostas_test.go",
+        "backend/db/migrations/029_respostas.up.sql",
+        "backend/db/migrations/029_respostas.down.sql",
+        "backend/api/partes/respostas.json",
+        "backend/qa/cenarios/respostas.mjs"
+      ]
+    },
+    {
+      "id": "056-automacao",
+      "escopo": [
+        "backend/internal/whatsapp/automacao.go",
+        "backend/internal/whatsapp/consentimento.go",
+        "backend/internal/whatsapp/agendador.go",
+        "backend/internal/whatsapp/automacao_test.go",
+        "backend/db/migrations/030_automacao.up.sql",
+        "backend/db/migrations/030_automacao.down.sql",
+        "backend/api/partes/automacao.json",
+        "backend/qa/cenarios/automacao.mjs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "paths": {
+    "/v1/academias/{id}/fiscal/configuracao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Fiscal"
+        ],
+        "operationId": "consultarConfiguracaoFiscal",
+        "summary": "Consultar a configuração fiscal do espaço",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoFiscal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Fiscal"
+        ],
+        "operationId": "salvarConfiguracaoFiscal",
+        "summary": "Ativar ou desativar a emissão e selecionar planos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaConfiguracaoFiscal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoFiscal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/fiscal/notas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Fiscal"
+        ],
+        "operationId": "listarNotasFiscais",
+        "summary": "Listar notas fiscais do espaço",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pendente",
+                "dados_pendentes",
+                "enviando",
+                "incerta",
+                "rejeitada",
+                "emitida",
+                "bloqueada"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaNotaFiscal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/fiscal/notas/{notaId}/reprocessar": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/notaId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Fiscal"
+        ],
+        "operationId": "reprocessarNotaFiscal",
+        "summary": "Consultar ou retomar a nota com segurança",
+        "description": "Resultados incertos são consultados antes de reenviar. Notas emitidas e bloqueadas permanecem inalteradas.",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaFiscal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/fiscal/emissor": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Fiscal"
+        ],
+        "operationId": "cadastrarEmissorFiscal",
+        "summary": "Cadastrar ou renovar A1 no ambiente permitido pelo servidor, sem ativar a emissão",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaEmissorFiscal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Prestador e credencial gravados."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/fiscal/notas/{notaId}/xml": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/notaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Fiscal"
+        ],
+        "operationId": "baixarXMLNotaFiscal",
+        "summary": "Recuperar o XML da NFS-e autorizada sem retransmitir a declaração",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoFiscal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          },
+          "503": {
+            "description": "Serviço indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "notaId": {
+        "name": "notaId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      }
+    },
+    "schemas": {
+      "EntradaConfiguracaoFiscal": {
+        "type": "object",
+        "properties": {
+          "ativa": {
+            "type": "boolean"
+          },
+          "planosIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64"
+            },
+            "uniqueItems": true,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "ativa",
+          "planosIds"
+        ],
+        "additionalProperties": false
+      },
+      "ConfiguracaoFiscal": {
+        "type": "object",
+        "properties": {
+          "ativa": {
+            "type": "boolean"
+          },
+          "planosIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64"
+            },
+            "uniqueItems": true,
+            "maxItems": 1000
+          },
+          "disponivel": {
+            "type": "boolean"
+          },
+          "ambiente": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "producao",
+              "homologacao",
+              null
+            ]
+          },
+          "requerReativacao": {
+            "type": "boolean",
+            "description": "A configuração ativa pertence a outro perfil ou o emissor deixou de estar disponível. Ative novamente após conferir o emissor."
+          },
+          "cadastro": {
+            "type": "string",
+            "enum": [
+              "painel",
+              "operador",
+              "indisponivel",
+              "bloqueado"
+            ]
+          },
+          "validadeCertificado": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "prestador": {
+            "$ref": "#/components/schemas/PrestadorFiscal"
+          },
+          "producaoPainel": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ativa",
+          "planosIds",
+          "disponivel",
+          "ambiente",
+          "requerReativacao",
+          "cadastro"
+        ],
+        "additionalProperties": false
+      },
+      "NotaFiscal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "pagamentoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "competencia": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "dados_pendentes",
+              "enviando",
+              "incerta",
+              "rejeitada",
+              "emitida",
+              "bloqueada"
+            ]
+          },
+          "chave": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-Z]{50}$"
+          },
+          "precisaRevisao": {
+            "type": "boolean"
+          },
+          "orientacao": {
+            "type": "string"
+          },
+          "ambiente": {
+            "type": "string",
+            "enum": [
+              "homologacao",
+              "producao"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "pagamentoId",
+          "alunoId",
+          "planoId",
+          "competencia",
+          "valorCentavos",
+          "situacao",
+          "chave",
+          "precisaRevisao",
+          "orientacao"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaNotaFiscal": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotaFiscal"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "TributacaoIBSCBS": {
+        "type": "object",
+        "properties": {
+          "indFinal": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1"
+            ]
+          },
+          "cIndOp": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "indDest": {
+            "type": "string",
+            "enum": [
+              "0"
+            ]
+          },
+          "CST": {
+            "type": "string",
+            "pattern": "^[0-9]{3}$"
+          },
+          "cClassTrib": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "indFinal",
+          "cIndOp",
+          "indDest",
+          "CST",
+          "cClassTrib"
+        ],
+        "additionalProperties": false
+      },
+      "PrestadorFiscal": {
+        "type": "object",
+        "properties": {
+          "documento": {
+            "type": "string",
+            "pattern": "^([0-9]{11}|[A-Z0-9]{12}[0-9]{2})$"
+          },
+          "serie": {
+            "type": "string",
+            "pattern": "^[0-9]{1,5}$"
+          },
+          "primeiroNumero": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 999999999999999
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "inscricaoMunicipal": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 15
+          },
+          "municipio": {
+            "type": "string",
+            "pattern": "^[0-9]{7}$"
+          },
+          "cep": {
+            "type": "string",
+            "pattern": "^[0-9]{8}$"
+          },
+          "logradouro": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "numero": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "bairro": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "opSimpNac": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          "regEspTrib": {
+            "type": "string",
+            "pattern": "^[0-9]{1}$"
+          },
+          "cTribNac": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "cTribMun": {
+            "type": "string",
+            "pattern": "^([0-9]{3})?$"
+          },
+          "cNBS": {
+            "type": "string",
+            "pattern": "^([0-9]{9})?$"
+          },
+          "aliquotaCentesimos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "retido": {
+            "type": "boolean"
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "1.01",
+              "NT009"
+            ]
+          },
+          "ibsCbs": {
+            "$ref": "#/components/schemas/TributacaoIBSCBS"
+          }
+        },
+        "required": [
+          "documento",
+          "serie",
+          "primeiroNumero",
+          "nome",
+          "municipio",
+          "cep",
+          "logradouro",
+          "numero",
+          "bairro",
+          "opSimpNac",
+          "regEspTrib",
+          "cTribNac",
+          "aliquotaCentesimos",
+          "retido",
+          "layout"
+        ],
+        "additionalProperties": false
+      },
+      "EntradaEmissorFiscal": {
+        "type": "object",
+        "properties": {
+          "prestador": {
+            "$ref": "#/components/schemas/PrestadorFiscal"
+          },
+          "arquivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 699052,
+            "description": "PKCS#12 codificado em base64. Até 512 KiB antes da codificação.",
+            "writeOnly": true
+          },
+          "senha": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "writeOnly": true
+          },
+          "confirmarProducao": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "prestador",
+          "arquivo",
+          "senha"
+        ],
+        "additionalProperties": false
+      },
+      "DocumentoFiscal": {
+        "type": "object",
+        "properties": {
+          "chave": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "xml": {
+            "type": "string",
+            "description": "XML autorizado em base64."
+          }
+        },
+        "required": [
+          "chave",
+          "xml"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

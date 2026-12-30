@@ -1,0 +1,10 @@
+# 018 · Planos, assinaturas e histórico financeiro
+
+Leia o [acordo comum](../../lotes/006-api-piloto/integracao.md). Escopo exclusivo de escrita em `backend/internal/financeiro/`, `backend/db/migrations/011_assinaturas.up.sql`, `backend/db/migrations/011_assinaturas.down.sql`, `backend/api/partes/financeiro.json`, `backend/qa/cenarios/assinaturas.mjs`.
+
+- C1 · Completar GET, PUT, DELETE `/planos/{planoId}`, criar e listar planos com status `ativo` booleano, q e filtro ativo. Somente admin altera. DELETE torna inativo sem apagar. Proibir nova assinatura de plano inativo. Edição de plano mantém nome, valor, duração e condições históricas da assinatura. Sem ponto flutuante para dinheiro.
+- C2 · GET `/alunos/{alunoId}/assinaturas` paginado mais recente primeiro, inclui id, planoId, nome, inicio e fim civil, valorCentavos, duracaoMeses, canceladaEm opcional. Visão do próprio aluno ou admin e recepção. DELETE `/assinaturas/{assinaturaId}` para cancelar próximas competências preservando cobranças já emitidas. Evitar duas assinaturas simultâneas do aluno concorrendo no mesmo período. Preservar geração idempotente por competência. Oferecer POST `/mensalidades/gerar` com `{competencia}` para gerar por competência em lote da academia de forma repetível, informando quantas foram criadas.
+- C3 · Registrar quem realizou baixa e estorno, data e motivo no PostgreSQL e apresentar à equipe financeira, preservando histórico e privacidade do titular. Guardar forma manual distinguível de futuro pagamento online, impedir estorno manual de baixa online. Estruturar para futura integração Mercado Pago sem instalar SDK nem comunicar com serviços externos. Sinalizar ao coordenador os campos para a próxima integração.
+- C4 · Testes Go, contrato e cenário cobrindo todas as novas operações, restrições, nova baixa após estorno, preservação de valores e duplicatas concorrentes.
+
+**Verificação** · Use as verificações individuais do acordo, testes positivos e negativos da ficha e `node .agents/fluxo.mjs conferir 018`. Os testes reais do conjunto são do coordenador. A reversão de SQL e o descarte do banco aplicam-se exclusivamente a ensaios novos, sem dados reais.

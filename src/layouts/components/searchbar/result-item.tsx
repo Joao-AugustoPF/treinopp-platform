@@ -10,8 +10,6 @@ import { RouterLink } from 'src/routes/components';
 
 import { Label } from 'src/components/label';
 
-// ----------------------------------------------------------------------
-
 type Props = Omit<ListItemButtonProps, 'title'> & {
   href: string;
   labels: string[];
@@ -30,10 +28,17 @@ export function ResultItem({ title, path, labels, href, sx, ...other }: Props) {
       disableRipple
       sx={[
         (theme) => ({
+          flexWrap: 'wrap',
+          gap: 0.75,
+          overflowWrap: 'anywhere',
           borderWidth: 1,
           borderStyle: 'dashed',
           borderColor: 'transparent',
           borderBottomColor: theme.vars.palette.divider,
+          '& .search-highlight': {
+            color: 'primary.dark',
+            ...theme.applyStyles('dark', { color: 'primary.light' }),
+          },
           '&:hover': {
             borderRadius: 1,
             borderColor: theme.vars.palette.primary.main,
@@ -48,11 +53,13 @@ export function ResultItem({ title, path, labels, href, sx, ...other }: Props) {
       {...other}
     >
       <ListItemText
+        sx={{ minWidth: 0, flex: '1 1 140px' }}
         primary={title.map((part, index) => (
           <Box
             key={index}
             component="span"
-            sx={{ color: part.highlight ? 'primary.main' : 'text.primary' }}
+            className={part.highlight ? 'search-highlight' : undefined}
+            sx={{ color: 'text.primary' }}
           >
             {part.text}
           </Box>
@@ -61,20 +68,20 @@ export function ResultItem({ title, path, labels, href, sx, ...other }: Props) {
           <Box
             key={index}
             component="span"
-            sx={{ color: part.highlight ? 'primary.main' : 'text.secondary' }}
+            className={part.highlight ? 'search-highlight' : undefined}
+            sx={{ color: 'text.secondary' }}
           >
             {part.text}
           </Box>
         ))}
         slotProps={{
           secondary: {
-            noWrap: true,
-            sx: { typography: 'caption' },
+            sx: { typography: 'caption', overflowWrap: 'anywhere' },
           },
         }}
       />
 
-      <Box sx={{ gap: 0.75, display: 'flex' }}>
+      <Box sx={{ gap: 0.75, display: 'flex', flexWrap: 'wrap' }}>
         {[...labels].reverse().map((label) => (
           <Label key={label} color="default">
             {label}

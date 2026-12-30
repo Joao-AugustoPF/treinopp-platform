@@ -1,0 +1,78 @@
+{
+  "paths": {
+    "/v1/academias/{id}/ia/treinos": {
+      "parameters": [{ "$ref": "#/components/parameters/id" }],
+      "post": {
+        "tags": ["Treinos", "IA"],
+        "operationId": "sugerirTreinoIA",
+        "summary": "Sugerir uma prescrição editável para revisão humana",
+        "description": "Exige administrador ou treinador ativo. Com alunoId, o aluno deve estar ativo e pertencer ao espaço, e o treinador deve ser o responsável. Para ficha concluída, informe a versão e os parâmetros da ficha. Restrições exigem revisão e exercícios selecionados. A sugestão não é gravada. A seleção usa somente exercícios ativos do catálogo MoveKit do espaço. A cota é compartilhada com outras gerações de IA.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EntradaSugestaoTreinoIA" } } } },
+        "responses": {
+          "200": { "description": "Modelo editável com nomes do catálogo e carga inicial zero.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SugestaoTreinoIA" } } } },
+          "400": { "$ref": "#/components/responses/Erro400" },
+          "401": { "$ref": "#/components/responses/Erro401" },
+          "403": { "$ref": "#/components/responses/Erro403" },
+          "404": { "$ref": "#/components/responses/Erro404" },
+          "409": { "$ref": "#/components/responses/Erro409" },
+          "429": { "description": "Cota diária atingida.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "500": { "$ref": "#/components/responses/Erro500" },
+          "502": { "description": "Falha ou resposta inválida do provedor.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "503": { "description": "Provedor indisponível.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EntradaSugestaoTreinoIA": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["objetivo", "frequenciaSemanal", "nivel"],
+        "properties": {
+          "objetivo": { "type": "string", "enum": ["forca", "hipertrofia", "resistencia", "condicionamento", "mobilidade", "geral"] },
+          "frequenciaSemanal": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "nivel": { "type": "string", "enum": ["iniciante", "intermediario", "avancado"] },
+          "orientacoes": { "type": "array", "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "enum": ["movimentos_controlados", "priorizar_tecnica", "progressao_gradual", "atencao_amplitude"] } },
+          "exercicioIds": { "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": { "type": "integer", "minimum": 1 } },
+          "triagemVersao": { "type": "integer", "minimum": 1 },
+          "revisada": { "type": "boolean" },
+          "alunoId": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "ExercicioSugeridoIA": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["exercicioId", "nome", "series", "repeticoes", "pesoGramas", "descansoSegundos", "orientacoes"],
+        "properties": {
+          "exercicioId": { "type": "integer", "minimum": 1 },
+          "nome": { "type": "string", "minLength": 1 },
+          "series": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "repeticoes": { "type": "integer", "minimum": 5, "maximum": 20 },
+          "pesoGramas": { "type": "integer", "const": 0 },
+          "descansoSegundos": { "type": "integer", "minimum": 30, "maximum": 180 },
+          "orientacoes": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "SugestaoTreinoIA": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["modelo"],
+        "properties": {
+          "modelo": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "tipo", "frequenciaSemanal", "orientacoes", "exercicios"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "tipo": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "frequenciaSemanal": { "type": "integer", "minimum": 1, "maximum": 7 },
+              "orientacoes": { "type": "string", "maxLength": 400 },
+              "exercicios": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/components/schemas/ExercicioSugeridoIA" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { Suspense, useCallback } from 'react';
 import { usePopoverHover } from 'minimal-shared/hooks';
 import { isActiveLink, isExternalLink } from 'minimal-shared/utils';
 
@@ -7,12 +7,11 @@ import { useTheme } from '@mui/material/styles';
 import { usePathname } from 'src/routes/hooks';
 
 import { NavItem } from './nav-item';
+import { RouteChange } from '../utils';
 import { navSectionClasses } from '../styles';
 import { NavUl, NavLi, NavDropdown, NavDropdownPaper } from '../components';
 
 import type { NavListProps, NavSubListProps } from '../types';
-
-// ----------------------------------------------------------------------
 
 export function NavList({
   data,
@@ -39,14 +38,6 @@ export function NavList({
 
   const isRtl = theme.direction === 'rtl';
   const id = open ? `${data.title}-popover` : undefined;
-
-  useEffect(() => {
-    // If the pathname changes, close the menu
-    if (open) {
-      onClose();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
 
   const handleOpenMenu = useCallback(() => {
     if (data.children) {
@@ -79,6 +70,15 @@ export function NavList({
       // actions
       onMouseEnter={handleOpenMenu}
       onMouseLeave={onClose}
+      onClick={!enabledRootRedirect ? handleOpenMenu : undefined}
+      onKeyDown={(event) => {
+        if (data.children && (event.key === 'ArrowRight' || event.key === 'ArrowDown')) {
+          event.preventDefault();
+          handleOpenMenu();
+        } else if (event.key === 'Escape') {
+          onClose();
+        }
+      }}
     />
   );
 
@@ -86,6 +86,7 @@ export function NavList({
     !!data.children && (
       <NavDropdown
         disableScrollLock
+        onClose={onClose}
         id={id}
         open={open}
         anchorEl={anchorEl}
@@ -124,6 +125,11 @@ export function NavList({
 
   return (
     <NavLi disabled={data.disabled}>
+      {open && (
+        <Suspense fallback={null}>
+          <RouteChange onChange={onClose} />
+        </Suspense>
+      )}
       {renderNavItem()}
       {/*
        * TODO: Should be removed in MUI next.
@@ -134,8 +140,6 @@ export function NavList({
     </NavLi>
   );
 }
-
-// ----------------------------------------------------------------------
 
 function NavSubList({
   data,

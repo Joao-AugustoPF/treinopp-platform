@@ -1,0 +1,46 @@
+{
+  "tarefas": [
+    {
+      "id": "031-gestao",
+      "escopo": [
+        "src/features/academias/",
+        "src/features/account/",
+        "src/features/management/",
+        "src/features/unidades/",
+        "src/app/(private)/account/",
+        "src/app/(private)/academia/",
+        "src/app/(private)/management/",
+        "src/app/(private)/unidade/",
+        "qa/painel/gestao.test.mjs"
+      ]
+    },
+    {
+      "id": "032-comunicacao",
+      "escopo": [
+        "src/features/notificacoes/",
+        "src/app/(private)/notificacao/",
+        "src/layouts/components/notifications-drawer/",
+        "src/features/comunidade/",
+        "src/app/(private)/comunidade/",
+        "qa/painel/comunicacao.test.mjs"
+      ]
+    },
+    {
+      "id": "033-dashboard",
+      "escopo": [
+        "src/app/(private)/page.tsx",
+        "src/sections/overview/app/",
+        "src/layouts/nav-config-dashboard.tsx",
+        "src/layouts/nav-config-account.tsx",
+        "src/layouts/dashboard/",
+        "src/layouts/components/searchbar/",
+        "src/layouts/components/account-button.tsx",
+        "src/layouts/components/account-drawer.tsx",
+        "src/layouts/components/account-popover.tsx",
+        "src/auth/guard/role-based-guard.tsx",
+        "src/routes/paths.ts",
+        "qa/painel/dashboard.test.mjs"
+      ]
+    }
+  ]
+}

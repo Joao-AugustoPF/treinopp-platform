@@ -1,16 +1,24 @@
 import type { Metadata } from 'next';
 
 import { CONFIG } from 'src/global-config';
-import { AvaliacaoEditView } from 'src/features/treinadores/avaliacao/sections/view/avaliacao-edit-view';
+import { AvaliacaoEdicao } from 'src/features/treinadores/treinador-avaliacoes';
 
-export const metadata: Metadata = { title: `Avaliação edit | Dashboard - ${CONFIG.appName}` };
+export const metadata: Metadata = { title: 'Reagendar avaliação | ' + CONFIG.appName };
+export const dynamic = 'force-dynamic';
 
-type Props = {
-  params: { id: string; avaliacaoId: string };
-};
-
-export default async function Page({ params }: Props) {
-  const { avaliacaoId, id } = params;
-
-  return <AvaliacaoEditView avaliacaoId={avaliacaoId} treinadorId={id} />;
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string; avaliacaoId: string }>;
+  searchParams: Promise<{ alunoId?: string | string[] }>;
+}) {
+  const query = await searchParams;
+  return (
+    <AvaliacaoEdicao
+      id={(await params).id}
+      avaliacaoId={(await params).avaliacaoId}
+      alunoId={typeof query.alunoId === 'string' ? query.alunoId : undefined}
+    />
+  );
 }

@@ -1,0 +1,459 @@
+{
+  "paths": {
+    "/v1/me": {
+      "get": {
+        "tags": ["Acesso"],
+        "operationId": "minhaConta",
+        "summary": "Consultar a conta e os vínculos ativos",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conta"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/vinculos/{usuarioId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/usuarioId"
+        }
+      ],
+      "delete": {
+        "tags": ["Acesso"],
+        "operationId": "revogarVinculo",
+        "summary": "Revogar o vínculo de outra conta como administrador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/equipe/convites": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": ["Equipe"],
+        "operationId": "convidarFuncionario",
+        "summary": "Convidar funcionário como administrador",
+        "description": "Para treinador informe o cadastro dele na academia. A recepção usa apenas o papel.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConviteEquipe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Convite"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/equipe/aceitar": {
+      "post": {
+        "tags": ["Equipe"],
+        "operationId": "aceitarConviteEquipe",
+        "summary": "Aceitar convite de equipe de uso único",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Convite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/equipe": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": ["Equipe"],
+        "operationId": "listarEquipe",
+        "summary": "Listar equipe como administrador",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMembroEquipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/minhas-reservas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": ["Agenda"],
+        "operationId": "listarMinhasReservas",
+        "summary": "Consultar reservas da própria conta",
+        "description": "Histórico decrescente por início e id. Com inicio, lista em ordem crescente a partir do instante informado, inclusive.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "inicio",
+            "schema": { "type": "string", "format": "date-time" }
+          },
+          {
+            "in": "query",
+            "name": "cancelada",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMinhaReserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Vinculo": {
+        "type": "object",
+        "properties": {
+          "tipo": {"type": "string", "enum": ["academia", "personal"]},
+          "academiaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "papeis": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["admin", "recepcao", "treinador", "aluno"]
+            }
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": ["academiaId", "nome", "papeis"],
+        "additionalProperties": false
+      },
+      "Conta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "vinculos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Vinculo"
+            }
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          }
+        },
+        "required": ["id", "vinculos"],
+        "additionalProperties": false
+      },
+      "Convite": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          }
+        },
+        "required": ["token"],
+        "additionalProperties": false
+      },
+      "ConviteEquipe": {
+        "type": "object",
+        "properties": {
+          "papel": {
+            "type": "string",
+            "enum": ["recepcao", "treinador"]
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": ["papel"],
+        "additionalProperties": false
+      },
+      "MembroEquipe": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "description": "Nome de exibição do perfil nesta academia ou do cadastro ativo de treinador."
+          },
+          "usuarioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "papeis": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["aluno", "treinador", "admin", "recepcao"]
+            }
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": ["usuarioId", "papeis"],
+        "additionalProperties": false
+      },
+      "PaginaMembroEquipe": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MembroEquipe"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "MinhaReserva": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "aulaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "cancelada": {
+            "type": "boolean"
+          },
+          "presenca": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "aulaId", "nome", "inicio", "fim", "local", "cancelada", "presenca"],
+        "additionalProperties": false
+      },
+      "PaginaMinhaReserva": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinhaReserva"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

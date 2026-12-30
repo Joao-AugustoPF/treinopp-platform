@@ -1,0 +1,6 @@
+# CORRIGIR
+Versão 8f56d92aec7b8ca0
+
+- P1 · C3. A revogação de todos os acessos de um colega pede confirmação só pelo número interno da conta. Isso dificulta a identificação e permite que o gestor escolha o destinatário errado. Incluirei na integração um campo opcional nome no MembroEquipe com o nome de exibição da academia ou cadastro de treinador. Use uma função tipada que aceite { usuarioId: number; nome?: string }, mostre o nome junto com o ID na lista e confirmação e mantenha uma alternativa clara se não houver nome. Não peça e-mails nem outras informações. Teste os dois casos. O tipo gerado atual sem esse campo é compatível com a função por tipagem estrutural.
+- P2 · C2. A consulta de /perfil pode devolver nome vazio para admin e recepção recém-vinculados. O formulário começa vazio mesmo com account.nome do Keycloak e bloqueia o salvamento de uma foto ou privacidade. Adote o nome da conta como sugestão inicial apenas se o perfil não tiver nome, permitindo edição, e teste a prioridade do nome local.
+- Revisei campos, validação, sessão, consultas, rotas, formulários e fluxo de convite. Na raiz rodei os sete testes de gestão, ESLint sem avisos, Prettier e TypeScript, todos passaram. Repita na rodada 02.

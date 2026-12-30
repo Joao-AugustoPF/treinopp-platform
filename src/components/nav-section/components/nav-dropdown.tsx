@@ -3,14 +3,10 @@ import type { CSSObject } from '@mui/material/styles';
 import { styled } from '@mui/material/styles';
 import Popover, { popoverClasses } from '@mui/material/Popover';
 
-// ----------------------------------------------------------------------
-
 export const NavDropdownPaper = styled('div')(({ theme }) => ({
   minWidth: 180,
   ...theme.mixins.paperStyles(theme, { dropdown: true }),
 }));
-
-// ----------------------------------------------------------------------
 
 export const NavDropdown = styled(Popover)(({ open, theme }) => ({
   pointerEvents: 'none',

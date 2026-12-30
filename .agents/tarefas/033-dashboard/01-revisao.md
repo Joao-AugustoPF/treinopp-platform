@@ -1,0 +1,7 @@
+# CORRIGIR
+Versão a5ffaaec2854376b
+
+- P1 · C1 e C4. A consulta da recepção e do administrador traz cinco aulas antes de remover canceladas. Se as cinco primeiras estiverem canceladas e a sexta agendada, o card mostra que não há horário. O filtro SQL atual em backend/internal/agenda/repositorio.go inclui ainda aulas já em andamento. Acrescentarei na integração o parâmetro opcional proximas=true em GET /aulas para selecionar aulas com início no intervalo e estado scheduled ou confirmed, antes da paginação. Inclua-o apenas na consulta de aulas e teste a montagem para ambos os papéis.
+- P2 · C1. A referência temporal de DashboardForScope fica congelada na montagem. Ao voltar à aba após uma aula, a revalidação exibe como futuro um horário já passado. Atualize a referência na retomada da aba e periodicamente em primeiro plano, sem multiplicar chaves do SWR a cada ciclo. Use uma chave estável por conta, academia, papel e consulta e aguarde um resultado atual para evitar dados enganosos. Não solicite todas as páginas.
+- P2 · C1. DashboardEvent exige nome embora o contrato CompromissoTreinador o omita nas avaliações. Adote os tipos do contrato para os eventos e inclua um teste de avaliação sem nome. Conserve o texto de alternativa.
+- Conferi os arquivos do escopo, o guard, o layout, a busca, a montagem de consultas e os destinos do menu. Quatro testes passaram na raiz, assim como Prettier, ESLint e TypeScript. Repetir as mesmas verificações e entregar a rodada 02.

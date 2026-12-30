@@ -1,18 +1,19 @@
 'use client';
 
-import type { IconProps } from '@iconify/react';
+import type { IconProps } from '@iconify/react/offline';
 import type { Theme, SxProps } from '@mui/material/styles';
 
 import { forwardRef } from 'react';
-import { Icon, disableCache } from '@iconify/react';
 import { mergeClasses } from 'minimal-shared/utils';
+import { Icon, addIcon } from '@iconify/react/offline';
 
 import NoSsr from '@mui/material/NoSsr';
 import { styled } from '@mui/material/styles';
 
+import icones from './icones.json';
 import { iconifyClasses } from './classes';
 
-// ----------------------------------------------------------------------
+for (const [nome, dados] of Object.entries(icones)) addIcon(nome, dados);
 
 export type IconifyProps = React.ComponentProps<typeof IconRoot> & IconProps;
 
@@ -45,11 +46,6 @@ export const Iconify = forwardRef<SVGSVGElement, IconifyProps>((props, ref) => {
     </NoSsr>
   );
 });
-
-// https://iconify.design/docs/iconify-icon/disable-cache.html
-disableCache('local');
-
-// ----------------------------------------------------------------------
 
 const IconRoot = styled(Icon)``;
 

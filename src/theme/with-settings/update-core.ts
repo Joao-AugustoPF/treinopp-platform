@@ -8,8 +8,6 @@ import { createShadowColor } from '../core/custom-shadows';
 
 import type { ThemeOptions, ThemeColorScheme } from '../types';
 
-// ----------------------------------------------------------------------
-
 /**
  * Update the core theme with the settings state.
  * @contrast

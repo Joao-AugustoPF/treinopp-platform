@@ -1,0 +1,20 @@
+# INTEGRADA
+Versão 074/03/7e580d1d99452d96 075/02/1e2a7d42dcaafbef 076/03/cda4a24cb7d929d2
+
+## Resultado
+I01 e I02 resolvidos. As quatro áreas, os dois cadastros e o seletor do cabeçalho foram testados em conjunto na versão acima. As regras e os dados foram mantidos. A barra da ficha mantém Total para a busca inteira. Os quatro indicadores por situação usam os alunos da página carregada e explicam o critério ao receber foco.
+
+## Verificações reproduzidas
+- Raiz · `npm run test` passou 165/165. Passaram `npm run typecheck`, `npm run build` com 30 páginas geradas, `npm run lint`, `npm run fm:check` e `npm run icones:check` com 72 ícones locais. Os pareceres individuais registram os testes específicos e os caminhos.
+- Em `backend/` · dependências de api verificadas com `npm --prefix api ci --ignore-scripts --no-audit --no-fund`. `gofmt -l cmd internal` sem saída. Passaram `go mod verify`, `go mod tidy -diff`, `go vet ./...`, `go test -count=1 ./...`, `go build ./...`, `node api/gerar.mjs --check`, `node --test api/verificar.test.mjs api/contrato.test.mjs` (13/13) e `npm --prefix clientes test`. `node qa/testar.mjs` conferiu 33 migrações e 144 operações com PostgreSQL descartável. Cobriu acesso por papel, isolamento, revogação, mídia privada e proibição de expor a foto da ficha em perfis e publicações sociais.
+- Em `backend/` · `node --experimental-strip-types qa/navegador/produto.mjs` e `node --experimental-strip-types qa/navegador/atendimento.mjs` passaram. Os demais ensaios locais foram executados com `comPainel` a partir de `backend/`, recebendo o arquivo de cenário por entrada padrão em `node --experimental-strip-types --input-type=module`. Os diretórios b26foto, b26ficha, b26caixa, b26equipe, b26falhas e b26visual em cadastros contêm os cenários e as respectivas capturas quando aplicável.
+
+## Conferência no navegador
+- Chromium · larguras de 320 a 1440 px, temas claro e escuro, campos e títulos acessíveis, sem IDs duplicados nos formulários, sem estouro na janela e na página. Troca de academia e perfil junto ao controle lateral com menu recolhido e aberto. Navegação por teclado. Erro 429 induzido em cada uma das quatro listas e recuperação com consulta real.
+- Ficha · cinco rótulos, busca e limpeza. Criação e edição com validações pessoais, treinador, limite, status e endereço. Clique fora, Esc, Fechar e Cancelar preservam o rascunho e a imagem até o descarte confirmado. Arquivo inválido, retorno sem ID, 413 e conflito 409 testados. Nova tentativa reutilizou o arquivo válido. Confirmadas leitura na lista, detalhe e edição, atualização sem perder foto e remoção. Testadas permissão negada, captura, nova captura, leitura do JPEG pela API e liberação de câmera após autorização tardia.
+- Acompanhamento · limite de 1 a 365 dias, vazio, inativos permanentes, 22 alunos em páginas de 20 e 2, histórico, anotação e retorno ao filtro, recuperação de página sem resultados.
+- Treinadores · cadastro com dados opcionais, erro de CPF, edição, especialidades separadas do nome, busca, filtro de status, inativação, reativação e proteção contra descarte.
+- Atendimento · disponibilidade persistida, opções, filtros de estado, canal, horário, aluno e resumo. Histórico de 33 mensagens abre na mais recente e carrega as anteriores, foco no editor e rascunho ao voltar. Respostas rápidas e IA revisada pelo atendente. Testes com Evolution e Cloud API simuladas.
+
+## Ambiente local e limites
+Apenas a API de desenvolvimento foi reiniciada com `node backend/dev/api.mjs`. O banco local tinha 32 migrações e apenas a 033 pendente. Após a aplicação, 33 aplicadas, nenhuma pendente ou divergente. As contagens de academias, alunos, treinadores e arquivos privados foram iguais antes e depois. API e mensagens responderam 200 em healthz. As quatro rotas locais responderam 200 no painel em 8082. Os cadastros de teste ficaram em bancos descartáveis. A câmera foi simulada com uma trilha de vídeo do navegador, sem aparelho físico. Os provedores externos foram simulados e nenhuma mensagem real foi enviada. Sem publicação.

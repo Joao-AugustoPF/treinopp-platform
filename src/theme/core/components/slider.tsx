@@ -4,8 +4,6 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { sliderClasses } from '@mui/material/Slider';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -14,8 +12,6 @@ import { sliderClasses } from '@mui/material/Slider';
 export type SliderExtendColor = {
   inherit: true;
 };
-
-// ----------------------------------------------------------------------
 
 const SIZE = {
   rail: { small: 6, medium: 10 },
@@ -116,7 +112,5 @@ const MuiSlider: Components<Theme>['MuiSlider'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const slider = { MuiSlider };

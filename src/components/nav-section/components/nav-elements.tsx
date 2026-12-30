@@ -4,11 +4,7 @@ import { styled } from '@mui/material/styles';
 
 import { navSectionClasses } from '../styles';
 
-// ----------------------------------------------------------------------
-
 export const Nav = styled('nav')``;
-
-// ----------------------------------------------------------------------
 
 type NavLiProps = React.ComponentProps<'li'> & {
   disabled?: boolean;
@@ -23,8 +19,6 @@ export const NavLi = styled(
   display: 'inline-block',
   variants: [{ props: { disabled: true }, style: { cursor: 'not-allowed' } }],
 }));
-
-// ----------------------------------------------------------------------
 
 type NavUlProps = React.ComponentProps<'ul'>;
 

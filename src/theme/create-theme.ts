@@ -16,8 +16,6 @@ import { updateCoreWithSettings, updateComponentsWithSettings } from './with-set
 
 import type { ThemeOptions } from './types';
 
-// ----------------------------------------------------------------------
-
 export const baseTheme: ThemeOptions = {
   colorSchemes: {
     light: {
@@ -39,8 +37,6 @@ export const baseTheme: ThemeOptions = {
   cssVariables: themeConfig.cssVariables,
   defaultColorScheme: themeConfig.defaultMode,
 };
-
-// ----------------------------------------------------------------------
 
 type CreateThemeProps = {
   settingsState?: SettingsState;

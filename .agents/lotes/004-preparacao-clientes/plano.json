@@ -1,0 +1,25 @@
+{
+  "tarefas": [
+    {
+      "id": "010-tipos-clientes",
+      "escopo": [
+        "backend/clientes/"
+      ]
+    },
+    {
+      "id": "011-migracoes",
+      "escopo": [
+        "backend/cmd/migrate/",
+        "backend/internal/migracoes/",
+        "backend/db/migracoes.md"
+      ]
+    },
+    {
+      "id": "012-ci",
+      "escopo": [
+        ".github/workflows/treinopp-api.yml",
+        "backend/ci/"
+      ]
+    }
+  ]
+}

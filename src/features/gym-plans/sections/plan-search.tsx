@@ -1,4 +1,3 @@
-import type { IPlan } from '../types/plan';
 import type { Theme, SxProps } from '@mui/material/styles';
 
 import { useState, useCallback } from 'react';
@@ -18,12 +17,12 @@ import { RouterLink } from 'src/routes/components';
 import { Iconify } from 'src/components/iconify';
 import { SearchNotFound } from 'src/components/search-not-found';
 
-// ----------------------------------------------------------------------
+import type { PlanoGrade } from '../types/plan';
 
 type Props = {
   sx?: SxProps<Theme>;
   redirectPath: (id: string) => string;
-  options: IPlan[];
+  options: PlanoGrade[];
   loading?: boolean;
 };
 
@@ -31,12 +30,12 @@ export function PlanSearch({ redirectPath, sx, options, loading }: Props) {
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedItem, setSelectedItem] = useState<IPlan | null>(null);
+  const [selectedItem, setSelectedItem] = useState<PlanoGrade | null>(null);
 
   const debouncedQuery = useDebounce(searchQuery, 500);
 
   const handleChange = useCallback(
-    (item: IPlan | null) => {
+    (item: PlanoGrade | null) => {
       setSelectedItem(item);
       if (item) {
         router.push(redirectPath(item.Id));
@@ -47,7 +46,7 @@ export function PlanSearch({ redirectPath, sx, options, loading }: Props) {
 
   const filterOptions = createFilterOptions({
     matchFrom: 'any',
-    stringify: (option: IPlan) => `${option.Nome} ${option.Valor} ${option.Duracao}`,
+    stringify: (option: PlanoGrade) => `${option.Nome} ${option.Valor} ${option.Duracao}`,
   });
 
   const paperStyles: SxProps<Theme> = {
@@ -86,8 +85,9 @@ export function PlanSearch({ redirectPath, sx, options, loading }: Props) {
           {...params}
           placeholder="Buscar plano..."
           slotProps={{
+            ...params.slotProps,
             input: {
-              ...params.InputProps,
+              ...params.slotProps.input,
               startAdornment: (
                 <InputAdornment position="start">
                   <Iconify icon="eva:search-fill" sx={{ ml: 1, color: 'text.disabled' }} />
@@ -96,7 +96,7 @@ export function PlanSearch({ redirectPath, sx, options, loading }: Props) {
               endAdornment: (
                 <>
                   {loading ? <Iconify icon="svg-spinners:8-dots-rotate" sx={{ mr: -3 }} /> : null}
-                  {params.InputProps.endAdornment}
+                  {params.slotProps.input.endAdornment}
                 </>
               ),
             },

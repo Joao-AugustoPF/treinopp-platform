@@ -9,8 +9,6 @@ import { navSectionClasses, navSectionCssVars } from '../styles';
 
 import type { NavGroupProps, NavSectionProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 export function NavSectionHorizontal({
   sx,
   data,
@@ -63,8 +61,6 @@ export function NavSectionHorizontal({
     </Scrollbar>
   );
 }
-
-// ----------------------------------------------------------------------
 
 function Group({
   items,

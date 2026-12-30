@@ -8,8 +8,6 @@ import { styled } from '@mui/material/styles';
 
 import type { LabelProps } from './types';
 
-// ----------------------------------------------------------------------
-
 export const LabelRoot = styled('span', {
   shouldForwardProp: (prop: string) => !['color', 'variant', 'disabled', 'sx'].includes(prop),
 })<LabelProps>(({ color, variant, disabled, theme }) => {
@@ -101,7 +99,7 @@ export const LabelRoot = styled('span', {
     padding: theme.spacing(0, 0.75),
     fontSize: theme.typography.pxToRem(12),
     fontWeight: theme.typography.fontWeightBold,
-    borderRadius: theme.shape.borderRadius * 0.75,
+    borderRadius: Number(theme.shape.borderRadius) * 0.75,
     transition: theme.transitions.create(['all'], { duration: theme.transitions.duration.shorter }),
     ...defaultStyles,
     ...colorStyles,

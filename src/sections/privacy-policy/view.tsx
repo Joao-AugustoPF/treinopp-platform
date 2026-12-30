@@ -1,13 +1,21 @@
+import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-
-// ----------------------------------------------------------------------
 
 export function PrivacyPolicyView() {
   return (
-    <Container maxWidth="md" sx={{ py: 8 }}>
-      <Typography variant="h3" gutterBottom>
+    <Container
+      component="main"
+      maxWidth="md"
+      sx={{
+        py: { xs: 4, sm: 8 },
+        overflowWrap: 'anywhere',
+        '& table': { tableLayout: 'fixed' },
+        '& thead': { color: 'grey.900' },
+        '& h1': { fontSize: { xs: '2rem', sm: '3rem' } },
+      }}
+    >
+      <Typography component="h1" variant="h3" gutterBottom>
         Política de Privacidade – TreinOPP
       </Typography>
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
@@ -15,10 +23,10 @@ export function PrivacyPolicyView() {
       </Typography>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           1. Introdução
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Bem-vindo(a) ao TreinOPP (“Aplicativo”, “nós”, “nosso” ou “empresa”). Esta Política de
           Privacidade explica como coletamos, usamos, armazenamos, compartilhamos e protegemos os
           seus dados pessoais quando você utiliza o nosso aplicativo Android. Priorizamos a
@@ -26,14 +34,14 @@ export function PrivacyPolicyView() {
           de Dados (Lei 13.709/2018 – LGPD), o Regulamento Geral de Proteção de Dados da União
           Europeia (GDPR) e as políticas da Google Play Store.
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Ao instalar, acessar ou usar o TreinOPP, você declara estar ciente e de acordo com as
           práticas descritas abaixo.
         </Typography>
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           2. Quais dados coletamos
         </Typography>
         <Box
@@ -122,14 +130,14 @@ export function PrivacyPolicyView() {
             </Box>
           </Box>
         </Box>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Você pode recusar permissões não essenciais a qualquer momento nas configurações do
           dispositivo; algumas funcionalidades podem ficar limitadas.
         </Typography>
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           3. Como usamos seus dados
         </Typography>
         <Typography component="ul" sx={{ pl: 3 }}>
@@ -153,7 +161,7 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           4. Base legal para o tratamento
         </Typography>
         <Typography component="ul" sx={{ pl: 3 }}>
@@ -171,7 +179,7 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           5. Compartilhamento de dados
         </Typography>
         <Box
@@ -231,31 +239,33 @@ export function PrivacyPolicyView() {
             </Box>
           </Box>
         </Box>
-        <Typography paragraph>Não vendemos seus dados pessoais.</Typography>
+        <Typography sx={{ mb: 2 }}>Não vendemos seus dados pessoais.</Typography>
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           6. Armazenamento e segurança
         </Typography>
-        <Typography paragraph>Criptografia de dados em trânsito (HTTPS) e em repouso.</Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
+          Criptografia de dados em trânsito (HTTPS) e em repouso.
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
           Controle de acesso com autenticação forte, funções e logs.
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Backups rotativos em provedores certificados ISO/IEC 27001.
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Manteremos seus dados enquanto durar a relação contratual e pelos prazos legais de
           retenção. Após esse período, serão anonimizados ou eliminados com métodos seguros.
         </Typography>
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           7. Seus direitos
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Você pode exercer, a qualquer momento, os direitos previstos nos arts. 18 e 20 da LGPD,
           como: confirmar a existência de tratamento, acessar, corrigir, portar, revogar
           consentimento, solicitar anonimização, bloqueio ou eliminação de dados desnecessários.
@@ -265,10 +275,10 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           8. Cookies e tecnologias semelhantes
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Utilizamos cookies e identificadores (ex.: Firebase Analytics) para análise de desempenho
           e personalização. Você pode desativá-los no dispositivo, mas algumas funções podem ser
           afetadas.
@@ -276,10 +286,10 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           9. Serviços e links de terceiros
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           O TreinOPP pode conter links ou integrações com serviços externos (ex.: vídeos do YouTube,
           processadores de pagamento). Não controlamos as práticas desses terceiros; recomendamos
           que você leia suas respectivas políticas de privacidade.
@@ -287,10 +297,10 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           10. Privacidade de crianças e adolescentes
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           O aplicativo não é destinado a menores de 13 anos sem consentimento dos responsáveis. Se
           identificarmos dados de menor coletados sem a devida autorização, eliminaremos
           imediatamente.
@@ -298,20 +308,20 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           11. Transferência internacional
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Podemos transferir dados para servidores fora do Brasil (ex.: Google Cloud nos EUA ou UE).
           Adotamos cláusulas contratuais padrão e garantias adequadas, conforme art. 33 LGPD.
         </Typography>
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           12. Alterações nesta política
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Poderemos atualizar esta Política periodicamente. Quando isso ocorrer, notificaremos você
           via aplicativo ou e-mail, indicando a nova data de vigência. O uso continuado do TreinOPP
           após as mudanças representará sua concordância.
@@ -319,10 +329,10 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h5" gutterBottom>
+        <Typography component="h2" variant="h5" gutterBottom>
           13. Como falar conosco
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           <b>Encarregado de Proteção de Dados (DPO)</b>
           <br />
           Nome: João Augusto
@@ -334,7 +344,7 @@ export function PrivacyPolicyView() {
       </Box>
 
       <Box sx={{ mt: 4 }}>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Ao clicar em “Aceitar” ou continuar a usar o TreinOPP, você confirma que leu e compreendeu
           integralmente esta Política de Privacidade.
         </Typography>

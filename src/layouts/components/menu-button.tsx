@@ -3,11 +3,9 @@ import type { IconButtonProps } from '@mui/material/IconButton';
 import SvgIcon from '@mui/material/SvgIcon';
 import IconButton from '@mui/material/IconButton';
 
-// ----------------------------------------------------------------------
-
 export function MenuButton({ sx, ...other }: IconButtonProps) {
   return (
-    <IconButton sx={sx} {...other}>
+    <IconButton aria-label="Abrir menu de navegação" sx={sx} {...other}>
       <SvgIcon>
         <path
           opacity="0.32"

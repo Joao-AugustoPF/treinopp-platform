@@ -13,8 +13,6 @@ import { SvgColor } from '../../svg-color';
 
 import type { SettingsState } from '../types';
 
-// ----------------------------------------------------------------------
-
 export type FontFamilyOptionsProps = BoxProps & {
   options: string[];
   value: SettingsState['fontFamily'];
@@ -47,6 +45,7 @@ export function FontFamilyOptions({
           <OptionButton
             key={option}
             selected={selected}
+            aria-pressed={selected}
             onClick={() => onChangeOption(option)}
             sx={(theme) => ({
               py: 2,
@@ -69,8 +68,6 @@ export function FontFamilyOptions({
   );
 }
 
-// ----------------------------------------------------------------------
-
 export type FontSizeOptionsProps = SliderProps & {
   options: [number, number];
   value: SettingsState['fontSize'];
@@ -90,7 +87,7 @@ export function FontSizeOptions({
       step={1}
       size="small"
       valueLabelDisplay="on"
-      aria-label="Change font size"
+      aria-label="Alterar tamanho da fonte"
       valueLabelFormat={(val) => `${val}px`}
       value={value}
       min={options[0]}

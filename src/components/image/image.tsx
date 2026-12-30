@@ -10,8 +10,6 @@ import { ImageImg, ImageRoot, ImageOverlay, ImagePlaceholder } from './styles';
 
 import type { EffectsType } from './styles';
 
-// ----------------------------------------------------------------------
-
 type AspectRatioType =
   | '2/3'
   | '3/2'

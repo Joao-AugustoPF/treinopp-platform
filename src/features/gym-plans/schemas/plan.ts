@@ -1,24 +1,23 @@
 import { z } from 'zod';
 
 export const PlanSchema = z.object({
-  Nome: z.string().min(1, 'Nome é obrigatório'),
-  // description: z.string().min(1, 'Descrição é obrigatória'),
+  Nome: z.string().trim().min(1, 'Nome é obrigatório').max(160, 'Use até 160 caracteres no nome'),
   Valor: z
-    .number({
-      required_error: 'Preço é obrigatório',
-      invalid_type_error: 'Preço deve ser um número',
-    })
-    .min(0, 'Preço deve ser maior ou igual a 0'),
+    .number({ invalid_type_error: 'Informe um preço válido' })
+    .positive('Informe um preço positivo')
+    .refine(
+      (n) =>
+        Number.isSafeInteger(Math.round(n * 100)) &&
+        Math.abs(n * 100 - Math.round(n * 100)) < 0.000001,
+      'Use até duas casas decimais'
+    ),
   Duracao: z
-    .number({
-      required_error: 'Duração é obrigatória',
-      invalid_type_error: 'Duração deve ser um número',
-    })
-    .int('Duração deve ser um número inteiro')
-    .min(30, 'Duração deve ser maior ou igual a 30 dias'),
-  // features: z.array(z.string()).min(1, 'Adicione pelo menos uma funcionalidade'),
-  // isActive: z.boolean(),
-  TenantId: z.string().min(1, 'Tenant ID é obrigatório'),
+    .number({ invalid_type_error: 'Informe a duração em meses' })
+    .int('Use um número inteiro de meses')
+    .min(1, 'A duração mínima é 1 mês')
+    .max(1200, 'A duração máxima é 1.200 meses'),
+  Condicoes: z.string().max(2000, 'Use até 2.000 caracteres nas condições'),
+  Ativo: z.boolean(),
 });
 
 export type PlanSchemaType = z.infer<typeof PlanSchema>;

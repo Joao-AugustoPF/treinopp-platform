@@ -5,8 +5,6 @@ import { varAlpha } from 'minimal-shared/utils';
 import SvgIcon from '@mui/material/SvgIcon';
 import IconButton from '@mui/material/IconButton';
 
-// ----------------------------------------------------------------------
-
 export type NavToggleButtonProps = IconButtonProps & {
   isNavMini: boolean;
 };
@@ -22,6 +20,7 @@ const nextArrowSvgPath =
 export function NavToggleButton({ isNavMini, sx, ...other }: NavToggleButtonProps) {
   return (
     <IconButton
+      aria-label={isNavMini ? 'Expandir menu lateral' : 'Recolher menu lateral'}
       size="small"
       sx={[
         (theme) => ({

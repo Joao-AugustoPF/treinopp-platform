@@ -1,0 +1,1727 @@
+{
+  "paths": {
+    "/v1/academias/{id}/modelos-treino": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "criarModeloTreino",
+        "summary": "Criar modelo como treinador ou administrador",
+        "description": "Cada exercício pode aparecer uma vez por modelo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloTreino"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "listarModelosTreino",
+        "summary": "Listar modelos ativos pela equipe",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaModeloTreino"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/modelos-treino/{modeloId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/modeloId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "editarModeloTreino",
+        "summary": "Atualizar modelo sem alterar treinos já atribuídos",
+        "description": "Requer treinador ou administrador.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloTreino"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "consultarModeloTreino",
+        "summary": "Consultar modelo e sua prescrição",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalheModeloTreino"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "arquivarModeloTreino",
+        "summary": "Arquivar modelo sem alterar treinos atribuídos",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "atribuirTreino",
+        "summary": "Atribuir cópia de um modelo como administrador ou treinador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Atribuicao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinos/{treinoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/treinoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "consultarTreino",
+        "summary": "Consultar treino como titular, treinador ou administrador",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treino"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "editarTreino",
+        "summary": "Editar prescrição sem remover séries registradas",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloTreino"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/treinos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "listarTreinos",
+        "summary": "Listar treinos como titular, treinador ou administrador",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaResumoTreino"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinos/{treinoId}/series": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/treinoId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "registrarSerie",
+        "summary": "Registrar uma série como titular, treinador ou administrador",
+        "description": "O exercício deve fazer parte do treino e o número da série deve estar na prescrição. Repetição gera conflito.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Serie"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/avaliacoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Avaliações"
+        ],
+        "operationId": "agendarAvaliacao",
+        "summary": "Reservar horário de avaliação pela equipe",
+        "description": "Administração, recepção ou o próprio treinador. Não permite avaliações simultâneas do mesmo treinador.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAvaliacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/avaliacoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Avaliações"
+        ],
+        "operationId": "listarAvaliacoes",
+        "summary": "Consultar avaliações como titular ou equipe, inclusive canceladas",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "in": "query",
+            "name": "treinadorId",
+            "schema": { "type": "integer", "format": "int64", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAvaliacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/avaliacoes/{avaliacaoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/avaliacaoId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Avaliações"
+        ],
+        "operationId": "cancelarAvaliacao",
+        "summary": "Liberar horário como administrador, recepção ou próprio treinador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Avaliações"
+        ],
+        "operationId": "reagendarAvaliacao",
+        "summary": "Reagendar avaliação sem perder a reserva anterior em conflito",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoReagendamentoAvaliacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/equipamentos-treino": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "criarEquipamentoTreino",
+        "summary": "Cadastrar equipamento da academia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoEquipamentoTreino"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "listarEquipamentosTreino",
+        "summary": "Listar equipamentos ativos da academia",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "in": "query",
+            "name": "tipos",
+            "description": "Filtra por tipos de equipamento separados por vírgulas antes de paginar.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordem",
+            "description": "Ordena por nome ou pelo número de exercícios ativos em ordem decrescente, com desempate pelo nome e ID.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "exercicios"
+              ],
+              "default": "nome"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaEquipamentoTreino"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/equipamentos-treino/{equipamentoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/EquipamentoTreinoId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "arquivarEquipamentoTreino",
+        "summary": "Arquivar equipamento",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "atualizarEquipamentoTreino",
+        "summary": "Editar equipamento ativo da academia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoEquipamentoTreino"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinos/{treinoId}/conclusao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/treinoId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "concluirTreino",
+        "summary": "Concluir treino com todas as séries registradas",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Prescricao": {
+        "type": "object",
+        "properties": {
+          "exercicioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "repeticoes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "pesoGramas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "series": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "descansoSegundos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "orientacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "equipamentoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "exercicioId",
+          "repeticoes",
+          "pesoGramas",
+          "series"
+        ],
+        "additionalProperties": false
+      },
+      "ModeloTreino": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "exercicios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Prescricao"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "frequenciaSemanal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "orientacoes": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "nome",
+          "exercicios"
+        ],
+        "additionalProperties": false
+      },
+      "Atribuicao": {
+        "type": "object",
+        "properties": {
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "modeloId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "alunoId",
+          "modeloId"
+        ],
+        "additionalProperties": false
+      },
+      "ResumoTreino": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "modeloId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "frequenciaSemanal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "concluidoEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "em_andamento",
+              "concluido"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "modeloId",
+          "tipo",
+          "frequenciaSemanal",
+          "criadoEm",
+          "atualizadoEm",
+          "concluidoEm",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ExercicioTreino": {
+        "type": "object",
+        "properties": {
+          "exercicioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "repeticoes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "pesoGramas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "series": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "descansoSegundos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "orientacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "equipamentoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "movekit": {
+            "$ref": "#/components/schemas/FichaMoveKit"
+            },
+            "videoId": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64"
+          }
+        },
+        "required": [
+          "exercicioId",
+          "repeticoes",
+          "pesoGramas",
+          "series",
+          "nome",
+          "descansoSegundos",
+          "orientacoes",
+          "descricao"
+        ],
+        "additionalProperties": false
+      },
+      "Serie": {
+        "type": "object",
+        "properties": {
+          "exercicioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "repeticoes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "pesoGramas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "serie": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "exercicioId",
+          "repeticoes",
+          "pesoGramas",
+          "serie"
+        ],
+        "additionalProperties": false
+      },
+      "Treino": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "modeloId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "exercicios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExercicioTreino"
+            }
+          },
+          "seriesRealizadas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SerieRealizada"
+            }
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "frequenciaSemanal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "orientacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "concluidoEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "em_andamento",
+              "concluido"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "modeloId",
+          "alunoId",
+          "exercicios",
+          "seriesRealizadas",
+          "tipo",
+          "frequenciaSemanal",
+          "orientacoes",
+          "criadoEm",
+          "atualizadoEm",
+          "concluidoEm",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "NovaAvaliacao": {
+        "type": "object",
+        "properties": {
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "treinadorId",
+          "inicio",
+          "fim"
+        ],
+        "additionalProperties": false,
+        "description": "Com alunoId, a equipe agenda. Sem alunoId, o titular escolhe um horário disponível e o local vem da disponibilidade."
+      },
+      "Avaliacao": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "canceladaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "treinadorId",
+          "inicio",
+          "fim",
+          "local"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaResumoTreino": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumoTreino"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaAvaliacao": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Avaliacao"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "SerieRealizada": {
+        "type": "object",
+        "properties": {
+          "exercicioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "repeticoes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "pesoGramas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "serie": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "realizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "exercicioId",
+          "repeticoes",
+          "pesoGramas",
+          "serie",
+          "realizadaEm"
+        ],
+        "additionalProperties": false
+      },
+      "ResumoModeloTreino": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "frequenciaSemanal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "orientacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arquivadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "frequenciaSemanal",
+          "orientacoes",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "DetalheModeloTreino": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "tipo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "frequenciaSemanal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "orientacoes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arquivadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "exercicios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExercicioTreino"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "frequenciaSemanal",
+          "orientacoes",
+          "criadoEm",
+          "atualizadoEm",
+          "exercicios"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaModeloTreino": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumoModeloTreino"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "NovoEquipamentoTreino": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Anilha",
+              "Banco",
+              "Barra",
+              "Barra fixa",
+              "Barras paralelas",
+              "Bastão",
+              "Bicicleta",
+              "Bola medicinal",
+              "Bola suíça",
+              "Cadeira",
+              "Caixote",
+              "Corda naval",
+              "Disco deslizante",
+              "Elástico",
+              "Fitas de suspensão",
+              "Halter",
+              "Kettlebell",
+              "Landmine",
+              "Máquina",
+              "Mochila",
+              "Parede",
+              "Polia",
+              "Poste ou bastão de apoio",
+              "Rack de agachamento",
+              "Rolo de punho",
+              "Rolo miofascial",
+              "Toalha",
+              "Trenó"
+            ]
+          },
+          "imagem": {
+            "type": "string",
+            "enum": [
+              "halter",
+              "banco",
+              "barra",
+              "kettlebell",
+              "anilha",
+              "bola"
+            ]
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "EquipamentoTreino": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "arquivadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Anilha",
+              "Banco",
+              "Barra",
+              "Barra fixa",
+              "Barras paralelas",
+              "Bastão",
+              "Bicicleta",
+              "Bola medicinal",
+              "Bola suíça",
+              "Cadeira",
+              "Caixote",
+              "Corda naval",
+              "Disco deslizante",
+              "Elástico",
+              "Fitas de suspensão",
+              "Halter",
+              "Kettlebell",
+              "Landmine",
+              "Máquina",
+              "Mochila",
+              "Parede",
+              "Polia",
+              "Poste ou bastão de apoio",
+              "Rack de agachamento",
+              "Rolo de punho",
+              "Rolo miofascial",
+              "Toalha",
+              "Trenó"
+            ]
+          },
+          "imagem": {
+            "type": "string",
+            "enum": [
+              "halter",
+              "banco",
+              "barra",
+              "kettlebell",
+              "anilha",
+              "bola"
+            ]
+          },
+          "totalExercicios": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Exercícios ativos da academia que usam este tipo. Zero quando não há tipo."
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaEquipamentoTreino": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EquipamentoTreino"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PedidoReagendamentoAvaliacao": {
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "inicio",
+          "fim"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {
+      "EquipamentoTreinoId": {
+        "name": "equipamentoId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      }
+    }
+  }
+}

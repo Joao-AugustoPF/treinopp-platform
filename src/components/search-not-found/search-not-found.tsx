@@ -5,8 +5,6 @@ import type { TypographyProps } from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-// ----------------------------------------------------------------------
-
 type SearchNotFoundProps = BoxProps & {
   query?: string;
   sx?: SxProps<Theme>;

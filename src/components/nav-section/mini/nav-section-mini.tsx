@@ -8,8 +8,6 @@ import { navSectionClasses, navSectionCssVars } from '../styles';
 
 import type { NavGroupProps, NavSectionProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 export function NavSectionMini({
   sx,
   data,
@@ -47,8 +45,6 @@ export function NavSectionMini({
     </Nav>
   );
 }
-
-// ----------------------------------------------------------------------
 
 function Group({
   items,

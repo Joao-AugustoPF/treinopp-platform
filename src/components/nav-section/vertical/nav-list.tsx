@@ -10,8 +10,6 @@ import { NavUl, NavLi, NavCollapse } from '../components';
 
 import type { NavListProps, NavSubListProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 export function NavList({
   data,
   depth,
@@ -22,17 +20,20 @@ export function NavList({
 }: NavListProps) {
   const pathname = usePathname();
   const navItemRef = useRef<HTMLButtonElement | null>(null);
+  const previousPathname = useRef(pathname);
 
   const isActive = isActiveLink(pathname, data.path, !!data.children);
 
-  const { value: open, onFalse: onClose, onToggle } = useBoolean(isActive);
+  const { value: open, onTrue: onOpen, onFalse: onClose, onToggle } = useBoolean(isActive);
 
   useEffect(() => {
-    if (!isActive) {
-      onClose();
+    if (previousPathname.current !== pathname) {
+      const wasActive = isActiveLink(previousPathname.current, data.path, !!data.children);
+      previousPathname.current = pathname;
+      if (!isActive) onClose();
+      else if (!wasActive && data.children) onOpen();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, data.path, data.children, isActive, onClose, onOpen]);
 
   const handleToggleMenu = useCallback(() => {
     if (data.children) {
@@ -99,8 +100,6 @@ export function NavList({
     </NavLi>
   );
 }
-
-// ----------------------------------------------------------------------
 
 function NavSubList({
   data,

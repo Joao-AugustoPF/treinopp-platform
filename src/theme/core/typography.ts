@@ -1,13 +1,10 @@
-import type { CSSObject, Breakpoint } from '@mui/material/styles';
-import type { TypographyOptions } from '@mui/material/styles/createTypography';
+import type { CSSObject, Breakpoint, TypographyVariantsOptions } from '@mui/material/styles';
 
 import { pxToRem, setFont } from 'minimal-shared/utils';
 
 import { createTheme as getTheme } from '@mui/material/styles';
 
 import { themeConfig } from '../theme-config';
-
-// ----------------------------------------------------------------------
 
 /**
  * TypeScript (type definition and extension)
@@ -39,12 +36,10 @@ function responsiveFontSizes(obj: ResponsiveFontSizesInput): ResponsiveFontSizes
   }, {} as ResponsiveFontSizesResult);
 }
 
-// ----------------------------------------------------------------------
-
 const primaryFont = setFont(themeConfig.fontFamily.primary);
 const secondaryFont = setFont(themeConfig.fontFamily.secondary);
 
-export const typography: TypographyOptions = {
+export const typography: TypographyVariantsOptions = {
   fontFamily: primaryFont,
   fontSecondaryFamily: secondaryFont,
   fontWeightLight: '300',

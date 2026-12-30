@@ -1,16 +1,22 @@
+import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-
-// ----------------------------------------------------------------------
 
 export function HowDeleteAccountView() {
   return (
-    <Container maxWidth="md" sx={{ py: 8 }}>
-      <Typography variant="h3" gutterBottom>
+    <Container
+      component="main"
+      maxWidth="md"
+      sx={{
+        py: { xs: 4, sm: 8 },
+        overflowWrap: 'anywhere',
+        '& h1': { fontSize: { xs: '2rem', sm: '3rem' } },
+      }}
+    >
+      <Typography component="h1" variant="h3" gutterBottom>
         Como excluir minha conta
       </Typography>
-      <Typography variant="body1" paragraph>
+      <Typography variant="body1" sx={{ mb: 2 }}>
         Para garantir a segurança e o suporte especializado, a exclusão de contas no TreinOPP é
         realizada diretamente pelo responsável da academia.
       </Typography>
@@ -28,7 +34,7 @@ export function HowDeleteAccountView() {
         </Typography>
       </Box>
       <Box sx={{ mt: 4 }}>
-        <Typography variant="body1" paragraph>
+        <Typography variant="body1" sx={{ mb: 2 }}>
           Se preferir, você também pode enviar um e-mail diretamente para{' '}
           <b>joaoaugustopfpf@gmail.com</b> solicitando a exclusão da sua conta. Nossa equipe irá
           processar sua solicitação o mais breve possível.

@@ -1,0 +1,1969 @@
+{
+  "paths": {
+    "/v1/academias": {
+      "post": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "criarAcademia",
+        "summary": "Criar academia com o solicitante como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAcademia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Academia"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "consultarAcademia",
+        "summary": "Consultar a academia selecionada",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Academia"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "atualizarAcademia",
+        "summary": "Substituir os dados da academia como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcademiaEdicao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "cadastrarAluno",
+        "summary": "Cadastrar aluno como administrador ou recepção",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoAluno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Aluno"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "listarAlunos",
+        "summary": "Listar alunos como integrante da equipe",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/statusAluno"
+          },
+          {
+            "in": "query",
+            "name": "treinadorId",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "orderBy",
+            "description": "A ordenação ocorre antes da paginação. O id desempata na mesma direção.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "status",
+                "telefone",
+                "maxReservas",
+                "criadoEm"
+              ],
+              "default": "nome"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAluno"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/convites": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "emitirConvite",
+        "summary": "Emitir convite único pela administração ou recepção",
+        "description": "O novo convite substitui o anterior. Não registrar o token em logs.",
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Convite"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/convites/aceitar": {
+      "post": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "aceitarConvite",
+        "summary": "Vincular o cadastro à conta autenticada",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Convite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinadores": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "operationId": "cadastrarTreinador",
+        "summary": "Cadastrar treinador como administrador",
+        "description": "Se informado, usuarioId precisa ter vínculo ativo na academia.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoTreinador"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "operationId": "listarTreinadores",
+        "summary": "Listar treinadores com dados de contato restritos à equipe",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/statusTreinador"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaTreinador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/exercicios": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "operationId": "criarExercicio",
+        "summary": "Criar exercício como administrador ou treinador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoExercicio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "operationId": "listarExercicios",
+        "summary": "Consultar o catálogo da academia",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "in": "query",
+            "name": "dificuldade",
+            "description": "Filtra exercícios MoveKit por dificuldade antes da paginação.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Iniciante",
+                "Intermediário",
+                "Avançado"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "equipamento",
+            "description": "Equipamento exato na ficha MoveKit.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Anilha",
+                "Banco",
+                "Barra",
+                "Barra fixa",
+                "Barras paralelas",
+                "Bastão",
+                "Bicicleta",
+                "Bola medicinal",
+                "Bola suíça",
+                "Cadeira",
+                "Caixote",
+                "Corda naval",
+                "Disco deslizante",
+                "Elástico",
+                "Fitas de suspensão",
+                "Halter",
+                "Kettlebell",
+                "Landmine",
+                "Máquina",
+                "Mochila",
+                "Parede",
+                "Peso corporal",
+                "Polia",
+                "Poste ou bastão de apoio",
+                "Rack de agachamento",
+                "Rolo de punho",
+                "Rolo miofascial",
+                "Toalha",
+                "Trenó"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "musculo",
+            "description": "Grupo muscular principal na ficha MoveKit.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Adutores",
+                "Antebraços",
+                "Bíceps",
+                "Core",
+                "Costas",
+                "Glúteos",
+                "Lombar",
+                "Ombros",
+                "Panturrilhas",
+                "Peitoral",
+                "Pescoço",
+                "Posteriores de coxa",
+                "Quadríceps",
+                "Tibial anterior",
+                "Trapézio",
+                "Tríceps"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "destaques",
+            "description": "IDs MoveKit prioritários, em ordem, sem excluir os demais resultados.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,8}(,[1-9][0-9]{0,8}){0,11}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaExercicio"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "consultarAluno",
+        "summary": "Consultar aluno como titular ou equipe",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Aluno"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "atualizarAluno",
+        "summary": "Substituir os dados do aluno",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoAluno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "inativarAluno",
+        "summary": "Inativar o aluno preservando o histórico",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/treinadores/{treinadorId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/treinadorId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "consultarTreinador",
+        "summary": "Consultar treinador",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treinador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "atualizarTreinador",
+        "summary": "Substituir o perfil do treinador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarTreinador"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "inativarTreinador",
+        "summary": "Inativar treinador preservando o vínculo",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/exercicios/{exercicioId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/exercicioId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "consultarExercicio",
+        "summary": "Consultar exercício",
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exercicio"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "atualizarExercicio",
+        "summary": "Substituir os dados do exercício",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoExercicio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "arquivarExercicio",
+        "summary": "Arquivar exercício preservando o histórico",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/especialidades": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "operationId": "listarEspecialidades",
+        "summary": "Listar especialidades dos treinadores da academia como administrador",
+        "responses": {
+          "200": {
+            "description": "Consulta realizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/capa": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Cadastro"
+        ],
+        "operationId": "atualizarCapaAcademia",
+        "summary": "Alterar a capa da academia ou restaurar a imagem padrão como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlteracaoCapaAcademia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcademiaEdicao": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "fuso": {
+            "type": "string",
+            "minLength": 1
+          },
+          "telefone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "NovaAcademia": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "academia",
+              "personal"
+            ]
+          },
+          "emailProfissional": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "fuso": {
+            "type": "string",
+            "minLength": 1
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "Academia": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "academia",
+              "personal"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "fuso": {
+            "type": "string",
+            "minLength": 1
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "fuso",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "NovoAluno": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^([0-9]{11}|[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9]{2})$"
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo",
+              "pendente",
+              "bloqueado"
+            ]
+          },
+          "maxReservas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Imagem própria enviada na academia. No PUT, a ausência preserva a foto e null remove."
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "telefone",
+          "dataNascimento"
+        ],
+        "additionalProperties": false
+      },
+      "Aluno": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^([0-9]{11}|[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9]{2})$"
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "treinadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo",
+              "pendente",
+              "bloqueado"
+            ]
+          },
+          "maxReservas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fotoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Disponível apenas para administração e recepção."
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "email",
+          "telefone",
+          "dataNascimento",
+          "status",
+          "maxReservas",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "NovoTreinador": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^([0-9]{11}|[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9]{2})$"
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo",
+              "ferias",
+              "afastado"
+            ]
+          },
+          "foto": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2048
+          },
+          "especialidades": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "biografia": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          },
+          "certificacoes": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "usuarioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Imagem própria enviada na academia. No PUT, a ausência preserva a foto e null remove."
+          }
+        },
+        "required": [
+          "nome",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "Treinador": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^([0-9]{11}|[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9]{2})$"
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo",
+              "ferias",
+              "afastado"
+            ]
+          },
+          "foto": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2048
+          },
+          "especialidades": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "biografia": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          },
+          "certificacoes": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "usuarioId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fotoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Imagem privada visível à equipe e ao próprio treinador."
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "status",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "NovoExercicio": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "videoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "Exercicio": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "arquivadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "movekit": {
+            "$ref": "#/components/schemas/FichaMoveKit"
+          },
+          "videoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "criadoEm",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaAluno": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Aluno"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaTreinador": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Treinador"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaExercicio": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exercicio"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "EnderecoCadastro": {
+        "type": "object",
+        "properties": {
+          "logradouro": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 160
+          },
+          "numero": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 20
+          },
+          "complemento": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "bairro": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 100
+          },
+          "cidade": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 100
+          },
+          "estado": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2
+          },
+          "cep": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 10
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "EditarTreinador": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "telefone": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          },
+          "dataNascimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "cpf": {
+            "type": "string",
+            "pattern": "^([0-9]{11}|[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9]{2})$"
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/EnderecoCadastro"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo",
+              "ferias",
+              "afastado"
+            ]
+          },
+          "foto": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2048
+          },
+          "especialidades": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "biografia": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
+          },
+          "certificacoes": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "fotoId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Imagem própria enviada na academia. No PUT, a ausência preserva a foto e null remove."
+          }
+        },
+        "required": [
+          "nome",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "FichaMoveKit": {
+        "type": "object",
+        "description": "Dados adaptados de MoveKit (https://movekit.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "principais": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "secundarios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "equipamentos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "movimentos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "dificuldade": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "original",
+          "aliases",
+          "principais",
+          "secundarios",
+          "equipamentos",
+          "movimentos",
+          "dificuldade"
+        ]
+      },
+      "AlteracaoCapaAcademia": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capaId"
+        ],
+        "properties": {
+          "capaId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Imagem privada do espaço. Nulo restaura a capa padrão."
+          },
+          "anteriorId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Imagem que estava em uso antes da edição. Nulo ou ausente para a capa padrão."
+          }
+        }
+      }
+    },
+    "parameters": {
+      "treinadorId": {
+        "name": "treinadorId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "exercicioId": {
+        "name": "exercicioId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador positivo do recurso.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "statusAluno": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ativo",
+            "inativo",
+            "pendente",
+            "bloqueado"
+          ]
+        }
+      },
+      "statusTreinador": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ativo",
+            "inativo",
+            "ferias",
+            "afastado"
+          ]
+        }
+      }
+    }
+  }
+}

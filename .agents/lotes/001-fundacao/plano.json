@@ -1,0 +1,21 @@
+{
+  "tarefas": [
+    {
+      "id": "001-saude-api",
+      "escopo": [
+        "backend/go.mod",
+        "backend/cmd/api/",
+        "backend/internal/httpapi/",
+        "backend/README.md"
+      ]
+    },
+    {
+      "id": "002-postgres",
+      "escopo": ["backend/compose.yaml", "backend/db/"]
+    },
+    {
+      "id": "003-openapi",
+      "escopo": ["backend/api/"]
+    }
+  ]
+}

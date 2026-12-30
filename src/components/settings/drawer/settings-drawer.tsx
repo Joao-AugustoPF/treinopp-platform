@@ -22,25 +22,23 @@ import { Scrollbar } from '../../scrollbar';
 import { SmallBlock, LargeBlock } from './styles';
 import { PresetsOptions } from './presets-options';
 import { FullScreenButton } from './fullscreen-button';
+import { alternateFontFamilies } from '../settings-serialization';
 import { FontSizeOptions, FontFamilyOptions } from './font-options';
 import { useSettingsContext } from '../context/use-settings-context';
 import { NavColorOptions, NavLayoutOptions } from './nav-layout-option';
 
 import type { SettingsState, SettingsDrawerProps } from '../types';
 
-// ----------------------------------------------------------------------
-
 export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
   const settings = useSettingsContext();
 
-  const { mode, setMode, systemMode } = useColorScheme();
+  const { mode, setMode } = useColorScheme();
 
   useEffect(() => {
-    if (mode === 'system' && systemMode) {
-      settings.setState({ colorScheme: systemMode });
+    if (mode && settings.state.colorScheme && mode !== settings.state.colorScheme) {
+      setMode(settings.state.colorScheme);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, systemMode]);
+  }, [mode, setMode, settings.state.colorScheme]);
 
   // Visible options by default settings
   const isFontFamilyVisible = hasKeys(defaultSettings, ['fontFamily']);
@@ -69,21 +67,21 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
       }}
     >
       <Typography variant="h6" sx={{ flexGrow: 1 }}>
-        Settings
+        Configurações
       </Typography>
 
       <FullScreenButton />
 
-      <Tooltip title="Reset all">
-        <IconButton onClick={handleReset}>
+      <Tooltip title="Restaurar padrão">
+        <IconButton aria-label="Restaurar padrão" onClick={handleReset}>
           <Badge color="error" variant="dot" invisible={!settings.canReset}>
             <Iconify icon="solar:restart-bold" />
           </Badge>
         </IconButton>
       </Tooltip>
 
-      <Tooltip title="Close">
-        <IconButton onClick={settings.onCloseDrawer}>
+      <Tooltip title="Fechar configurações">
+        <IconButton aria-label="Fechar configurações" onClick={settings.onCloseDrawer}>
           <Iconify icon="mingcute:close-line" />
         </IconButton>
       </Tooltip>
@@ -92,19 +90,20 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
 
   const renderMode = () => (
     <BaseOption
-      label="Dark mode"
+      label="Modo escuro"
       icon="moon"
       selected={settings.state.colorScheme === 'dark'}
       onChangeOption={() => {
-        setMode(mode === 'light' ? 'dark' : 'light');
-        settings.setState({ colorScheme: mode === 'light' ? 'dark' : 'light' });
+        const nextMode = settings.state.colorScheme === 'dark' ? 'light' : 'dark';
+        settings.setState({ colorScheme: nextMode });
+        setMode(nextMode);
       }}
     />
   );
 
   const renderContrast = () => (
     <BaseOption
-      label="Contrast"
+      label="Contraste"
       icon="contrast"
       selected={settings.state.contrast === 'hight'}
       onChangeOption={() =>
@@ -117,7 +116,7 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
 
   const renderRtl = () => (
     <BaseOption
-      label="Right to left"
+      label="Da direita para a esquerda"
       icon="align-right"
       selected={settings.state.direction === 'rtl'}
       onChangeOption={() =>
@@ -128,8 +127,8 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
 
   const renderCompact = () => (
     <BaseOption
-      tooltip="Dashboard only and available at large resolutions > 1600px (xl)"
-      label="Compact"
+      tooltip="Disponível apenas no painel, em telas acima de 1600px (xl)"
+      label="Compacto"
       icon="autofit-width"
       selected={!!settings.state.compactLayout}
       onChangeOption={() => settings.setState({ compactLayout: !settings.state.compactLayout })}
@@ -138,7 +137,7 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
 
   const renderPresets = () => (
     <LargeBlock
-      title="Presets"
+      title="Cores predefinidas"
       canReset={settings.state.primaryColor !== defaultSettings.primaryColor}
       onReset={() => settings.setState({ primaryColor: defaultSettings.primaryColor })}
     >
@@ -156,10 +155,10 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
   );
 
   const renderNav = () => (
-    <LargeBlock title="Nav" tooltip="Dashboard only" sx={{ gap: 2.5 }}>
+    <LargeBlock title="Navegação" tooltip="Apenas no painel" sx={{ gap: 2.5 }}>
       {isNavLayoutVisible && (
         <SmallBlock
-          label="Layout"
+          label="Disposição"
           canReset={settings.state.navLayout !== defaultSettings.navLayout}
           onReset={() => settings.setState({ navLayout: defaultSettings.navLayout })}
         >
@@ -172,7 +171,7 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
       )}
       {isNavColorVisible && (
         <SmallBlock
-          label="Color"
+          label="Cor"
           canReset={settings.state.navColor !== defaultSettings.navColor}
           onReset={() => settings.setState({ navColor: defaultSettings.navColor })}
         >
@@ -187,20 +186,15 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
   );
 
   const renderFont = () => (
-    <LargeBlock title="Font" sx={{ gap: 2.5 }}>
+    <LargeBlock title="Fonte" sx={{ gap: 2.5 }}>
       {isFontFamilyVisible && (
         <SmallBlock
-          label="Family"
+          label="Família"
           canReset={settings.state.fontFamily !== defaultSettings.fontFamily}
           onReset={() => settings.setState({ fontFamily: defaultSettings.fontFamily })}
         >
           <FontFamilyOptions
-            options={[
-              themeConfig.fontFamily.primary,
-              'Inter Variable',
-              'DM Sans Variable',
-              'Nunito Sans Variable',
-            ]}
+            options={[themeConfig.fontFamily.primary, ...alternateFontFamilies]}
             value={settings.state.fontFamily}
             onChangeOption={(newOption) => settings.setState({ fontFamily: newOption })}
           />
@@ -208,7 +202,7 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
       )}
       {isFontSizeVisible && (
         <SmallBlock
-          label="Size"
+          label="Tamanho"
           canReset={settings.state.fontSize !== defaultSettings.fontSize}
           onReset={() => settings.setState({ fontSize: defaultSettings.fontSize })}
           sx={{ gap: 5 }}
@@ -228,17 +222,22 @@ export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
       anchor="right"
       open={settings.openDrawer}
       onClose={settings.onCloseDrawer}
-      slotProps={{ backdrop: { invisible: true } }}
-      PaperProps={{
-        sx: [
-          (theme) => ({
-            ...theme.mixins.paperStyles(theme, {
-              color: varAlpha(theme.vars.palette.background.defaultChannel, 0.9),
+      slotProps={{
+        paper: {
+          role: 'dialog',
+          'aria-modal': true,
+          'aria-label': 'Configurações de aparência',
+          sx: [
+            (theme) => ({
+              ...theme.mixins.paperStyles(theme, {
+                color: varAlpha(theme.vars.palette.background.defaultChannel, 0.9),
+              }),
+              width: 360,
+              maxWidth: '100vw',
             }),
-            width: 360,
-          }),
-          ...(Array.isArray(sx) ? sx : [sx]),
-        ],
+            ...(Array.isArray(sx) ? sx : [sx]),
+          ],
+        },
       }}
     >
       {renderHead()}

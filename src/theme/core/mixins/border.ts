@@ -1,7 +1,5 @@
 import type { CSSObject } from '@mui/material/styles';
 
-// ----------------------------------------------------------------------
-
 /**
  * Generates a border gradient CSS object.
  *

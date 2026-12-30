@@ -7,8 +7,6 @@ import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
 import ListItemText from '@mui/material/ListItemText';
 
-// ----------------------------------------------------------------------
-
 export function ProfileCover({
   sx,
   name,
@@ -29,6 +27,10 @@ export function ProfileCover({
           }),
           height: 1,
           color: 'common.white',
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: { xs: 'center', md: 'flex-start' },
+          p: { xs: 2, md: 3 },
         }),
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
@@ -37,11 +39,10 @@ export function ProfileCover({
       <Box
         sx={{
           display: 'flex',
-          left: { md: 24 },
-          bottom: { md: 24 },
-          zIndex: { md: 10 },
-          pt: { xs: 6, md: 0 },
-          position: { md: 'absolute' },
+          alignItems: 'center',
+          gap: { xs: 1, md: 3 },
+          minWidth: 0,
+          width: { xs: 1, md: 'auto' },
           flexDirection: { xs: 'column', md: 'row' },
         }}
       >
@@ -54,6 +55,9 @@ export function ProfileCover({
               width: { xs: 64, md: 128 },
               height: { xs: 64, md: 128 },
               border: `solid 2px ${theme.vars.palette.common.white}`,
+              bgcolor: theme.palette.primary.main,
+              color: theme.palette.common.white,
+              flexShrink: 0,
             }),
           ]}
         >
@@ -64,12 +68,12 @@ export function ProfileCover({
           primary={name}
           secondary={role}
           slotProps={{
-            primary: { sx: { typography: 'h4' } },
+            primary: { sx: { typography: { xs: 'h5', md: 'h4' }, overflowWrap: 'anywhere' } },
             secondary: {
-              sx: { mt: 0.5, opacity: 0.48, color: 'inherit' },
+              sx: { mt: 0.5, opacity: 1, color: 'common.white' },
             },
           }}
-          sx={{ mt: 3, ml: { md: 3 }, textAlign: { xs: 'center', md: 'unset' } }}
+          sx={{ m: 0, minWidth: 0, flex: '0 1 auto', textAlign: { xs: 'center', md: 'left' } }}
         />
       </Box>
     </Box>

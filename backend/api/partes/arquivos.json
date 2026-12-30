@@ -1,0 +1,55 @@
+{
+  "paths": {
+    "/v1/academias/{id}/arquivos": {
+      "parameters": [{ "$ref": "#/components/parameters/id" }],
+      "post": {
+        "tags": ["Arquivos"],
+        "operationId": "enviarArquivo",
+        "summary": "Enviar imagem privada ou vídeo de instrução",
+        "description": "Imagens de até 10 MiB para membros ativos. Vídeos MP4 de até 50 MiB para administradores e treinadores.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+            "image/png": { "schema": { "type": "string", "format": "binary" } },
+            "image/webp": { "schema": { "type": "string", "format": "binary" } },
+            "video/mp4": { "schema": { "type": "string", "format": "binary" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Arquivo criado.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Identificador" } } } },
+          "400": { "$ref": "#/components/responses/Erro400" },
+          "401": { "$ref": "#/components/responses/Erro401" },
+          "403": { "$ref": "#/components/responses/Erro403" },
+          "413": { "description": "Arquivo excede o limite.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "415": { "description": "Tipo não aceito.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "500": { "$ref": "#/components/responses/Erro500" }
+        }
+      }
+    },
+    "/v1/academias/{id}/arquivos/{arquivoId}/link": {
+      "parameters": [
+        { "$ref": "#/components/parameters/id" },
+        { "name": "arquivoId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1, "format": "int64" } }
+      ],
+      "get": {
+        "tags": ["Arquivos"],
+        "operationId": "linkArquivo",
+        "summary": "Criar link temporário para mídia visível",
+        "description": "O link é uma capacidade de leitura válida por cinco minutos. Não registre o endereço em logs.",
+        "responses": {
+          "200": { "description": "Link temporário.", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["url"], "additionalProperties": false,
+            "properties": { "url": { "type": "string", "pattern": "^/midia/[0-9]+\\?t=[A-Za-z0-9_-]{43}$" } }
+          } } } },
+          "400": { "$ref": "#/components/responses/Erro400" },
+          "401": { "$ref": "#/components/responses/Erro401" },
+          "403": { "$ref": "#/components/responses/Erro403" },
+          "404": { "$ref": "#/components/responses/Erro404" },
+          "500": { "$ref": "#/components/responses/Erro500" }
+        }
+      }
+    }
+  },
+  "components": {}
+}

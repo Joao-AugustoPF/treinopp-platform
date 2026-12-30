@@ -11,23 +11,21 @@ const initialState: IPlanTableFilters = {
 export const usePlanFilters = () => {
   const filters = useSetState(initialState);
 
-  const hasActiveFilters = () => {
-    return filters.state.duracao !== '';
-  };
+  const hasActiveFilters = () => filters.state.duracao !== '';
 
   // Função para obter o range de duração baseado no valor selecionado
   const getDuracaoRange = (duracaoValue: string) => {
     switch (duracaoValue) {
-      case '30':
-        return { min: 1, max: 30 };
-      case '60':
-        return { min: 31, max: 60 };
-      case '90':
-        return { min: 61, max: 90 };
-      case '180':
-        return { min: 91, max: 180 };
-      case '365':
-        return { min: 181, max: 365 };
+      case '1':
+        return { min: 1, max: 1 };
+      case '3':
+        return { min: 2, max: 3 };
+      case '6':
+        return { min: 4, max: 6 };
+      case '12':
+        return { min: 7, max: 12 };
+      case '1200':
+        return { min: 13, max: 1200 };
       default:
         return null;
     }

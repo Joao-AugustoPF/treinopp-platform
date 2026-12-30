@@ -5,8 +5,6 @@ import { styled } from '@mui/material/styles';
 
 import { RouterLink } from 'src/routes/components';
 
-// ----------------------------------------------------------------------
-
 export type BreadcrumbsLinkProps = React.ComponentProps<'div'> & {
   name?: string;
   href?: string;
@@ -41,8 +39,6 @@ export function BreadcrumbsLink({ href, icon, name, disabled, ...other }: Breadc
 
   return renderContent();
 }
-
-// ----------------------------------------------------------------------
 
 const ItemRoot = styled('div', {
   shouldForwardProp: (prop: string) => !['disabled', 'sx'].includes(prop),

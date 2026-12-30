@@ -4,9 +4,6 @@ import type { Theme, CSSObject, Components, ComponentsVariants } from '@mui/mate
 import { varAlpha } from 'minimal-shared/utils';
 
 import { buttonClasses } from '@mui/material/Button';
-import { loadingButtonClasses } from '@mui/lab/LoadingButton';
-
-// ----------------------------------------------------------------------
 
 /**
  * TypeScript (type definition and extension)
@@ -17,13 +14,9 @@ export type ButtonExtendVariant = {
   soft: true;
 };
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
 type PaletteColor = (typeof COLORS)[number];
-
-// ----------------------------------------------------------------------
 
 function styleColors(ownerState: ButtonProps, styles: (val: PaletteColor) => CSSObject) {
   const outputStyle = COLORS.reduce((acc, color) => {
@@ -36,8 +29,6 @@ function styleColors(ownerState: ButtonProps, styles: (val: PaletteColor) => CSS
   return outputStyle;
 }
 
-// ----------------------------------------------------------------------
-
 const MuiButtonBase: Components<Theme>['MuiButtonBase'] = {
   /** **************************************
    * STYLE
@@ -45,9 +36,7 @@ const MuiButtonBase: Components<Theme>['MuiButtonBase'] = {
   styleOverrides: { root: ({ theme }) => ({ fontFamily: theme.typography.fontFamily }) },
 };
 
-// ----------------------------------------------------------------------
-
-const softVariant: Record<string, ComponentsVariants<Theme>['MuiButton']> = {
+const softVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled && ownerState.variant === 'soft' && ownerState.color === color,
@@ -69,16 +58,22 @@ const softVariant: Record<string, ComponentsVariants<Theme>['MuiButton']> = {
         [`&.${buttonClasses.disabled}`]: {
           backgroundColor: theme.vars.palette.action.disabledBackground,
         },
-        [`& .${loadingButtonClasses.loadingIndicatorStart}`]: { left: 14 },
-        [`& .${loadingButtonClasses.loadingIndicatorEnd}`]: { right: 14 },
+        [`&.${buttonClasses.loadingPositionStart} .${buttonClasses.loadingIndicator}`]: {
+          left: 14,
+        },
+        [`&.${buttonClasses.loadingPositionEnd} .${buttonClasses.loadingIndicator}`]: { right: 14 },
         [`&.${buttonClasses.sizeSmall}`]: {
-          [`& .${loadingButtonClasses.loadingIndicatorStart}`]: { left: 10 },
-          [`& .${loadingButtonClasses.loadingIndicatorEnd}`]: { right: 10 },
+          [`&.${buttonClasses.loadingPositionStart} .${buttonClasses.loadingIndicator}`]: {
+            left: 10,
+          },
+          [`&.${buttonClasses.loadingPositionEnd} .${buttonClasses.loadingIndicator}`]: {
+            right: 10,
+          },
         },
       }),
     },
   ],
-};
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiButton']>>;
 
 const MuiButton: Components<Theme>['MuiButton'] = {
   /** **************************************
@@ -175,7 +170,5 @@ const MuiButton: Components<Theme>['MuiButton'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const button = { MuiButtonBase, MuiButton };

@@ -1,0 +1,29 @@
+{
+  "tarefas": [
+    {
+      "id": "040-operacao",
+      "escopo": [
+        "backend/cmd/api/",
+        "backend/internal/httpapi/",
+        "backend/internal/web/web.go"
+      ]
+    },
+    {
+      "id": "041-recuperacao",
+      "escopo": [
+        "backend/qa/banco.mjs",
+        "backend/qa/recuperacao.mjs",
+        "backend/qa/recuperacao.test.mjs",
+        "backend/qa/recuperacao/"
+      ]
+    },
+    {
+      "id": "042-carga",
+      "escopo": [
+        "backend/qa/carga.mjs",
+        "backend/qa/carga.test.mjs",
+        "backend/qa/carga/"
+      ]
+    }
+  ]
+}

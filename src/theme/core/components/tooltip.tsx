@@ -2,8 +2,6 @@ import type { Theme, Components } from '@mui/material/styles';
 
 import { tooltipClasses } from '@mui/material/Tooltip';
 
-// ----------------------------------------------------------------------
-
 const MuiTooltip: Components<Theme>['MuiTooltip'] = {
   /** **************************************
    * STYLE
@@ -37,7 +35,5 @@ const MuiTooltip: Components<Theme>['MuiTooltip'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const tooltip = { MuiTooltip };

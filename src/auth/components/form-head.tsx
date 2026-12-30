@@ -3,8 +3,6 @@ import type { BoxProps } from '@mui/material/Box';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-// ----------------------------------------------------------------------
-
 type FormHeadProps = BoxProps & {
   icon?: React.ReactNode;
   title: React.ReactNode;

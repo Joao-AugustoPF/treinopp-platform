@@ -1,0 +1,4 @@
+# APROVADA
+Versão eabdc8fb27f83092
+
+R01 resolvido com Atalhos preservado e link único por indicador, foco e ícones próprios. R02 resolvido pela consulta de eventos compartilhada pelo total e pela lista, revalidação na montagem e quando a janela muda. R03 resolvido por lista semântica com chave por tipo e texto para mês sem movimentação. Revisei os arquivos completos, incluindo os originais disponíveis no Git, filtros do serviço, escopo de caixa e diferenças da base. A consulta de acompanhamento inclui inativos e ativos sem atividade há pelo menos 14 dias. Na raiz, node --experimental-transform-types --test qa/painel/dashboard.test.mjs qa/painel/aulas.test.mjs passou 17/17, incluindo colisão de identificadores, ausência de dados e restrições de papéis. ESLint --max-warnings 0 e Prettier --check de src/sections/overview/app/ passaram. Conferir retorno de rota, papéis e apresentação com o conjunto.

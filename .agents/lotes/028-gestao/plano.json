@@ -1,0 +1,28 @@
+{
+  "tarefas": [
+    {
+      "id": "080-gestao",
+      "escopo": [
+        "src/features/academias/academias-gestao.tsx",
+        "src/features/academias/gestao-campos.tsx",
+        "src/features/account/perfil-gestao.tsx",
+        "src/features/management/equipe-gestao.tsx"
+      ]
+    },
+    {
+      "id": "081-atendimento",
+      "escopo": [
+        "src/features/canais/",
+        "src/features/automacoes/"
+      ]
+    },
+    {
+      "id": "082-comunicacao",
+      "escopo": [
+        "src/features/inteligencia/",
+        "src/features/comunidade/",
+        "src/features/notificacoes/"
+      ]
+    }
+  ]
+}

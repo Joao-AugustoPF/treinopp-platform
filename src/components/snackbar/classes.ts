@@ -1,7 +1,5 @@
 import { createClasses } from 'src/theme/create-classes';
 
-// ----------------------------------------------------------------------
-
 export const snackbarClasses = {
   root: createClasses('snackbar__root'),
   toast: createClasses('snackbar__toast'),

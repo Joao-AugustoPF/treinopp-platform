@@ -1,7 +1,5 @@
 import { createClasses } from 'src/theme/create-classes';
 
-// ----------------------------------------------------------------------
-
 export const navSectionClasses = {
   mini: createClasses('nav__section__mini'),
   vertical: createClasses('nav__section__vertical'),

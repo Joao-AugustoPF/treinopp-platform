@@ -17,8 +17,6 @@ import {
 import type { MoreLinksProps } from './more-links';
 import type { BreadcrumbsLinkProps } from './breadcrumb-link';
 
-// ----------------------------------------------------------------------
-
 export type CustomBreadcrumbsSlotProps = {
   breadcrumbs: BreadcrumbsProps;
   moreLinks: Omit<MoreLinksProps, 'links'>;

@@ -1,0 +1,35 @@
+{
+  "tarefas": [
+    {
+      "id": "016-cadastros",
+      "escopo": [
+        "backend/internal/cadastro/",
+        "backend/internal/catalogo/",
+        "backend/db/migrations/009_cadastros.up.sql",
+        "backend/db/migrations/009_cadastros.down.sql",
+        "backend/api/partes/cadastro.json",
+        "backend/qa/cenarios/cadastro.mjs"
+      ]
+    },
+    {
+      "id": "017-aulas",
+      "escopo": [
+        "backend/internal/agenda/",
+        "backend/db/migrations/010_aulas.up.sql",
+        "backend/db/migrations/010_aulas.down.sql",
+        "backend/api/partes/agenda.json",
+        "backend/qa/cenarios/aulas.mjs"
+      ]
+    },
+    {
+      "id": "018-assinaturas",
+      "escopo": [
+        "backend/internal/financeiro/",
+        "backend/db/migrations/011_assinaturas.up.sql",
+        "backend/db/migrations/011_assinaturas.down.sql",
+        "backend/api/partes/financeiro.json",
+        "backend/qa/cenarios/assinaturas.mjs"
+      ]
+    }
+  ]
+}

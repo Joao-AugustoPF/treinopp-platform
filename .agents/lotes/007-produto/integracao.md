@@ -1,0 +1,17 @@
+# 007 · Operação da academia e do aplicativo
+
+O objetivo é concluir as regras da API que atendem as interfaces existentes. O painel MUI na raiz e o Expo em `C:/src/treinup-app` são referência de leitura. Preserve as funcionalidades dos consumidores reais, inclusive as telas do aplicativo. Apenas backend neste lote. Sem commits, sem chaves, sem mudanças nos outros projetos. Não instalar dependências globais. No PowerShell configure a sessão antes de executar Go e Node.
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\treinopp-tools\node-v22.14.0-win-x64;$env:LOCALAPPDATA\treinopp-tools\go1.27.5\go\bin;" + $env:Path
+```
+
+As 12 migrações atuais, o contrato gerado e a base Go ficam disponíveis. Não editar migrações já aplicadas. Cada migração nova exige par up e down com BEGIN e COMMIT. Faça chaves compostas por academia e índices úteis. Use pgx via database/sql, net/http e os pacotes internos. Não alterar go.mod/go.sum. Valide titular, papel e vínculo ativo no recurso. Transações com bloqueios consistentes para alterações concorrentes. IDs positivos numéricos locais. O usuário do Keycloak é associado pelo pacote acesso. Nenhum cliente escolhe a autoria. Não aceitar CPF, credenciais nem dados privados de terceiros em respostas públicas.
+
+- Defina as rotas sob `/v1` com o mesmo formato dos pacotes existentes. Forneça contrato de cada operação em sua parte JSON sem colisão de parâmetros ou schemas. Componentes de objeto fechados. Erros padronizados. Use `page` e `pageSize` com retorno `{items,total}`. Os cenários de `qa/cenarios` recebem o contexto de `qa/testar.mjs`, inclusive `get/post/request/requestWithStatus/sql`. Exercite cada operação nova com sucesso, dados inválidos e acesso indevido. Use dados exclusivos e preserve usuários e recursos exigidos por outros cenários. Confira usuários reais do ensaio em `qa/acesso.mjs`. Não alterar critérios, outros pacotes, gerados, scripts de CI ou interfaces. Avise cedo o coordenador dos formatos de rotas e dados que vai implementar.
+- 019 registra o MP no servidor e liga o provedor temporário da QA. 020 expõe `social.Register(private, db)` que será conectado pelo coordenador na composição. 021 mantém as assinaturas de Register existentes. Alterações aditivas sem dependências cruzadas. O serviço de arquivos privados e as preferências de notificações serão instalados no lote de infraestrutura. Não servir arquivos públicos nem aceitar URLs arbitrárias para mídia. Use IDs locais opcionais bigint nos documentos de mídia. O coordenador colocará os vínculos de propriedade e as verificações de leitura ao integrar armazenamento. Não depender de tabela ausente.
+- Em `backend/`, conferir `gofmt -l`, `go vet` e `go test -count=1` de seus pacotes, leitura do JSON e `node --check` dos scripts alterados. A entrega deve incluir as verificações e o acesso de cada papel. Não executar geração, ensaios de Docker ou manipular serviços locais. O coordenador roda a integração em cópia isolada com registro do módulo novo, OpenAPI e tipos recompilados e incorpora a composição após a aprovação. Finalize com o registro de entrega conforme `.agents/luna.md`.
+
+## Integração
+
+O coordenador testa no PostgreSQL local descartável a subida, reversão, reaplicação, cenários HTTP, contrato inteiro, autenticação e autorização cruzada. Conferir a CI rápida, a compilação, a concorrência de migrações, o mock do gateway e a persistência das mudanças nas APIs do aplicativo. Não fazer cobranças ou acessar serviços externos para testes.

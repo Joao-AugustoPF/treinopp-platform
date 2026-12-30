@@ -1,0 +1,11 @@
+# INTEGRADA
+Versão 028/02/a5db0f6ec8b122d3 029/02/cd307eeecd29ba66 030/02/af079a73ee5e40b5
+
+## Evidência do lote
+
+- Repeti as verificações individuais. Na cópia do painel com novos tipos e filtros, 60 testes e TypeScript passaram. O servidor composto foi validado por gofmt, vet, testes Go, geração e verificação do cliente, compilação e ensaio HTTP local. O banco temporário exerceu as 103 operações documentadas, incluindo as condições de concorrência e acesso cruzado.
+- O complemento do coordenador aplica ordenação, dificuldade e treinador antes da paginação. A consulta por e-mail de treinador respeita a visibilidade da equipe. Ao reagendar em um horário cadastrado, o servidor usa a sala do destino. Uma edição da prescrição pode conservar a referência histórica já arquivada e mantém a ficha original e as séries. Uma nova atribuição com item arquivado continua proibida. Há cenários HTTP dessas mudanças.
+- Chromium e Keycloak locais. Testei os 708 exercícios, 50 avançados, duas páginas do filtro, pesquisa por alias inglês, ficha em português e links de atribuição. Criei um exercício próprio com vídeo MP4. A reprodução pelo proxy retornou 206. Cadastrei equipamento, compus modelo de dois exercícios com 18,125 kg, atribuí e confirmei a cópia usando a sessão de aluno. Registrei série com 16,075 kg, alterei a prescrição e confirmei a conservação da série pelo aluno.
+- Na grade criei e editei uma aula no fuso local. Reservei a última vaga, cancelei, reservei para outra pessoa, marquei presença e conferi pela conta da aluna. O conflito de horários retornou 409 sem perder o formulário. O botão de limpeza restabeleceu a listagem.
+- Conferi perfil e matrícula de treinador, grade e disponibilidade semanal, filtro por treinador nos alunos e tratamento de ID fora da faixa. Avaliação criada, movida das 10h para 11h e cancelada mantendo o aluno selecionado. A conta do aluno observou alterações, e a do administrador ficou sem medidas clínicas. O treinador vinculado registrou uma avaliação física e baixou um PDF válido.
+- Comparei desktop e celular. Os controles dos formulários ficaram legíveis. A barra de calendário fica apertada no celular e a paginação padrão da tabela simples ainda usa texto em inglês. Ajustar estilos compartilhados e localidade nos próximos passos. Os testes de navegador usaram contas de teste e bloquearam tráfego externo.

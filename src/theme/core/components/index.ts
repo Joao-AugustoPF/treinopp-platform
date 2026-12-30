@@ -28,7 +28,6 @@ import { svgIcon } from './svg-icon';
 import { skeleton } from './skeleton';
 import { backdrop } from './backdrop';
 import { progress } from './progress';
-import { timeline } from './timeline';
 import { checkbox } from './checkbox';
 import { accordion } from './accordion';
 import { textfield } from './textfield';
@@ -36,13 +35,10 @@ import { typography } from './typography';
 import { pagination } from './pagination';
 import { breadcrumbs } from './breadcrumbs';
 import { dataGrid } from './mui-x-data-grid';
-import { treeView } from './mui-x-tree-view';
 import { buttonGroup } from './button-group';
 import { autocomplete } from './autocomplete';
 import { toggleButton } from './button-toggle';
 import { datePicker } from './mui-x-date-picker';
-
-// ----------------------------------------------------------------------
 
 export const components = {
   ...fab,
@@ -72,12 +68,10 @@ export const components = {
   ...popover,
   ...svgIcon,
   ...skeleton,
-  ...timeline,
   ...backdrop,
   ...progress,
   ...switches,
   ...checkbox,
-  ...treeView,
   ...dataGrid,
   ...accordion,
   ...textfield,

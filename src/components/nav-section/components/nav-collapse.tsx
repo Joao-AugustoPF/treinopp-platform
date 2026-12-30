@@ -5,8 +5,6 @@ import Collapse from '@mui/material/Collapse';
 
 import { navSectionClasses } from '../styles';
 
-// ----------------------------------------------------------------------
-
 export const NavCollapse = styled(Collapse, {
   shouldForwardProp: (prop: string) => !['depth', 'sx'].includes(prop),
 })<{ depth?: number }>(({ depth, theme }) => {

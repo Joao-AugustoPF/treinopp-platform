@@ -3,8 +3,6 @@ import { themeConfig } from 'src/theme/theme-config';
 
 import type { SettingsState } from './types';
 
-// ----------------------------------------------------------------------
-
 export const SETTINGS_STORAGE_KEY: string = 'app-settings';
 
 export const defaultSettings: SettingsState = {
@@ -17,5 +15,5 @@ export const defaultSettings: SettingsState = {
   compactLayout: true,
   fontSize: 16,
   fontFamily: themeConfig.fontFamily.primary,
-  version: CONFIG.appVersion,
+  version: `${CONFIG.appVersion}-inter`,
 };

@@ -4,8 +4,6 @@ import { remToPx } from 'minimal-shared/utils';
 
 import { createTheme as getTheme } from '@mui/material/styles';
 
-// ----------------------------------------------------------------------
-
 /**
  * The original theme has not been customized.
  * Only use non-styling features such as breakpoints...
@@ -26,8 +24,6 @@ export function textGradient(color?: string): CSSObject {
     color: 'transparent',
   };
 }
-
-// ----------------------------------------------------------------------
 
 /**
  * @usage

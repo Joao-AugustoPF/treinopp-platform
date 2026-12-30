@@ -1,0 +1,36 @@
+{
+  "tarefas": [
+    {
+      "id": "065-catalogo",
+      "escopo": [
+        "backend/internal/treinos/equipamentos.go",
+        "backend/internal/treinos/equipamentos_test.go",
+        "backend/internal/treinos/treinos.go",
+        "backend/internal/catalogo/listas.go",
+        "backend/internal/catalogo/filtros.go",
+        "backend/internal/catalogo/filtros_test.go",
+        "backend/db/migrations/032_equipamentos.up.sql",
+        "backend/db/migrations/032_equipamentos.down.sql",
+        "backend/qa/cenarios/treinos.mjs",
+        "backend/qa/cenarios/exercicios.mjs"
+      ]
+    },
+    {
+      "id": "066-equipamentos",
+      "escopo": [
+        "src/features/treinos/treinos-lista.tsx",
+        "src/features/treinos/equipamentos/",
+        "qa/painel/equipamentos.test.mjs"
+      ]
+    },
+    {
+      "id": "067-exercicios",
+      "escopo": [
+        "src/features/treinos/catalogo.tsx",
+        "src/features/treinos/biblioteca/",
+        "qa/painel/biblioteca.test.mjs",
+        "backend/qa/navegador/painel.cjs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "tarefas": [
+    {
+      "id": "022-servidor",
+      "escopo": [
+        "src/app/api/auth/",
+        "src/app/api/v1/",
+        "src/app/api/mercadopago/",
+        "src/app/api/midia/",
+        "src/app/financeiro/",
+        "src/lib/server/oidc/",
+        "qa/painel/servidor.test.mjs"
+      ]
+    },
+    {
+      "id": "023-sessao",
+      "escopo": [
+        "src/auth/",
+        "src/app/(public)/auth/",
+        "src/app/(private)/layout.tsx",
+        "src/app/layout.tsx",
+        "src/hooks/use-profile.ts",
+        "src/layouts/",
+        "src/providers/query-provider.tsx",
+        "qa/painel/sessao.test.mjs"
+      ]
+    },
+    {
+      "id": "024-arquivos",
+      "escopo": [
+        "backend/internal/arquivos/",
+        "backend/internal/social/",
+        "backend/internal/catalogo/",
+        "backend/internal/treinos/",
+        "backend/cmd/api/",
+        "backend/db/migrations/016_arquivos.up.sql",
+        "backend/db/migrations/016_arquivos.down.sql",
+        "backend/api/partes/arquivos.json",
+        "backend/api/partes/treinos.json",
+        "backend/api/partes/catalogo.json",
+        "backend/api/contrato.mjs",
+        "backend/api/contrato.test.mjs",
+        "backend/qa/servidor.mjs",
+        "backend/qa/cenarios/arquivos.mjs",
+        "backend/qa/cenarios/social.mjs",
+        "backend/qa/testar.mjs"
+      ]
+    }
+  ]
+}

@@ -5,8 +5,6 @@ import { varAlpha } from 'minimal-shared/utils';
 import { tableRowClasses } from '@mui/material/TableRow';
 import { tableCellClasses } from '@mui/material/TableCell';
 
-// ----------------------------------------------------------------------
-
 const MuiTableContainer: Components<Theme>['MuiTableContainer'] = {
   /** **************************************
    * STYLE
@@ -20,8 +18,6 @@ const MuiTableContainer: Components<Theme>['MuiTableContainer'] = {
   },
 };
 
-// ----------------------------------------------------------------------
-
 const MuiTable: Components<Theme>['MuiTable'] = {
   /** **************************************
    * STYLE
@@ -30,8 +26,6 @@ const MuiTable: Components<Theme>['MuiTable'] = {
     root: ({ theme }) => ({ '--palette-TableCell-border': theme.vars.palette.divider }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 const MuiTableRow: Components<Theme>['MuiTableRow'] = {
   /** **************************************
@@ -47,8 +41,6 @@ const MuiTableRow: Components<Theme>['MuiTableRow'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 const MuiTableCell: Components<Theme>['MuiTableCell'] = {
   /** **************************************
@@ -70,16 +62,15 @@ const MuiTableCell: Components<Theme>['MuiTableCell'] = {
   },
 };
 
-// ----------------------------------------------------------------------
-
 const MuiTablePagination: Components<Theme>['MuiTablePagination'] = {
   /** **************************************
    * DEFAULT PROPS
    *************************************** */
   defaultProps: {
-    backIconButtonProps: { size: 'small' },
-    nextIconButtonProps: { size: 'small' },
-    slotProps: { select: { name: 'table-pagination-select' } },
+    slotProps: {
+      actions: { previousButton: { size: 'small' }, nextButton: { size: 'small' } },
+      select: { name: 'table-pagination-select' },
+    },
   },
 
   /** **************************************
@@ -103,8 +94,6 @@ const MuiTablePagination: Components<Theme>['MuiTablePagination'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const table = {
   MuiTable,

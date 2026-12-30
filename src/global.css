@@ -1,19 +1,13 @@
 /** **************************************
 * Fonts: app
 *************************************** */
-@import '@fontsource-variable/public-sans';
-
-@import '@fontsource/barlow/400.css';
-@import '@fontsource/barlow/500.css';
-@import '@fontsource/barlow/600.css';
-@import '@fontsource/barlow/700.css';
-@import '@fontsource/barlow/800.css';
+@import '@fontsource-variable/inter';
 
 /** **************************************
 * Fonts: options
 *************************************** */
+@import '@fontsource-variable/public-sans';
 @import '@fontsource-variable/dm-sans';
-@import '@fontsource-variable/inter';
 @import '@fontsource-variable/nunito-sans';
 
 /** **************************************
@@ -21,15 +15,6 @@
 *************************************** */
 /* scrollbar */
 @import './components/scrollbar/styles.css';
-
-/* map */
-@import './components/map/styles.css';
-
-/* lightbox */
-@import './components/lightbox/styles.css';
-
-/* chart */
-@import './components/chart/styles.css';
 
 /** **************************************
 * Baseline

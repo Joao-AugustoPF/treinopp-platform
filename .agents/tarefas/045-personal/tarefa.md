@@ -1,0 +1,9 @@
+# 045 · Cadastro do personal autônomo
+
+Leia o [acordo comum](../../lotes/016-personal/integracao.md). Escopo exclusivo de escrita em `backend/internal/acesso/routes.go`, `backend/internal/cadastro/`, `backend/db/migrations/018_personal.up.sql`, `backend/db/migrations/018_personal.down.sql`, `backend/api/partes/acesso.json`, `backend/api/partes/cadastro.json`, `backend/qa/cenarios/personal.mjs`.
+
+- C1 · Acrescente tipo de espaço `academia` ou `personal`, persistido e imutável, padrão academia para dados atuais. Mantenha POST /v1/academias com campos opcionais `tipo` e `emailProfissional` exclusivos da criação (para personal exigir emailProfissional válido e usar nome do espaço como nome do personal). Cadastre o usuário autenticado como admin e treinador com registro ativo vinculado a si na mesma transação e instale o catálogo. Nunca aceitar IDs arbitrários. No modo academia mantenha só admin. Preservar todos os campos existentes. Retorne tipo em GET e criação de academia e /me por vínculo, mantendo a propriedade opcional nos schemas para os clientes atuais. PUT preserva tipo, sem permitir conversão.
+- C2 · Ao cadastrar aluno em espaço personal sem treinador informado, atribuir o personal titular ativo na própria transação. Pode usar um identificador de titular na academia com FK composta, sem ciclo que inviabilize rollback, ou registro dedicado. Respeitar treinador explícito válido da equipe. Não reatribuir no PUT nem atribuir automaticamente no modo academia. Impedir confusões entre academias. Evitar alteração ampla de formatação nos dois JSON.
+- C3 · Testes Go e cenário HTTP de ambos modos, treinador e vínculo, 708 exercícios, novo aluno com responsável, PUT não convertendo tipo, email inválido, tipo desconhecido e escopo alheio.
+
+Verifique a entrega individual como descrito no acordo. Use `node .agents/fluxo.mjs pedido 045` e `node .agents/fluxo.mjs conferir 045` na raiz.

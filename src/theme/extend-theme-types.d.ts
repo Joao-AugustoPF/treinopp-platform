@@ -1,5 +1,3 @@
-import type {} from '@mui/lab/themeAugmentation';
-import type {} from '@mui/x-tree-view/themeAugmentation';
 import type {} from '@mui/x-data-grid/themeAugmentation';
 import type {} from '@mui/x-date-pickers/themeAugmentation';
 import type {} from '@mui/material/themeCssVarsAugmentation';
@@ -31,8 +29,6 @@ import type {
   BorderGradientProps,
 } from './core/mixins';
 
-// ----------------------------------------------------------------------
-
 /** **************************************
  * EXTEND CORE
  * Palette, typography, shadows...
@@ -43,7 +39,7 @@ import type {
  * https://mui.com/customization/palette/
  * @from {@link file://./core/palette.ts}
  */
-declare module '@mui/material/styles/createPalette' {
+declare module '@mui/material/styles' {
   // grey
   interface Color extends GreyExtend {}
   // text
@@ -62,8 +58,9 @@ declare module '@mui/material/styles/createPalette' {
  * https://mui.com/customization/typography/
  * @from {@link file://./core/typography.ts}
  */
-declare module '@mui/material/styles/createTypography' {
-  interface FontStyle extends FontStyleExtend {}
+declare module '@mui/material/styles' {
+  interface TypographyVariants extends FontStyleExtend {}
+  interface TypographyVariantsOptions extends Partial<FontStyleExtend> {}
 }
 
 declare module '@mui/material/styles' {
@@ -167,7 +164,7 @@ declare module '@mui/material/Slider' {
 /**
  * @from {@link file://./core/mixins.ts}
  */
-declare module '@mui/material/styles/createMixins' {
+declare module '@mui/material/styles' {
   interface Mixins {
     hideScrollX: CSSObject;
     hideScrollY: CSSObject;

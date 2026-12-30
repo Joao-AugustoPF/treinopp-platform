@@ -7,8 +7,6 @@ import { varAlpha } from 'minimal-shared/utils';
 import SvgIcon from '@mui/material/SvgIcon';
 import { alertClasses } from '@mui/material/Alert';
 
-// ----------------------------------------------------------------------
-
 /**
  * Icons
  */
@@ -60,8 +58,6 @@ const AlertErrorIcon = (props: SvgIconProps) => (
   </SvgIcon>
 );
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['info', 'success', 'warning', 'error'] as const;
 
 type PaletteColor = (typeof COLORS)[number];
@@ -76,8 +72,6 @@ function styleColors(ownerState: AlertProps, styles: (val: PaletteColor) => CSSO
 
   return outputStyle;
 }
-
-// ----------------------------------------------------------------------
 
 const MuiAlert: Components<Theme>['MuiAlert'] = {
   /** **************************************
@@ -153,8 +147,6 @@ const MuiAlert: Components<Theme>['MuiAlert'] = {
   },
 };
 
-// ----------------------------------------------------------------------
-
 const MuiAlertTitle: Components<Theme>['MuiAlertTitle'] = {
   /** **************************************
    * STYLE
@@ -166,7 +158,5 @@ const MuiAlertTitle: Components<Theme>['MuiAlertTitle'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const alert = { MuiAlert, MuiAlertTitle };

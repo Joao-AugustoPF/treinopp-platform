@@ -3,8 +3,6 @@ import { maxLine, textGradient } from './text';
 import { bgBlur, bgGradient } from './background';
 import { paperStyles, menuItemStyles } from './global-styles-components';
 
-// ----------------------------------------------------------------------
-
 export type * from './text';
 export type * from './border';
 export type * from './background';

@@ -4,12 +4,11 @@ import { m } from 'framer-motion';
 
 import NoSsr from '@mui/material/NoSsr';
 import Avatar from '@mui/material/Avatar';
-import SvgIcon from '@mui/material/SvgIcon';
 import IconButton from '@mui/material/IconButton';
 
 import { varTap, varHover, AnimateBorder, transitionTap } from 'src/components/animate';
 
-// ----------------------------------------------------------------------
+import { accountInitials } from 'src/auth/session';
 
 export type AccountButtonProps = IconButtonProps & {
   photoURL: string;
@@ -27,14 +26,7 @@ export function AccountButton({ photoURL, displayName, sx, ...other }: AccountBu
         }),
       ]}
     >
-      <SvgIcon>
-        <circle cx="12" cy="6" r="4" fill="currentColor" />
-        <path
-          fill="currentColor"
-          d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5"
-          opacity="0.5"
-        />
-      </SvgIcon>
+      {accountInitials(displayName)}
     </Avatar>
   );
 
@@ -44,7 +36,7 @@ export function AccountButton({ photoURL, displayName, sx, ...other }: AccountBu
       whileTap={varTap(0.96)}
       whileHover={varHover(1.04)}
       transition={transitionTap()}
-      aria-label="Account button"
+      aria-label="Abrir menu da conta"
       sx={[{ p: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
       {...other}
     >
@@ -57,7 +49,7 @@ export function AccountButton({ photoURL, displayName, sx, ...other }: AccountBu
           }}
         >
           <Avatar src={photoURL} alt={displayName} sx={{ width: 1, height: 1 }}>
-            {displayName?.charAt(0).toUpperCase()}
+            {accountInitials(displayName)}
           </Avatar>
         </AnimateBorder>
       </NoSsr>

@@ -1,0 +1,8 @@
+{
+  "tarefas": [
+    {
+      "id": "098-postgres",
+      "escopo": ["backend/compose.yaml", "backend/ci/configuracao.test.mjs"]
+    }
+  ]
+}

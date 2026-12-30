@@ -5,13 +5,9 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { toggleButtonClasses } from '@mui/material/ToggleButton';
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
 type PaletteColor = (typeof COLORS)[number];
-
-// ----------------------------------------------------------------------
 
 function styleColors(ownerState: ToggleButtonProps, styles: (val: PaletteColor) => CSSObject) {
   const outputStyle = COLORS.reduce((acc, color) => {
@@ -23,8 +19,6 @@ function styleColors(ownerState: ToggleButtonProps, styles: (val: PaletteColor) 
 
   return outputStyle;
 }
-
-// ----------------------------------------------------------------------
 
 const MuiToggleButton: Components<Theme>['MuiToggleButton'] = {
   /** **************************************
@@ -69,8 +63,6 @@ const MuiToggleButton: Components<Theme>['MuiToggleButton'] = {
   },
 };
 
-// ----------------------------------------------------------------------
-
 const MuiToggleButtonGroup: Components<Theme>['MuiToggleButtonGroup'] = {
   /** **************************************
    * STYLE
@@ -87,7 +79,5 @@ const MuiToggleButtonGroup: Components<Theme>['MuiToggleButtonGroup'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const toggleButton = { MuiToggleButton, MuiToggleButtonGroup };

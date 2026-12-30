@@ -13,8 +13,6 @@ import { ForbiddenIllustration } from 'src/assets/illustrations';
 
 import { varBounce, MotionContainer } from 'src/components/animate';
 
-// ----------------------------------------------------------------------
-
 export function View403() {
   return (
     <SimpleLayout
@@ -24,15 +22,15 @@ export function View403() {
     >
       <Container component={MotionContainer}>
         <m.div variants={varBounce('in')}>
-          <Typography variant="h3" sx={{ mb: 2 }}>
-            No permission
+          <Typography component="h1" variant="h3" sx={{ mb: 2 }}>
+            Acesso negado
           </Typography>
         </m.div>
 
         <m.div variants={varBounce('in')}>
           <Typography sx={{ color: 'text.secondary' }}>
-            The page you’re trying to access has restricted access. Please refer to your system
-            administrator.
+            Você não tem permissão para acessar esta página. Se precisar de acesso, fale com a
+            administração da academia.
           </Typography>
         </m.div>
 
@@ -41,7 +39,7 @@ export function View403() {
         </m.div>
 
         <Button component={RouterLink} href="/" size="large" variant="contained">
-          Go to home
+          Voltar ao painel
         </Button>
       </Container>
     </SimpleLayout>

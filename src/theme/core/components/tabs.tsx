@@ -2,8 +2,6 @@ import type { Theme, Components } from '@mui/material/styles';
 
 import { tabClasses } from '@mui/material/Tab';
 
-// ----------------------------------------------------------------------
-
 const MuiTabs: Components<Theme>['MuiTabs'] = {
   /** **************************************
    * DEFAULT PROPS
@@ -14,7 +12,7 @@ const MuiTabs: Components<Theme>['MuiTabs'] = {
    * STYLE
    *************************************** */
   styleOverrides: {
-    flexContainer: ({ ownerState, theme }) => ({
+    list: ({ ownerState, theme }) => ({
       ...(ownerState.variant !== 'fullWidth' && {
         gap: '24px',
         [theme.breakpoints.up('sm')]: { gap: '40px' },
@@ -23,8 +21,6 @@ const MuiTabs: Components<Theme>['MuiTabs'] = {
     indicator: { backgroundColor: 'currentColor' },
   },
 };
-
-// ----------------------------------------------------------------------
 
 const MuiTab: Components<Theme>['MuiTab'] = {
   /** **************************************
@@ -51,7 +47,5 @@ const MuiTab: Components<Theme>['MuiTab'] = {
     }),
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const tabs = { MuiTabs, MuiTab };

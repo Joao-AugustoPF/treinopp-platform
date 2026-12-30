@@ -6,8 +6,6 @@ import { RouterLink } from 'src/routes/components';
 
 import { Iconify, iconifyClasses } from 'src/components/iconify';
 
-// ----------------------------------------------------------------------
-
 export type BackLinkProps = LinkProps & {
   label?: string;
 };

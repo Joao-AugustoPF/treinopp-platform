@@ -8,8 +8,6 @@ import { scrollbarClasses } from './classes';
 
 import type { ScrollbarProps } from './types';
 
-// ----------------------------------------------------------------------
-
 export const Scrollbar = forwardRef<HTMLDivElement, ScrollbarProps>((props, ref) => {
   const { slotProps, children, fillContent = true, className, sx, ...other } = props;
 
@@ -33,8 +31,6 @@ export const Scrollbar = forwardRef<HTMLDivElement, ScrollbarProps>((props, ref)
     </ScrollbarRoot>
   );
 });
-
-// ----------------------------------------------------------------------
 
 const ScrollbarRoot = styled(SimpleBar, {
   shouldForwardProp: (prop: string) => !['fillContent', 'sx'].includes(prop),

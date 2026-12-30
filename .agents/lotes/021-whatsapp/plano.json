@@ -1,0 +1,28 @@
+{
+  "tarefas": [
+    {
+      "id": "060-conversas",
+      "escopo": [
+        "src/features/atendimento/",
+        "src/app/(private)/atendimento/page.tsx",
+        "qa/painel/atendimento.test.mjs"
+      ]
+    },
+    {
+      "id": "061-canais",
+      "escopo": [
+        "src/features/canais/",
+        "src/app/(private)/atendimento/configuracao/",
+        "qa/painel/canais.test.mjs"
+      ]
+    },
+    {
+      "id": "062-automacoes",
+      "escopo": [
+        "src/features/automacoes/",
+        "src/app/(private)/atendimento/automacao/",
+        "qa/painel/automacoes.test.mjs"
+      ]
+    }
+  ]
+}

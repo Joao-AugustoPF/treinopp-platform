@@ -9,8 +9,6 @@ import ButtonBase from '@mui/material/ButtonBase';
 import { Iconify } from '../../iconify';
 import { svgColorClasses } from '../../svg-color';
 
-// ----------------------------------------------------------------------
-
 type LargeBlockProps = React.ComponentProps<typeof LargeBlockRoot> & {
   title: string;
   tooltip?: string;
@@ -23,7 +21,7 @@ const LargeBlockRoot = styled('div')(({ theme }) => ({
   position: 'relative',
   flexDirection: 'column',
   padding: theme.spacing(4, 2, 2, 2),
-  borderRadius: theme.shape.borderRadius * 2,
+  borderRadius: Number(theme.shape.borderRadius) * 2,
   border: `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)}`,
 }));
 
@@ -57,7 +55,12 @@ export function LargeBlock({
     <LargeBlockRoot sx={sx} {...other}>
       <LargeLabel>
         {canReset && (
-          <ButtonBase disableRipple onClick={onReset} sx={{ ml: -0.5, mr: 0.5 }}>
+          <ButtonBase
+            aria-label={`Restaurar ${title.toLowerCase()}`}
+            disableRipple
+            onClick={onReset}
+            sx={{ ml: -0.5, mr: 0.5 }}
+          >
             <Iconify width={14} icon="solar:restart-bold" sx={{ opacity: 0.64 }} />
           </ButtonBase>
         )}
@@ -77,8 +80,6 @@ export function LargeBlock({
     </LargeBlockRoot>
   );
 }
-
-// ----------------------------------------------------------------------
 
 type SmallBlockProps = React.ComponentProps<typeof SmallBlockRoot> & {
   label: string;
@@ -123,7 +124,13 @@ const SmallLabel = styled(ButtonBase, {
 export function SmallBlock({ label, canReset, onReset, sx, children, ...other }: SmallBlockProps) {
   return (
     <SmallBlockRoot sx={sx} {...other}>
-      <SmallLabel disableRipple canReset={canReset} onClick={canReset ? onReset : undefined}>
+      <SmallLabel
+        aria-label={canReset ? `Restaurar ${label.toLowerCase()}` : undefined}
+        tabIndex={canReset ? 0 : -1}
+        disableRipple
+        canReset={canReset}
+        onClick={canReset ? onReset : undefined}
+      >
         {canReset && <Iconify width={14} icon="solar:restart-bold" />}
         {label}
       </SmallLabel>
@@ -131,8 +138,6 @@ export function SmallBlock({ label, canReset, onReset, sx, children, ...other }:
     </SmallBlockRoot>
   );
 }
-
-// ----------------------------------------------------------------------
 
 export type OptionButtonProps = ButtonBaseProps & {
   selected?: boolean;

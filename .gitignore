@@ -139,7 +139,30 @@ dist
 
 # env
 .env*
+!.env.example
+!.env.*.example
 
 # next
 .next/
 .vercel
+
+# Base local compartilhada pelos agentes do mesmo lote.
+.agents/lotes/*/base.json
+
+# Tipos de rota gerados por Next.js
+next-env.d.ts
+
+# Credenciais e bancos locais
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.mobileprovision
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+
+# Certificados A1 locais
+*.pfx

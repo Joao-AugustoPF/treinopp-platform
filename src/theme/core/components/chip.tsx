@@ -7,8 +7,6 @@ import { varAlpha } from 'minimal-shared/utils';
 import SvgIcon from '@mui/material/SvgIcon';
 import { chipClasses } from '@mui/material/Chip';
 
-// ----------------------------------------------------------------------
-
 /**
  * TypeScript (type definition and extension)
  * @to {@link file://./../../extend-theme-types.d.ts}
@@ -17,8 +15,6 @@ import { chipClasses } from '@mui/material/Chip';
 export type ChipExtendVariant = {
   soft: true;
 };
-
-// ----------------------------------------------------------------------
 
 /**
  * Icons
@@ -35,8 +31,6 @@ const ChipDeleteIcon = (props: SvgIconProps) => (
   </SvgIcon>
 );
 
-// ----------------------------------------------------------------------
-
 const COLORS = ['primary', 'secondary', 'info', 'success', 'warning', 'error'] as const;
 
 type PaletteColor = (typeof COLORS)[number];
@@ -52,7 +46,7 @@ function styleColors(ownerState: ChipProps, styles: (val: PaletteColor) => CSSOb
   return outputStyle;
 }
 
-const softVariant: Record<string, ComponentsVariants<Theme>['MuiChip']> = {
+const softVariant = {
   colors: COLORS.map((color) => ({
     props: ({ ownerState }) =>
       !ownerState.disabled && ownerState.variant === 'soft' && ownerState.color === color,
@@ -74,9 +68,7 @@ const softVariant: Record<string, ComponentsVariants<Theme>['MuiChip']> = {
       }),
     },
   ],
-};
-
-// ----------------------------------------------------------------------
+} satisfies Record<string, NonNullable<ComponentsVariants<Theme>['MuiChip']>>;
 
 const MuiChip: Components<Theme>['MuiChip'] = {
   /** **************************************
@@ -137,7 +129,7 @@ const MuiChip: Components<Theme>['MuiChip'] = {
     /**
      * @sizes
      */
-    sizeMedium: ({ theme }) => ({ borderRadius: theme.shape.borderRadius * 1.25 }),
+    sizeMedium: ({ theme }) => ({ borderRadius: Number(theme.shape.borderRadius) * 1.25 }),
     sizeSmall: ({ theme }) => ({ borderRadius: theme.shape.borderRadius }),
     /**
      * @variant filled
@@ -176,7 +168,5 @@ const MuiChip: Components<Theme>['MuiChip'] = {
     },
   },
 };
-
-// ----------------------------------------------------------------------
 
 export const chip = { MuiChip };

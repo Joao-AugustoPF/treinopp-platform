@@ -10,8 +10,6 @@ import Typography from '@mui/material/Typography';
 
 import { CONFIG } from 'src/global-config';
 
-// ----------------------------------------------------------------------
-
 export type EmptyContentProps = React.ComponentProps<'div'> & {
   title?: string;
   imgUrl?: string;
@@ -97,8 +95,6 @@ export function EmptyContent({
   );
 }
 
-// ----------------------------------------------------------------------
-
 const ContentRoot = styled('div', {
   shouldForwardProp: (prop: string) => !['filled', 'sx'].includes(prop),
 })<Pick<EmptyContentProps, 'filled'>>(({ filled, theme }) => ({
@@ -110,7 +106,7 @@ const ContentRoot = styled('div', {
   justifyContent: 'center',
   padding: theme.spacing(0, 3),
   ...(filled && {
-    borderRadius: theme.shape.borderRadius * 2,
+    borderRadius: Number(theme.shape.borderRadius) * 2,
     backgroundColor: varAlpha(theme.vars.palette.grey['500Channel'], 0.04),
     border: `dashed 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
   }),

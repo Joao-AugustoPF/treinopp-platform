@@ -12,8 +12,6 @@ import { useSettingsContext } from 'src/components/settings';
 
 import { layoutClasses } from '../core/classes';
 
-// ----------------------------------------------------------------------
-
 export type DashboardContentProps = ContainerProps & {
   layoutQuery?: Breakpoint;
   disablePadding?: boolean;
@@ -35,8 +33,9 @@ export function DashboardContent({
   return (
     <Container
       className={mergeClasses([layoutClasses.content, className])}
-      maxWidth={settings.state.compactLayout ? maxWidth : false}
+
       sx={[
+        { maxWidth: settings.state.compactLayout ? maxWidth : false },
         (theme) => ({
           display: 'flex',
           flex: '1 1 auto',
@@ -65,8 +64,6 @@ export function DashboardContent({
     </Container>
   );
 }
-
-// ----------------------------------------------------------------------
 
 export const VerticalDivider = styled('span')(({ theme }) => ({
   width: 1,

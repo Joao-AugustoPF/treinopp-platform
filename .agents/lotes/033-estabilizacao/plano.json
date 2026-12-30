@@ -1,0 +1,18 @@
+{
+  "tarefas": [
+    {
+      "id": "095-git",
+      "escopo": [".gitignore", ".gitattributes", "qa/git.test.mjs"],
+      "app": [".gitignore", ".gitattributes"]
+    },
+    {
+      "id": "096-contrato",
+      "escopo": ["backend/clientes/", "backend/ci/verificar.mjs"],
+      "app": ["types/treinopp-api.d.ts"]
+    },
+    {
+      "id": "097-personal",
+      "escopo": ["ARQUITETURA.md", "backend/qa/cenarios/personal-online.mjs"]
+    }
+  ]
+}

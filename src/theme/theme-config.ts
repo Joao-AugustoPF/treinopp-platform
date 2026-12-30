@@ -1,9 +1,7 @@
-import type { CommonColors } from '@mui/material/styles/createPalette';
+import type { CommonColors } from '@mui/material/styles';
 
 import type { PaletteColorNoChannels } from './core/palette';
 import type { ThemeDirection, ThemeColorScheme, ThemeCssVariables } from './types';
-
-// ----------------------------------------------------------------------
 
 type ThemeConfig = {
   classesPrefix: string;
@@ -36,8 +34,8 @@ export const themeConfig: ThemeConfig = {
    * Typography
    *************************************** */
   fontFamily: {
-    primary: 'Public Sans Variable',
-    secondary: 'Barlow',
+    primary: 'Inter Variable',
+    secondary: 'Inter Variable',
   },
   /** **************************************
    * Palette

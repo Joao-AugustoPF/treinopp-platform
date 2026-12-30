@@ -2,8 +2,6 @@ import { primary, secondary } from '../core/palette';
 
 import type { PaletteColorNoChannels } from '../core';
 
-// ----------------------------------------------------------------------
-
 export const primaryColorPresets: Record<string, PaletteColorNoChannels> = {
   default: {
     lighter: primary.lighter,

@@ -1,0 +1,30 @@
+{
+  "tarefas": [
+    {
+      "id": "071-dashboard",
+      "escopo": [
+        "src/sections/overview/app/",
+        "qa/painel/dashboard.test.mjs"
+      ]
+    },
+    {
+      "id": "072-filtros",
+      "escopo": [
+        "src/features/aulas/sections/view/aula-list-view.tsx",
+        "src/features/aulas/sections/aula-filters-drawer.tsx",
+        "src/features/aulas/sections/aula-filters-result.tsx",
+        "src/features/aulas/sections/seletor-pessoa-aula.tsx",
+        "src/features/aulas/sections/aula-table-toolbar.tsx",
+        "src/locales/localization-provider.tsx",
+        "src/components/iconify/icones.json"
+      ]
+    },
+    {
+      "id": "073-formulario",
+      "escopo": [
+        "src/features/aulas/sections/aula-form.tsx",
+        "src/features/aulas/sections/aula-horarios.tsx"
+      ]
+    }
+  ]
+}

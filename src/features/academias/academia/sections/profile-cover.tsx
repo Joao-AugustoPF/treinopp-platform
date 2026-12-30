@@ -5,18 +5,24 @@ import { alpha, useTheme } from '@mui/material/styles';
 
 import { Image } from 'src/components/image';
 
+import { capaAcademia } from '../academia-capa';
+
 type AcademiaProfileCoverProps = {
   nome: string;
   sigla: string;
   avatarUrl: string;
-  coverUrl: string;
+  imagem?: string;
+  acao?: React.ReactNode;
+  falhou?: () => void;
 };
 
 export function AcademiaProfileCover({
   nome,
   sigla,
   avatarUrl,
-  coverUrl,
+  imagem,
+  acao,
+  falhou,
 }: AcademiaProfileCoverProps) {
   const theme = useTheme();
 
@@ -31,8 +37,10 @@ export function AcademiaProfileCover({
       }}
     >
       <Image
-        alt="cover"
-        src={coverUrl}
+        key={imagem}
+        alt=""
+        src={imagem || capaAcademia}
+        slotProps={{ img: { onError: falhou } }}
         sx={{
           height: 1,
         }}
@@ -47,11 +55,23 @@ export function AcademiaProfileCover({
         }}
       />
 
+      {acao && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: { xs: 14, md: 20 },
+            right: { xs: 14, md: 20 },
+            zIndex: 10,
+          }}
+        >
+          {acao}
+        </Box>
+      )}
       <Stack
         spacing={2}
         direction="row"
-        alignItems="center"
         sx={{
+          alignItems: 'center',
           width: 1,
           zIndex: 9,
           position: 'absolute',
@@ -73,8 +93,20 @@ export function AcademiaProfileCover({
         </Avatar>
 
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Stack spacing={0.5} direction="row" alignItems="center">
-            <Box sx={{ typography: 'h4' }}>{nome}</Box>
+          <Stack spacing={0.5} direction="row" sx={{ alignItems: 'center' }}>
+            <Box
+              sx={{
+                typography: 'h4',
+                overflowWrap: 'anywhere',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }}
+              title={nome}
+            >
+              {nome}
+            </Box>
           </Stack>
         </Box>
       </Stack>

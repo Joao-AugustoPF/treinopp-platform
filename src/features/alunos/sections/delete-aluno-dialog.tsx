@@ -1,47 +1,44 @@
-import Button from '@mui/material/Button';
+'use client';
+
+import { useState } from 'react';
+
+import { Alert, Button } from '@mui/material';
+
+import { errorMessage } from 'src/lib/treinopp';
 
 import { ConfirmDialog } from 'src/components/custom-dialog/confirm-dialog';
 
-import { useDeleteAluno } from '../hooks';
-import { useAlunoListViewStore } from '../stores/aluno-list-view.store';
+import { useAlunoAcoes } from '../hooks/use-aluno-acoes';
 
-type DeleteAlunoDialogProps = {
-  dialog: {
-    value: boolean;
-    onTrue: () => void;
-    onFalse: () => void;
-  };
-};
-
-export function DeleteAlunoDialog({ dialog }: DeleteAlunoDialogProps) {
-  const { deleteAluno } = useDeleteAluno();
-  const { alunoToDelete, setAlunoToDelete } = useAlunoListViewStore();
-
-  const handleClose = () => {
-    dialog.onFalse();
-    setAlunoToDelete(null);
-  };
-
-  const handleDelete = async () => {
+export function DeleteAlunoDialog({ id, onClose }: { id: string; onClose: VoidFunction }) {
+  const { inativar } = useAlunoAcoes();
+  const [erro, setErro] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function confirmar() {
+    setBusy(true);
     try {
-      if (!alunoToDelete) return;
-
-      await deleteAluno(alunoToDelete.Id);
-      handleClose();
-    } catch (error) {
-      console.error(error);
+      await inativar(id);
+      onClose();
+    } catch (e) {
+      setErro(errorMessage(e));
+    } finally {
+      setBusy(false);
     }
-  };
-
+  }
   return (
     <ConfirmDialog
-      open={dialog.value}
-      onClose={handleClose}
-      title="Excluir Aluno"
-      content="Tem certeza que deseja excluir este aluno?"
+      open
+      onClose={onClose}
+      title="Inativar aluno"
+      content={
+        <>
+          {erro && <Alert severity="error">{erro}</Alert>}Deseja inativar este aluno? O histórico
+          será preservado.
+        </>
+      }
       action={
-        <Button variant="contained" color="error" onClick={handleDelete}>
-          Excluir
+        <Button variant="contained" color="error" disabled={busy} onClick={confirmar}>
+          Inativar
         </Button>
       }
     />

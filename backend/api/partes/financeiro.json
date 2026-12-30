@@ -1,0 +1,1036 @@
+{
+  "paths": {
+    "/v1/academias/{id}/planos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": ["Financeiro"],
+        "operationId": "criarPlano",
+        "summary": "Criar plano como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoPlano"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Financeiro"],
+        "operationId": "listarPlanos",
+        "summary": "Listar planos da academia",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/planoBusca"
+          },
+          {
+            "$ref": "#/components/parameters/planoAtivo"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPlano"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": ["Financeiro"],
+        "operationId": "criarAssinatura",
+        "summary": "Fixar o valor e a duração do plano para o aluno",
+        "description": "Acesso de administrador ou recepção. A data é civil no fuso da academia.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAssinatura"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas/{assinaturaId}/mensalidades": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/assinaturaId"
+        }
+      ],
+      "post": {
+        "tags": ["Financeiro"],
+        "operationId": "gerarMensalidade",
+        "summary": "Gerar mensalidade pela administração ou recepção",
+        "description": "Usa o dia de início da assinatura ou o último dia do mês, se for anterior.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Competencia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A competência já existia. Mesmo identificador.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/mensalidades": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": ["Financeiro"],
+        "operationId": "listarMensalidades",
+        "summary": "Consultar cobranças como titular, administrador ou recepção",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMensalidade"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/mensalidades/{mensalidadeId}/pagamentos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/mensalidadeId"
+        }
+      ],
+      "post": {
+        "tags": ["Financeiro"],
+        "operationId": "registrarBaixa",
+        "summary": "Registrar baixa manual integral pela equipe financeira",
+        "description": "Administração ou recepção. Não executa uma transação externa.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Baixa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Financeiro"],
+        "operationId": "listarPagamentos",
+        "summary": "Consultar pagamentos e estornos como titular ou equipe financeira",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPagamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/pagamentos/{pagamentoId}/estorno": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/pagamentoId"
+        }
+      ],
+      "post": {
+        "tags": ["Financeiro"],
+        "operationId": "estornarPagamento",
+        "summary": "Estornar uma baixa manual como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Estorno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/planos/{planoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/planoId"
+        }
+      ],
+      "get": {
+        "tags": ["Financeiro"],
+        "operationId": "consultarPlano",
+        "summary": "Consultar plano",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plano"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Financeiro"],
+        "operationId": "atualizarPlano",
+        "summary": "Substituir dados do plano como administrador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarPlano"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Financeiro"],
+        "operationId": "desativarPlano",
+        "summary": "Desativar plano como administrador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas/{assinaturaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/assinaturaId"
+        }
+      ],
+      "delete": {
+        "tags": ["Financeiro"],
+        "operationId": "cancelarAssinatura",
+        "summary": "Cancelar as próximas competências após encerrar a autorização de débito",
+        "responses": {
+          "204": {
+            "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/assinaturas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": ["Financeiro"],
+        "operationId": "listarAssinaturas",
+        "summary": "Consultar histórico do titular ou da equipe financeira",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAssinatura"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/mensalidades/gerar": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": ["Financeiro"],
+        "operationId": "gerarMensalidadesLote",
+        "summary": "Gerar mensalidades da academia por competência",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Competencia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoGeracaoMensalidades"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NovoPlano": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "duracaoMeses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "condicoes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["nome", "valorCentavos", "duracaoMeses"],
+        "additionalProperties": false
+      },
+      "Plano": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "duracaoMeses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "condicoes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "nome", "valorCentavos", "duracaoMeses", "condicoes", "ativo"],
+        "additionalProperties": false
+      },
+      "NovaAssinatura": {
+        "type": "object",
+        "properties": {
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": ["alunoId", "planoId", "inicio"],
+        "additionalProperties": false
+      },
+      "Competencia": {
+        "type": "object",
+        "properties": {
+          "competencia": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          }
+        },
+        "required": ["competencia"],
+        "additionalProperties": false
+      },
+      "Mensalidade": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "vencimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "competencia": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pendente", "atrasado", "pago"]
+          }
+        },
+        "required": ["id", "valorCentavos", "vencimento", "competencia", "status"],
+        "additionalProperties": false
+      },
+      "Baixa": {
+        "type": "object",
+        "properties": {
+          "forma": {
+            "type": "string",
+            "enum": ["pix", "dinheiro"]
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["forma"],
+        "additionalProperties": false
+      },
+      "Estorno": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["motivo"],
+        "additionalProperties": false
+      },
+      "Pagamento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "forma": {
+            "type": "string",
+            "enum": ["pix", "dinheiro", "cartao_credito", "cartao_debito"]
+          },
+          "pagoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estornadoEm": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "motivoEstorno": {
+            "type": ["string", "null"],
+            "maxLength": 500
+          },
+          "origem": {
+            "type": "string",
+            "enum": ["manual", "online"]
+          },
+          "baixadoPor": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "estornadoPor": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivoBaixa": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["id", "forma", "pagoEm", "estornadoEm", "motivoEstorno", "origem"],
+        "additionalProperties": false
+      },
+      "PaginaPlano": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Plano"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "PaginaMensalidade": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mensalidade"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "PaginaPagamento": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pagamento"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "AtualizarPlano": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "duracaoMeses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "condicoes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["nome", "valorCentavos", "duracaoMeses", "ativo"],
+        "additionalProperties": false
+      },
+      "Assinatura": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "duracaoMeses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "condicoes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "ativa": {
+            "type": "boolean"
+          },
+          "canceladaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "planoId", "nome", "inicio", "fim", "valorCentavos", "duracaoMeses", "condicoes", "ativa"],
+        "additionalProperties": false
+      },
+      "PaginaAssinatura": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assinatura"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["items", "total"],
+        "additionalProperties": false
+      },
+      "ResultadoGeracaoMensalidades": {
+        "type": "object",
+        "properties": {
+          "criadas": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["criadas"],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {
+      "planoId": {
+        "name": "planoId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "format": "int64"
+        }
+      },
+      "planoBusca": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "planoAtivo": {
+        "name": "ativo",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

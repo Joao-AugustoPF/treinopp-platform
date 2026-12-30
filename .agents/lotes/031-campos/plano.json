@@ -1,0 +1,33 @@
+{
+  "tarefas": [
+    {
+      "id": "089-campos",
+      "escopo": [
+        "src/components/campos-br/",
+        "src/features/academias/gestao-campos.tsx",
+        "qa/painel/campos-br.test.mjs"
+      ]
+    },
+    {
+      "id": "090-cadastros",
+      "escopo": [
+        "src/features/alunos/sections/aluno-form.tsx",
+        "src/features/alunos/sections/aluno-profile-home.tsx",
+        "src/features/alunos/sections/table-columns.tsx",
+        "src/features/alunos/schemas/aluno-schema.ts",
+        "src/features/treinadores/treinador-cadastro.tsx",
+        "src/features/treinadores/treinadores-regras.ts",
+        "src/features/academias/academias-gestao.tsx",
+        "src/features/account/perfil-gestao.tsx",
+        "qa/painel/validacoes-cadastro.test.mjs"
+      ]
+    },
+    {
+      "id": "091-inicio",
+      "escopo": [
+        "src/sections/overview/app/",
+        "qa/painel/resumo-inicio.test.mjs"
+      ]
+    }
+  ]
+}

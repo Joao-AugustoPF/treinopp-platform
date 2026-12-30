@@ -1,7 +1,5 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
-// ----------------------------------------------------------------------
-
 type NavItem = {
   title: string;
   path: string;
@@ -39,8 +37,6 @@ export function flattenNavSections(navSections: NavSectionProps['data']): Output
     flattenNavItems(navSection.items, navSection.subheader)
   );
 }
-
-// ----------------------------------------------------------------------
 
 type ApplyFilterProps = {
   query: string;

@@ -1,7 +1,5 @@
 import type { Variants, Transition } from 'framer-motion';
 
-// ----------------------------------------------------------------------
-
 type Options = {
   transitionIn?: Transition;
   transitionOut?: Transition;
