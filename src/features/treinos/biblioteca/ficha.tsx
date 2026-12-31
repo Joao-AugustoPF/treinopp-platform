@@ -131,22 +131,7 @@ export function FichaExercicio({
       )}
       {ficha && (
         <>
-          <Typography variant="body2">Nome original · {ficha.original}</Typography>
-          {!!ficha.aliases.length && (
-            <Typography variant="body2">Sinônimos · {ficha.aliases.join(', ')}</Typography>
-          )}
-          <Typography variant="body2">
-            Músculos principais · {ficha.principais.join(', ') || 'Não informado'}
-          </Typography>
-          {!!ficha.secundarios.length && (
-            <Typography variant="body2">Secundários · {ficha.secundarios.join(', ')}</Typography>
-          )}
-          <Typography variant="body2">
-            Equipamentos · {ficha.equipamentos.join(', ') || 'Não informado'}
-          </Typography>
-          <Typography variant="body2">
-            Movimentos · {ficha.movimentos.join(', ') || 'Não informado'}
-          </Typography>
+          <DadosMovimento ficha={ficha} />
           <Chip size="small" label={ficha.dificuldade} sx={{ alignSelf: 'flex-start' }} />
         </>
       )}
@@ -155,6 +140,52 @@ export function FichaExercicio({
   );
 }
 
+function DadosMovimento({ ficha }: { ficha: Api['FichaMoveKit'] }) {
+  return (
+    <>
+      {' '}
+      <Stack spacing={1} sx={{ mt: 1.5, py: 1.5, borderTop: 1, borderColor: 'divider' }}>
+        {[
+          ['Músculos principais', ficha.principais.join(' · ')],
+          ['Músculos secundários', ficha.secundarios.join(' · ')],
+          ['Movimento', ficha.movimentos.join(' · ')],
+          ['Equipamento', ficha.equipamentos.join(' · ')],
+        ]
+          .filter(([, valor]) => valor)
+          .map(([nome, valor]) => (
+            <Box
+              key={nome}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(110px, 36%) minmax(0, 1fr)',
+                gap: 1,
+                overflowWrap: 'anywhere',
+              }}
+            >
+              <Typography color="text.secondary" variant="body2">
+                {nome}
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                {valor}
+              </Typography>
+            </Box>
+          ))}
+      </Stack>
+      <Accordion
+        disableGutters
+        elevation={0}
+        sx={{ borderBlock: 1, borderColor: 'divider', '&:before': { display: 'none' } }}
+      >
+        <AccordionSummary expandIcon={<IconeTreino nome="abrir" />}>Outros nomes</AccordionSummary>
+        <AccordionDetails>
+          <Typography variant="body2">
+            {[ficha.original, ...ficha.aliases].filter(Boolean).join(' · ')}
+          </Typography>
+        </AccordionDetails>
+      </Accordion>
+    </>
+  );
+}
 export function PainelFicha({
   exercicio,
   onFechar,
@@ -226,47 +257,7 @@ export function PainelFicha({
       )}
       {ficha && (
         <>
-          <Stack spacing={1.75} sx={{ mt: 2.5, py: 2.5, borderTop: 1, borderColor: 'divider' }}>
-            {[
-              ['Músculos principais', ficha.principais.join(' · ')],
-              ['Músculos secundários', ficha.secundarios.join(' · ')],
-              ['Movimento', ficha.movimentos.join(' · ')],
-              ['Equipamento', ficha.equipamentos.join(' · ')],
-            ]
-              .filter(([, valor]) => valor)
-              .map(([nome, valor]) => (
-                <Box
-                  key={nome}
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: 'minmax(110px, 36%) minmax(0, 1fr)',
-                    gap: 1,
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  <Typography color="text.secondary" variant="body2">
-                    {nome}
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {valor}
-                  </Typography>
-                </Box>
-              ))}
-          </Stack>
-          <Accordion
-            disableGutters
-            elevation={0}
-            sx={{ borderBlock: 1, borderColor: 'divider', '&:before': { display: 'none' } }}
-          >
-            <AccordionSummary expandIcon={<IconeTreino nome="abrir" />}>
-              Outros nomes
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant="body2">
-                {[ficha.original, ...ficha.aliases].filter(Boolean).join(' · ')}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
+          <DadosMovimento ficha={ficha} />
           <Box sx={{ mt: 2 }}>
             <CreditosMoveKit />
           </Box>

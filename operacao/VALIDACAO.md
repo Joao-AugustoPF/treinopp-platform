@@ -1,5 +1,12 @@
 # Validação do piloto · 31 de dezembro de 2026
 
+## Treinos e modelos
+
+- Na raiz, `node --experimental-transform-types --test --test-concurrency=2 qa/painel/*.test.mjs operacao/*.test.mjs` passou nos 235 testes. A ordenação mantém as cargas e os equipamentos vinculados. A validação identifica o exercício incorreto e conserva o limite de 100 itens.
+- `node_modules/.bin/eslint.cmd --max-warnings=0` nos arquivos alterados do painel, `node_modules/.bin/tsc.cmd --noEmit` e `docker build -f operacao/Dockerfile --target painel -t treinopp-painel:equip-31 .` passaram na raiz.
+- Na mesma pasta, `node operacao/ensaio.mjs equip-31 --dokploy --fechado --primeira-academia --demonstracao` verificou painel, API e identidade locais. O Chromium abriu a ficha, expandiu o exercício pelo teclado e revelou os outros nomes, testou a frequência sem corte, reordenação, descarte, seleção entre buscas e filtros a 390 e 1440 pixels.
+- Na academia temporária, o teste criou e editou um modelo, vinculou halteres ao exercício e atribuiu o treino. Conferiu a ordem e a carga após recarregar, bloqueou a remoção de um exercício com série registrada e concluiu o treino após oito séries. O link do aluno retornou à ficha correspondente. Nenhum provedor de IA externo foi acionado.
+
 ## Catálogo de equipamentos
 
 - Em `backend/`, `node qa/testar.mjs` verificou 50 migrações e 202 operações. O cenário de treinos cobre o cadastro em lote, nomes antigos, repetição, concorrência, arquivamento e separação por academia.

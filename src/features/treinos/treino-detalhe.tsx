@@ -5,7 +5,6 @@ import type { Api } from 'src/lib/treinopp';
 import { useState } from 'react';
 
 import {
-  Box,
   Card,
   Alert,
   Stack,
@@ -16,6 +15,7 @@ import {
   DialogTitle,
   DialogActions,
   DialogContent,
+  LinearProgress,
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
@@ -27,10 +27,12 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { RoleBasedGuard } from 'src/auth/guard';
 
-import { FichaExercicio } from './catalogo';
+import { IconeTreino } from './visual/icone';
+import { EstadoConsulta } from './componentes';
 import { PrescricaoForm } from './prescricao-form';
-import { EstadoConsulta, CreditosMoveKit } from './componentes';
-import { cargaEmKg, podeConcluir, cargaEmGramas } from './regras';
+import { botaoPrincipal } from './visual/controles';
+import { Sequencia, ResumoTreino } from './prescricao/sequencia';
+import { cargaEmKg, dataTreino, podeConcluir, cargaEmGramas } from './regras';
 import { useAcaoTreino, useFusoTreino, useDadosTreino, useRecursoTreino } from './dados';
 
 export function TreinoDetalheView({ id }: { id: string }) {
@@ -42,31 +44,24 @@ export function TreinoDetalheView({ id }: { id: string }) {
   );
 }
 
-function dataTreino(valor: string, fuso: string | undefined) {
-  if (!fuso || Number.isNaN(Date.parse(valor))) return valor;
-  try {
-    return new Intl.DateTimeFormat('pt-BR', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-      timeZone: fuso,
-    }).format(new Date(valor));
-  } catch {
-    return valor;
-  }
-}
-
 function Detalhe({ id }: { id: string }) {
   const { papel, treinadorId } = useDadosTreino();
   const fuso = useFusoTreino();
   const valido = /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
   const consulta = useRecursoTreino<Api['Treino']>(valido ? '/treinos/' + id : null);
   const treino = consulta.data;
+  const total = treino?.exercicios.reduce((n, e) => n + e.series, 0) ?? 0;
+  const feitas = treino?.seriesRealizadas.length ?? 0;
   const aluno = useRecursoTreino<Api['Aluno']>(
-    papel === 'TRAINER' && treino ? '/alunos/' + treino.alunoId : null
+    (papel === 'OWNER' || papel === 'TRAINER') && treino ? '/alunos/' + treino.alunoId : null
   );
   const podeEditar =
     papel === 'OWNER' ||
     (papel === 'TRAINER' && !!treinadorId && aluno.data?.treinadorId === treinadorId);
+  const cadastro = podeEditar && !aluno.error ? aluno.data : undefined;
+  const retorno = cadastro
+    ? paths.treino.list + '?aba=alunos&alunoId=' + cadastro.id
+    : paths.treino.list;
   const [editar, setEditar] = useState(false);
   const [serie, setSerie] = useState<{ exercicio: Api['ExercicioTreino']; numero: number } | null>(
     null
@@ -89,8 +84,13 @@ function Detalhe({ id }: { id: string }) {
     <DashboardContent>
       <CustomBreadcrumbs
         heading={treino?.nome ?? 'Detalhe do treino'}
-        backHref={paths.treino.list}
-        links={[{ name: 'Treinos', href: paths.treino.list }, { name: 'Detalhe' }]}
+        backHref={retorno}
+        activeLast={!!cadastro}
+        links={[
+          { name: 'Treinos', href: paths.treino.list },
+          cadastro ? { name: cadastro.nome, href: retorno } : { name: 'Detalhe' },
+        ]}
+        sx={{ mb: 2, overflowWrap: 'anywhere' }}
       />
       <EstadoConsulta
         carregando={consulta.isLoading}
@@ -102,98 +102,110 @@ function Detalhe({ id }: { id: string }) {
       >
         {treino && (
           <Stack spacing={2} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-            <Card sx={{ p: { xs: 2, md: 3 } }}>
-              <Stack spacing={1.5}>
-                <Stack
-                  direction="row"
-
-                  sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}
-                >
-                  <Typography variant="h5">Prescrição</Typography>
+            <Card variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, boxShadow: 'none' }}>
+              <Stack spacing={2}>
+                <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                   <Label color={treino.status === 'concluido' ? 'success' : 'primary'}>
-                    {treino.status.replace('_', ' ')}
+                    {
+                      {
+                        pendente: 'Pendente',
+                        em_andamento: 'Em andamento',
+                        concluido: 'Concluído',
+                      }[treino.status]
+                    }
                   </Label>
+                  <Typography variant="caption" color="text.secondary">
+                    Criado em {dataTreino(treino.criadoEm, fuso)}
+                  </Typography>
+                  {podeEditar && treino.status !== 'concluido' && (
+                    <Button
+                      variant="outlined"
+                      sx={{ ml: 'auto' }}
+                      startIcon={<IconeTreino nome="editar" />}
+                      onClick={() => setEditar(true)}
+                    >
+                      Editar treino
+                    </Button>
+                  )}
                 </Stack>
-                <Typography>
-                  {treino.tipo || 'Sem tipo'} · {treino.frequenciaSemanal} por semana
-                </Typography>
-                <Typography variant="body2">
-                  Criado em {dataTreino(treino.criadoEm, fuso)}
-                </Typography>
-                {treino.orientacoes && <Typography>{treino.orientacoes}</Typography>}
-                {podeEditar && treino.status !== 'concluido' && (
-                  <Button
-                    variant="outlined"
-                    sx={{ alignSelf: 'flex-start' }}
-                    onClick={() => setEditar(true)}
-                  >
-                    Editar prescrição
-                  </Button>
-                )}
+                <ResumoTreino treino={treino} />
+                <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>
+                  <LinearProgress
+                    variant="determinate"
+                    aria-label="Séries registradas"
+                    value={total ? Math.min(100, (feitas * 100) / total) : 0}
+                    sx={{ flex: 1, height: 8, borderRadius: 4 }}
+                  />
+                  <Typography variant="subtitle2">
+                    {feitas} de {total} séries
+                  </Typography>
+                </Stack>
               </Stack>
             </Card>
-            {treino.exercicios.map((e, index) => {
-              const feitas = treino.seriesRealizadas.filter((s) => s.exercicioId === e.exercicioId);
-              const proxima = Array.from({ length: e.series }, (_, i) => i + 1).find(
-                (n) => !feitas.some((s) => s.serie === n)
-              );
-              return (
-                <Card key={e.exercicioId} sx={{ p: { xs: 2, md: 3 } }}>
-                  <Stack spacing={1.5}>
-                    <Typography variant="h6">
-                      {index + 1}. {e.nome}
+            <Sequencia
+              itens={treino.exercicios}
+              acao={(e) => {
+                const registros = treino.seriesRealizadas.filter(
+                  (s) => s.exercicioId === e.exercicioId
+                );
+                const proxima = Array.from({ length: e.series }, (_, i) => i + 1).find(
+                  (n) => !registros.some((s) => s.serie === n)
+                );
+                return (
+                  <Stack
+                    direction="row"
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      pl: { xs: 1.5, sm: 5.25 },
+                      pr: 1.5,
+                      pb: 1.5,
+                      gap: 1,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <Typography
+                      variant="caption"
+                      color={proxima ? 'text.secondary' : 'success.main'}
+                    >
+                      {registros.length} de {e.series} séries
                     </Typography>
-                    <Typography>
-                      {e.series} × {e.repeticoes} · {cargaEmKg(e.pesoGramas)} kg · descanso{' '}
-                      {e.descansoSegundos} s
-                    </Typography>
-                    {e.orientacoes && (
-                      <Typography variant="body2" color="text.secondary">
-                        {e.orientacoes}
-                      </Typography>
-                    )}
-                    {feitas.map((s) => (
-                      <Typography variant="body2" key={s.serie} color="text.secondary">
-                        Série {s.serie} · {s.repeticoes} repetições · {cargaEmKg(s.pesoGramas)} kg ·{' '}
-                        {dataTreino(s.realizadaEm, fuso)}
-                      </Typography>
-                    ))}
                     {proxima && treino.status !== 'concluido' && (
                       <Button
-                        sx={{ alignSelf: 'flex-start' }}
-                        variant="outlined"
+                        variant="soft"
+                        color="primary"
+                        aria-label={'Registrar série ' + proxima + ' de ' + e.nome}
                         onClick={() => setSerie({ exercicio: e, numero: proxima })}
                       >
                         Registrar série {proxima}
                       </Button>
                     )}
-                    <Box
-                      component="details"
-                      sx={{
-                        borderTop: 1,
-                        borderColor: 'divider',
-                        pt: 1,
-                        '& > summary': {
-                          cursor: 'pointer',
-                          typography: 'subtitle2',
-                          py: 1,
-                          '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
-                        },
-                      }}
-                    >
-                      <summary>Ficha completa de {e.nome}</summary>
-                      <FichaExercicio exercicio={e} />
-                    </Box>
                   </Stack>
-                </Card>
-              );
-            })}
-            {treino.exercicios.some((e) => e.movekit) && <CreditosMoveKit />}
+                );
+              }}
+              historico={(e) => {
+                const registros = treino.seriesRealizadas.filter(
+                  (s) => s.exercicioId === e.exercicioId
+                );
+                return registros.length ? (
+                  <Stack spacing={0.5} sx={{ py: 1 }}>
+                    <Typography variant="subtitle2">Séries registradas</Typography>
+                    {registros.map((s) => (
+                      <Typography variant="body2" key={s.serie}>
+                        Série {s.serie} · {s.repeticoes} repetições ·{' '}
+                        {cargaEmKg(s.pesoGramas).replace('.', ',')} kg ·{' '}
+                        {dataTreino(s.realizadaEm, fuso)}
+                      </Typography>
+                    ))}
+                  </Stack>
+                ) : null;
+              }}
+            />
             {acao.erro && <Alert severity="error">{acao.erro}</Alert>}
             {treino.status !== 'concluido' && (
               <Button
                 variant="contained"
-                sx={{ alignSelf: 'flex-start' }}
+                sx={{ ...botaoPrincipal, alignSelf: { sm: 'flex-end' } }}
                 disabled={acao.ocupado || !podeConcluir(treino.exercicios, treino.seriesRealizadas)}
                 onClick={() => {
                   void concluir();
@@ -266,9 +278,17 @@ function RegistrarSerie({
     }
   }
   return (
-    <Dialog open fullWidth maxWidth="sm" onClose={acao.ocupado ? undefined : onClose}>
-      <DialogTitle>
-        {exercicio.nome} · série {numero}
+    <Dialog open fullWidth maxWidth="xs" onClose={acao.ocupado ? undefined : onClose}>
+      <DialogTitle sx={{ overflowWrap: 'anywhere' }}>
+        {exercicio.nome}
+        <Typography
+          component="span"
+          variant="body2"
+          color="text.secondary"
+          sx={{ display: 'block' }}
+        >
+          Série {numero} de {exercicio.series}
+        </Typography>
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
@@ -291,9 +311,12 @@ function RegistrarSerie({
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
+        <Button disabled={acao.ocupado} onClick={onClose}>
+          Cancelar
+        </Button>
         <Button
           variant="contained"
+          sx={botaoPrincipal}
           disabled={acao.ocupado}
           onClick={() => {
             void registrar();

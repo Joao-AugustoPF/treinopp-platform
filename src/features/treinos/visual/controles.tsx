@@ -31,11 +31,13 @@ export function TituloCatalogo({
   acao,
   acaoCurta,
   onNovo,
+  semMargem = false,
 }: {
   titulo: string;
   total?: number;
   acao: string;
   acaoCurta?: string;
+  semMargem?: boolean;
   onNovo?: () => void;
 }) {
   return (
@@ -47,7 +49,7 @@ export function TituloCatalogo({
         flexWrap: 'wrap',
         gap: 1.5,
         mt: { xs: 2.5, md: 3.5 },
-        mb: 2.75,
+        mb: semMargem ? 0 : 2.75,
       }}
     >
       <Typography

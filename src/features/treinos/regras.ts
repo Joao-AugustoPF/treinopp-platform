@@ -59,6 +59,7 @@ export function consultaAlunosTreino(
 }
 
 export type ItemFormulario = {
+  movekit?: Api['Exercicio']['movekit'];
   exercicioId: number;
   nome: string;
   series: string;
@@ -94,6 +95,7 @@ export function formularioPrescricao(origem?: OrigemPrescricao): FormularioPresc
     exercicios: (origem?.exercicios ?? []).map((e) => ({
       exercicioId: e.exercicioId,
       nome: e.nome,
+      ...(e.movekit && { movekit: e.movekit }),
       series: String(e.series),
       repeticoes: String(e.repeticoes),
       carga: cargaEmKg(e.pesoGramas),
@@ -112,33 +114,90 @@ function inteiro(texto: string, minimo: number, maximo: number, campo: string) {
   return valor;
 }
 
+export function dataTreino(valor: string, fuso: string | undefined) {
+  if (!fuso || Number.isNaN(Date.parse(valor))) return valor;
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone: fuso,
+    }).format(new Date(valor));
+  } catch {
+    return valor;
+  }
+}
+
+export function frequenciaSemanal(dias: number) {
+  return dias ? dias + '× por semana' : 'Frequência livre';
+}
+
+export function incluirExercicios(atuais: ItemFormulario[], selecao: Api['Exercicio'][]) {
+  const itens = [...atuais];
+  const ids = new Set(atuais.map((e) => e.exercicioId));
+  for (const e of selecao) {
+    if (ids.has(e.id)) continue;
+    ids.add(e.id);
+    itens.push({
+      exercicioId: e.id,
+      nome: e.nome,
+      movekit: e.movekit,
+      series: '3',
+      repeticoes: '10',
+      carga: '0',
+      descanso: '60',
+      orientacoes: '',
+      equipamento: '',
+    });
+  }
+  return itens;
+}
+
+export function moverExercicio(itens: ItemFormulario[], de: number, direcao: -1 | 1) {
+  const para = de + direcao;
+  if (!itens[de] || !itens[para]) return itens;
+  const ordem = [...itens];
+  [ordem[de], ordem[para]] = [ordem[para], ordem[de]];
+  return ordem;
+}
+
+export class ErroExercicio extends Error {
+  exercicioId: number;
+  constructor(item: ItemFormulario, mensagem: string) {
+    super(item.nome + ' · ' + mensagem);
+    this.exercicioId = item.exercicioId;
+  }
+}
+
 export function prescricaoApi(form: FormularioPrescricao): Api['ModeloTreino'] {
-  if (
-    !form.nome.trim() ||
-    form.nome.trim().length > 160 ||
-    form.tipo.trim().length > 80 ||
-    form.orientacoes.trim().length > 4000 ||
-    !form.exercicios.length ||
-    form.exercicios.length > 100
-  )
-    throw new Error('Informe o nome e de 1 a 100 exercícios válidos.');
+  if (!form.nome.trim() || form.nome.trim().length > 160)
+    throw new Error('Informe um nome de até 160 caracteres.');
+  if (form.tipo.trim().length > 80) throw new Error('O tipo deve ter até 80 caracteres.');
+  if (form.orientacoes.trim().length > 4000)
+    throw new Error('Use até 4.000 caracteres nas orientações.');
+  if (!form.exercicios.length || form.exercicios.length > 100)
+    throw new Error('Adicione de 1 a 100 exercícios.');
   const vistos = new Set<number>();
   const exercicios = form.exercicios.map((e) => {
     if (!Number.isSafeInteger(e.exercicioId) || e.exercicioId <= 0 || vistos.has(e.exercicioId))
       throw new Error('Cada exercício deve aparecer uma única vez.');
     vistos.add(e.exercicioId);
-    if (e.orientacoes.trim().length > 4000) throw new Error('Orientações muito longas.');
-    return {
-      exercicioId: e.exercicioId,
-      series: inteiro(e.series, 1, 100, 'Número de séries'),
-      repeticoes: inteiro(e.repeticoes, 1, 1000, 'Repetições'),
-      pesoGramas: cargaEmGramas(e.carga),
-      descansoSegundos: inteiro(e.descanso, 0, 3600, 'Descanso'),
-      orientacoes: e.orientacoes.trim(),
-      ...(e.equipamento
-        ? { equipamentoId: inteiro(e.equipamento, 1, Number.MAX_SAFE_INTEGER, 'Equipamento') }
-        : {}),
-    };
+    try {
+      if (e.orientacoes.trim().length > 4000) throw new Error('Orientações muito longas.');
+      return {
+        exercicioId: e.exercicioId,
+        series: inteiro(e.series, 1, 100, 'Número de séries'),
+        repeticoes: inteiro(e.repeticoes, 1, 1000, 'Repetições'),
+        pesoGramas: cargaEmGramas(e.carga),
+        descansoSegundos: inteiro(e.descanso, 0, 3600, 'Descanso'),
+        orientacoes: e.orientacoes.trim(),
+        ...(e.equipamento
+          ? { equipamentoId: inteiro(e.equipamento, 1, Number.MAX_SAFE_INTEGER, 'Equipamento') }
+          : {}),
+      };
+    } catch (erro) {
+      if (erro instanceof Error) throw new ErroExercicio(e, erro.message);
+      throw erro;
+    }
   });
   return {
     nome: form.nome.trim(),

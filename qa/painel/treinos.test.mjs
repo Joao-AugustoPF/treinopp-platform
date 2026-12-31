@@ -8,6 +8,10 @@ import {
   consultaExercicios,
   consultaAlunosTreino,
   formularioPrescricao,
+  frequenciaSemanal,
+  incluirExercicios,
+  moverExercicio,
+  ErroExercicio,
   prescricaoApi,
   podeAtribuir,
   podeEditarExercicio,
@@ -49,14 +53,29 @@ test('busca de alunos limita a consulta ao treinador ativo e bloqueia vínculo a
   assert.equal(params.get('treinadorId'), '17');
   assert.equal(consultaAlunosTreino(0, 10, '', false, 'TRAINER', undefined), null);
   assert.equal(consultaAlunosTreino(0, 10, '', false, 'TRAINER', 0), null);
-  assert.equal(new URLSearchParams(consultaAlunosTreino(0, 10, '', false, 'OWNER', 17)).has('treinadorId'), false);
+  assert.equal(
+    new URLSearchParams(consultaAlunosTreino(0, 10, '', false, 'OWNER', 17)).has('treinadorId'),
+    false
+  );
 });
 
 test('prescrição editada é uma cópia e mantém valores e referências', () => {
   const original = {
-    nome: 'A', tipo: 'Força', frequenciaSemanal: 3, orientacoes: 'Devagar',
-    exercicios: [{ exercicioId: 4, nome: 'Remada', series: 3, repeticoes: 8,
-      pesoGramas: 12345, descansoSegundos: 90, equipamentoId: 9 }]
+    nome: 'A',
+    tipo: 'Força',
+    frequenciaSemanal: 3,
+    orientacoes: 'Devagar',
+    exercicios: [
+      {
+        exercicioId: 4,
+        nome: 'Remada',
+        series: 3,
+        repeticoes: 8,
+        pesoGramas: 12345,
+        descansoSegundos: 90,
+        equipamentoId: 9,
+      },
+    ],
   };
   const form = formularioPrescricao(original);
   form.exercicios[0].series = '4';
@@ -66,16 +85,25 @@ test('prescrição editada é uma cópia e mantém valores e referências', () =
   assert.equal(body.exercicios[0].equipamentoId, 9);
   assert.equal(body.exercicios[0].series, 4);
   assert.throws(() => prescricaoApi({ ...form, exercicios: [] }));
-  assert.throws(() => prescricaoApi({ ...form, exercicios: [...form.exercicios, ...form.exercicios] }));
-  assert.throws(() => prescricaoApi({ ...form, exercicios: [{ ...form.exercicios[0], series: '0' }] }));
+  assert.throws(() =>
+    prescricaoApi({ ...form, exercicios: [...form.exercicios, ...form.exercicios] })
+  );
+  assert.throws(() =>
+    prescricaoApi({ ...form, exercicios: [{ ...form.exercicios[0], series: '0' }] })
+  );
 });
 
 test('mídia aceita somente a capacidade relativa do arquivo esperado', () => {
   const token = 'a'.repeat(43);
   assert.equal(urlMidiaLocal('/midia/12?t=' + token, 12), '/api/midia/12/?t=' + token);
-  for (const url of ['https://exemplo.com/midia/12?t=' + token, '//evil/midia/12',
-    '/midia/13?t=' + token, '/midia/12?t=x', '/midia/12?t=' + token + '&x=1',
-    '/api/midia/../12?t=' + token]) {
+  for (const url of [
+    'https://exemplo.com/midia/12?t=' + token,
+    '//evil/midia/12',
+    '/midia/13?t=' + token,
+    '/midia/12?t=x',
+    '/midia/12?t=' + token + '&x=1',
+    '/api/midia/../12?t=' + token,
+  ]) {
     assert.throws(() => urlMidiaLocal(url, 12));
   }
 });
@@ -92,4 +120,77 @@ test('atribuição respeita vínculo e aluno ativo, edição preserva séries re
   assert.equal(podeEditarExercicio(4, 2, feitas), true);
   assert.equal(podeConcluir([{ exercicioId: 4, series: 2 }], feitas), false);
   assert.equal(podeConcluir([{ exercicioId: 4, series: 1 }], [{ exercicioId: 4, serie: 1 }]), true);
+});
+
+test('montagem preserva a ordem, descarta duplicatas e mantém os vínculos na troca', () => {
+  const inicial = formularioPrescricao({
+    nome: 'Mobilidade',
+    exercicios: [
+      {
+        exercicioId: 15,
+        nome: 'Alongamento',
+        series: 1,
+        repeticoes: 6,
+        pesoGramas: 0,
+        equipamentoId: 88,
+      },
+    ],
+  });
+  const itens = incluirExercicios(inicial.exercicios, [
+    { id: 15, nome: 'Repetido' },
+    { id: 9, nome: 'Remada', movekit: { principais: ['Costas'] } },
+    { id: 9, nome: 'Repetido' },
+    { id: 7, nome: 'Rosca' },
+  ]);
+  const ordem = moverExercicio(itens, 0, 1);
+  const body = prescricaoApi({ ...inicial, exercicios: ordem });
+  assert.deepEqual(
+    body.exercicios.map((e) => e.exercicioId),
+    [9, 15, 7]
+  );
+  assert.equal(body.exercicios[1].equipamentoId, 88);
+  assert.equal('movekit' in body.exercicios[0], false);
+  assert.equal('equipamentoId' in body.exercicios[0], false);
+  assert.equal(body.exercicios[0].series, 3);
+  assert.equal(body.exercicios[0].repeticoes, 10);
+  assert.equal(body.exercicios[0].descansoSegundos, 60);
+  assert.equal(inicial.exercicios.length, 1);
+  assert.equal(itens[0].exercicioId, 15);
+  assert.deepEqual(moverExercicio(ordem, 1, -1), itens);
+  assert.deepEqual(moverExercicio(itens, 0, -1), itens);
+  assert.deepEqual(moverExercicio(itens, 2, 1), itens);
+});
+
+test('edição identifica o exercício inválido e conserva os limites da prescrição', () => {
+  const form = formularioPrescricao();
+  form.nome = 'Treino';
+  form.exercicios = incluirExercicios(
+    [],
+    Array.from({ length: 100 }, (_, i) => ({ id: i + 1, nome: 'Exercício ' + (i + 1) }))
+  );
+  assert.equal(prescricaoApi(form).exercicios.length, 100);
+  assert.throws(() =>
+    prescricaoApi({
+      ...form,
+      exercicios: incluirExercicios(form.exercicios, [{ id: 101, nome: 'Extra' }]),
+    })
+  );
+  for (const invalido of [
+    { series: '0' },
+    { repeticoes: '1001' },
+    { carga: '-5' },
+    { descanso: '3601' },
+  ]) {
+    const exercicios = form.exercicios.map((item, i) =>
+      i === 7 ? { ...item, ...invalido } : item
+    );
+    assert.throws(
+      () => prescricaoApi({ ...form, exercicios }),
+      (e) => e instanceof ErroExercicio && e.exercicioId === 8 && e.message.includes('Exercício 8')
+    );
+  }
+  assert.equal(frequenciaSemanal(0), 'Frequência livre');
+  assert.equal(prescricaoApi(form).frequenciaSemanal, 0);
+  assert.equal(frequenciaSemanal(7), '7× por semana');
+  assert.throws(() => prescricaoApi({ ...form, frequencia: '8' }));
 });

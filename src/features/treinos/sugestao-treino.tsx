@@ -5,7 +5,7 @@ import type { Api } from 'src/lib/treinopp';
 import { useRef, useState } from 'react';
 
 import {
-  Card,
+  Box,
   Alert,
   Stack,
   Button,
@@ -15,6 +15,7 @@ import {
   TextField,
   Typography,
   DialogTitle,
+  useMediaQuery,
   DialogActions,
   DialogContent,
   FormControlLabel,
@@ -22,8 +23,10 @@ import {
 
 import { request, ApiError, academyPath } from 'src/lib/treinopp';
 
-import { CatalogoExercicios } from './catalogo';
+import { frequenciaSemanal } from './regras';
 import { ResumoTriagem } from './resumo-triagem';
+import { botaoPrincipal } from './visual/controles';
+import { SeletorExercicios } from './prescricao/seletor';
 import { useDadosTreino, mensagemTreinos, useRecursoTreino } from './dados';
 import {
   entradaSugestao,
@@ -97,7 +100,7 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
   const [restringir, setRestringir] = useState(!!ficha?.revisao);
   const [exercicios, setExercicios] = useState<Api['Exercicio'][]>([]);
   const [catalogo, setCatalogo] = useState(false);
-  const [erroCatalogo, setErroCatalogo] = useState('');
+  const celular = useMediaQuery((theme) => theme.breakpoints.down('sm'));
   const [previa, setPrevia] = useState<FormularioPrescricao | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [erro, setErro] = useState('');
@@ -166,6 +169,7 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
     );
   }
   if (papel !== 'OWNER' && papel !== 'TRAINER') return null;
+  if (!ficha && !disponivel && !config.error && !aberto) return null;
   return (
     <>
       <Button
@@ -189,7 +193,7 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
           Não foi possível consultar a IA.
         </Alert>
       )}
-      <Dialog open={aberto} fullWidth maxWidth="md" onClose={fechar}>
+      <Dialog open={aberto} fullWidth fullScreen={celular} maxWidth="md" onClose={fechar}>
         <DialogTitle>Sugestão de treino com IA</DialogTitle>
         <DialogContent dividers sx={{ px: { xs: 2, sm: 3 } }}>
           <Stack spacing={2} sx={{ pt: 1 }}>
@@ -205,7 +209,13 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
             {!previa && (
               <>
                 {!ficha && (
-                  <>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: { xs: '1fr', sm: 'repeat(3,minmax(0,1fr))' },
+                      gap: 2,
+                    }}
+                  >
                     <TextField
                       select
                       label="Objetivo"
@@ -238,14 +248,19 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
                       <MenuItem value="avancado">Avançado</MenuItem>
                     </TextField>
                     <TextField
+                      select
                       label="Frequência semanal"
-                      type="number"
                       value={frequencia}
                       disabled={ocupado}
                       onChange={(e) => setFrequencia(e.target.value)}
-                      slotProps={{ htmlInput: { min: 1, max: 7, step: 1 } }}
-                    />
-                  </>
+                    >
+                      {Array.from({ length: 7 }, (_, i) => (
+                        <MenuItem key={i} value={String(i + 1)}>
+                          {frequenciaSemanal(i + 1)}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Box>
                 )}
                 {ficha?.revisao && (
                   <FormControlLabel
@@ -304,7 +319,6 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
                     <Button
                       disabled={ocupado || exercicios.length >= 100}
                       onClick={() => {
-                        setErroCatalogo('');
                         setCatalogo(true);
                       }}
                     >
@@ -314,6 +328,7 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
                 )}
                 <Button
                   variant="contained"
+                  sx={{ ...botaoPrincipal, alignSelf: 'flex-end' }}
                   disabled={
                     !podeGerarSugestao(!!previa, ocupado) ||
                     (!!ficha?.revisao && !revisada) ||
@@ -333,21 +348,36 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
             {previa && (
               <Stack spacing={2}>
                 <Typography variant="h6">Prévia editável</Typography>
-                <TextField
-                  label="Nome"
-                  value={previa.nome}
-                  onChange={(e) => editarCampo('nome', e.target.value)}
-                />
-                <TextField
-                  label="Tipo"
-                  value={previa.tipo}
-                  onChange={(e) => editarCampo('tipo', e.target.value)}
-                />
-                <TextField
-                  label="Frequência"
-                  value={previa.frequencia}
-                  onChange={(e) => editarCampo('frequencia', e.target.value)}
-                />
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: 'minmax(0,1.3fr) minmax(0,1fr) 172px' },
+                    gap: 2,
+                  }}
+                >
+                  <TextField
+                    label="Nome"
+                    value={previa.nome}
+                    onChange={(e) => editarCampo('nome', e.target.value)}
+                  />
+                  <TextField
+                    label="Tipo"
+                    value={previa.tipo}
+                    onChange={(e) => editarCampo('tipo', e.target.value)}
+                  />
+                  <TextField
+                    label="Frequência"
+                    select
+                    value={previa.frequencia}
+                    onChange={(e) => editarCampo('frequencia', e.target.value)}
+                  >
+                    {Array.from({ length: 8 }, (_, i) => (
+                      <MenuItem key={i} value={String(i)}>
+                        {frequenciaSemanal(i)}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Box>
                 <TextField
                   label="Orientações gerais"
                   multiline
@@ -355,9 +385,20 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
                   onChange={(e) => editarCampo('orientacoes', e.target.value)}
                 />
                 {previa.exercicios.map((e, i) => (
-                  <Card key={e.exercicioId} variant="outlined" sx={{ p: 2 }}>
-                    <Stack spacing={1}>
-                      <Typography variant="subtitle1">{e.nome}</Typography>
+                  <Box key={e.exercicioId} sx={{ borderTop: 1, borderColor: 'divider', pt: 1.5 }}>
+                    <Typography variant="subtitle2" sx={{ mb: 1.75, overflowWrap: 'anywhere' }}>
+                      {i + 1}. {e.nome}
+                    </Typography>
+                    <Box
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {
+                          xs: 'repeat(2,minmax(0,1fr))',
+                          sm: 'repeat(3,minmax(0,1fr)) minmax(0,1.7fr)',
+                        },
+                        gap: 1.5,
+                      }}
+                    >
                       {(
                         [
                           ['series', 'Séries'],
@@ -373,10 +414,12 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
                           onChange={(ev) => editarExercicio(i, campo, ev.target.value)}
                         />
                       ))}
-                      <Typography variant="caption">Carga inicial: 0 kg</Typography>
-                    </Stack>
-                  </Card>
+                    </Box>
+                  </Box>
                 ))}
+                <Typography variant="caption" color="text.secondary">
+                  Ajuste as cargas após aplicar a sugestão.
+                </Typography>
                 <Button variant="contained" disabled={ocupado} onClick={() => setConfirmar(true)}>
                   Aplicar ao formulário
                 </Button>
@@ -394,31 +437,17 @@ function GerarSugestao({ alunoId, ficha, aplicar }: Props) {
         </DialogActions>
       </Dialog>
       {catalogo && (
-        <Dialog open fullWidth maxWidth="lg" onClose={() => setCatalogo(false)}>
-          <DialogTitle>Selecionar exercício</DialogTitle>
-          <DialogContent>
-            <Alert severity="info">
-              Selecione exercícios com ficha MoveKit para gerar sugestões.
-            </Alert>
-            {erroCatalogo && <Alert severity="warning">{erroCatalogo}</Alert>}
-            <CatalogoExercicios
-              usados={exercicios.map((e) => e.id)}
-              selecionar={(e) => {
-                if (!aceitaExercicioSugestao(e)) {
-                  setErroCatalogo(
-                    'Este exercício não possui ficha MoveKit e não pode ser usado na sugestão.'
-                  );
-                  return;
-                }
-                setExercicios((p) => (p.some((x) => x.id === e.id) ? p : [...p, e]));
-                setCatalogo(false);
-              }}
-            />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setCatalogo(false)}>Fechar</Button>
-          </DialogActions>
-        </Dialog>
+        <SeletorExercicios
+          usados={exercicios.map((e) => e.id)}
+          validar={(e) =>
+            aceitaExercicioSugestao(e) ? undefined : 'A sugestão requer uma ficha MoveKit.'
+          }
+          adicionar={(itens) => {
+            setExercicios((antes) => [...antes, ...itens]);
+            setCatalogo(false);
+          }}
+          cancelar={() => setCatalogo(false)}
+        />
       )}
       {confirmar && previa && (
         <Dialog open onClose={() => setConfirmar(false)}>

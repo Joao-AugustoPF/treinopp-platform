@@ -4,9 +4,19 @@ import type { ReactNode } from 'react';
 
 import { useRef, useState, useEffect } from 'react';
 
-import { Box, Link, Alert, Button, Skeleton, Typography, TablePagination } from '@mui/material';
+import {
+  Box,
+  Link,
+  Stack,
+  Alert,
+  Button,
+  Skeleton,
+  Typography,
+  TablePagination,
+} from '@mui/material';
 
 import { mensagemTreinos } from './dados';
+import { IconeTreino } from './visual/icone';
 
 export function CreditosMoveKit() {
   return (
@@ -112,4 +122,39 @@ export function useTotalTreino(escopo: string, total: number | undefined) {
   const anterior = useRef<{ escopo: string; total: number } | null>(null);
   if (total !== undefined) anterior.current = { escopo, total };
   return anterior.current?.escopo === escopo ? anterior.current.total : 0;
+}
+
+export function EstadoVazio({
+  icone,
+  titulo,
+  texto,
+  acaoSecundaria,
+}: {
+  icone: 'modelos' | 'alunos';
+  titulo: string;
+  texto: string;
+  acaoSecundaria?: ReactNode;
+}) {
+  return (
+    <Stack
+      sx={{
+        alignItems: 'center',
+        textAlign: 'center',
+        py: 7,
+        px: 2,
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 2,
+      }}
+    >
+      <Box sx={{ color: 'primary.main', mb: 1.5 }}>
+        <IconeTreino nome={icone} width={36} />
+      </Box>
+      <Typography variant="h6">{titulo}</Typography>
+      <Typography color="text.secondary" variant="body2">
+        {texto}
+      </Typography>
+      {acaoSecundaria}
+    </Stack>
+  );
 }

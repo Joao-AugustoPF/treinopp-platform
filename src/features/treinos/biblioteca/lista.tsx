@@ -4,6 +4,8 @@ import type { Api } from 'src/lib/treinopp';
 
 import { Box, Stack, Button, Typography } from '@mui/material';
 
+import { Iconify } from 'src/components/iconify';
+
 import { IconeTreino } from '../visual/icone';
 import { FotoExercicio } from '../visual/midia';
 import { GradeCatalogo, type Visualizacao } from '../visual/controles';
@@ -59,6 +61,8 @@ export function ListaExercicios({
   itens,
   modo,
   selecionando,
+  marcados,
+  usados,
   podeAdicionar,
   gerenciar,
   onFicha,
@@ -68,6 +72,8 @@ export function ListaExercicios({
   itens: Api['Exercicio'][];
   modo: Visualizacao;
   selecionando: boolean;
+  marcados?: number[];
+  usados: number[];
   podeAdicionar: (id: number) => boolean;
   gerenciar: boolean;
   onFicha: (e: Api['Exercicio']) => void;
@@ -75,13 +81,17 @@ export function ListaExercicios({
   onAdicionar: (e: Api['Exercicio']) => void;
 }) {
   const lista = modo === 'lista';
+  const compacta = lista && !!marcados;
+  const grade = compacta
+    ? { xs: '58px minmax(0,1fr) 42px', md: '66px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 42px' }
+    : colunas;
   return (
     <GradeCatalogo valor={modo}>
       {lista && (
         <Box
           sx={{
             display: { xs: 'none', md: 'grid' },
-            gridTemplateColumns: colunas,
+            gridTemplateColumns: grade,
             gap: 2,
             px: 2.5,
             py: 1.5,
@@ -108,7 +118,7 @@ export function ListaExercicios({
                 color: 'text.primary',
                 textAlign: 'left',
                 fontWeight: 700,
-                fontSize: 16,
+                fontSize: compacta ? 14 : 16,
                 lineHeight: 1.4,
                 justifyContent: 'flex-start',
                 overflowWrap: 'anywhere',
@@ -121,14 +131,52 @@ export function ListaExercicios({
             </Typography>
           </Box>
         );
+        const marcado = marcados?.includes(e.id);
+        const usado = usados.includes(e.id);
         const acoes = selecionando ? (
           <Button
-            variant="soft"
+            variant={compacta ? 'text' : 'soft'}
             color="primary"
+            sx={
+              compacta
+                ? {
+                    minWidth: 42,
+                    width: 42,
+                    height: 42,
+                    p: 0,
+                    borderRadius: '50%',
+                    color: marcado ? 'primary.main' : 'text.secondary',
+                    bgcolor: marcado ? 'action.selected' : 'action.hover',
+                  }
+                : undefined
+            }
+            title={usado ? 'Já incluído' : marcado ? 'Desmarcar' : 'Selecionar'}
+            aria-pressed={marcado}
+            aria-label={
+              marcados
+                ? (usado ? 'Já adicionado ' : marcado ? 'Desmarcar ' : 'Selecionar ') + e.nome
+                : undefined
+            }
             disabled={!podeAdicionar(e.id)}
             onClick={() => onAdicionar(e)}
           >
-            Adicionar
+            {compacta ? (
+              usado || marcado ? (
+                <Iconify icon="solar:check-circle-bold" width={24} />
+              ) : (
+                <IconeTreino nome="adicionar" width={22} />
+              )
+            ) : marcados ? (
+              usado ? (
+                'Já incluído'
+              ) : marcado ? (
+                'Marcado'
+              ) : (
+                'Selecionar'
+              )
+            ) : (
+              'Adicionar'
+            )}
           </Button>
         ) : gerenciar ? (
           <Button
@@ -151,12 +199,12 @@ export function ListaExercicios({
                 onClick={() => onFicha(e)}
                 sx={{
                   position: 'absolute',
-                  right: 8,
-                  bottom: 8,
+                  right: compacta ? 0 : 8,
+                  bottom: compacta ? 0 : 8,
                   gap: 0.5,
-                  p: 0.75,
-                  minWidth: 34,
-                  minHeight: 34,
+                  p: compacta ? 0.25 : 0.75,
+                  minWidth: compacta ? 26 : 34,
+                  minHeight: compacta ? 26 : 34,
                   color: 'common.white',
                   bgcolor: '#10263de6',
                   '&:hover': { bgcolor: 'primary.dark' },
@@ -174,11 +222,12 @@ export function ListaExercicios({
               key={e.id}
               sx={{
                 display: 'grid',
-                gridTemplateColumns: colunas,
-                gap: 2,
+                gridTemplateColumns: grade,
+                gap: compacta ? { xs: 1.25, md: 2 } : 2,
                 alignItems: 'center',
-                px: 2.5,
-                py: 1.5,
+                px: compacta ? { xs: 0.5, md: 2.5 } : 2.5,
+                py: compacta ? 1.25 : 1.5,
+                bgcolor: marcado ? 'action.hover' : 'transparent',
                 borderBottom: 1,
                 borderColor: 'divider',
               }}
@@ -187,7 +236,7 @@ export function ListaExercicios({
                 sx={{
                   position: 'relative',
                   width: '100%',
-                  height: 76,
+                  height: compacta ? { xs: 58, md: 66 } : 76,
                   overflow: 'hidden',
                   borderRadius: 1.5,
                 }}
@@ -201,7 +250,12 @@ export function ListaExercicios({
               <Box sx={{ display: { xs: 'none', md: 'block' } }}>
                 <Dificuldade valor={e.movekit?.dificuldade} />
               </Box>
-              <Box sx={{ gridColumn: { xs: 'span 2', md: 'auto' }, textAlign: 'right' }}>
+              <Box
+                sx={{
+                  gridColumn: compacta ? 'auto' : { xs: 'span 2', md: 'auto' },
+                  textAlign: 'right',
+                }}
+              >
                 {acoes}
               </Box>
             </Box>

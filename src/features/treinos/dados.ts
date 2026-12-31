@@ -70,6 +70,20 @@ export function useCatalogoEquipamentos() {
   return useRecursoTreino<Api['CatalogoEquipamentos']>('/equipamentos-treino/catalogo');
 }
 
+export function useModelosTreino(ativo: boolean) {
+  const { academia, conta, papel } = useDadosTreino();
+  const key =
+    ativo && academia && conta && papel
+      ? ['treinos', conta, academia, papel, '/modelos-treino/todos']
+      : null;
+  const { data, error, isLoading, mutate } = useSWR<Api['ResumoModeloTreino'][]>(
+    key,
+    () => pages<Api['ResumoModeloTreino']>(academyPath(academia!, '/modelos-treino')),
+    { revalidateOnFocus: false }
+  );
+  return { data, error, isLoading, atualizar: mutate };
+}
+
 export function useEquipamentosTreino() {
   const { academia, conta, papel } = useDadosTreino();
   const key =

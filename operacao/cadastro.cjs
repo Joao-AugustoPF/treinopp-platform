@@ -249,11 +249,249 @@ async function fotosDoCatalogo(page) {
   return true;
 }
 
-async function testarEquipamentos(page) {
+async function testarTreinos(page) {
+  const url = 'https://painel.example.org/treino/list/';
+  const botao = (nome) => page.getByRole('button', { name: nome, exact: typeof nome === 'string' });
+  const campo = (nome) => page.getByRole('textbox', { name: nome });
+  const dialogo = page.getByRole('dialog').last();
+  const semDialogo = () => page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 7000 });
+  const modelo = 'Estabilidade e controle';
+  const ana = botao(/Ana Luísa Moraes · cadastro/);
+  const ver = botao('Ver modelo ' + modelo);
+  const foto = async (nome, largura) => {
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    for (const painel of await page.getByRole('dialog').all()) {
+      assert.ok(await painel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+      assert.ok(
+        await painel
+          .locator('.MuiDialogContent-root')
+          .first()
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
+      );
+    }
+    await page.screenshot({
+      path: '/amostras/' + nome + '-' + largura + '.png',
+      animations: 'disabled',
+    });
+  };
+  for (const largura of [1440, 390]) {
+    etapa = 'abrir modelos de treino em ' + largura;
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto(url);
+    await ver.waitFor({ timeout: 9000 });
+    await foto('modelos', largura);
+    etapa = 'buscar modelos por tipo e nome em ' + largura;
+    const busca = campo('Buscar modelo por nome ou tipo');
+    await busca.fill('mobilidade controle');
+    await ver.waitFor();
+    assert.equal(await botao(/^Ver modelo /).count(), 1);
+    await busca.fill('sem-esse-modelo');
+    await page.getByText('Nenhum modelo encontrado').waitFor();
+    await botao('Limpar filtro').click();
+    etapa = 'resumo compacto e ficha de exercício em ' + largura;
+    await ver.click();
+    const primeiro = botao(/Bird dog/i);
+    await primeiro.waitFor();
+    assert.equal(await dialogo.locator('ol > li').count(), 5);
+    assert.equal(await primeiro.getAttribute('aria-expanded'), 'false');
+    assert.equal(await botao('Outros nomes').count(), 0);
+    await foto('modelo', largura);
+    etapa = 'abrir individualmente e revelar outros nomes em ' + largura;
+    await primeiro.focus();
+    await page.keyboard.press('Enter');
+    await botao('Outros nomes').click();
+    await dialogo
+      .getByText(/perdigueiro/i)
+      .first()
+      .waitFor();
+    await botao(/Dead bug/i).click();
+    assert.equal(await primeiro.getAttribute('aria-expanded'), 'false');
+    etapa = 'editar modelo em ' + largura;
+    await botao('Editar').click();
+    const frequencia = page.getByRole('combobox', { name: /Frequência semanal/ });
+    await frequencia.waitFor();
+    assert.ok(
+      await frequencia.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().width > 140
+      )
+    );
+    assert.equal(await frequencia.innerText(), '2× por semana');
+    await primeiro.click();
+    await campo('Séries').waitFor();
+    await foto('editar-modelo', largura);
+    etapa = 'mover exercício e manter alterações em ' + largura;
+    await campo('Séries').fill('7');
+    await botao('Mover para baixo').click();
+    assert.match(await dialogo.locator('ol > li').first().innerText(), /Dead bug/i);
+    await page.keyboard.press('Escape');
+    await botao('Continuar editando').click();
+    assert.equal(await campo('Séries').inputValue(), '7');
+    await botao('Cancelar').click();
+    await botao('Descartar').click();
+    await semDialogo();
+    etapa = 'selecionar aluno e voltar em ' + largura;
+    await ver.click();
+    await botao('Atribuir ao aluno').click();
+    await campo('Pesquisar aluno por nome').fill('Ana Luísa Moraes');
+    await ana.click();
+    await botao('Trocar aluno').waitFor();
+    await foto('atribuir', largura);
+    await botao('Trocar aluno').click();
+    assert.ok(await botao('Atribuir treino').isDisabled());
+    await botao('Cancelar').click();
+    await semDialogo();
+    etapa = 'escolher exercícios em ' + largura;
+    await botao('Novo modelo').click();
+    await campo('Nome do modelo').fill('Força de teste');
+    await botao('Adicionar exercícios').click();
+    const rosca = botao(/^Selecionar Rosca de bíceps com halteres$/i);
+    await rosca.click();
+    await botao(/^Selecionar Agachamento goblet/i)
+      .first()
+      .click();
+    await foto('selecionar', largura);
+    if (largura === 390) {
+      etapa = 'acessar filtros no celular sem perder seleção';
+      const filtros = botao('Filtros de exercícios');
+      await filtros.click();
+      await page.getByRole('combobox', { name: 'Dificuldade' }).waitFor();
+      await filtros.click();
+      assert.equal(await botao(/^Desmarcar Rosca de bíceps/i).getAttribute('aria-pressed'), 'true');
+    }
+    etapa = 'preservar seleção na busca e reordenar em ' + largura;
+    await campo('Buscar exercício ou sinônimo').fill('Bird dog');
+    await botao(/^Selecionar Bird dog$/i).click();
+    await botao('Adicionar (3)').click();
+    await campo('Séries').waitFor();
+    await botao('Remover').click();
+    await botao('Manter').click();
+    assert.equal(await campo('Séries').inputValue(), '3');
+    if (largura === 1440) {
+      await botao('Cancelar').click();
+      await botao('Descartar').click();
+      await semDialogo();
+    }
+  }
+  etapa = 'validar série em exercício recolhido e salvar modelo';
+  await campo('Séries').fill('0');
+  await botao(/Rosca de bíceps com halteres/i).click();
+  await botao('Criar modelo').click();
+  await dialogo
+    .getByRole('alert')
+    .getByText(/Número de séries/)
+    .waitFor();
+  await campo('Séries').fill('2');
+  await campo('Carga (kg)').fill('4,5');
+  etapa = 'priorizar halteres no exercício com halteres';
+  const equipamento = page.getByRole('combobox', { name: 'Equipamento da academia' });
+  await equipamento.click();
+  const indicado = page.getByRole('option').first();
+  await indicado.waitFor();
+  assert.match(await indicado.innerText(), /Halter/i);
+  await indicado.click();
+  assert.match(await equipamento.inputValue(), /Halter/i);
+  await botao('Mover para baixo').click();
+  await botao('Criar modelo').click();
+  await semDialogo();
+  etapa = 'verificar ordem e carga persistidas';
+  await page.reload();
+  await botao('Ver modelo Força de teste').click();
+  await botao(/Agachamento goblet/i)
+    .first()
+    .waitFor();
+  assert.match(await dialogo.locator('ol > li').first().innerText(), /Agachamento goblet/i);
+  assert.match(await dialogo.locator('ol > li').nth(1).innerText(), /4,5 kg/);
+  await botao('Editar').click();
+  await campo('Nome do modelo').fill('Força revisada');
+  await botao('Salvar alterações').click();
+  await semDialogo();
+  etapa = 'atribuir modelo ao aluno na academia isolada';
+  await botao('Ver modelo Força revisada').click();
+  await botao('Atribuir ao aluno').click();
+  await campo('Pesquisar aluno por nome').fill('Ana Luísa Moraes');
+  await ana.click();
+  await botao('Atribuir treino').click();
+  await page.waitForURL(/\/treino\/\d+\//);
+  etapa = 'registrar série, conferir progresso e preservar o histórico';
+  await botao(/^Registrar série 1 de Rosca de bíceps/i).click();
+  await botao('Registrar').click();
+  await semDialogo();
+  await page.getByText('1 de 8 séries').waitFor();
+  assert.ok(await botao('Concluir treino').isDisabled());
+  for (const largura of [390, 1440]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await foto('treino', largura);
+  }
+  await botao('Editar treino').click();
+  await dialogo.getByRole('button', { name: /Rosca de bíceps/i }).click();
+  await dialogo.getByText('Séries registradas').waitFor();
+  assert.equal(await botao('Remover').count(), 0);
+  await botao('Cancelar').click();
+  await semDialogo();
+  etapa = 'concluir as séries na cópia de teste';
+  for (let feita = 2; feita <= 8; feita++) {
+    await botao(/^Registrar série /)
+      .first()
+      .click();
+    await botao('Registrar').click();
+    await semDialogo();
+    await page.getByText(feita + ' de 8 séries').waitFor();
+  }
+  await botao('Concluir treino').click();
+  await page.getByText('Concluído', { exact: true }).first().waitFor();
+  assert.equal(await botao('Editar treino').count(), 0);
+  etapa = 'voltar do treino à ficha correta pelo nome';
+  await page.getByRole('link', { name: 'Ana Luísa Moraes', exact: true }).click();
+  await page.getByRole('link', { name: 'Ver treino Força revisada' }).waitFor();
+  await botao('Trocar aluno').click();
+  await campo('Pesquisar aluno por nome').waitFor();
+  etapa = 'abrir treinos pelo aluno e escolher outro modelo';
+  await page.goto(url);
+  await page.getByRole('tab', { name: 'Treinos de alunos' }).click();
+  await page.waitForURL(/aba=alunos/);
+  await page.reload();
+  await campo('Pesquisar aluno por nome').fill('Ana Luísa Moraes');
+  await ana.click();
+  await page.getByRole('link', { name: 'Ver treino Força revisada' }).waitFor();
+  await page.reload();
+  await page.getByRole('link', { name: 'Ver treino Força revisada' }).waitFor();
+  for (const largura of [1440, 390]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.waitForFunction(
+      () => {
+        const grupo = document.querySelector('[role="tablist"][aria-label="Treinos"]');
+        const aba = grupo?.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+        const barra = grupo
+          ?.closest('.MuiTabs-root')
+          ?.querySelector('.MuiTabs-indicator')
+          ?.getBoundingClientRect();
+        return (
+          aba &&
+          barra &&
+          Math.abs(aba.left - barra.left) < 2 &&
+          Math.abs(aba.width - barra.width) < 2
+        );
+      },
+      null,
+      { timeout: 4500 }
+    );
+    await foto('aluno-treinos', largura);
+  }
+  await botao('Atribuir modelo').click();
+  await page.getByRole('combobox', { name: 'Modelo de treino' }).fill('mobilidade');
+  await page.getByRole('option', { name: /Estabilidade e controle/ }).click();
+  assert.ok(await botao('Atribuir treino').isEnabled());
+  await botao('Cancelar').click();
+  await semDialogo();
+  assert.deepEqual(respostas, []);
+  console.log('Modelos, ficha, montagem, atribuição e séries validados em Chromium.');
+}
+
+async function testarEquipamentos(page, comFotos) {
   const url = 'https://painel.example.org/treino/list/?aba=equipamentos';
   assert.equal(new URL(page.url()).origin, new URL(url).origin);
   etapa = 'validar fotos dos equipamentos';
-  const comFotos = await fotosDoCatalogo(page);
   const botao = (nome) => page.getByRole('button', { name: nome, exact: typeof nome === 'string' });
   const item = (nome) => page.getByRole('article', { name: nome, exact: true });
   const busca = page.getByRole('textbox', { name: 'Buscar equipamento' });
@@ -680,8 +918,10 @@ async function primeiraAcademia(browser) {
         }
       }
     }
+    const comFotos = await fotosDoCatalogo(page);
+    await testarTreinos(page);
     await testarCentral(page);
-    await testarEquipamentos(page);
+    await testarEquipamentos(page, comFotos);
   }
   assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
 }
