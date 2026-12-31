@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes, randomInt } from 'node:crypto';
+import { generateKeyPairSync, privateDecrypt, randomBytes, randomInt } from 'node:crypto';
 import { once } from 'node:events';
 import {
   copyFileSync,
@@ -21,6 +21,10 @@ const versao = process.argv[2];
 const dokploy = process.argv.includes('--dokploy');
 const fechado = process.argv.includes('--fechado');
 const reimplantar = process.argv.includes('--reimplantar');
+const primeira = process.argv.includes('--primeira-academia');
+if (primeira && !(fechado && dokploy)) {
+  throw Error('O primeiro acesso exige --dokploy --fechado.');
+}
 if (reimplantar && !dokploy) throw Error('O ensaio de atualização exige --dokploy.');
 if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(versao ?? '')) {
   throw Error('Informe a etiqueta das duas imagens locais para o ensaio.');
@@ -42,6 +46,10 @@ const env = {
   QA_PUBLICA: '10.216.' + (bloco + 1) + '.0/24',
   QA_ENTRADA: '10.217.' + bloco + '.0/24',
   COMPOSE_PROFILES: '',
+  GESTOR_NOME: 'Gestor Inicial',
+  GESTOR_EMAIL: 'gestor@example.org',
+  ACADEMIA_NOME: 'Academia Inicial',
+  GESTOR_CHAVE_PUBLICA: '',
   AVISOS_EXPO_HABILITADO: 'false',
 };
 delete env.COMPOSE_ENV_FILES;
@@ -244,6 +252,29 @@ function testarAtualizacao() {
   console.log('Atualização verificada com o banco e o realm originais.');
 }
 
+function primeiroAcesso() {
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 3072 });
+  env.GESTOR_CHAVE_PUBLICA = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+  const executar = (servico, extra = [], input) =>
+    execFileSync(
+      'docker',
+      [...base, 'run', '--no-deps', '--pull', 'never', '--rm', '-T', ...extra, servico],
+      { ...opcoes, input, timeout: 120000, encoding: 'utf8', stdio: 'pipe' }
+    );
+  const saida = executar('primeira-academia');
+  assert.ok(saida.includes('Administrador ativo.'));
+  const pacote = saida.match(/Entrega cifrada: (\S+)/)?.[1];
+  assert.ok(pacote);
+  const senha = privateDecrypt(
+    { key: privateKey, oaepHash: 'sha256' },
+    Buffer.from(pacote, 'base64')
+  );
+  assert.ok(!saida.includes(senha.toString()) && !saida.includes(env.GESTOR_EMAIL));
+  assert.throws(() => executar('primeira-academia'), /base já utilizada/);
+  executar('navegador', ['-e', 'QA_PRIMEIRA=1'], senha);
+  console.log('Primeira academia, repetição bloqueada, troca de senha e painel aprovados.');
+}
+
 async function cadastro() {
   // Só o controlador tem acesso ao Docker. O navegador pede a liberação pelo terminal.
   const filho = spawn(
@@ -316,6 +347,7 @@ try {
   subir('--wait', '--wait-timeout', '200');
   conferirHttps();
   await cadastro();
+  if (primeira) primeiroAcesso();
   if (process.env.TREINOPP_CAPTURAS) {
     mkdirSync(process.env.TREINOPP_CAPTURAS, { recursive: true });
     for (const tipo of ['academia', 'personal']) {

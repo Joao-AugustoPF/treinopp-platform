@@ -194,6 +194,33 @@ services:
     volumes: *banco
     entrypoint: [sh, /iniciar.sh, /credenciais/banco, --, liberacao]
     networks: [privada]
+  primeira-academia:
+    profiles: [primeira-academia]
+    image: treinopp-primeira:${VERSAO:-piloto}
+    build:
+      context: ..
+      dockerfile: operacao/Dockerfile
+      target: primeira
+    restart: "no"
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    environment:
+      LOGIN_HOST: ${LOGIN_HOST:?}
+      TREINOPP_CADASTRO: ${TREINOPP_CADASTRO:-fechado}
+      GESTOR_EMAIL: ${GESTOR_EMAIL:-}
+      GESTOR_NOME: ${GESTOR_NOME:-}
+      GESTOR_CHAVE_PUBLICA: ${GESTOR_CHAVE_PUBLICA:-}
+      ACADEMIA_NOME: ${ACADEMIA_NOME:-}
+    volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-banco:/credenciais/banco:ro
+      - chave-identidade:/credenciais/identidade:ro
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      identidade: { condition: service_healthy }
+    networks: [privada]
   avisos:
     <<: *servidor
     profiles: [push]

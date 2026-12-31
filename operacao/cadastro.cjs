@@ -172,12 +172,39 @@ async function cadastrar(browser, tipo) {
   return page;
 }
 
+async function primeiraAcademia(browser) {
+  const page = await browser.newPage({ locale: 'pt-BR', ignoreHTTPSErrors: true });
+  const partes = [];
+  for await (const parte of process.stdin) partes.push(parte);
+  const temporaria = Buffer.concat(partes).toString();
+  assert.ok(temporaria.length >= 20);
+  etapa = 'login do primeiro gestor';
+  await page.goto('https://painel.example.org/api/auth/login/');
+  await page.locator('input[name="username"]').fill('gestor@example.org');
+  await page.locator('input[name="password"]').fill(temporaria);
+  await page.locator('form [type="submit"]').first().click();
+  etapa = 'troca obrigatória da senha';
+  const nova = randomBytes(24).toString('hex') + '!Aa3';
+  await page.locator('input[name="password-new"]').fill(nova);
+  await page.locator('input[name="password-confirm"]').fill(nova);
+  await page.locator('form [type="submit"]').first().click();
+  etapa = 'abrir a primeira academia';
+  await page.getByText('Atalhos', { exact: true }).first().waitFor();
+  await page.getByText('Academia Inicial', { exact: true }).first().waitFor();
+  await page.getByText('Administrador', { exact: true }).first().waitFor();
+  assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
+}
+
 async function executar() {
   const browser = await chromium.launch({
     headless: true,
     executablePath: '/ms-playwright/chromium-1208/chrome-linux64/chrome',
   });
   try {
+    if (process.env.QA_PRIMEIRA === '1') {
+      await primeiraAcademia(browser);
+      return;
+    }
     const paginas = [];
     for (const tipo of ['academia', 'personal']) {
       paginas.push(await cadastrar(browser, tipo));

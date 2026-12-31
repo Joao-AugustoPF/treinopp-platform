@@ -42,6 +42,17 @@ O ensaio fechado usa apenas as variáveis públicas do arquivo de domínios e te
 
 Com `--reimplantar`, o navegador fica aberto durante a recriação dos serviços do piloto com as mesmas imagens e os volumes de teste. A verificação compara a identidade do banco, as migrações aplicadas, as contas, os vínculos e o realm. Depois repete os testes HTTPS e recarrega as telas. No modo aberto, a academia e o personal precisam retomar o painel sem refazer o login. Esse ensaio não substitui o teste de uma migração entre duas versões nem a restauração de um backup.
 
+### Primeira academia em uma instalação fechada
+
+O perfil opcional `primeira-academia` serve exclusivamente para a primeira conta, com titularidade do e-mail já confirmada pelo operador. Não use para convites, contas adicionais ou recuperação. O comando exige que a base da aplicação e o realm do piloto estejam vazios. Ele gera uma senha temporária, exige troca no primeiro login e consome uma liberação de academia. O vínculo de administrador fica restrito ao espaço criado. Não cria alunos nem envia mensagens.
+
+1. Confira o destinatário e guarde a chave privada no computador dele. Use um par RSA exclusivo de pelo menos 3072 bits. Somente a chave pública em DER SPKI, codificada em Base64, vai para `GESTOR_CHAVE_PUBLICA`.
+2. Com `TREINOPP_CADASTRO=fechado`, informe também `GESTOR_EMAIL`, `GESTOR_NOME` (nome e sobrenome) e `ACADEMIA_NOME`. Ative `COMPOSE_PROFILES=primeira-academia` para uma única implantação. O serviço de uso único roda na rede privada e lê as credenciais locais do banco e do Keycloak. Não há rota HTTP de provisionamento.
+3. Confira a saída zero, o vínculo e a quantidade de exercícios. A entrega cifrada é Base64 de RSA-OAEP com SHA-256. Abra somente no computador do destinatário. Se a criação for interrompida entre o Keycloak e o banco, confira a identidade no acesso privado antes de prosseguir. Nunca substitua uma conta existente.
+4. Retire o perfil e os quatro valores do ambiente e reimplante. Preserve todos os volumes do piloto. Oriente a troca da senha na primeira entrada e o descarte do arquivo de acesso.
+
+Para testar em Docker local, construa também o alvo `primeira` como `treinopp-primeira:ensaio`. Rode `node operacao/ensaio.mjs ensaio --dokploy --fechado --primeira-academia`. O Chromium testa a troca da senha e o painel do primeiro administrador. A segunda tentativa de provisionamento precisa falhar.
+
 ### Abrir o cadastro depois da homologação fechada
 
 No administrador privado do Keycloak, configure e valide a entrega SMTP no realm `treinopp`. Somente quando a abertura for autorizada habilite registro e recuperação de senha, mantendo confirmação de e-mail. Atualize `TREINOPP_CADASTRO=aberto` nas variáveis do painel e em `dominios.env`. Reimplante e repita a verificação. O importador ignora realms existentes. Não recrie o banco, as chaves ou o realm para mudar essa opção.

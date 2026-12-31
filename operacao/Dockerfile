@@ -14,6 +14,14 @@ COPY backend/db/migrations db/migrations
 USER 65532:65532
 CMD ["api"]
 
+FROM go AS primeira-build
+COPY backend/operacao/primeira ./operacao/primeira
+RUN CGO_ENABLED=0 GOMAXPROCS=2 go build -trimpath -o /primeira ./operacao/primeira
+
+FROM debian:bookworm-slim AS primeira
+COPY --from=primeira-build /primeira /usr/local/bin/primeira
+ENTRYPOINT ["sh", "/iniciar.sh", "/credenciais/banco", "/credenciais/identidade", "--", "primeira"]
+
 FROM node:22-bookworm-slim AS painel-build
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /painel

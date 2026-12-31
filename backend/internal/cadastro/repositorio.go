@@ -66,8 +66,16 @@ func (p repositorio) criarAcademia(ctx context.Context, usuario int64, d novaAca
 		return Academia{}, err
 	}
 	defer tx.Rollback()
+	a, err := criarComLiberacao(ctx, tx, usuario, d)
+	if err != nil {
+		return Academia{}, err
+	}
+	return a, tx.Commit()
+}
+
+func criarComLiberacao(ctx context.Context, tx *sql.Tx, usuario int64, d novaAcademia) (Academia, error) {
 	var liberacao int64
-	err = tx.QueryRowContext(ctx, `SELECT id FROM liberacoes_espacos
+	err := tx.QueryRowContext(ctx, `SELECT id FROM liberacoes_espacos
 		WHERE usuario_id=$1 AND tipo=$2 AND academia_id IS NULL AND revogada_em IS NULL
 		FOR UPDATE`, usuario, d.Tipo).Scan(&liberacao)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -108,7 +116,7 @@ func (p repositorio) criarAcademia(ctx context.Context, usuario int64, d novaAca
 	if _, err = tx.ExecContext(ctx, "UPDATE liberacoes_espacos SET academia_id=$1 WHERE id=$2", a.ID, liberacao); err != nil {
 		return Academia{}, err
 	}
-	return a, tx.Commit()
+	return a, nil
 }
 
 func (p repositorio) buscarAcademia(ctx context.Context, id int64) (Academia, error) {

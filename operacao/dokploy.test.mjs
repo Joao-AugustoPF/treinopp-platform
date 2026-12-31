@@ -15,6 +15,7 @@ const destinos = {
   painel: ['painel'],
   migrar: ['banco'],
   operador: ['banco'],
+  'primeira-academia': ['banco', 'identidade'],
   avisos: ['banco'],
   api: ['banco', 'fiscal', 'ia'],
   mensagens: ['banco', 'ia'],
@@ -99,7 +100,7 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
     return JSON.parse(json);
   }
   const { services, configs, networks } = config(nome);
-  assert.ok(!services.avisos && !services.operador);
+  assert.ok(!services.avisos && !services.operador && !services['primeira-academia']);
   assert.deepEqual(
     Object.keys(services)
       .filter((id) => services[id].build)
@@ -158,7 +159,21 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
   assert.deepEqual(realm.clients.find((c) => c.clientId === 'treinopp-web').webOrigins, [
     services.painel.environment.TREINOPP_PANEL_URL,
   ]);
-  const perfis = config(nome, '--profile', 'push', '--profile', 'operacao').services;
+  const perfis = config(
+    nome,
+    '--profile',
+    'push',
+    '--profile',
+    'operacao',
+    '--profile',
+    'primeira-academia'
+  ).services;
+  const primeira = perfis['primeira-academia'];
+  assert.deepEqual(Object.keys(primeira.networks), ['privada']);
+  assert.ok(primeira.read_only && !primeira.ports?.length);
+  assert.equal(primeira.restart, 'no');
+  assert.equal(primeira.build.target, 'primeira');
+  assert.deepEqual(primeira.profiles, ['primeira-academia']);
   for (const [id, permitidos] of Object.entries(destinos)) {
     const montagens = (perfis[id].volumes ?? []).filter((v) => v.source.startsWith('chave-'));
     assert.ok(montagens.every((v) => v.read_only));
