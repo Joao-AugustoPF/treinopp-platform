@@ -14,6 +14,7 @@ import {
   MenuItem,
   TextField,
   DialogTitle,
+  Autocomplete,
   DialogContent,
   DialogActions,
   InputAdornment,
@@ -25,12 +26,13 @@ import { ListaExercicios } from './biblioteca/lista';
 import { ExercicioForm } from './biblioteca/formulario';
 import { consultaBiblioteca } from './biblioteca/consulta';
 import { PaginacaoBiblioteca } from './biblioteca/paginacao';
-import { useAcaoTreino, useDadosTreino, useRecursoTreino } from './dados';
+import { corresponde, filtroEquipamento } from './equipamentos/regras';
 import { PainelFicha, FichaExercicio, VideoExercicio } from './biblioteca/ficha';
 import { acoesExercicio, podeGerenciarExercicios } from './biblioteca/apresentacao';
 import { nomeTipo, destaques, tiposEquipamento, gruposMusculares } from './visual/opcoes';
 import { TituloCatalogo, type Visualizacao, AlternarVisualizacao } from './visual/controles';
 import { EstadoConsulta, useTotalTreino, CreditosMoveKit, useBuscaPaginada } from './componentes';
+import { useAcaoTreino, useDadosTreino, useRecursoTreino, useCatalogoEquipamentos } from './dados';
 
 export { FichaExercicio, VideoExercicio };
 
@@ -82,14 +84,12 @@ export function CatalogoExercicios({
     JSON.stringify([conta, academia, papel, busca.busca, musculo, equipamento, dificuldade]),
     consulta.data?.total
   );
+  const modelos = useCatalogoEquipamentos();
+  const modelosAtivos = (modelos.data?.items ?? []).filter((m) => m.totalExercicios > 0);
+  const porChave = new Map(modelosAtivos.map((m) => [filtroEquipamento(m), m]));
+  const tipos = [...tiposEquipamento, 'Peso corporal'];
   const filtros = [
     { nome: 'Grupo muscular', valor: musculo, opcoes: gruposMusculares, mudar: setMusculo },
-    {
-      nome: 'Equipamento',
-      valor: equipamento,
-      opcoes: [...tiposEquipamento, 'Peso corporal'],
-      mudar: setEquipamento,
-    },
     {
       nome: 'Dificuldade',
       valor: dificuldade,
@@ -138,6 +138,37 @@ export function CatalogoExercicios({
             },
           }}
           sx={{ flex: '1 1 230px', minWidth: 0, '& .MuiOutlinedInput-root': { height: 44 } }}
+        />
+        <Autocomplete
+          size="small"
+          options={[...tipos, ...porChave.keys()]}
+          groupBy={(v) => porChave.get(v)?.categoria ?? 'Tipos gerais'}
+          getOptionLabel={(v) =>
+            porChave.get(v)?.nome ?? (v.startsWith('modelo:') ? 'Modelo selecionado' : nomeTipo(v))
+          }
+          filterOptions={(opcoes, { inputValue }) =>
+            opcoes.filter((v) => corresponde(inputValue, nomeTipo(v), porChave.get(v)))
+          }
+          value={equipamento || null}
+          onChange={(_, v) => {
+            setEquipamento(v ?? '');
+            busca.setPage(0);
+          }}
+          clearText="Remover filtro Equipamento"
+          openText="Ver equipamentos"
+          closeText="Fechar"
+          noOptionsText="Nenhum equipamento encontrado"
+          sx={{ flex: '1 1 190px', minWidth: 0, '& .MuiOutlinedInput-root': { height: 44 } }}
+          renderInput={(props) => (
+            <TextField
+              {...props}
+              placeholder="Equipamento"
+              slotProps={{
+                ...props.slotProps,
+                htmlInput: { ...props.slotProps.htmlInput, 'aria-label': 'Equipamento' },
+              }}
+            />
+          )}
         />
         {filtros.map(({ nome, valor, opcoes, mudar }) => (
           <Box key={nome} sx={{ display: 'inline-flex', alignItems: 'center' }}>

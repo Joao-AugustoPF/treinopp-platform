@@ -115,6 +115,8 @@ func Register(mux *http.ServeMux, db *sql.DB, inteligencia *ia.Servico) {
 	mux.HandleFunc("GET /v1/academias/{id}/modelos-treino", a.listarModelos)
 	mux.HandleFunc("GET /v1/academias/{id}/modelos-treino/{modeloId}", a.detalharModelo)
 	mux.HandleFunc("DELETE /v1/academias/{id}/modelos-treino/{modeloId}", a.arquivarModelo)
+	mux.HandleFunc("GET /v1/academias/{id}/equipamentos-treino/catalogo", a.catalogoEquipamentos)
+	mux.HandleFunc("POST /v1/academias/{id}/equipamentos-treino/catalogo", a.adicionarEquipamentos)
 	mux.HandleFunc("POST /v1/academias/{id}/equipamentos-treino", a.criarEquipamento)
 	mux.HandleFunc("GET /v1/academias/{id}/equipamentos-treino", a.listarEquipamentos)
 	mux.HandleFunc("PUT /v1/academias/{id}/equipamentos-treino/{equipamentoId}", a.editarEquipamento)

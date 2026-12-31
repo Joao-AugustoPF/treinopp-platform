@@ -37,6 +37,7 @@ func filtrosEquipamentos(r *http.Request) (string, []string, string, bool) {
 
 type equipamento struct {
 	ID              int64      `json:"id"`
+	Modelo          string     `json:"modelo,omitempty"`
 	Nome            string     `json:"nome"`
 	Tipo            string     `json:"tipo,omitempty"`
 	Imagem          string     `json:"imagem,omitempty"`
@@ -45,6 +46,7 @@ type equipamento struct {
 }
 
 type entradaEquipamento struct {
+	Modelo *string `json:"modelo"`
 	Nome   string  `json:"nome"`
 	Tipo   *string `json:"tipo"`
 	Imagem *string `json:"imagem"`
@@ -52,7 +54,7 @@ type entradaEquipamento struct {
 
 func (e *entradaEquipamento) valido() bool {
 	e.Nome = strings.TrimSpace(e.Nome)
-	return textoValido(e.Nome, 160) && (e.Tipo == nil || tipoEquipamentoValido(*e.Tipo)) &&
+	return textoValido(e.Nome, 160) && (e.Modelo == nil || textoValido(*e.Modelo, 48)) && (e.Tipo == nil || tipoEquipamentoValido(*e.Tipo)) &&
 		(e.Imagem == nil || imagemEquipamentoValida(*e.Imagem))
 }
 
@@ -65,13 +67,13 @@ func (a *api) criarEquipamento(w http.ResponseWriter, r *http.Request) {
 	if !web.Decode(w, r, &e) {
 		return
 	}
-	if !e.valido() {
-		responderErro(w, errDados)
+	if err := a.validarModeloEquipamento(r, &e); err != nil {
+		responderErro(w, err)
 		return
 	}
 	var id int64
-	err := a.db.QueryRowContext(r.Context(), `INSERT INTO equipamentos_treino(academia_id,nome,tipo,imagem)
- VALUES ($1,$2,NULLIF($3,''),NULLIF($4,'')) RETURNING id`, academia, e.Nome, e.Tipo, e.Imagem).Scan(&id)
+	err := a.db.QueryRowContext(r.Context(), `INSERT INTO equipamentos_treino(academia_id,nome,tipo,imagem,modelo)
+ VALUES ($1,$2,NULLIF($3,''),NULLIF($4,''),$5) RETURNING id`, academia, e.Nome, e.Tipo, e.Imagem, e.Modelo).Scan(&id)
 	if err != nil {
 		responderErro(w, err)
 		return
@@ -92,14 +94,14 @@ func (a *api) editarEquipamento(w http.ResponseWriter, r *http.Request) {
 	if !web.Decode(w, r, &e) {
 		return
 	}
-	if !e.valido() {
-		responderErro(w, errDados)
+	if err := a.validarModeloEquipamento(r, &e); err != nil {
+		responderErro(w, err)
 		return
 	}
 	var achado int64
 	err := a.db.QueryRowContext(r.Context(), `UPDATE equipamentos_treino
- SET nome=$3,tipo=NULLIF($4,''),imagem=NULLIF($5,'') WHERE academia_id=$1 AND id=$2 AND arquivado_em IS NULL RETURNING id`,
-		academia, id, e.Nome, e.Tipo, e.Imagem).Scan(&achado)
+ SET nome=$3,tipo=NULLIF($4,''),imagem=NULLIF($5,''),modelo=$6 WHERE academia_id=$1 AND id=$2 AND arquivado_em IS NULL RETURNING id`,
+		academia, id, e.Nome, e.Tipo, e.Imagem, e.Modelo).Scan(&achado)
 	if err != nil {
 		responderErro(w, err)
 		return
@@ -127,8 +129,10 @@ func (a *api) listarEquipamentos(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	const filtro = ` FROM equipamentos_treino e WHERE e.academia_id=$1 AND e.arquivado_em IS NULL
- AND strpos(lower(e.nome),lower($2::text))>0 AND (cardinality($3::text[])=0 OR e.tipo=ANY($3::text[]))`
+	const filtro = ` FROM equipamentos_classificados e LEFT JOIN catalogo_equipamentos m ON e.modelo=m.codigo
+ WHERE e.academia_id=$1 AND e.arquivado_em IS NULL
+ AND strpos(translate(lower(concat_ws(' ',e.nome,m.nome,array_to_string(m.apelidos,' '))),'áàâãäéèêëíìîïóòôõöúùûüç','aaaaaeeeeiiiiooooouuuuc'),
+ translate(lower($2::text),'áàâãäéèêëíìîïóòôõöúùûüç','aaaaaeeeeiiiiooooouuuuc'))>0 AND (cardinality($3::text[])=0 OR e.tipo=ANY($3::text[]))`
 	var total int64
 	if err = tx.QueryRowContext(r.Context(), `SELECT count(*)`+filtro, academia, q, tipos).Scan(&total); err != nil {
 		responderErro(w, err)
@@ -142,10 +146,12 @@ func (a *api) listarEquipamentos(w http.ResponseWriter, r *http.Request) {
  SELECT t.tipo,count(*) AS total FROM exercicios x JOIN catalogo_movekit c ON c.id=x.movekit_id
  CROSS JOIN LATERAL jsonb_array_elements_text(c.ficha->'equipamentos') t(tipo)
  WHERE x.academia_id=$1 AND x.arquivado_em IS NULL GROUP BY t.tipo
- ), filtrados AS (SELECT e.id,e.nome,coalesce(e.tipo,'') AS tipo,coalesce(e.imagem,'') AS imagem,
- coalesce(c.total,0) AS total FROM (SELECT e.*`+filtro+`) e
- LEFT JOIN contagens c ON c.tipo=e.tipo)
- SELECT id,nome,tipo,imagem,total FROM filtrados ORDER BY `+ordemSQL+` LIMIT $4 OFFSET $5`,
+ ), por_modelo AS (`+contagemModelos+`),
+ filtrados AS (SELECT e.id,e.nome,coalesce(e.tipo,'') AS tipo,coalesce(e.imagem,'') AS imagem,
+ coalesce(e.modelo,'') AS modelo, coalesce(CASE WHEN e.modelo IS NULL THEN c.total ELSE m.total END,0) AS total
+ FROM (SELECT e.*`+filtro+`) e
+ LEFT JOIN contagens c ON c.tipo=e.tipo LEFT JOIN por_modelo m ON m.modelo=e.modelo)
+ SELECT id,nome,tipo,imagem,modelo,total FROM filtrados ORDER BY `+ordemSQL+` LIMIT $4 OFFSET $5`,
 		academia, q, tipos, size, int64(page)*int64(size))
 	if err != nil {
 		responderErro(w, err)
@@ -154,7 +160,7 @@ func (a *api) listarEquipamentos(w http.ResponseWriter, r *http.Request) {
 	itens := make([]equipamento, 0, size)
 	for rows.Next() {
 		var e equipamento
-		if err = rows.Scan(&e.ID, &e.Nome, &e.Tipo, &e.Imagem, &e.TotalExercicios); err != nil {
+		if err = rows.Scan(&e.ID, &e.Nome, &e.Tipo, &e.Imagem, &e.Modelo, &e.TotalExercicios); err != nil {
 			rows.Close()
 			responderErro(w, err)
 			return

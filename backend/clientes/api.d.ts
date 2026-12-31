@@ -2746,6 +2746,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/academias/{id}/equipamentos-treino/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        /** Consultar os modelos de equipamento e sua disponibilidade na academia */
+        get: operations["catalogoEquipamentos"];
+        put?: never;
+        /** Cadastrar modelos em lote sem duplicar ou reativar equipamentos */
+        post: operations["adicionarEquipamentos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/academias/{id}/alunos/{alunoId}/triagem": {
         parameters: {
             query?: never;
@@ -4818,6 +4839,7 @@ export interface components {
             tipo?: "Anilha" | "Banco" | "Barra" | "Barra fixa" | "Barras paralelas" | "Bastão" | "Bicicleta" | "Bola medicinal" | "Bola suíça" | "Cadeira" | "Caixote" | "Corda naval" | "Disco deslizante" | "Elástico" | "Fitas de suspensão" | "Halter" | "Kettlebell" | "Landmine" | "Máquina" | "Mochila" | "Parede" | "Polia" | "Poste ou bastão de apoio" | "Rack de agachamento" | "Rolo de punho" | "Rolo miofascial" | "Toalha" | "Trenó";
             /** @enum {string} */
             imagem?: "halter" | "banco" | "barra" | "kettlebell" | "anilha" | "bola";
+            modelo?: string;
         };
         EquipamentoTreino: {
             /** Format: int64 */
@@ -4831,6 +4853,7 @@ export interface components {
             imagem?: "halter" | "banco" | "barra" | "kettlebell" | "anilha" | "bola";
             /** @description Exercícios ativos da academia que usam este tipo. Zero quando não há tipo. */
             totalExercicios?: number;
+            modelo?: string;
         };
         PaginaEquipamentoTreino: {
             items: components["schemas"]["EquipamentoTreino"][];
@@ -4841,6 +4864,27 @@ export interface components {
             inicio: string;
             /** Format: date-time */
             fim: string;
+        };
+        ModeloEquipamento: {
+            modelo: string;
+            nome: string;
+            /** @enum {string} */
+            tipo?: "Anilha" | "Banco" | "Barra" | "Barra fixa" | "Barras paralelas" | "Bastão" | "Bicicleta" | "Bola medicinal" | "Bola suíça" | "Cadeira" | "Caixote" | "Corda naval" | "Disco deslizante" | "Elástico" | "Fitas de suspensão" | "Halter" | "Kettlebell" | "Landmine" | "Máquina" | "Mochila" | "Parede" | "Polia" | "Poste ou bastão de apoio" | "Rack de agachamento" | "Rolo de punho" | "Rolo miofascial" | "Toalha" | "Trenó";
+            categoria: string;
+            apelidos: string[];
+            /** @enum {string} */
+            estado: "ativo" | "arquivado" | "disponivel";
+            totalExercicios: number;
+        };
+        CatalogoEquipamentos: {
+            items: components["schemas"]["ModeloEquipamento"][];
+        };
+        SelecaoEquipamentos: {
+            modelos: string[];
+        };
+        ResultadoEquipamentos: {
+            adicionados: number;
+            ignorados: number;
         };
         PerguntaTriagem: {
             id: string;
@@ -7855,6 +7899,8 @@ export interface operations {
                 musculo?: "Adutores" | "Antebraços" | "Bíceps" | "Core" | "Costas" | "Glúteos" | "Lombar" | "Ombros" | "Panturrilhas" | "Peitoral" | "Pescoço" | "Posteriores de coxa" | "Quadríceps" | "Tibial anterior" | "Trapézio" | "Tríceps";
                 /** @description IDs MoveKit prioritários, em ordem, sem excluir os demais resultados. */
                 destaques?: string;
+                /** @description Modelo específico do catálogo. Usar sem o filtro geral equipamento. */
+                modeloEquipamento?: string;
             };
             header?: never;
             path: {
@@ -11748,6 +11794,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: components["responses"]["Erro400"];
+            401: components["responses"]["Erro401"];
+            403: components["responses"]["Erro403"];
+            404: components["responses"]["Erro404"];
+            409: components["responses"]["Erro409"];
+            500: components["responses"]["Erro500"];
+        };
+    };
+    catalogoEquipamentos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoEquipamentos"];
+                };
+            };
+            400: components["responses"]["Erro400"];
+            401: components["responses"]["Erro401"];
+            403: components["responses"]["Erro403"];
+            404: components["responses"]["Erro404"];
+            409: components["responses"]["Erro409"];
+            500: components["responses"]["Erro500"];
+        };
+    };
+    adicionarEquipamentos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelecaoEquipamentos"];
+            };
+        };
+        responses: {
+            /** @description Operação concluída. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoEquipamentos"];
+                };
             };
             400: components["responses"]["Erro400"];
             401: components["responses"]["Erro401"];

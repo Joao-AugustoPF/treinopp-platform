@@ -245,6 +245,11 @@ func (h handlers) listarExercicios(w http.ResponseWriter, r *http.Request) {
 		web.Error(w, http.StatusBadRequest, "filtro_invalido", "Dificuldade inválida.")
 		return
 	}
+	modelo := r.URL.Query().Get("modeloEquipamento")
+	if r.URL.Query().Has("modeloEquipamento") && (modelo == "" || len(modelo) > 48 || len(r.URL.Query()["modeloEquipamento"]) != 1 || r.URL.Query().Has("equipamento")) {
+		web.Error(w, 400, "filtro_invalido", "Modelo de equipamento inválido.")
+		return
+	}
 	equipamento, musculo, destaques, ok := filtrosExercicios(w, r)
 	if !ok {
 		return
@@ -255,6 +260,17 @@ func (h handlers) listarExercicios(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
+	if modelo != "" {
+		var existe bool
+		if err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT FROM catalogo_equipamentos WHERE codigo=$1)`, modelo).Scan(&existe); err != nil {
+			erroBanco(w, err)
+			return
+		}
+		if !existe {
+			web.Error(w, 400, "filtro_invalido", "Modelo de equipamento inválido.")
+			return
+		}
+	}
 	if len(destaques) > 0 {
 		var encontrados int
 		if err = tx.QueryRowContext(r.Context(), `SELECT count(*) FROM catalogo_movekit WHERE id=ANY($1::text[])`, destaques).Scan(&encontrados); err != nil {
@@ -270,14 +286,15 @@ func (h handlers) listarExercicios(w http.ResponseWriter, r *http.Request) {
 		AND ($3::text='' OR c.ficha->>'dificuldade'=$3)
 		AND ($4::text='' OR (c.ficha->'equipamentos') ? $4)
 		AND ($5::text='' OR (c.ficha->'principais') ? $5)
+		AND ($6::text='' OR c.id IN (SELECT movekit_id FROM equipamentos_movekit WHERE modelo=$6))
 		AND strpos(translate(lower(e.nome||' '||coalesce(c.busca,'')), 'áàâãéêíóôõúç', 'aaaaeeiooouc'),
 			translate(lower($2::text), 'áàâãéêíóôõúç', 'aaaaeeiooouc'))>0`
 	var total int64
-	if err = tx.QueryRowContext(r.Context(), `SELECT count(*)`+filtro, academia, p.Q, dificuldade, equipamento, musculo).Scan(&total); err != nil {
+	if err = tx.QueryRowContext(r.Context(), `SELECT count(*)`+filtro, academia, p.Q, dificuldade, equipamento, musculo, modelo).Scan(&total); err != nil {
 		erroBanco(w, err)
 		return
 	}
-	rows, err := tx.QueryContext(r.Context(), `SELECT `+colExercicio+filtro+` ORDER BY array_position($6::text[],c.id) NULLS LAST,lower(e.nome),e.id LIMIT $7 OFFSET $8`, academia, p.Q, dificuldade, equipamento, musculo, destaques, p.Size, int64(p.Page)*int64(p.Size))
+	rows, err := tx.QueryContext(r.Context(), `SELECT `+colExercicio+filtro+` ORDER BY array_position($7::text[],c.id) NULLS LAST,lower(e.nome),e.id LIMIT $8 OFFSET $9`, academia, p.Q, dificuldade, equipamento, musculo, modelo, destaques, p.Size, int64(p.Page)*int64(p.Size))
 	if err != nil {
 		erroBanco(w, err)
 		return

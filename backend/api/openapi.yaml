@@ -4246,6 +4246,15 @@
               "type": "string",
               "pattern": "^[1-9][0-9]{0,8}(,[1-9][0-9]{0,8}){0,11}$"
             }
+          },
+          {
+            "in": "query",
+            "name": "modeloEquipamento",
+            "description": "Modelo específico do catálogo. Usar sem o filtro geral equipamento.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,48}$"
+            }
           }
         ],
         "responses": {
@@ -9961,6 +9970,97 @@
         "responses": {
           "204": {
             "description": "Operação concluída sem corpo."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/equipamentos-treino/catalogo": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "catalogoEquipamentos",
+        "summary": "Consultar os modelos de equipamento e sua disponibilidade na academia",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoEquipamentos"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "adicionarEquipamentos",
+        "summary": "Cadastrar modelos em lote sem duplicar ou reativar equipamentos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelecaoEquipamentos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoEquipamentos"
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/Erro400"
@@ -19094,6 +19194,10 @@
               "anilha",
               "bola"
             ]
+          },
+          "modelo": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,48}$"
           }
         },
         "required": [
@@ -19165,6 +19269,10 @@
             "type": "integer",
             "minimum": 0,
             "description": "Exercícios ativos da academia que usam este tipo. Zero quando não há tipo."
+          },
+          "modelo": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,48}$"
           }
         },
         "required": [
@@ -19208,6 +19316,133 @@
         "required": [
           "inicio",
           "fim"
+        ],
+        "additionalProperties": false
+      },
+      "ModeloEquipamento": {
+        "type": "object",
+        "properties": {
+          "modelo": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,48}$"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Anilha",
+              "Banco",
+              "Barra",
+              "Barra fixa",
+              "Barras paralelas",
+              "Bastão",
+              "Bicicleta",
+              "Bola medicinal",
+              "Bola suíça",
+              "Cadeira",
+              "Caixote",
+              "Corda naval",
+              "Disco deslizante",
+              "Elástico",
+              "Fitas de suspensão",
+              "Halter",
+              "Kettlebell",
+              "Landmine",
+              "Máquina",
+              "Mochila",
+              "Parede",
+              "Polia",
+              "Poste ou bastão de apoio",
+              "Rack de agachamento",
+              "Rolo de punho",
+              "Rolo miofascial",
+              "Toalha",
+              "Trenó"
+            ]
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "apelidos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "arquivado",
+              "disponivel"
+            ]
+          },
+          "totalExercicios": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "modelo",
+          "nome",
+          "categoria",
+          "apelidos",
+          "estado",
+          "totalExercicios"
+        ],
+        "additionalProperties": false
+      },
+      "CatalogoEquipamentos": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModeloEquipamento"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "SelecaoEquipamentos": {
+        "type": "object",
+        "properties": {
+          "modelos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,48}$"
+            },
+            "minItems": 1,
+            "maxItems": 250,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "modelos"
+        ],
+        "additionalProperties": false
+      },
+      "ResultadoEquipamentos": {
+        "type": "object",
+        "properties": {
+          "adicionados": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ignorados": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "adicionados",
+          "ignorados"
         ],
         "additionalProperties": false
       },

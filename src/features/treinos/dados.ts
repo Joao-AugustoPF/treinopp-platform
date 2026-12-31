@@ -66,6 +66,10 @@ export function useRecursoTreino<T>(caminho: string | null) {
   return { data, error, isLoading, atualizar: mutate };
 }
 
+export function useCatalogoEquipamentos() {
+  return useRecursoTreino<Api['CatalogoEquipamentos']>('/equipamentos-treino/catalogo');
+}
+
 export function useEquipamentosTreino() {
   const { academia, conta, papel } = useDadosTreino();
   const key =

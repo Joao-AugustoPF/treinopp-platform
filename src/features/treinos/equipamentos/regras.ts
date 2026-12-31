@@ -58,9 +58,52 @@ export function consultaEquipamentos(
 export function dadosEquipamento(
   nome: string,
   tipo: Api['NovoEquipamentoTreino']['tipo'],
-  imagem: Api['NovoEquipamentoTreino']['imagem']
+  imagem: Api['NovoEquipamentoTreino']['imagem'],
+  modelo?: string
 ): Api['NovoEquipamentoTreino'] {
   const limpo = nome.trim();
   if (!limpo || limpo.length > 160) throw new Error('Informe um nome de até 160 caracteres.');
-  return { nome: limpo, ...(tipo ? { tipo } : {}), ...(imagem ? { imagem } : {}) };
+  return {
+    nome: limpo,
+    ...(modelo ? { modelo } : {}),
+    ...(tipo ? { tipo } : {}),
+    ...(imagem ? { imagem } : {}),
+  };
+}
+
+export type Modelo = Api['ModeloEquipamento'];
+export type Equipamento = Api['EquipamentoTreino'];
+
+export function normalizarBusca(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function corresponde(termo: string, nome: string, modelo?: Modelo) {
+  const alvo = normalizarBusca([nome, modelo?.nome, ...(modelo?.apelidos ?? [])].join(' '));
+  return normalizarBusca(termo)
+    .split(' ')
+    .every((palavra) => alvo.includes(palavra));
+}
+
+export function alternarModelos(
+  antes: readonly string[],
+  modelos: readonly Modelo[],
+  marcado: boolean
+) {
+  const atual = new Set(antes);
+  for (const m of modelos) {
+    if (m.estado !== 'disponivel') continue;
+    if (marcado) atual.add(m.modelo);
+    else atual.delete(m.modelo);
+  }
+  return Array.from(atual);
+}
+
+export function filtroEquipamento(item: Pick<Equipamento, 'tipo' | 'modelo'>) {
+  return item.modelo ? 'modelo:' + item.modelo : (item.tipo ?? '');
 }

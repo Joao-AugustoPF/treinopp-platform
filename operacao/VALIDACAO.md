@@ -1,5 +1,13 @@
 # Validação do piloto · 31 de dezembro de 2026
 
+## Catálogo de equipamentos
+
+- Em `backend/`, `node qa/testar.mjs` verificou 50 migrações e 202 operações. O cenário de treinos cobre o cadastro em lote, nomes antigos, repetição, concorrência, arquivamento e separação por academia.
+- Na raiz, `node --experimental-transform-types --test --test-concurrency=2 qa/painel/*.test.mjs operacao/*.test.mjs` passou em 233 testes. Os 155 modelos têm URLs distintas e uma página de origem por imagem.
+- Na raiz, `node --experimental-transform-types qa/painel/fotos-equipamentos.mjs <arquivo-temporário>` recebeu 155 imagens e conferiu a disponibilidade e o cabeçalho de compartilhamento de origem. O arquivo deve ser novo e ficar fora do repositório. As miniaturas são externas e a disponibilidade pode mudar.
+- O Chromium passou pelas larguras de 1440 e 390 pixels, busca por apelido, revisão de 147 itens, filtro de exercícios, troca de foto, retorno à foto do modelo e cadastro de uma segunda esteira. Uma falha de imagem simulada manteve a edição disponível. Após substituir a referência dos halteres por um par de 10 kg, repeti a coleta e a decodificação das 155 miniaturas no Chromium.
+- Para reproduzir as fotos no Chromium isolado, defina `TREINOPP_FOTOS_QA` com o caminho absoluto desse arquivo e execute `node operacao/ensaio.mjs equip-31 --dokploy --fechado --primeira-academia --demonstracao` na raiz, com as imagens locais `servidor` e `painel` na etiqueta `equip-31`. Sem a variável, o navegador testa a operação sem acesso às imagens externas.
+
 ## Homologação fechada em Docker
 
 O teste parte de uma instalação nova, com uma base por execução. As imagens dos alvos `servidor` e `painel` usam a etiqueta local `piloto-fechado-3101`. Os testes em Chromium foram executados em 390 e 1440 px.

@@ -602,6 +602,15 @@
               "type": "string",
               "pattern": "^[1-9][0-9]{0,8}(,[1-9][0-9]{0,8}){0,11}$"
             }
+          },
+          {
+            "in": "query",
+            "name": "modeloEquipamento",
+            "description": "Modelo específico do catálogo. Usar sem o filtro geral equipamento.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,48}$"
+            }
           }
         ],
         "responses": {

@@ -61,7 +61,9 @@ export function TreinoListView() {
 
 function ConteudoTreinos() {
   const params = useSearchParams();
-  const [aba, setAba] = useState(params.get('triagem') === '1' ? 1 : 0);
+  const [aba, setAba] = useState(
+    params.get('triagem') === '1' ? 1 : params.get('aba') === 'equipamentos' ? 3 : 0
+  );
   const [equipamento, setEquipamento] = useState('');
   return (
     <DashboardContent>
@@ -77,13 +79,23 @@ function ConteudoTreinos() {
           borderBottom: 1,
           borderColor: 'divider',
           minHeight: 48,
-          '& .MuiTabs-list': { gap: { xs: '12px', sm: '28px' } },
+          '& .MuiTabs-list': {
+            gap: { xs: 0, sm: '28px' },
+            justifyContent: { xs: 'space-between', sm: 'flex-start' },
+          },
+          '& .MuiTabs-scrollButtons': { display: { xs: 'none', sm: 'inline-flex' } },
           '& .MuiTab-root': {
             minHeight: 48,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 0, sm: 0.5 },
-            gap: '8px',
+            gap: { xs: 0.5, sm: '8px' },
+            flexDirection: { xs: 'column', sm: 'row' },
+            minWidth: 0,
+            mr: '0 !important',
+            py: { xs: 1.25, sm: 1.5 },
+            fontSize: { xs: 'clamp(10px,3.05vw,12px)', sm: 14 },
+            '& .MuiTab-icon': { m: 0 },
           },
           '& .MuiTab-root:first-of-type': { pl: 0 },
           '& .MuiTab-iconWrapper': { m: 0 },
@@ -98,7 +110,21 @@ function ConteudoTreinos() {
         }}
       >
         <Tab label="Modelos" icon={<IconeTreino nome="modelos" />} iconPosition="start" />
-        <Tab label="Treinos de alunos" icon={<IconeTreino nome="alunos" />} iconPosition="start" />
+        <Tab
+          aria-label="Treinos de alunos"
+          label={
+            <>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                Treinos de alunos
+              </Box>
+              <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                Alunos
+              </Box>
+            </>
+          }
+          icon={<IconeTreino nome="alunos" />}
+          iconPosition="start"
+        />
         <Tab label="Exercícios" icon={<IconeTreino nome="exercicios" />} iconPosition="start" />
         <Tab label="Equipamentos" icon={<IconeTreino nome="equipamentos" />} iconPosition="start" />
       </Tabs>

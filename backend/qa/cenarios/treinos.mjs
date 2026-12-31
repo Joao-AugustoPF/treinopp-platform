@@ -201,5 +201,72 @@ export default async function treinos({ owner, second, teacher, treinadorId, A, 
   assert.ok((await agendamento()).canceladaEm);
   assert.equal((await slots()).total, 3);
   await request(teacher, 'PUT', base + '/disponibilidade', { horarios: [] }, 204);
+
+  const catalogo = equipamentos + '/catalogo';
+  const modelosDaSala = (await get(owner, catalogo)).items;
+  assert.ok(modelosDaSala.length >= 150);
+  assert.ok(new Set(modelosDaSala.map((m) => m.categoria)).size >= 11);
+  assert.equal(new Set(modelosDaSala.map((m) => m.modelo)).size, modelosDaSala.length);
+  await get(aluno, catalogo, 403);
+  await get(second, catalogo, 403);
+  await post(aluno, catalogo, { modelos: ['remo'] }, 403);
+  await post(second, catalogo, { modelos: ['remo'] }, 403);
+  await post(owner, catalogo, { modelos: ['remo', 'inexistente'] }, 400);
+  await post(owner, catalogo, { modelos: ['remo', 'remo'] }, 400);
+  await post(owner, catalogo, { modelos: [] }, 400);
+  await post(owner, equipamentos, { nome: 'Teste inválido', modelo: 'smith', tipo: 'Anilha' }, 400);
+  await post(owner, equipamentos, { nome: 'Teste inválido', modelo: 'sem-modelo' }, 400);
+  const antigoLeg = await post(owner, equipamentos, { nome: 'Leg press 45°', tipo: 'Máquina' });
+  const antigos = (await get(owner, catalogo)).items;
+  assert.equal(antigos.find((m) => m.modelo === 'leg-45').estado, 'ativo');
+  assert.equal(antigos.find((m) => m.modelo === 'remo').estado, 'disponivel');
+  const lote = {
+    modelos: ['extensora', 'mesa-flexora', 'leg-45', 'smith', 'esteira', 'bosu', 'remo', 'voador'],
+  };
+  const lotesSimultaneos = await Promise.all([
+    post(owner, catalogo, lote, 200),
+    post(teacher, catalogo, lote, 200),
+  ]);
+  assert.equal(lotesSimultaneos[0].adicionados + lotesSimultaneos[1].adicionados, 7);
+  assert.deepEqual(await post(owner, catalogo, lote, 200), { adicionados: 0, ignorados: 8 });
+  assert.equal(
+    (await get(second, B + '/equipamentos-treino/catalogo')).items.find((m) => m.modelo === 'smith').estado,
+    'disponivel'
+  );
+  const correspondentes = await get(owner, equipamentos + '?q=leg%2045');
+  assert.equal(correspondentes.items[0].id, antigoLeg.id);
+  assert.equal(correspondentes.items[0].modelo, 'leg-45');
+  assert.equal((await get(owner, equipamentos + '?q=voador')).items[0].modelo, 'voador');
+  const consultaModelo = A + '/exercicios?modeloEquipamento=';
+  await get(owner, consultaModelo + 'xyz', 400);
+  await get(owner, consultaModelo + 'smith&equipamento=Banco', 400);
+  await get(owner, consultaModelo + 'smith&modeloEquipamento=remo', 400);
+  const extensora = await get(owner, consultaModelo + 'extensora');
+  assert.deepEqual(extensora.items.map((x) => x.movekit.id).sort(), ['183', '188']);
+  assert.equal((await get(owner, consultaModelo + 'bosu')).total, 0);
+  const eq = (await get(owner, equipamentos + '?q=barra%20guiada')).items[0];
+  assert.equal(eq.modelo, 'smith');
+  const smith = await get(owner, consultaModelo + 'smith&pageSize=100');
+  assert.equal(eq.totalExercicios, smith.total);
+  assert.ok(smith.total > 5 && smith.items.every((item) => item.movekit.slug.startsWith('smith-machine-')));
+  await request(owner, 'PUT', equipamentos + '/' + eq.id, { nome: 'Smith da sala 1', modelo: 'smith' }, 204);
+  await request(owner, 'DELETE', equipamentos + '/' + eq.id, undefined, 204);
+  assert.equal((await post(owner, catalogo, lote, 200)).adicionados, 0);
+  assert.equal((await get(owner, catalogo)).items.find((m) => m.modelo === 'smith').estado, 'arquivado');
+  assert.equal((await get(owner, equipamentos + '?q=smith')).total, 0);
+  const completo = { modelos: modelosDaSala.map((m) => m.modelo) };
+  const inseridos = await post(owner, catalogo, completo, 200);
+  assert.equal(inseridos.adicionados + inseridos.ignorados, completo.modelos.length);
+  const segundaEsteira = await post(owner, equipamentos, { nome: 'Esteira do mezanino', modelo: 'esteira' });
+  assert.ok(segundaEsteira.id);
+  await post(owner, equipamentos, { nome: '  ESTEIRA DO MEZANINO ', modelo: 'esteira' }, 409);
+  const esteiras = (await get(owner, equipamentos + '?q=esteira')).items.filter(
+    (item) => item.modelo === 'esteira'
+  );
+  assert.equal(esteiras.length, 2);
+  assert.ok(esteiras[0].totalExercicios > 0 && esteiras[0].totalExercicios === esteiras[1].totalExercicios);
+  assert.equal((await post(owner, catalogo, completo, 200)).adicionados, 0);
+  assert.equal((await get(owner, catalogo)).items.filter((m) => m.estado === 'disponivel').length, 0);
+  assert.ok((await get(owner, equipamentos + '?pageSize=100&page=1')).items.length > 40);
   console.log('Treinos, MoveKit, equipamentos, séries, disponibilidade e avaliações verificados.');
 }

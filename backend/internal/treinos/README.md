@@ -9,11 +9,23 @@ As rotas usam o prefixo `/v1/academias/{id}` e exigem vínculo ativo. Os identif
 | `GET, POST /modelos-treino` | Admin e treinador listam ou criam modelos. |
 | `GET, PUT, DELETE /modelos-treino/{modeloId}` | Admin e treinador consultam, editam ou arquivam. A consulta por ID preserva modelos arquivados. |
 | `GET /equipamentos-treino` | Membros ativos consultam equipamentos não arquivados. |
-| `POST /equipamentos-treino`, `DELETE /equipamentos-treino/{equipamentoId}` | Admin e treinador cadastram ou arquivam equipamentos. |
+| `POST /equipamentos-treino`, `PUT, DELETE /equipamentos-treino/{equipamentoId}` | Admin e treinador cadastram, editam ou arquivam equipamentos. |
+| `GET /equipamentos-treino/catalogo` | Admin e treinador consultam modelos, sinônimos, contagem de exercícios ativos e estado na unidade. |
+| `POST /equipamentos-treino/catalogo` | Admin e treinador adicionam uma seleção de modelos. |
 | `POST /treinos` | Admin ou treinador responsável pelo aluno atribui uma cópia de um modelo a um aluno ativo. |
 | `GET /alunos/{alunoId}/treinos`, `GET /treinos/{treinoId}` | Titular, admin ou treinador vinculado ao aluno. |
 | `PUT /treinos/{treinoId}` | Admin ou treinador vinculado ao aluno edita a prescrição. Exercícios com séries registradas não podem ser removidos nem ter a quantidade de séries reduzida abaixo da realizada. |
 | `POST /treinos/{treinoId}/series`, `POST /treinos/{treinoId}/conclusao` | Titular, admin ou treinador vinculado ao aluno. A conclusão exige todas as séries prescritas. |
+
+### Catálogo de equipamentos
+
+A migração 050 disponibiliza o catálogo para todas as unidades. Só entram no inventário os equipamentos cadastrados pela equipe. A consulta reconhece registros antigos pelo nome ou sinônimo exato, desconsiderando caixa e acentos, quando o tipo for compatível. As fichas mantêm os IDs originais.
+
+Para adicionar um conjunto, envie `{"modelos":["extensora","leg-45"]}`. A lista deve conter de 1 a 250 códigos distintos. Um código inválido impede o lote inteiro. A resposta informa `adicionados` e `ignorados`. Repetições, cadastros existentes e arquivados não geram inserções nem reativações. O cadastro individual aceita o código opcional `modelo` e um nome local. Aparelhos do mesmo modelo podem ter nomes locais distintos. O tipo geral, quando informado, deve corresponder ao modelo.
+
+O parâmetro `modeloEquipamento` de `GET /exercicios` filtra pelos movimentos vinculados ao aparelho antes de paginar. Use-o separadamente do parâmetro geral `equipamento`. A contagem considera apenas os exercícios ativos da academia. Um aparelho sem movimentos compatíveis ainda pode ser vinculado manualmente à prescrição.
+
+### Prescrições
 
 Modelos e edições recebem `{nome,tipo?,frequenciaSemanal?,orientacoes?,exercicios:[{exercicioId,series,repeticoes,pesoGramas,descansoSegundos?,orientacoes?,equipamentoId?}]}`. O catálogo de exercícios fornece a referência local de MoveKit ou de exercício próprio. Equipamentos são cadastrados na academia e vinculados à prescrição. Exercícios e equipamentos arquivados não podem ser usados em novas prescrições. Ao editar um treino de aluno, a cópia existente pode manter a referência arquivada e sua ficha original. Uma referência removida não pode ser reinserida após o arquivamento. O vínculo de equipamento arquivado vale apenas para o exercício que já o utilizava.
 

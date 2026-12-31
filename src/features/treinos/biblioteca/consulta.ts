@@ -11,7 +11,9 @@ export function consultaBiblioteca(
   for (const [chave, valor] of Object.entries({
     q: busca.trim(),
     musculo,
-    equipamento,
+    ...(equipamento.startsWith('modelo:')
+      ? { modeloEquipamento: equipamento.slice(7) }
+      : { equipamento }),
     dificuldade,
   })) {
     if (valor) params.set(chave, valor);

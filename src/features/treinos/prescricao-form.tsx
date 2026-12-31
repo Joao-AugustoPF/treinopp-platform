@@ -10,11 +10,11 @@ import {
   Stack,
   Button,
   Dialog,
-  MenuItem,
   useTheme,
   TextField,
   Typography,
   DialogTitle,
+  Autocomplete,
   useMediaQuery,
   DialogActions,
   DialogContent,
@@ -22,7 +22,8 @@ import {
 
 import { CatalogoExercicios } from './catalogo';
 import { SugestaoTreino } from './sugestao-treino';
-import { useAcaoTreino, useEquipamentosTreino } from './dados';
+import { corresponde } from './equipamentos/regras';
+import { useAcaoTreino, useEquipamentosTreino, useCatalogoEquipamentos } from './dados';
 import {
   prescricaoApi,
   podeEditarExercicio,
@@ -53,6 +54,9 @@ export function PrescricaoForm({
   const [erro, setErro] = useState('');
   const acao = useAcaoTreino();
   const equipamentos = useEquipamentosTreino();
+  const catalogo = useCatalogoEquipamentos();
+  const porModelo = new Map(catalogo.data?.items.map((m) => [m.modelo, m]));
+  const porId = new Map(equipamentos.data?.map((eq) => [String(eq.id), eq]));
   const realizadas = origem && 'seriesRealizadas' in origem ? origem.seriesRealizadas : [];
   const modeloId = origem && !treinoId ? origem.id : undefined;
   function alterarItem(id: number, campo: keyof ItemFormulario, valor: string) {
@@ -260,25 +264,33 @@ export function PrescricaoForm({
                     slotProps={{ htmlInput: { inputMode: 'decimal' } }}
                   />
                 </Stack>
-                <TextField
-                  select
-                  label="Equipamento da academia"
-                  value={e.equipamento}
-                  onChange={(ev) => alterarItem(e.exercicioId, 'equipamento', ev.target.value)}
-                >
-                  <MenuItem value="">Sem equipamento vinculado</MenuItem>
-                  {e.equipamento &&
-                    !equipamentos.data?.some((eq) => String(eq.id) === e.equipamento) && (
-                      <MenuItem value={e.equipamento}>
-                        Equipamento #{e.equipamento} (indisponível)
-                      </MenuItem>
-                    )}
-                  {(equipamentos.data ?? []).map((eq) => (
-                    <MenuItem key={eq.id} value={String(eq.id)}>
-                      {eq.nome}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                <Autocomplete
+                  options={[...porId.keys()]}
+                  value={e.equipamento || null}
+                  getOptionLabel={(v) =>
+                    porId.get(v)?.nome ?? 'Equipamento #' + v + ' (indisponível)'
+                  }
+                  filterOptions={(ids, { inputValue }) =>
+                    ids.filter((id) => {
+                      const eq = porId.get(id);
+                      return eq && corresponde(inputValue, eq.nome, porModelo.get(eq.modelo ?? ''));
+                    })
+                  }
+                  onChange={(_, v) => alterarItem(e.exercicioId, 'equipamento', v ?? '')}
+                  loading={equipamentos.isLoading}
+                  loadingText="Carregando equipamentos…"
+                  clearText="Desvincular equipamento"
+                  openText="Ver equipamentos"
+                  closeText="Fechar"
+                  noOptionsText="Nenhum equipamento encontrado"
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Equipamento da academia"
+                      placeholder="Sem equipamento vinculado"
+                    />
+                  )}
+                />
                 <TextField
                   label="Orientações do exercício"
                   multiline

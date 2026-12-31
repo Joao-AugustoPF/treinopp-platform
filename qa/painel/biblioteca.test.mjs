@@ -89,3 +89,15 @@ test('consulta combina filtros exatos e destaques sem incluir filtros vazios', (
   for (const campo of ['q', 'musculo', 'equipamento', 'dificuldade'])
     assert.equal(limpa.has(campo), false);
 });
+
+test('filtro por modelo não envia o tipo genérico junto nem perde os outros filtros', () => {
+  const params = new URLSearchParams(
+    consultaBiblioteca(1, 6, 'pulley', 'Costas', 'modelo:puxada-alta', 'Iniciante', '19,38')
+  );
+  assert.equal(params.get('modeloEquipamento'), 'puxada-alta');
+  assert.equal(params.has('equipamento'), false);
+  assert.equal(params.get('q'), 'pulley');
+  assert.equal(params.get('musculo'), 'Costas');
+  assert.equal(params.get('dificuldade'), 'Iniciante');
+  assert.equal(params.get('page'), '1');
+});

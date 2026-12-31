@@ -144,6 +144,9 @@ function prepararEnsaio() {
   }
   mkdirSync(join(pasta, 'ca'));
   mkdirSync(join(pasta, 'amostras'));
+  if (demo && process.env.TREINOPP_FOTOS_QA) {
+    copyFileSync(process.env.TREINOPP_FOTOS_QA, join(pasta, 'amostras', 'equipamentos.json'));
+  }
   const caddy = dokploy
     ? '{\n  admin off\n}\npainel.example.org, login.example.org, api.example.org {\n  reverse_proxy entrada-treinopp:8085\n}\n'
     : readFileSync(new URL('Caddyfile', import.meta.url), 'utf8');
@@ -477,6 +480,9 @@ try {
       for (const perfil of [
         'aluno',
         'treinador',
+        'equipamentos',
+        'editar-equipamento',
+        'cardio',
         'loja-vazia',
         'produto',
         'estoque',

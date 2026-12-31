@@ -29,11 +29,13 @@ export function TituloCatalogo({
   titulo,
   total,
   acao,
+  acaoCurta,
   onNovo,
 }: {
   titulo: string;
   total?: number;
   acao: string;
+  acaoCurta?: string;
   onNovo?: () => void;
 }) {
   return (
@@ -84,9 +86,21 @@ export function TituloCatalogo({
           variant="contained"
           sx={botaoPrincipal}
           onClick={onNovo}
+          aria-label={acao}
           startIcon={<IconeTreino nome="adicionar" width={20} />}
         >
-          {acao}
+          {acaoCurta ? (
+            <>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                {acao}
+              </Box>
+              <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                {acaoCurta}
+              </Box>
+            </>
+          ) : (
+            acao
+          )}
         </Button>
       )}
     </Box>

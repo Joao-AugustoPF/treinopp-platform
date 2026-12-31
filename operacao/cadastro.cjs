@@ -1,6 +1,7 @@
 // Executado somente no contêiner de ensaio, com CA e caixa postal descartáveis.
 const { chromium } = require('playwright-core');
 const { randomBytes } = require('node:crypto');
+const { existsSync, readFileSync } = require('node:fs');
 const { once } = require('node:events');
 const { setTimeout: esperar } = require('node:timers/promises');
 const assert = require('node:assert/strict');
@@ -206,6 +207,202 @@ async function conferirCapa(page, nome, arquivo, largura) {
   );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: '/amostras/' + arquivo + '-' + largura + '.png' });
+}
+
+// O navegador não tem internet. Quando há amostras verificadas no host, reproduzimos os bytes
+// originais. Sem as amostras, o ensaio cobre o funcionamento da tela com o CDN indisponível.
+async function fotosDoCatalogo(page) {
+  const caminho = '/amostras/equipamentos.json';
+  const fotos = existsSync(caminho) ? JSON.parse(readFileSync(caminho, 'utf8')) : null;
+  const enderecos = /^https:\/\/(?:cdn\.shopify\.com|images\.unsplash\.com)\//;
+  await page.route(enderecos, async (rota) => {
+    const pedido = rota.request();
+    const foto = fotos?.[pedido.url()];
+    if (!foto) return rota.abort();
+    const headers = await pedido.allHeaders();
+    if (headers.referer || headers.cookie || headers.authorization)
+      respostas.push('Dados privados na requisição de foto.');
+    await rota.fulfill({
+      contentType: foto.tipo,
+      body: Buffer.from(foto.corpo, 'base64'),
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+  if (!fotos) return false;
+  const enderecosFotos = Object.keys(fotos);
+  assert.equal(enderecosFotos.length, 155);
+  await page.evaluate(async (urls) => {
+    for (let inicio = 0; inicio < urls.length; inicio += 12) {
+      await Promise.all(
+        urls.slice(inicio, inicio + 12).map(async (url) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.referrerPolicy = 'no-referrer';
+          img.src = url;
+          await img.decode();
+          if (img.naturalWidth < 100 || img.naturalHeight < 50) throw Error('Foto pequena demais');
+        })
+      );
+    }
+  }, enderecosFotos);
+  console.log('155 fotos do catálogo decodificadas no Chromium.');
+  return true;
+}
+
+async function testarEquipamentos(page) {
+  const url = 'https://painel.example.org/treino/list/?aba=equipamentos';
+  assert.equal(new URL(page.url()).origin, new URL(url).origin);
+  etapa = 'validar fotos dos equipamentos';
+  const comFotos = await fotosDoCatalogo(page);
+  const botao = (nome) => page.getByRole('button', { name: nome, exact: typeof nome === 'string' });
+  const item = (nome) => page.getByRole('article', { name: nome, exact: true });
+  const busca = page.getByRole('textbox', { name: 'Buscar equipamento' });
+  const foto = async (nome, largura) => {
+    etapa = 'validar largura ' + nome + ' em ' + largura;
+    await page.evaluate(() => document.fonts.ready);
+    if (comFotos) {
+      const area =
+        nome === 'editar-equipamento' ? page.getByRole('dialog') : page.getByRole('article');
+      const imagens = area.locator('img[crossorigin="anonymous"]');
+      assert.equal(await imagens.count(), await area.count());
+      await imagens.evaluateAll((lista) =>
+        Promise.all(
+          lista.map(async (img) => {
+            img.loading = 'eager';
+            await img.decode();
+            if (getComputedStyle(img).objectFit !== 'contain') throw Error('Foto recortada');
+          })
+        )
+      );
+    }
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+    );
+    await page.screenshot({
+      path: '/amostras/' + nome + '-' + largura + '.png',
+      animations: 'disabled',
+    });
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  etapa = 'listar equipamentos antigos';
+  await page.goto(url);
+  await item('Halteres de 2 a 20 kg').waitFor({ timeout: 8000 });
+  assert.equal(await page.getByRole('article').count(), 8);
+  await item('Leg press 45°')
+    .getByRole('button', { name: '4 exercícios' })
+    .waitFor({ timeout: 4500 });
+  etapa = 'conferir modelos disponíveis';
+  await botao(/^Catálogo/).click();
+  const todos = page.getByRole('checkbox', { name: /Selecionar disponíveis/ });
+  await page.getByText('Selecionar disponíveis (147)').waitFor({ timeout: 7000 });
+  await busca.fill('voador');
+  await item('Peck deck').waitFor();
+  etapa = 'revisar equipamento do catálogo';
+  await botao('Revisar sugestão Peck deck').click();
+  const form = page.getByRole('dialog', { name: 'Novo equipamento' });
+  assert.equal(await form.getByLabel('Nome na academia').inputValue(), 'Peck deck');
+  await form.getByRole('button', { name: 'Cancelar' }).click();
+  await form.waitFor({ state: 'hidden' });
+  etapa = 'preservar seleção entre pesquisas';
+  await page.getByRole('checkbox', { name: 'Selecionar Peck deck', exact: true }).check();
+  await busca.fill('barra guiada');
+  await page.getByRole('checkbox', { name: 'Selecionar Smith machine' }).check();
+  await botao('Revisar seleção (2)').click();
+  await botao('Retirar Peck deck').click();
+  await botao('Cancelar').click();
+  await botao('Revisar seleção (1)').waitFor();
+  await botao('Limpar seleção').click();
+  await botao('Limpar busca').click();
+  etapa = 'selecionar todas as páginas e revisar antes de adicionar';
+  await todos.check();
+  await botao('Revisar seleção (147)').click();
+  const revisao = page.getByRole('dialog');
+  assert.equal(await revisao.getByRole('button', { name: /^Retirar / }).count(), 147);
+  etapa = 'adicionar os 147 modelos que faltam no ensaio';
+  await botao('Adicionar 147 equipamentos').click();
+  await page.getByText('147 equipamentos adicionados.').waitFor({ timeout: 12000 });
+  for (const largura of [1440, 390]) {
+    etapa = 'verificar inventário depois da atualização em ' + largura;
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto(url);
+    await item('Cadeira extensora').waitFor({ timeout: 7500 });
+    await botao(/^Na academia.*155/).waitFor({ timeout: 4500 });
+    assert.equal(await page.getByRole('article').count(), 16);
+    await foto('equipamentos', largura);
+    const abaAtiva = page.getByRole('tab', { name: 'Equipamentos' });
+    assert.ok(
+      await abaAtiva.evaluate((el) => {
+        const area = el.getBoundingClientRect();
+        const lista = el.closest('[role="tablist"]').getBoundingClientRect();
+        return (
+          area.right <= Math.min(window.innerWidth, lista.right) + 1 && area.left >= lista.left - 1
+        );
+      })
+    );
+    etapa = 'conferir filtro por categoria';
+    await page.getByRole('combobox', { name: /Categoria/ }).click();
+    await page.getByRole('option', { name: 'Cardio', exact: true }).click();
+    await item('Remo ergométrico').waitFor({ timeout: 5500 });
+    assert.equal(await page.getByRole('article').count(), 12);
+    await foto('cardio', largura);
+    etapa = 'buscar por sinônimo em ' + largura;
+    await busca.fill('transport');
+    assert.equal(await page.getByRole('article').count(), 1);
+    await item('Elíptico').waitFor();
+    await botao('Ver em lista').click();
+    await botao('Editar equipamento Elíptico').click();
+    await page
+      .getByRole('dialog', { name: 'Editar equipamento' })
+      .getByText(/Exercícios relacionados.*1$/)
+      .waitFor({ timeout: 5000 });
+    const editar = page.getByRole('dialog', { name: 'Editar equipamento' });
+    const fonte = editar.getByRole('link', { name: /Fonte da foto/ });
+    const link = await fonte.getAttribute('href');
+    assert.match(link, /crosstrainer/);
+    await foto('editar-equipamento', largura);
+    await botao('Trocar foto').click();
+    await editar.getByRole('button', { name: 'Halteres', exact: true }).click();
+    assert.notEqual(await fonte.getAttribute('href'), link);
+    await botao('Trocar foto').click();
+    await botao('Do modelo').click();
+    assert.equal(await fonte.getAttribute('href'), link);
+    await botao('Cancelar').click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    etapa = 'filtrar exercício por aparelho';
+    await item('Elíptico').getByRole('button', { name: '1 exercício' }).click();
+    await page.getByRole('heading', { name: /Exercícios.*1$/ }).waitFor({ timeout: 7000 });
+    assert.equal(
+      await page.getByRole('combobox', { name: 'Equipamento', exact: true }).inputValue(),
+      'Elíptico'
+    );
+    await page.getByRole('tab', { name: 'Equipamentos' }).click();
+    await botao(/^Catálogo/).click();
+    await page.getByText('155 modelos').waitFor({ timeout: 4500 });
+    assert.equal(await todos.count(), 0);
+  }
+  etapa = 'cadastrar segunda esteira com nome local';
+  await botao('Novo equipamento').click();
+  await form.getByRole('combobox', { name: 'Modelo do catálogo' }).fill('treadmill');
+  await page.getByRole('option', { name: 'Esteira ergométrica', exact: true }).click();
+  await form.getByRole('textbox', { name: 'Nome na academia' }).fill('Esteira do mezanino');
+  await form.getByRole('button', { name: 'Cadastrar' }).click();
+  await form.waitFor({ state: 'hidden', timeout: 7500 });
+  await botao(/^Na academia.*156/).waitFor({ timeout: 5000 });
+  await busca.fill('esteira do mezanino');
+  await item('Esteira do mezanino')
+    .getByRole('button', { name: '4 exercícios' })
+    .waitFor({ timeout: 5000 });
+  etapa = 'manter edição e ações se a foto falhar';
+  await page.route('https://cdn.shopify.com/**', (rota) => rota.abort());
+  await botao('Editar equipamento Esteira do mezanino').click();
+  const edicao = page.getByRole('dialog', { name: 'Editar equipamento' });
+  await edicao.getByRole('link', { name: /Fonte da foto/ }).waitFor();
+  await edicao
+    .locator('img[crossorigin="anonymous"]')
+    .waitFor({ state: 'detached', timeout: 5500 });
+  assert.equal(await edicao.getByLabel('Nome na academia').inputValue(), 'Esteira do mezanino');
+  await botao('Cancelar').click();
+  assert.deepEqual(respostas, []);
 }
 
 async function testarCentral(page) {
@@ -484,6 +681,7 @@ async function primeiraAcademia(browser) {
       }
     }
     await testarCentral(page);
+    await testarEquipamentos(page);
   }
   assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
 }
