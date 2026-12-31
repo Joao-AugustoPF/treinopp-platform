@@ -1,1 +1,1 @@
-export const capaAcademia = '/assets/images/banners/aluno-banner.jpg';
+export const capaAcademia = '/assets/images/banners/academia.webp';

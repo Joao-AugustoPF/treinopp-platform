@@ -12,9 +12,15 @@ import {
 } from '../../src/features/academias/gestao-regras.ts';
 import { urlMidiaLocal } from '../../src/lib/midia.ts';
 
-test('a capa compartilhada das telas de academia existe como imagem pública', () => {
-  const arquivo = readFileSync(new URL('../../public' + capaAcademia, import.meta.url));
-  assert.deepEqual([...arquivo.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+test('as três capas de perfil são WebP distintas e públicas', () => {
+  const capas = [capaAcademia, '/assets/images/banners/aluno.webp', '/assets/images/banners/treinador.webp']
+    .map((path) => readFileSync(new URL('../../public' + path, import.meta.url)));
+  for (const arquivo of capas) {
+    assert.equal(arquivo.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(arquivo.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(arquivo.readUInt32LE(4) + 8, arquivo.length);
+  }
+  assert.equal(new Set(capas.map((foto) => foto.toString('base64'))).size, 3);
 });
 
 test('academia selecionada e papel ativo limitam a administração', () => {

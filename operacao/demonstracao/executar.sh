@@ -1,10 +1,11 @@
 #!/bin/sh
 set -eu
 
-if [ "$TREINOPP_CADASTRO" != fechado ] || [ "$DEMO_CONFIRMAR" != "TreinOPP Demo" ]; then
-  echo "Demonstração não confirmada ou cadastro aberto." >&2
-  exit 1
-fi
+case "$TREINOPP_CADASTRO:$DEMO_CONFIRMAR" in
+  "fechado:TreinOPP Demo") arquivo=carga.sql ;;
+  "fechado:TreinOPP Demo - midias") arquivo=midias.sql ;;
+  *) echo "Demonstração não confirmada ou cadastro aberto." >&2; exit 1 ;;
+esac
 case "$LOGIN_HOST" in
   login.treinopp.com|login.example.org) ;;
   *) echo "Instalação desconhecida." >&2; exit 1 ;;
@@ -21,4 +22,4 @@ unset DATABASE_URL
 export PGPASSWORD="$senha" PGSSLMODE=disable PGCONNECT_TIMEOUT=8 PGCLIENTENCODING=UTF8
 exec psql -X -q -w -h treinopp-piloto-db -p 5432 -U treinopp_api -d treinopp \
   -v ON_ERROR_STOP=1 -v VERBOSITY=terse -v emissor="https://$LOGIN_HOST/realms/treinopp" \
-  -f /demo/carga.sql
+  -f "/demo/$arquivo"

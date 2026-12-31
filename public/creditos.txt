@@ -5,7 +5,34 @@ https://movekit.com
 https://github.com/movekit-dev/exercise-database/tree/cbc2d87cd509eee820e0ea661379e3e7842cec09
 Licença Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
-O TreinOPP normalizou campos e termos de busca e complementou traduções para português. Os arquivos de demonstração de vídeo e pôsteres de avaliação não fazem parte desta distribuição.
+O TreinOPP normalizou campos e termos de busca e complementou traduções para português. Os vídeos e pôsteres de avaliação do MoveKit não fazem parte desta distribuição.
+
+Fotografias das capas e da comunidade · Unsplash
+https://unsplash.com/license
+https://images.unsplash.com/photo-1517838277536-f5f99be501cd
+https://images.unsplash.com/photo-1517963879433-6ad2b056d712
+https://images.unsplash.com/photo-1534438327276-14e5300c3a48
+https://images.unsplash.com/photo-1571902943202-507ec2618e8f
+https://images.unsplash.com/photo-1544367567-0f2fcb009e0b
+https://images.unsplash.com/photo-1534258936925-c58bed479fcb
+https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5
+
+Retratos fictícios da demonstração · Faker, CC0 1.0
+https://github.com/faker-js/assets-person-portrait/tree/63aef57b5a839aebe3ad913ec7c76469aabbb6c5
+
+Clipes de academia e seus quadros estáticos · namnq, Workout Free Videos, CC0 1.0
+https://github.com/namnq/workout-free-videos/tree/7d78d0d7a09074cd1219d2db57feeaabe3b9ce65
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Ilustrações de aparelhos e animações anatômicas · OpenReps, CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+As animações foram convertidas de WebP para MP4 com fundo claro, repetição e crédito. Alguns quadros são usados como miniaturas.
+
+Polichinelo · Wensceslao, Jumpingjacks.gif
+https://commons.wikimedia.org/wiki/File:Jumpingjacks.gif
+Vídeo convertido para MP4 com inversão de contraste, repetição e crédito. O clipe e a miniatura mantêm a licença CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
 
 O painel usa um recorte local dos conjuntos de ícones do Iconify. Em cada conjunto foram selecionados os ícones usados no código e adaptados o formato dos dados, o tamanho de apresentação e as cores do tema. Os autores não endossam o TreinOPP.
 

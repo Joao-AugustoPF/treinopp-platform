@@ -172,6 +172,42 @@ async function cadastrar(browser, tipo) {
   return page;
 }
 
+async function conferirFoto(page, nome) {
+  const img = page.getByRole('img', { name: nome, exact: true }).first();
+  await img.waitFor({ timeout: 10000 });
+  await img.evaluate((el) => el.decode());
+  assert.ok(await img.evaluate((el) => el.naturalWidth > 0 && el.naturalHeight > 0));
+}
+
+async function conferirCapa(page, nome, arquivo, largura) {
+  etapa = 'verificar capa de ' + arquivo + ' com largura ' + largura;
+  await page.getByRole('link', { name: nome, exact: true }).first().click();
+  await page.waitForURL(new RegExp('/' + arquivo + '/[0-9]+/?$'));
+  await page.getByRole('heading', { name: nome, exact: true }).first().waitFor();
+  await conferirFoto(page, nome);
+  if (arquivo === 'aluno') await conferirFoto(page, 'Marina Valença');
+  const capa = page.getByRole('img', { name: nome, exact: true }).first();
+  assert.ok(
+    await capa.evaluate(async (img, arq) => {
+      const foto = img.currentSrc;
+      let atual = img.parentElement;
+      while (atual) {
+        const fundo = getComputedStyle(atual).backgroundImage;
+        if (fundo.includes('/banners/' + arq + '.webp')) {
+          const imagem = new Image();
+          imagem.src = fundo.match(/url\("([^"]+)"\)/)[1];
+          await imagem.decode();
+          return foto.includes('/midia/') && imagem.naturalWidth >= 1200;
+        }
+        atual = atual.parentElement;
+      }
+      return false;
+    }, arquivo)
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: '/amostras/' + arquivo + '-' + largura + '.png' });
+}
+
 async function primeiraAcademia(browser) {
   const page = await browser.newPage({ locale: 'pt-BR', ignoreHTTPSErrors: true });
   const partes = [];
@@ -207,6 +243,7 @@ async function primeiraAcademia(browser) {
       ['treino/list', /Adaptação • Corpo inteiro/],
       ['aula/list', aulas],
       ['caixa', /Aluguel do espaço/],
+      ['comunidade', /Circuito funcional na Arena/],
     ];
     page.on('pageerror', (erro) => respostas.push('JS · ' + erro.name));
     page.on('response', (res) => {
@@ -218,7 +255,36 @@ async function primeiraAcademia(browser) {
         etapa = 'verificar demonstração em ' + rota + ' com largura ' + width;
         await page.goto('https://painel.example.org/' + rota + '/');
         await page.getByText(exemplo).filter({ visible: true }).first().waitFor({ timeout: 12000 });
+        if (rota === 'treinador/list')
+          await conferirCapa(page, 'Marina Valença', 'treinador', width);
+        if (rota === 'comunidade') {
+          await conferirFoto(page, 'Imagem da publicação');
+          await conferirFoto(page, 'TreinOPP Demo');
+        }
+        if (rota === 'treino/list') {
+          etapa = 'vídeo no exercício com largura ' + width;
+          await page.getByRole('tab', { name: 'Exercícios' }).click();
+          await page
+            .getByRole('button', { name: /Ver ficha com vídeo de Agachamento goblet/i })
+            .first()
+            .click();
+          const video = page.locator('video[aria-label="Vídeo do exercício da academia"]');
+          await video.waitFor({ timeout: 10000 });
+          await video.evaluate(async (el) => {
+            el.muted = true;
+            await el.play();
+          });
+          await page.waitForFunction(
+            () => document.querySelector('video')?.currentTime > 0.2,
+            null,
+            { timeout: 9000 }
+          );
+          assert.ok(await video.evaluate((el) => el.videoWidth > 0 && el.videoHeight > 0));
+        }
         if (rota === 'aluno/list') {
+          await page.getByLabel('Buscar aluno').fill('Ana Luísa Moraes');
+          await conferirCapa(page, 'Ana Luísa Moraes', 'aluno', width);
+          await page.goto('https://painel.example.org/aluno/list/');
           const [nome, pausa] =
             width === 1440 ? ['Letícia Soares', 'Trancada'] : ['Miguel Paiva', 'Congelada'];
           etapa = 'conferir matrícula ' + pausa + ' com largura ' + width;

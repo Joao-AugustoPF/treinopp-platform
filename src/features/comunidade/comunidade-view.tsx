@@ -9,7 +9,6 @@ import {
   Card,
   Alert,
   Stack,
-  Avatar,
   Button,
   Pagination,
   Typography,
@@ -25,6 +24,7 @@ import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
 import { EmptyContent } from 'src/components/empty-content';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 
 import { MidiaPrivada } from './midia-privada';
 import { FormPublicacao } from './form-publicacao';
@@ -95,7 +95,10 @@ export function ComunidadeView() {
               <CardContent>
                 <Stack spacing={2}>
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                    <Avatar>{item.autor.nome.slice(0, 1).toUpperCase()}</Avatar>
+                    <AvatarCadastro
+                      nome={item.autor.nome}
+                      fotoId={item.autor.fotoId ?? undefined}
+                    />
                     <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Typography variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>
                         {item.autor.nome}

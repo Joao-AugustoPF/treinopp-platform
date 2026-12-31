@@ -242,7 +242,7 @@ export function Equipamentos({ abrirExercicios }: { abrirExercicios: (tipo: stri
                     flexShrink: 0,
                   }}
                 >
-                  <FotoEquipamento imagem={e.imagem} tipo={e.tipo} />
+                  <FotoEquipamento imagem={e.imagem} tipo={e.tipo} nome={e.nome} />
                   {visual === 'grade' && (
                     <Typography
                       variant="caption"
@@ -457,7 +457,7 @@ function FormularioEquipamento({
       >
         <Stack spacing={2.5}>
           <Box sx={{ height: 180, position: 'relative', overflow: 'hidden', borderRadius: 2 }}>
-            <FotoEquipamento imagem={imagem} tipo={tipo} />
+            <FotoEquipamento imagem={imagem} tipo={tipo} nome={nome} />
             <Typography
               variant="caption"
               sx={{

@@ -141,7 +141,33 @@ export function ListaExercicios({
             Editar
           </Button>
         ) : null;
-        const foto = <FotoExercicio exercicio={e} />;
+        const foto = (
+          <>
+            <FotoExercicio exercicio={e} />
+            {e.videoId && (
+              <Button
+                size="small"
+                aria-label={'Ver ficha com vídeo de ' + e.nome}
+                onClick={() => onFicha(e)}
+                sx={{
+                  position: 'absolute',
+                  right: 8,
+                  bottom: 8,
+                  gap: 0.5,
+                  p: 0.75,
+                  minWidth: 34,
+                  minHeight: 34,
+                  color: 'common.white',
+                  bgcolor: '#10263de6',
+                  '&:hover': { bgcolor: 'primary.dark' },
+                }}
+              >
+                <IconeTreino nome="video" width={20} />
+                {!lista && 'Vídeo'}
+              </Button>
+            )}
+          </>
+        );
         if (lista)
           return (
             <Box
@@ -157,7 +183,15 @@ export function ListaExercicios({
                 borderColor: 'divider',
               }}
             >
-              <Box sx={{ width: '100%', height: 76, overflow: 'hidden', borderRadius: 1.5 }}>
+              <Box
+                sx={{
+                  position: 'relative',
+                  width: '100%',
+                  height: 76,
+                  overflow: 'hidden',
+                  borderRadius: 1.5,
+                }}
+              >
                 {foto}
               </Box>
               {titulo}

@@ -69,6 +69,14 @@ A carga é opcional e fica desligada nas implantações normais. Serve apenas pa
 
 Os contatos não recebem convites. Os pagamentos e despesas são lançamentos simulados e entram nos totais dessa academia. A agenda cobre duas semanas anteriores e quatro seguintes à carga, no fuso de São Paulo. Não há renovação automática do cenário.
 
+#### Mídias da academia de demonstração
+
+Após a carga inicial, o mesmo perfil aceita `DEMO_CONFIRMAR=TreinOPP Demo - midias`. Esse modo exige a amostra já cadastrada e recusa outros membros e integrações ativas. O cliente lê os arquivos de `demonstracao/midia` sem depender de downloads no servidor. Confira `MIDIAS_OK` e a saída zero. Retire as duas variáveis e reimplante.
+
+A transação preenche fotos vazias, capa, marca institucional no perfil social, três publicações internas sem notificação e vídeos de 30 exercícios. Só as fichas originais ainda intactas recebem as referências de vídeo. A identidade do Keycloak, as preferências e as fotos existentes são preservadas. O prefixo de chave `demo-v1-midia-` identifica o lote. Enquanto houver arquivos desse lote, repetir a operação retorna `MIDIAS_EXISTENTES` sem repor fotos removidas.
+
+Os arquivos da academia são servidos pela API de mídia privada. Os retratos são sintéticos. Somente as capas padrão e ilustrações públicas de catálogo ficam em `public/`. As fontes e licenças estão em [créditos](../public/creditos.txt). O ensaio da seção anterior também testa as mídias, o isolamento e a preservação de uma foto existente.
+
 ## Instalar em um servidor novo
 
 Este roteiro é uma opção para Linux com Docker Compose, Node 22 e três nomes DNS. O Caddy atende às portas públicas 80 e 443. A API e a mensageria compartilham a rede do proxy por loopback. PostgreSQL usa bases separadas para o TreinOPP e o Keycloak. A administração do Keycloak fica fora do proxy público.

@@ -27,18 +27,19 @@ import {
   InputAdornment,
 } from '@mui/material';
 
+import { CONFIG } from 'src/global-config';
 import { DashboardContent } from 'src/layouts/dashboard';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ProfileCover } from 'src/components/foto-cadastro/profile-cover';
 import { AvatarCadastro, useFotoCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 import { formatarCep, formatarCpf, formatarTelefone } from 'src/components/campos-br/formatacao';
 
 import { EstadoDados } from './treinador-ui';
 import { FormularioTreinador } from './formulario-treinador';
-import { ProfileCover } from './treinador/sections/profile-cover';
 import {
   caminhoTreinador,
   useAcaoTreinadores,
@@ -455,19 +456,12 @@ function PerfilTreinador({ id }: { id: string }) {
             }
           />
           <Card sx={{ mb: 3 }}>
-            <Box sx={{ minHeight: 180, display: 'grid' }}>
-              <ProfileCover
-                name={t.nome}
-                role={estadosTreinador[t.status]}
-                avatarUrl={foto.url ?? t.foto ?? ''}
-                coverUrl="/assets/images/banners/aluno-banner.jpg"
-                sx={{
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  textShadow: '0 1px 4px rgba(0,0,0,0.9)',
-                }}
-              />
-            </Box>
+            <ProfileCover
+              name={t.nome}
+              role={estadosTreinador[t.status]}
+              avatarUrl={foto.url ?? t.foto ?? ''}
+              coverUrl={CONFIG.assetsDir + '/assets/images/banners/treinador.webp'}
+            />
             <Stack
               direction={{ xs: 'column', sm: 'row' }}
               sx={{ p: 1.5, gap: 1, flexWrap: 'wrap', alignItems: { sm: 'center' } }}

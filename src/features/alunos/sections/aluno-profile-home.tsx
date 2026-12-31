@@ -6,6 +6,7 @@ import { Card, Grid, Alert, Stack, Button, CardHeader, Typography } from '@mui/m
 
 import { request, type Api, academyPath, errorMessage } from 'src/lib/treinopp';
 
+import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 import { formatarCep, formatarCpf, formatarTelefone } from 'src/components/campos-br/formatacao';
 
 import { useAuthContext } from 'src/auth/hooks';
@@ -45,7 +46,6 @@ export function AlunoProfileHome({ info }: { info: IAluno }) {
     ['CPF', info.CPF ? formatarCpf(info.CPF) : ''],
     ['Status', statusLabels[info.Status]],
     ['Reservas', String(info.MaxBookings ?? 0)],
-    ['Treinador', treinador?.nome],
   ].filter(([, v]) => !!v);
   return (
     <Grid container spacing={3}>
@@ -64,7 +64,7 @@ export function AlunoProfileHome({ info }: { info: IAluno }) {
             <Stack
               sx={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 222px), 1fr))',
                 gap: 2,
               }}
             >
@@ -76,6 +76,22 @@ export function AlunoProfileHome({ info }: { info: IAluno }) {
                   <Typography variant="body2">{value}</Typography>
                 </Stack>
               ))}
+              {treinador && (
+                <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', minWidth: 0 }}>
+                  <AvatarCadastro
+                    nome={treinador.nome}
+                    fotoId={treinador.fotoId}
+                    src={treinador.foto || undefined}
+                    sx={{ width: 36, height: 36 }}
+                  />
+                  <Stack spacing={0.25} sx={{ minWidth: 0 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Treinador
+                    </Typography>
+                    <Typography variant="body2">{treinador.nome}</Typography>
+                  </Stack>
+                </Stack>
+              )}
             </Stack>
           </Stack>
         </Card>

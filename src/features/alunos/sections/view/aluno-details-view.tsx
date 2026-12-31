@@ -18,11 +18,11 @@ import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
 import { EmptyContent } from 'src/components/empty-content';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ProfileCover } from 'src/components/foto-cadastro/profile-cover';
 import { useFotoCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 
 import { useAuthContext } from 'src/auth/hooks';
 
-import { ProfileCover } from '../profile-cover';
 import { statusLabels } from '../table-columns';
 import { podeGerenciarAlunos } from '../../alunos-dados';
 import { AlunoProfileHome } from '../aluno-profile-home';
@@ -186,7 +186,7 @@ export function AlunoDetailsView({ id }: { id: string }) {
             avatarUrl={foto.url || ''}
             role={statusLabels[aluno.Status]}
             name={aluno.Nome}
-            coverUrl={CONFIG.assetsDir + '/assets/images/banners/aluno-banner.jpg'}
+            coverUrl={CONFIG.assetsDir + '/assets/images/banners/aluno.webp'}
           />
         )}
         <Box

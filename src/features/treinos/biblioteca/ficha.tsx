@@ -83,12 +83,13 @@ function VideoDaAcademia({ academia, id }: { academia: number; id: number }) {
         aria-label="Vídeo do exercício da academia"
         src={url}
         controls
+        playsInline
         preload="metadata"
         onError={() => {
           setUrl('');
           setErro('Não foi possível reproduzir o vídeo. Renove o link.');
         }}
-        sx={{ width: 1, maxWidth: 640, borderRadius: 1 }}
+        sx={{ width: 1, maxWidth: 640, aspectRatio: '16 / 9', bgcolor: '#0b1727', borderRadius: 2 }}
       />
       <Button size="small" onClick={renovarLink}>
         Renovar vídeo
@@ -191,20 +192,27 @@ export function PainelFicha({
         </>
       }
     >
-      <Box
-        sx={{
-          position: 'relative',
-          height: 238,
-          borderRadius: 2,
-          overflow: 'hidden',
-          bgcolor: '#edf0f3',
-        }}
-      >
-        <FotoExercicio exercicio={exercicio} />
-        <Box sx={{ position: 'absolute', top: 12, left: 12 }}>
+      {exercicio.videoId ? (
+        <Stack spacing={1.5}>
+          <VideoExercicio key={exercicio.videoId} id={exercicio.videoId} />
           <Dificuldade valor={ficha?.dificuldade} />
+        </Stack>
+      ) : (
+        <Box
+          sx={{
+            position: 'relative',
+            height: 238,
+            borderRadius: 2,
+            overflow: 'hidden',
+            bgcolor: '#edf0f3',
+          }}
+        >
+          <FotoExercicio exercicio={exercicio} />
+          <Box sx={{ position: 'absolute', top: 12, left: 12 }}>
+            <Dificuldade valor={ficha?.dificuldade} />
+          </Box>
         </Box>
-      </Box>
+      )}
       <Typography
         component="h3"
         sx={{ fontSize: 23, fontWeight: 750, mt: 2.5, mb: 1, overflowWrap: 'anywhere' }}
@@ -264,7 +272,6 @@ export function PainelFicha({
           </Box>
         </>
       )}
-      {exercicio.videoId && <ControleVideo id={exercicio.videoId} />}
     </PainelTreino>
   );
 }

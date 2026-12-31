@@ -14,7 +14,6 @@ import {
   Tabs,
   Alert,
   Stack,
-  Avatar,
   Button,
   Dialog,
   Divider,
@@ -35,6 +34,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
+import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 
 import { RoleBasedGuard } from 'src/auth/guard';
 
@@ -417,7 +417,9 @@ function BuscaAluno({
                 onClick={() => selecionar(a)}
                 sx={{ py: 1.25, gap: 1.5, borderRadius: 1 }}
               >
-                <Avatar
+                <AvatarCadastro
+                  nome={a.nome}
+                  fotoId={papel === 'OWNER' ? a.fotoId : undefined}
                   sx={{
                     bgcolor: 'action.selected',
                     color: 'primary.main',
@@ -425,9 +427,7 @@ function BuscaAluno({
                     height: 38,
                     typography: 'subtitle1',
                   }}
-                >
-                  {a.nome.charAt(0).toUpperCase()}
-                </Avatar>
+                />
                 <ListItemText
                   primary={a.nome}
                   secondary={'Cadastro #' + a.id}

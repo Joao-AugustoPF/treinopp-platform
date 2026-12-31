@@ -273,6 +273,8 @@ function ensaiarDemonstracao(executar) {
       "SET TIME ZONE 'America/Sao_Paulo'; " + consulta
     ).trim();
   const carregar = (...extra) => executar('demonstracao', extra);
+  const midias = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - midias');
+  assert.throws(midias, /não é a demonstração privada/);
   assert.throws(carregar, /Demonstração não confirmada/);
   env.DEMO_CONFIRMAR = 'TreinOPP Demo';
   assert.throws(() => carregar('-e', 'TREINOPP_CADASTRO=aberto'), /cadastro aberto/);
@@ -300,6 +302,30 @@ function ensaiarDemonstracao(executar) {
   console.log(resultado.trim());
   sql("UPDATE planos SET nome='Plano editado' WHERE nome='Livre mensal'");
   assert.match(carregar(), /DEMO_EXISTENTE/);
+  // Uma imagem já enviada, em um cadastro da própria amostra, é intocável.
+  const logo = readFileSync(join(import.meta.dirname, 'demonstracao/midia/marca.png')).toString(
+    'base64'
+  );
+  const anterior = sql(`WITH foto AS (
+    INSERT INTO arquivos_privados (academia_id,usuario_id,chave,tipo,conteudo)
+    SELECT academia_id,usuario_id,'controle','image/png',decode('${logo}','base64') FROM vinculos RETURNING id
+  ) UPDATE alunos SET foto_id=foto.id FROM foto WHERE email='aluno.36@demo.treinopp.invalid' RETURNING foto_id`);
+  assert.match(anterior, /^\d+$/);
+  const comprovante = midias();
+  assert.match(
+    comprovante,
+    /MIDIAS_OK alunos=36 equipe=5 capa=1 posts=3 videos=30 prescricoes=180 arquivos_novos=75/
+  );
+  console.log(comprovante.trim());
+  assert.match(midias(), /MIDIAS_EXISTENTES/);
+  assert.equal(
+    sql("SELECT foto_id FROM alunos WHERE email='aluno.36@demo.treinopp.invalid'"),
+    anterior
+  );
+  assert.equal(sql('SELECT count(DISTINCT foto_id) FROM alunos'), '36');
+  assert.equal(sql('SELECT count(*) FROM arquivos_privados'), '76');
+  assert.equal(sql('SELECT count(*) FROM publicacoes_sociais WHERE notificar'), '0');
+  assert.equal(sql('SELECT count(*) FROM publicacoes_sociais'), '3');
   assert.equal(sql("SELECT count(*) FROM planos WHERE nome='Plano editado'"), '1');
   assert.equal(sql('SELECT count(*) FROM alunos'), '36');
   assert.equal(sql('SELECT count(*) FROM usuarios'), '1');
@@ -316,6 +342,9 @@ function ensaiarDemonstracao(executar) {
     'despesas',
     'aulas',
     'treinos',
+    'arquivos_privados',
+    'publicacoes_sociais',
+    'perfis_sociais',
   ]) {
     assert.equal(sql(`SELECT count(*) FROM ${tabela} WHERE academia_id=${outra}`), '0', tabela);
   }
@@ -438,6 +467,18 @@ try {
   if (primeira) primeiroAcesso();
   if (process.env.TREINOPP_CAPTURAS) {
     mkdirSync(process.env.TREINOPP_CAPTURAS, { recursive: true });
+    if (demo) {
+      for (const perfil of ['aluno', 'treinador']) {
+        for (const largura of [1440, 390]) {
+          const arquivo = perfil + '-' + largura + '.png';
+          copyFileSync(
+            join(pasta, 'amostras', arquivo),
+            join(process.env.TREINOPP_CAPTURAS, arquivo),
+            constants.COPYFILE_EXCL
+          );
+        }
+      }
+    }
     for (const tipo of ['academia', 'personal']) {
       for (const tela of fechado ? ['entrar', 'fechado'] : ['entrar', 'cadastro']) {
         const nome = tela + '-' + tipo + '.png';
