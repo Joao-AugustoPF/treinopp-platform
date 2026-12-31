@@ -1,58 +1,24 @@
 'use client';
 
-import type { Api, Page } from 'src/lib/treinopp';
+import type { Api } from 'src/lib/treinopp';
 
 import { useRef, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 
 import {
   Box,
-  Card,
   Chip,
-  Stack,
   Alert,
   Button,
   Dialog,
-  Typography,
   DialogTitle,
-  CardContent,
   DialogActions,
   DialogContent,
-  CircularProgress,
 } from '@mui/material';
 
 import { pages, request, academyPath, errorMessage } from 'src/lib/treinopp';
 
 export type ContextoLoja = { academia: number; escopo: string; fuso: string };
-
-export function SecaoLoja({
-  titulo,
-  children,
-  acao,
-}: {
-  titulo: string;
-  children: React.ReactNode;
-  acao?: React.ReactNode;
-}) {
-  return (
-    <Card>
-      <CardContent>
-        <Stack spacing={2}>
-          <Stack
-            direction="row"
-            sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}
-          >
-            <Typography variant="h6" component="h2">
-              {titulo}
-            </Typography>
-            {acao}
-          </Stack>
-          {children}
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function GradeLoja({ children }: { children: React.ReactNode }) {
   return (
@@ -60,7 +26,7 @@ export function GradeLoja({ children }: { children: React.ReactNode }) {
       sx={{
         display: 'grid',
         gap: 2,
-        gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+        gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
       }}
     >
       {children}
@@ -84,7 +50,14 @@ export function StatusLoja({
       size="small"
       variant="soft"
       color={cor[status]}
-      label={status}
+      label={
+        {
+          pendente: 'Pendente',
+          acertada: 'Acertada',
+          estornada: 'Estornada',
+          realizada: 'Realizada',
+        }[status]
+      }
       sx={{ alignSelf: 'flex-start' }}
     />
   );
@@ -113,13 +86,18 @@ export function useAcaoLoja(ctx: ContextoLoja) {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
+  function limpar() {
+    setErro('');
+    setSucesso('');
+  }
   const chaves = useRef(new Map<string, string>());
   const executando = useRef(false);
   async function executar(
     path: string,
     body: unknown,
     method: 'POST' | 'PUT' = 'POST',
-    idempotente = false
+    idempotente = false,
+    mensagem = 'Operação concluída.'
   ) {
     if (executando.current) return false;
     executando.current = true;
@@ -133,13 +111,16 @@ export function useAcaoLoja(ctx: ContextoLoja) {
       chaves.current.set(assinatura, chave);
     }
     try {
-      await request(academyPath(ctx.academia, path), {
-        method,
-        body,
-        idempotencyKey: idempotente ? chave : undefined,
-      });
+      const resultado = await request<{ id?: number } | undefined>(
+        academyPath(ctx.academia, path),
+        {
+          method,
+          body,
+          idempotencyKey: idempotente ? chave : undefined,
+        }
+      );
       chaves.current.delete(assinatura);
-      setSucesso('Operação concluída.');
+      setSucesso(mensagem);
       try {
         await mutate(
           (key) => Array.isArray(key) && key[0] === 'central-loja' && key[1] === ctx.escopo
@@ -147,7 +128,7 @@ export function useAcaoLoja(ctx: ContextoLoja) {
       } catch (e) {
         setErro('Operação concluída. Falha ao atualizar a lista. ' + errorMessage(e));
       }
-      return true;
+      return resultado ?? {};
     } catch (e) {
       setErro(errorMessage(e));
       return false;
@@ -156,66 +137,27 @@ export function useAcaoLoja(ctx: ContextoLoja) {
       setOcupado(false);
     }
   }
-  return { executar, ocupado, erro, sucesso };
+  return { executar, limpar, ocupado, erro, sucesso };
 }
 
 export function MensagemLoja({ acao }: { acao: ReturnType<typeof useAcaoLoja> }) {
   return (
     <>
-      {acao.erro && <Alert severity="error">{acao.erro}</Alert>}
-      {acao.sucesso && <Alert severity="success">{acao.sucesso}</Alert>}
+      {acao.erro && (
+        <Alert severity="error" onClose={acao.limpar}>
+          {acao.erro}
+        </Alert>
+      )}
+      {!acao.erro && acao.sucesso && (
+        <Alert severity="success" role="status" onClose={acao.limpar}>
+          {acao.sucesso}
+        </Alert>
+      )}
     </>
   );
 }
 
-export function EstadoLoja({
-  loading,
-  error,
-  repetir,
-  vazio,
-}: {
-  loading: boolean;
-  error?: unknown;
-  repetir: () => void;
-  vazio: boolean;
-}) {
-  if (error)
-    return (
-      <Alert severity="error" action={<Button onClick={repetir}>Tentar novamente</Button>}>
-        {errorMessage(error)}
-      </Alert>
-    );
-  if (loading) return <CircularProgress size={24} aria-label="Carregando" />;
-  if (vazio) return <Alert severity="info">Nenhum registro encontrado.</Alert>;
-  return null;
-}
-
-export function PaginacaoLoja({
-  page,
-  total,
-  mudar,
-}: {
-  page: number;
-  total: number;
-  mudar: (p: number) => void;
-}) {
-  if (!page && total <= 10) return null;
-  return (
-    <Stack
-      direction="row"
-      spacing={1}
-      sx={{ alignItems: 'center', justifyContent: 'end', flexWrap: 'wrap' }}
-    >
-      <Button disabled={page === 0} onClick={() => mudar(page - 1)}>
-        Anterior
-      </Button>
-      <Typography variant="body2">Página {page + 1}</Typography>
-      <Button disabled={(page + 1) * 10 >= total} onClick={() => mudar(page + 1)}>
-        Próxima
-      </Button>
-    </Stack>
-  );
-}
+export { Paginas as PaginacaoLoja } from '../gestao/consulta';
 
 export function ConfirmarLoja({
   aberto,
@@ -223,6 +165,7 @@ export function ConfirmarLoja({
   ocupado,
   perigo = false,
   confirmavel = true,
+  rotulo = 'Confirmar',
   fechar,
   confirmar,
   children,
@@ -232,14 +175,22 @@ export function ConfirmarLoja({
   ocupado: boolean;
   perigo?: boolean;
   confirmavel?: boolean;
+  rotulo?: string;
   fechar: () => void;
   confirmar: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <Dialog open={aberto} onClose={ocupado ? undefined : fechar} fullWidth maxWidth="xs">
+    <Dialog
+      open={aberto}
+      onClose={(_, motivo) => {
+        if (!ocupado && motivo === 'escapeKeyDown') fechar();
+      }}
+      fullWidth
+      maxWidth="xs"
+    >
       <DialogTitle>{titulo}</DialogTitle>
-      <DialogContent>{children}</DialogContent>
+      <DialogContent sx={{ overflowWrap: 'anywhere' }}>{children}</DialogContent>
       <DialogActions>
         <Button disabled={ocupado} onClick={fechar}>
           Cancelar
@@ -250,7 +201,7 @@ export function ConfirmarLoja({
           disabled={ocupado || !confirmavel}
           onClick={confirmar}
         >
-          Confirmar
+          {rotulo}
         </Button>
       </DialogActions>
     </Dialog>
@@ -267,4 +218,4 @@ export function paginaLoja(page: number) {
   return '?pageSize=10&page=' + page;
 }
 
-export type PaginaLoja<T> = Page<T>;
+export type AcaoLoja = ReturnType<typeof useAcaoLoja>;

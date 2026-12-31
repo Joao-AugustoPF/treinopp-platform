@@ -131,6 +131,12 @@
           "nome"
         ],
         "properties": {
+          "fotoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Foto cadastral, somente para administração com vínculo ativo."
+          },
           "id": {
             "type": "integer",
             "format": "int64",

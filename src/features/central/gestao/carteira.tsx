@@ -8,17 +8,14 @@ import {
   Card,
   Link,
   Stack,
-  Avatar,
   Button,
   Dialog,
-  TextField,
   ButtonBase,
   Typography,
   IconButton,
   DialogTitle,
   DialogContent,
   LinearProgress,
-  InputAdornment,
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
@@ -31,11 +28,13 @@ import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
 import { EmptyContent } from 'src/components/empty-content';
+import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 
-import { accountInitials } from 'src/auth/session';
+import { useAuthContext } from 'src/auth/hooks';
 
 import { consultarCarteira } from './regras';
 import { Erro, Paginas, useCentral } from './consulta';
+import { BuscaCentral, CabecalhoCentral } from '../layout';
 
 const TriagemAluno = dynamic(
   () => import('src/features/treinos/triagem-aluno').then((m) => m.TriagemAluno),
@@ -99,7 +98,7 @@ export function Carteira() {
                 setPage(0);
               }}
               sx={{
-                p: { xs: 1.5, sm: 2.25 },
+                p: { xs: 1.5, sm: 2 },
                 height: 1,
                 width: 1,
                 gap: 1.5,
@@ -114,8 +113,8 @@ export function Carteira() {
                 },
               }}
             >
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="body2" color="text.secondary">
+              <Box sx={{ flex: 1, display: 'grid', gap: 0.5 }}>
+                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.4 }}>
                   {label}
                 </Typography>
                 <Typography variant="h4" component="span">
@@ -132,37 +131,30 @@ export function Carteira() {
         ))}
       </Box>
       <Card aria-busy={isValidating}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          sx={{
-            gap: 1.5,
-            justifyContent: 'space-between',
-            p: { xs: 2, md: 2.5 },
-            alignItems: { sm: 'center' },
-          }}
-        >
-          <Typography component="h2" variant="h6">
-            Minha carteira
-          </Typography>
-          <TextField
-            size="small"
-            label="Buscar aluno"
-            type="search"
-            sx={{ width: { sm: 300 } }}
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            slotProps={{
-              htmlInput: { maxLength: 160 },
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Iconify icon="eva:search-fill" />
-                  </InputAdornment>
-                ),
-              },
+        <Box sx={{ p: 2.5 }}>
+          <CabecalhoCentral titulo="Carteira de alunos">
+            <BuscaCentral rotulo="Buscar aluno" valor={busca} mudar={setBusca} />
+          </CabecalhoCentral>
+        </Box>
+        {!!data?.items.length && !error && (
+          <Box
+            aria-hidden
+            sx={{
+              display: { xs: 'none', md: 'grid' },
+              gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr) 200px',
+              gap: 2.5,
+              bgcolor: 'background.neutral',
+              color: 'text.secondary',
+              typography: 'subtitle2',
+              px: 2.5,
+              py: 1.25,
             }}
-          />
-        </Stack>
+          >
+            <span>Aluno</span>
+            <span>Treino e progresso</span>
+            <Box sx={{ textAlign: 'right' }}>Ações</Box>
+          </Box>
+        )}
         {error ? (
           <Erro erro={error} repetir={mutate} />
         ) : !data || !fuso ? (
@@ -272,6 +264,7 @@ function Linha({
   abrir: () => void;
   atribuir: () => void;
 }) {
+  const { selection } = useAuthContext();
   const semTreino = !a.treinoId && a.status === 'ativo';
   const acompanhamento = '/acompanhamento/?alunoId=' + a.id;
   return (
@@ -281,17 +274,24 @@ function Linha({
       sx={{
         display: 'grid',
         alignItems: 'center',
-        p: { xs: 2, md: 2.5 },
+        px: { xs: 2, md: 2.5 },
+        py: 1.75,
         gap: { xs: 1.5, md: 2.5 },
-        gridTemplateColumns: { md: 'minmax(0,1.2fr) minmax(0,1fr) auto' },
+        gridTemplateColumns: { md: 'minmax(0,1.2fr) minmax(0,1fr) 200px' },
         borderTop: 1,
         borderColor: 'divider',
       }}
     >
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <Avatar sx={{ bgcolor: 'action.selected', color: 'primary.main', fontSize: 15 }}>
-          {accountInitials(a.nome)}
-        </Avatar>
+        <AvatarCadastro
+          nome={a.nome}
+          fotoId={selection?.role === 'OWNER' ? a.fotoId : undefined}
+          sx={{
+            bgcolor: a.retornar ? 'warning.lighter' : 'action.selected',
+            color: a.retornar ? 'warning.dark' : 'primary.main',
+            fontSize: 14,
+          }}
+        />
         <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
           <Typography variant="subtitle2">
             <Link component={RouterLink} color="inherit" href={'/aluno/' + a.id + '/'}>
@@ -353,7 +353,11 @@ function Linha({
       </Stack>
       <Stack
         direction="row"
-        sx={{ gap: 0.5, justifyContent: 'space-between', alignItems: 'center' }}
+        sx={{
+          gap: 0.5,
+          justifyContent: { xs: 'space-between', md: 'flex-end' },
+          alignItems: 'center',
+        }}
       >
         {semTreino ? (
           <Button
@@ -362,7 +366,7 @@ function Linha({
             startIcon={<Iconify icon="mingcute:add-line" />}
             onClick={atribuir}
           >
-            {a.temTreinoConcluido ? 'Atribuir próximo treino' : 'Atribuir treino'}
+            {a.temTreinoConcluido ? 'Próximo treino' : 'Atribuir treino'}
           </Button>
         ) : (
           <Button

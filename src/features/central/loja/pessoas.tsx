@@ -13,6 +13,7 @@ export function PessoaLoja({
   valor,
   mudar,
   opcional = false,
+  filtro = false,
 }: {
   equipe: Api['MembroEquipe'][];
   treinadores: Api['Treinador'][];
@@ -20,18 +21,20 @@ export function PessoaLoja({
   valor: string;
   mudar: (valor: string) => void;
   opcional?: boolean;
+  filtro?: boolean;
 }) {
   const pessoas = opcoesPessoasLoja(equipe, treinadores, tipo);
   return (
     <TextField
       select
       fullWidth
+      size={filtro ? 'small' : 'medium'}
       label={tipo === 'vendedor' ? 'Vendedor' : 'Treinador'}
       value={valor}
       onChange={(e) => mudar(e.target.value)}
       required={!opcional}
     >
-      <MenuItem value="">{opcional ? 'Nenhum' : 'Selecione'}</MenuItem>
+      <MenuItem value="">{filtro ? 'Todos' : opcional ? 'Nenhum' : 'Selecione'}</MenuItem>
       {pessoas.map((p) => (
         <MenuItem key={p.id} value={String(p.id)}>
           {p.nome}

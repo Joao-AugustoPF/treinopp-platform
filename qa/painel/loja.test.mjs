@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 
 import {
   decimalCentavos,
+  filtrarProdutos,
+  saldoAposAjuste,
+  subtotalVenda,
   reaisDigitados,
   inteiroPositivo,
   moedaLoja,
@@ -74,4 +77,31 @@ test('consulta preserva filtros e datas respeitam o fuso', () => {
   assert.equal(query.get('fim'), '2026-01-31');
   assert.match(dataLoja('2026-01-01T02:00:00Z', 'America/Sao_Paulo'), /31\/12\/2025/);
   assert.equal(dataLoja('invalida', 'UTC'), 'Data indisponível');
+});
+
+test('o filtro usa o catálogo todo e busca sem diferenciar caixa ou acento', () => {
+  const outros = Array.from({ length: 12 }, (_, i) => ({ nome: 'Água de coco ' + i, saldo: 2 }));
+  const semEstoque = { nome: 'Água mineral', saldo: 0 };
+  const itens = [...outros, semEstoque, { nome: 'Coqueteleira', saldo: 3 }];
+  const busca = filtrarProdutos(itens, '  AGUA  ', 'esgotados');
+  assert.deepEqual(busca, { itens: [semEstoque], todos: 13, disponiveis: 12, esgotados: 1 });
+  assert.equal(filtrarProdutos(itens, 'coco', 'disponiveis').itens.length, 12);
+  assert.equal(filtrarProdutos(itens, '', 'todos').itens.length, 14);
+  assert.deepEqual(filtrarProdutos(itens, 'inexistente', 'todos').itens, []);
+});
+
+test('a prévia do saldo aceita esgotar o produto e recusa déficit, fração e excesso', () => {
+  assert.equal(saldoAposAjuste(12, '12', false), 0);
+  assert.equal(saldoAposAjuste(12, '13', false), null);
+  assert.equal(saldoAposAjuste(0, '1,5', true), null);
+  assert.equal(saldoAposAjuste(999999999, '1', true), 1000000000);
+  assert.equal(saldoAposAjuste(999999999, '2', true), null);
+});
+
+test('a venda só mostra subtotal em centavos para itens e quantidades disponíveis', () => {
+  const produto = { precoCentavos: 1999, saldo: 3 };
+  assert.equal(subtotalVenda(produto, '3'), 5997);
+  for (const q of ['', '0', '-1', '1.1', '4']) assert.equal(subtotalVenda(produto, q), null);
+  assert.equal(subtotalVenda(undefined, '1'), null);
+  assert.equal(subtotalVenda({ ...produto, saldo: 1000002 }, '1000001'), null);
 });

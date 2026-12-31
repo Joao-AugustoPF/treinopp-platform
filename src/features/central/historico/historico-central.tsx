@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 
 import {
+  Box,
   Card,
   Stack,
   Alert,
@@ -25,8 +26,13 @@ import { request, academyPath, errorMessage } from 'src/lib/treinopp';
 import { useAcademiaAtual } from 'src/features/academias/gestao-dados';
 import { metricasFisicas } from 'src/features/treinadores/treinadores-regras';
 
+import { Label } from 'src/components/label';
+import { Iconify } from 'src/components/iconify';
+import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
+
 import { useAuthContext } from 'src/auth/hooks';
 
+import { BuscaCentral, VazioCentral, CabecalhoCentral } from '../layout';
 import {
   chaveRegistro,
   compararHistorico,
@@ -122,9 +128,23 @@ function Comparacao({
             <Typography variant="h6">Comparação</Typography>
             <Button onClick={limpar}>Limpar seleção</Button>
           </Stack>
-          <Typography variant="body2">
-            Antes · {dataVisivel(antes.data, fuso)} | Depois · {dataVisivel(depois.data, fuso)}
-          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1 }}>
+            {[antes, depois].map((r, i) => (
+              <Box
+                key={chaveRegistro(r)}
+                sx={{
+                  p: 1.5,
+                  borderRadius: 1.5,
+                  bgcolor: i ? 'action.selected' : 'background.neutral',
+                }}
+              >
+                <Typography variant="caption" color="text.secondary">
+                  {i ? 'Depois' : 'Antes'}
+                </Typography>
+                <Typography variant="subtitle2">{dataVisivel(r.data, fuso)}</Typography>
+              </Box>
+            ))}
+          </Box>
           {antes.tipo === 'avaliacao' ? (
             metricas.length ? (
               metricas.map((m) => (
@@ -241,16 +261,21 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
         <Card>
           <CardContent>
             <Stack spacing={2}>
-              <Typography variant="h6">Selecionar aluno</Typography>
-              {aluno && <Button onClick={() => setTrocando(false)}>Cancelar troca</Button>}
-              <TextField
-                label="Pesquisar aluno"
-                value={busca}
-                onChange={(e) => {
-                  setBusca(e.target.value.slice(0, 160));
-                  setPaginaAlunos(0);
-                }}
-              />
+              <CabecalhoCentral titulo="Evolução por aluno">
+                {aluno && (
+                  <Button color="inherit" onClick={() => setTrocando(false)}>
+                    Cancelar troca
+                  </Button>
+                )}
+                <BuscaCentral
+                  rotulo="Pesquisar aluno"
+                  valor={busca}
+                  mudar={(q) => {
+                    setBusca(q);
+                    setPaginaAlunos(0);
+                  }}
+                />
+              </CabecalhoCentral>
               {alunos.isLoading && <CircularProgress size={24} />}
               {alunos.error && (
                 <Alert
@@ -261,18 +286,46 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
                 </Alert>
               )}
               {!alunos.error && alunos.data?.total === 0 && (
-                <Typography>Nenhum aluno encontrado.</Typography>
+                <VazioCentral titulo="Nenhum aluno encontrado" icone="solar:magnifier-linear">
+                  {!!busca && <Button onClick={() => setBusca('')}>Limpar busca</Button>}
+                </VazioCentral>
               )}
-              {!alunos.error &&
-                alunos.data?.items.map((a) => (
-                  <ListItemButton
-                    key={a.id}
-                    selected={a.id === aluno?.id}
-                    onClick={() => escolher(a)}
-                  >
-                    {a.nome}
-                  </ListItemButton>
-                ))}
+              {!alunos.error && (
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2,minmax(0,1fr))' },
+                    gap: 1.25,
+                  }}
+                >
+                  {alunos.data?.items.map((a) => (
+                    <ListItemButton
+                      key={a.id}
+                      selected={a.id === aluno?.id}
+                      onClick={() => escolher(a)}
+                      sx={{
+                        p: 1.5,
+                        gap: 1.5,
+                        border: 1,
+                        borderColor: 'divider',
+                        borderRadius: 1.5,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      <AvatarCadastro
+                        nome={a.nome}
+                        fotoId={selection?.role === 'OWNER' ? a.fotoId : undefined}
+                        sx={{ color: 'primary.main', bgcolor: 'action.selected', fontSize: 14 }}
+                      />
+                      <Typography variant="subtitle2">{a.nome}</Typography>
+                      <Iconify
+                        icon="solar:alt-arrow-right-linear"
+                        sx={{ ml: 'auto', color: 'text.secondary' }}
+                      />
+                    </ListItemButton>
+                  ))}
+                </Box>
+              )}
               {!!alunos.data?.total && !alunos.error && (
                 <TablePagination
                   component="div"
@@ -290,15 +343,14 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
       )}
       {aluno && !trocando && (
         <>
-          <Stack
-            direction="row"
-            sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
+          <CabecalhoCentral
+            titulo={
+              aluno.nome || (acessoConfirmado ? nomeAluno.data?.nome : '') || 'Aluno selecionado'
+            }
           >
-            <Typography variant="h6">
-              Histórico ·{' '}
-              {aluno.nome || (acessoConfirmado ? nomeAluno.data?.nome : '') || 'Aluno selecionado'}
-            </Typography>
             <Button
+              color="inherit"
+              variant="outlined"
               onClick={() => {
                 setTrocando(true);
                 setBusca('');
@@ -307,45 +359,62 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
             >
               Trocar aluno
             </Button>
-          </Stack>
+            {['OWNER', 'TRAINER'].includes(selection?.role ?? '') && (
+              <Button
+                color="primary"
+                variant="contained"
+                component={Link}
+                startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" />}
+                href={'/aluno/' + aluno.id + '/?tab=triagem'}
+              >
+                Abrir triagem
+              </Button>
+            )}
+          </CabecalhoCentral>
           {selecionados.length === 2 && acessoConfirmado && (
             <Comparacao registros={selecionados} fuso={fuso} limpar={() => setSelecionados([])} />
           )}
           <Card>
             <CardContent>
               <Stack spacing={2}>
-                <Stack
-                  direction="row"
-                  sx={{ gap: 1, justifyContent: 'space-between', flexWrap: 'wrap' }}
+                <CabecalhoCentral
+                  titulo="Histórico"
+                  detalhe={
+                    'Horários em ' +
+                    fuso.replaceAll('_', ' ') +
+                    (erroAcademia ? ' (fuso da academia indisponível)' : '')
+                  }
                 >
-                  <Typography variant="subtitle1">Registros</Typography>
-                  {['OWNER', 'TRAINER'].includes(selection?.role ?? '') && (
-                    <Button component={Link} href={'/aluno/' + aluno.id + '?tab=triagem'}>
-                      Abrir triagem
-                    </Button>
-                  )}
-                </Stack>
-                <Typography variant="caption" color="text.secondary">
-                  Fuso · {fuso}
-                  {erroAcademia ? ' (fuso da academia indisponível)' : ''}
-                </Typography>
-                <TextField
-                  select
-                  label="Tipo de registro"
-                  value={tipo}
-                  onChange={(e) => {
-                    setTipo(e.target.value);
-                    setPagina(0);
-                    setSelecionados([]);
-                  }}
-                >
-                  <MenuItem value="">Todos</MenuItem>
-                  <MenuItem value="avaliacao">Avaliações físicas</MenuItem>
-                  <MenuItem value="triagem">Triagens</MenuItem>
-                </TextField>
-                <Typography variant="body2">
-                  Selecione dois registros do mesmo tipo para comparar.
-                </Typography>
+                  <TextField
+                    select
+                    size="small"
+                    sx={{ width: { xs: 1, sm: 225 } }}
+                    label="Tipo de registro"
+                    value={tipo}
+                    onChange={(e) => {
+                      setTipo(e.target.value);
+                      setPagina(0);
+                      setSelecionados([]);
+                    }}
+                  >
+                    <MenuItem value="">Todos</MenuItem>
+                    <MenuItem value="avaliacao">Avaliações físicas</MenuItem>
+                    <MenuItem value="triagem">Triagens</MenuItem>
+                  </TextField>
+                </CabecalhoCentral>
+                {acessoConfirmado && !!historico.data && historico.data.total > 1 && (
+                  <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                    <Label color="primary">{selecionados.length}/2</Label>
+                    <Typography variant="body2" color="text.secondary">
+                      Compare dois registros do mesmo tipo.
+                    </Typography>
+                    {selecionados.length === 1 && (
+                      <Button sx={{ ml: 'auto' }} onClick={() => setSelecionados([])}>
+                        Limpar seleção
+                      </Button>
+                    )}
+                  </Stack>
+                )}
                 {historico.isValidating && <CircularProgress size={24} />}
                 {historico.error && (
                   <Alert
@@ -358,7 +427,18 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
                   </Alert>
                 )}
                 {acessoConfirmado && historico.data?.total === 0 && (
-                  <Typography>Nenhum registro disponível.</Typography>
+                  <VazioCentral titulo="Nenhum registro neste histórico" icone="solar:history-bold">
+                    {tipo && (
+                      <Button
+                        onClick={() => {
+                          setTipo('');
+                          setPagina(0);
+                        }}
+                      >
+                        Ver todos
+                      </Button>
+                    )}
+                  </VazioCentral>
                 )}
                 {acessoConfirmado &&
                   historico.data?.items.map((r) => {
@@ -371,7 +451,19 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
                       <Stack
                         key={chaveRegistro(r)}
                         spacing={1}
-                        sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}
+                        sx={{
+                          p: 2,
+                          border: 1,
+                          borderRadius: 1.5,
+                          overflowWrap: 'anywhere',
+                          borderColor: marcado ? 'primary.main' : 'divider',
+                          bgcolor: marcado ? 'action.selected' : 'transparent',
+                          '& summary': {
+                            cursor: 'pointer',
+                            typography: 'body2',
+                            color: 'text.secondary',
+                          },
+                        }}
                       >
                         <Typography variant="subtitle2">
                           {r.tipo === 'avaliacao' ? 'Avaliação física' : 'Triagem'} ·{' '}
@@ -380,7 +472,8 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
                         <DetalhesRegistro registro={r} />
                         <Button
                           sx={{ alignSelf: 'flex-start' }}
-                          variant={marcado ? 'contained' : 'outlined'}
+                          color={marcado ? 'primary' : 'inherit'}
+                          variant={marcado ? 'soft' : 'outlined'}
                           disabled={bloqueado}
                           aria-pressed={marcado}
                           onClick={() => marcar(r)}
@@ -399,9 +492,6 @@ function HistoricoConteudo({ alunoId }: { alunoId?: number }) {
                     rowsPerPageOptions={[10]}
                     onPageChange={(_, p) => setPagina(p)}
                   />
-                )}
-                {selecionados.length === 1 && (
-                  <Button onClick={() => setSelecionados([])}>Limpar seleção</Button>
                 )}
               </Stack>
             </CardContent>

@@ -208,6 +208,193 @@ async function conferirCapa(page, nome, arquivo, largura) {
   await page.screenshot({ path: '/amostras/' + arquivo + '-' + largura + '.png' });
 }
 
+async function testarCentral(page) {
+  const painel = 'https://painel.example.org';
+  assert.equal(new URL(page.url()).origin, painel);
+  const localizar = (role, name) => page.getByRole(role, { name, exact: true });
+  const botao = (nome) => localizar('button', nome);
+  const ver = async (texto) =>
+    page.getByText(texto, { exact: true }).first().waitFor({ timeout: 7500 });
+  const abrir = async (aba) => page.goto(painel + '/central/?aba=' + aba);
+  const foto = async (area, largura) => {
+    etapa = 'conferir largura de ' + area + ' em ' + largura;
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+    );
+    await page.screenshot({
+      path: '/amostras/' + area + '-' + largura + '.png',
+      animations: 'disabled',
+    });
+  };
+  for (const largura of [1440, 390]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    etapa = 'loja vazia em ' + largura;
+    await abrir('estoque');
+    await ver('Cadastre seu primeiro produto');
+    assert.equal(await page.getByLabel('Motivo do ajuste').count(), 0);
+    assert.equal(await botao('Nova venda').count(), 0);
+    await foto('loja-vazia', largura);
+    etapa = 'cadastro rápido e proteção do rascunho em ' + largura;
+    await botao('Cadastrar Água mineral 500 ml').click();
+    const campo = page.getByLabel('Nome do produto');
+    assert.equal(await campo.inputValue(), 'Água mineral 500 ml');
+    await page.getByLabel('Preço de venda').fill('5,50');
+    await foto('produto', largura);
+    etapa = 'preservar rascunho em ' + largura;
+    await page.keyboard.press('Escape');
+    await botao('Continuar editando').click();
+    assert.equal(await campo.inputValue(), 'Água mineral 500 ml');
+    await botao('Cancelar').click();
+    await botao('Descartar').click();
+  }
+  etapa = 'cadastrar e dar entrada no banco de ensaio';
+  await botao('Cadastrar Água mineral 500 ml').click();
+  await page.getByLabel('Preço de venda').fill('5,50');
+  await botao('Salvar e dar entrada').click();
+  const qtd = page.getByLabel('Quantidade', { exact: false }).filter({ visible: true }).first();
+  await qtd.fill('12');
+  await ver('0 → 12 un.');
+  await foto('entrada', 390);
+  await botao('Registrar entrada').click();
+  await ver('Entrada registrada.');
+  await ver('12 un.');
+  etapa = 'criar produto sem saldo';
+  await botao('Novo produto').click();
+  await page.getByLabel('Nome do produto').fill('Whey protein 900 g');
+  await page.getByLabel('Preço de venda').fill('129,90');
+  await page.getByLabel('Informar estoque inicial na próxima etapa').uncheck();
+  await botao('Cadastrar produto').click();
+  await ver('Esgotado');
+  etapa = 'filtros e busca de produtos';
+  await page.getByLabel('Buscar produto').fill('agua');
+  await ver('12 un.');
+  assert.equal(await page.getByText('Whey protein 900 g', { exact: true }).count(), 0);
+  await botao('Limpar busca').click();
+  await page.getByRole('button', { name: /Esgotados/ }).click();
+  await ver('Esgotado');
+  assert.equal(await botao('Vender').count(), 0);
+  await page.getByRole('button', { name: /Todos/ }).first().click();
+  await ver('12 un.');
+  etapa = 'ajuste não pode retirar além do saldo';
+  await botao('Opções de Água mineral 500 ml').click();
+  await localizar('menuitem', 'Ajustar estoque').click();
+  await botao('Saída').click();
+  await qtd.fill('13');
+  await page.getByLabel('Motivo do ajuste').fill('Avaria');
+  await ver('A saída supera o saldo disponível.');
+  assert.ok(await botao('Registrar saída').isDisabled());
+  await qtd.fill('2');
+  await botao('Registrar saída').click();
+  await ver('Saída registrada.');
+  await ver('10 un.');
+  etapa = 'venda simulada com duas unidades';
+  await botao('Vender').click();
+  await botao('Aumentar quantidade').click();
+  await page
+    .getByText(/R\$\s*11,00/)
+    .first()
+    .waitFor();
+  await foto('venda', 390);
+  etapa = 'registrar venda no banco de ensaio';
+  await botao('Registrar venda').click();
+  await ver('Venda registrada.');
+  await ver('8 un.');
+  etapa = 'validar percentuais da comissão da venda simulada';
+  await abrir('comissoes');
+  await botao('Configurar percentuais').click();
+  await page.getByLabel('Vendedor (%)').fill('95');
+  await page.getByLabel('Treinador (%)').fill('15');
+  await ver('A soma não pode superar 100%.');
+  assert.ok(await botao('Salvar percentuais').isDisabled());
+  await page.getByLabel('Vendedor (%)').fill('10');
+  await botao('Salvar percentuais').click();
+  await ver('Percentuais salvos.');
+  etapa = 'atribuir comissão à venda de ensaio';
+  await botao('Atribuir comissão').click();
+  await page.getByRole('combobox', { name: /Origem/ }).click();
+  await localizar('option', 'Venda de produto').click();
+  await page.getByRole('combobox', { name: /Recebimento/ }).click();
+  await page
+    .getByRole('option', { name: /Água mineral/ })
+    .first()
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Atribuir comissão' }).click();
+  await botao('Registrar acerto').waitFor({ state: 'visible', timeout: 7000 });
+  await page
+    .getByText(/R\$\s*1,10/)
+    .first()
+    .waitFor();
+  await botao('Registrar acerto').click();
+  await ver('Confirmar acerto interno');
+  await botao('Cancelar').click();
+  etapa = 'estornar no banco de ensaio';
+  await abrir('estoque');
+  await botao('Histórico de vendas').click();
+  await page
+    .getByRole('button', { name: /Opções da venda/ })
+    .first()
+    .click();
+  await localizar('menuitem', 'Estornar venda').click();
+  assert.ok(await botao('Estornar venda').isDisabled());
+  await page.getByLabel('Motivo do estorno').fill('Ensaio isolado');
+  await botao('Estornar venda').click();
+  await ver('Estornada');
+  await botao('Produtos').click();
+  await ver('10 un.');
+  await botao('Movimentações de Água mineral 500 ml').click();
+  await ver('Avaria');
+  await botao('Fechar').click();
+  etapa = 'editar nome de produto';
+  await botao('Opções de Whey protein 900 g').click();
+  await localizar('menuitem', 'Editar produto').click();
+  await page.getByLabel('Nome do produto').fill('Whey protein 1 kg');
+  await botao('Salvar alterações').click();
+  await ver('Whey protein 1 kg');
+  for (const largura of [1440, 390]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    for (const [aba, titulo] of [
+      ['estoque', '10 un.'],
+      ['comissoes', 'Estornada'],
+      ['alunos', 'Carteira de alunos'],
+      ['agenda', 'Próximas aulas'],
+      ['historico', 'Evolução por aluno'],
+      ['relatorios', 'Faturamento após estornos'],
+      ['auditoria', 'Ações da equipe'],
+      ['rede', 'Agrupe suas academias'],
+    ]) {
+      etapa = 'central ' + aba + ' em ' + largura;
+      await abrir(aba);
+      await ver(titulo);
+      await page
+        .getByRole('tabpanel')
+        .getByRole('progressbar', { name: /Carregando/ })
+        .first()
+        .waitFor({ state: 'hidden' });
+      if (aba === 'historico') await conferirFoto(page, 'Ana Luísa Moraes');
+      if (aba === 'alunos') {
+        const fotos = page.getByRole('article').getByRole('img');
+        await fotos.first().waitFor();
+        await fotos.evaluateAll((els) => Promise.all(els.map((el) => el.decode())));
+        assert.ok((await fotos.count()) > 0);
+      }
+      if (aba === 'agenda')
+        await page
+          .getByText(/vagas ocupadas/)
+          .first()
+          .waitFor();
+      if (aba === 'auditoria')
+        await page
+          .getByRole('button', { name: /Filtrar por/ })
+          .first()
+          .waitFor();
+      await foto(aba, largura);
+    }
+  }
+  assert.deepEqual(respostas, []);
+  console.log('Central validada em duas larguras com estoque, venda e estorno isolados.');
+}
+
 async function primeiraAcademia(browser) {
   const page = await browser.newPage({ locale: 'pt-BR', ignoreHTTPSErrors: true });
   const partes = [];
@@ -296,6 +483,7 @@ async function primeiraAcademia(browser) {
         }
       }
     }
+    await testarCentral(page);
   }
   assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
 }

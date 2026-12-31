@@ -8,7 +8,7 @@ const operacao = [
 ] as const;
 const gestao = [
   ['relatorios', 'Relatórios', 'solar:chart-2-bold-duotone'],
-  ['estoque', 'Loja', 'solar:clipboard-check-bold-duotone'],
+  ['estoque', 'Loja', 'solar:tag-price-bold-duotone'],
   ['comissoes', 'Comissões', 'solar:dollar-minimalistic-bold'],
   ['auditoria', 'Auditoria', 'solar:shield-user-bold-duotone'],
 ] as const;

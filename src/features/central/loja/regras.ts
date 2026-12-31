@@ -83,3 +83,40 @@ export function consultaComissoes(filtros: {
   }
   return params.toString();
 }
+
+export type FiltroProduto = 'todos' | 'disponiveis' | 'esgotados';
+
+export function filtrarProdutos<T extends { nome: string; saldo: number }>(
+  produtos: T[],
+  busca: string,
+  filtro: FiltroProduto
+) {
+  const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const termo = normalizar(busca);
+  const encontrados = termo ? produtos.filter((p) => normalizar(p.nome).includes(termo)) : produtos;
+  const comSaldo = encontrados.filter((p) => p.saldo > 0);
+  const semSaldo = encontrados.filter((p) => p.saldo === 0);
+  const grupos = { todos: encontrados, disponiveis: comSaldo, esgotados: semSaldo };
+  return {
+    itens: grupos[filtro],
+    todos: encontrados.length,
+    disponiveis: comSaldo.length,
+    esgotados: semSaldo.length,
+  };
+}
+
+export function saldoAposAjuste(saldo: number, valor: string, entrada: boolean) {
+  const quantidade = inteiroPositivo(valor);
+  if (!quantidade || quantidade > 1000000000) return null;
+  const proximo = saldo + (entrada ? quantidade : -quantidade);
+  return proximo >= 0 && proximo <= 1000000000 ? proximo : null;
+}
+
+export function subtotalVenda(
+  produto: { saldo: number; precoCentavos: number } | undefined,
+  valor: string
+) {
+  const quantidade = inteiroPositivo(valor);
+  if (!produto || !quantidade || quantidade > 1000000 || quantidade > produto.saldo) return null;
+  return produto.precoCentavos * quantidade;
+}

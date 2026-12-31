@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import {
   Box,
+  Card,
   Alert,
   Stack,
   Button,
@@ -11,6 +12,7 @@ import {
   MenuItem,
   Checkbox,
   TextField,
+  Typography,
   DialogTitle,
   DialogActions,
   DialogContent,
@@ -20,6 +22,9 @@ import {
 import { request, academyPath, errorMessage } from 'src/lib/treinopp';
 
 import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
+
+import { VazioCentral } from '../layout';
 
 type Props = {
   academia: number;
@@ -67,9 +72,33 @@ export function Redes({ academia, dados, ativa, escolher, recarregar }: Props) {
   const excluir = acao === 'excluir';
   return (
     <>
-      <Stack direction="row" sx={{ alignItems: { sm: 'center' }, flexWrap: 'wrap', gap: 1 }}>
-        {ativa && (
-          <>
+      {!ativa ? (
+        <Card>
+          <VazioCentral
+            titulo="Agrupe suas academias"
+            icone="solar:home-angle-bold-duotone"
+            texto={
+              dados.unidades.length < 2
+                ? 'Você precisa administrar duas ou mais academias para comparar unidades.'
+                : 'Compare os resultados das unidades em um único relatório.'
+            }
+          >
+            {dados.unidades.length >= 2 && (
+              <Button
+                variant="contained"
+                color="primary"
+                sx={{ mt: 1.5 }}
+                startIcon={<Iconify icon="mingcute:add-line" />}
+                onClick={() => preparar('criar')}
+              >
+                Nova rede
+              </Button>
+            )}
+          </VazioCentral>
+        </Card>
+      ) : (
+        <Card sx={{ p: 2.5 }}>
+          <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
             <TextField
               label="Rede"
               size="small"
@@ -84,35 +113,40 @@ export function Redes({ academia, dados, ativa, escolher, recarregar }: Props) {
                 </MenuItem>
               ))}
             </TextField>
+            <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
+              {ativa.unidades.length} unidades
+            </Typography>
             <Button
-              variant="soft"
-              color="primary"
+              variant="outlined"
+              color="inherit"
               startIcon={<Iconify icon="solar:pen-2-linear" />}
               onClick={() => preparar('editar')}
             >
               Editar rede
             </Button>
-            <Button
-              color="error"
-              startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-              onClick={() => preparar('excluir')}
-            >
-              Excluir rede
-            </Button>
-          </>
-        )}
-        <Button
-          variant="contained"
-          startIcon={<Iconify icon="mingcute:add-line" />}
-          sx={{ ml: { sm: 'auto' } }}
-          disabled={dados.unidades.length < 2}
-          onClick={() => preparar('criar')}
-        >
-          Nova rede
-        </Button>
-      </Stack>
-      {dados.unidades.length < 2 && (
-        <Alert severity="info">É preciso administrar pelo menos duas academias.</Alert>
+            {dados.unidades.length >= 2 && (
+              <Button
+                variant="contained"
+                color="primary"
+                startIcon={<Iconify icon="mingcute:add-line" />}
+                onClick={() => preparar('criar')}
+              >
+                Nova rede
+              </Button>
+            )}
+            <MenuAcoes
+              nome="Opções da rede"
+              opcoes={[
+                {
+                  rotulo: 'Excluir rede',
+                  perigo: true,
+                  icone: 'solar:trash-bin-trash-bold',
+                  executar: () => preparar('excluir'),
+                },
+              ]}
+            />
+          </Stack>
+        </Card>
       )}
       {ativa && !ativa.unidades.length && (
         <Alert severity="warning">
@@ -138,7 +172,9 @@ export function Redes({ academia, dados, ativa, escolher, recarregar }: Props) {
             </Alert>
           )}
           {excluir ? (
-            'As academias e seus dados serão mantidos.'
+            <Typography sx={{ overflowWrap: 'anywhere' }}>
+              <strong>{nome}</strong> será excluída. As academias e seus dados serão mantidos.
+            </Typography>
           ) : (
             <Box sx={{ pt: 1 }}>
               <TextField

@@ -13,6 +13,8 @@ import (
 // A prioridade e os contadores usam a mesma fotografia da carteira inteira.
 const carteira = `WITH carteira AS (
  SELECT a.id,a.nome,a.status,t.nome AS treino,t.id AS treino_id,
+ CASE WHEN EXISTS (SELECT 1 FROM papeis_do_vinculo WHERE academia_id=$1 AND usuario_id=$2 AND papel='admin')
+ THEN a.foto_id END AS foto_id,
  v.dias_sem_atividade,v.ultima_atividade,c.retorno_em,
  coalesce(c.retorno_em<=(now() AT TIME ZONE g.fuso)::date,false) AS retornar
  FROM alunos a JOIN academias g ON g.id=a.academia_id
@@ -44,10 +46,12 @@ const carteira = `WITH carteira AS (
  'ultimaAtividade',ultima_atividade,'diasSemAtividade',dias_sem_atividade,
  'seriesFeitas',(SELECT count(*) FROM series_realizadas WHERE academia_id=$1 AND treino_id=p.treino_id),
  'seriesPrevistas',(SELECT coalesce(sum(series),0) FROM treino_exercicios WHERE academia_id=$1 AND treino_id=p.treino_id))
+ || CASE WHEN p.foto_id IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('fotoId',p.foto_id) END
  ORDER BY retornar DESC,retorno_em ASC NULLS LAST,dias_sem_atividade DESC,nome,id),'[]'::jsonb) FROM pagina p))
  FROM carteira`
 
 func (a api) alunos(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	unidade, usuario, ok := acesso.Require(w, r, a.db, "admin", "treinador")
 	if !ok {
 		return

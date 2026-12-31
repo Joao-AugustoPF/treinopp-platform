@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 export const imagem = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAANUlEQVQoFZXBAQEAAAABIL72f4MNqsijyKPIo8ijyKPIo8ijyKPIo8ijyKPIo8ijyKPIo8hjeroS0UezU3QAAAAASUVORK5CYII=', 'base64');
 const video = Buffer.from('AAAAHGZ0eXBpc29tAAACAGlzb21pc28ybXA0MQAAAAhmcmVlAAAAKm1kYXQAAAGzABAHAAABthYHGCPbfgAAAbMAEAcAAAG2HgcYkbcjAAADMG1vb3YAAABsbXZoZAAAAAAAAAAAAAAAAAAAA+gAAAPoAAEAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAJbdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAQAAAAAAAAPoAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAQAAAAEAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAAD6AAAAAAAAQAAAAAB021kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAQAAAAEAAVcQAAAAAAC1oZGxyAAAAAAAAAAB2aWRlAAAAAAAAAAAAAAAAVmlkZW9IYW5kbGVyAAAAAX5taW5mAAAAFHZtaGQAAAABAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAAE+c3RibAAAANpzdHNkAAAAAAAAAAEAAADKbXA0dgAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAQABAASAAAAEgAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABj//wAAAGBlc2RzAAAAAAOAgIBPAAEABICAgEEgEQAAAAAABAAAAAEQBYCAgC8AAAGwAQAAAbWJEwAAAQAAAAEgAMSNiAAVAIQCFGMAAAGyTGF2YzYxLjE5LjEwMAaAgIABAgAAABRidHJ0AAAAAAAABAAAAAEQAAAAGHN0dHMAAAAAAAAAAQAAAAIAACAAAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAACAAAAAQAAABRzdHN6AAAAAAAAABEAAAACAAAAFHN0Y28AAAAAAAAAAQAAACwAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYxLjcuMTAw', 'base64');
 
-export default async function arquivos({ A, B, owner, second, teacher, reception, student, alunos, request, get, post, me, invite, sql, media }) {
+export default async function arquivos({ A, B, owner, second, teacher, treinadorId, reception, student, alunos, request, get, post, me, invite, sql, media }) {
   const enviar = (quem, academia, dados, tipo, status = 201) =>
     request(quem, 'POST', academia + '/arquivos', dados, status, { 'Content-Type': tipo });
   const link = (quem, academia, id, status = 200) => get(quem, academia + '/arquivos/' + id + '/link', status);
@@ -49,7 +49,15 @@ export default async function arquivos({ A, B, owner, second, teacher, reception
   const dadosAluno = { nome: 'Aluno foto QA', email: 'foto-aluno@example.org', telefone: '11999998888', dataNascimento: '1995-01-01' };
   const { id: fotoCadastro } = await enviar(reception, A, imagem, 'image/png');
   const { id: fotoAdmin } = await enviar(owner, A, imagem, 'image/png');
-  const { id: alunoFoto } = await post(reception, A + '/alunos', { ...dadosAluno, fotoId: fotoCadastro });
+  const { id: alunoFoto } = await post(reception, A + '/alunos', { ...dadosAluno, treinadorId, fotoId: fotoCadastro });
+  for (const area of ['/central/alunos', '/historico/alunos']) {
+    const rota = A + area + '?q=Aluno%20foto%20QA';
+    assert.equal((await get(owner, rota)).items[0].fotoId, fotoCadastro);
+    const carteira = await get(teacher, rota);
+    assert.equal(carteira.items[0].id, alunoFoto);
+    assert.equal(carteira.items[0].fotoId, undefined);
+    await get(second, rota, 403);
+  }
   const alunoPath = A + '/alunos/' + alunoFoto;
   const putAluno = (quem, dados, status = 204) => request(quem, 'PUT', alunoPath, { ...dadosAluno, ...dados }, status);
   assert.equal((await get(owner, alunoPath)).fotoId, fotoCadastro);

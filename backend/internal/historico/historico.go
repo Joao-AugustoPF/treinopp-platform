@@ -104,19 +104,23 @@ func (h handlers) alunos(w http.ResponseWriter, r *http.Request) {
 	if falha(w, tx.QueryRowContext(r.Context(), "SELECT count(*)"+filtro, academia, usuario, q).Scan(&total)) {
 		return
 	}
-	rows, err := tx.QueryContext(r.Context(), "SELECT a.id,a.nome"+filtro+
+	const colunas = `SELECT a.id,a.nome,
+ CASE WHEN EXISTS (SELECT 1 FROM papeis_do_vinculo WHERE academia_id=$1 AND usuario_id=$2 AND papel='admin')
+ THEN a.foto_id END`
+	rows, err := tx.QueryContext(r.Context(), colunas+filtro+
 		" ORDER BY a.nome,a.id LIMIT $4 OFFSET $5", academia, usuario, q, size, int64(page)*int64(size))
 	if falha(w, err) {
 		return
 	}
 	type aluno struct {
-		ID   int64  `json:"id"`
-		Nome string `json:"nome"`
+		ID     int64  `json:"id"`
+		Nome   string `json:"nome"`
+		FotoID *int64 `json:"fotoId,omitempty"`
 	}
 	itens := []aluno{}
 	for rows.Next() {
 		var a aluno
-		if err = rows.Scan(&a.ID, &a.Nome); err != nil {
+		if err = rows.Scan(&a.ID, &a.Nome, &a.FotoID); err != nil {
 			rows.Close()
 			falha(w, err)
 			return

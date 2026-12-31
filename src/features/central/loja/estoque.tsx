@@ -2,516 +2,465 @@
 
 import type { Api } from 'src/lib/treinopp';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
-import { Box, Stack, Alert, Button, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Card, Stack, Button, ButtonBase, Typography, LinearProgress } from '@mui/material';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
-import { CampoReais } from 'src/components/campos-br/campo-reais';
+import { MenuAcoes } from 'src/components/menu-acoes';
 
-import { PessoaLoja, nomePessoaLoja } from './pessoas';
-import { dataLoja, moedaLoja, reaisDigitados, decimalCentavos, inteiroPositivo } from './regras';
-import {
-  SecaoLoja,
-  GradeLoja,
-  StatusLoja,
-  EstadoLoja,
-  paginaLoja,
-  useAcaoLoja,
-  useListaLoja,
-  MensagemLoja,
-  useEquipeLoja,
-  PaginacaoLoja,
-  ConfirmarLoja,
-  useProdutosLoja,
-  useTreinadoresLoja,
-} from './apoio';
+import { Erro, Paginas } from '../gestao/consulta';
+import { NovaVenda, HistoricoVendas } from './vendas';
+import { BuscaCentral, VazioCentral } from '../layout';
+import { Vitrine, Miniatura, sugestoes } from './ilustracao';
+import { moedaLoja, filtrarProdutos, type FiltroProduto } from './regras';
+import { AjusteProduto, CadastroProduto, MovimentosProduto } from './produto';
+import { useAcaoLoja, MensagemLoja, useProdutosLoja, type ContextoLoja } from './apoio';
 
-import type { ContextoLoja } from './apoio';
+type Produto = Api['ProdutoLoja'];
+type Janela =
+  | { tipo: 'cadastro'; produto?: Produto; sugestao?: string }
+  | { tipo: 'ajuste'; produto: Produto; novo?: boolean }
+  | { tipo: 'historico'; produto: Produto }
+  | { tipo: 'venda'; produto?: Produto };
+
+const filtros = [
+  ['todos', 'Todos'],
+  ['disponiveis', 'Em estoque'],
+  ['esgotados', 'Esgotados'],
+] as const;
+const colunas = {
+  xs: 'minmax(0,1fr) auto',
+  md: 'minmax(0,1fr) minmax(115px,0.42fr) minmax(110px,0.4fr) 176px',
+};
 
 export function EstoqueLoja({ ctx }: { ctx: ContextoLoja }) {
+  const params = useSearchParams();
+  const vendas = params.get('visao') === 'vendas';
   const [page, setPage] = useState(0);
-  const [busca, setBusca] = useState('');
-  const [nome, setNome] = useState('');
-  const [preco, setPreco] = useState('');
-  const [editando, setEditando] = useState<number | 'novo' | null>(null);
-  const ajuste = useRef<HTMLInputElement>(null);
-  const [produto, setProduto] = useState('');
-  const [tipo, setTipo] = useState('entrada');
-  const [quantidade, setQuantidade] = useState('');
-  const [motivo, setMotivo] = useState('');
-  const [movPage, setMovPage] = useState(0);
   const [vendaPage, setVendaPage] = useState(0);
-  const [vProduto, setVProduto] = useState('');
-  const [vQuantidade, setVQuantidade] = useState('');
-  const [vendedor, setVendedor] = useState('');
-  const [treinador, setTreinador] = useState('');
-  const [estorno, setEstorno] = useState<number | null>(null);
-  const [motivoEstorno, setMotivoEstorno] = useState('');
+  const [busca, buscar] = useState('');
+  const [filtro, filtrar] = useState<FiltroProduto>('todos');
+  const [janela, mostrar] = useState<Janela>();
   const acao = useAcaoLoja(ctx);
-  const buscaValida = Array.from(busca.trim()).length <= 160;
-  const produtos = useListaLoja<Api['PaginaProdutosLoja']>(
-    ctx,
-    buscaValida ? '/produtos' + paginaLoja(page) + '&q=' + encodeURIComponent(busca) : null
-  );
-  const todos = useProdutosLoja(ctx);
-  const equipe = useEquipeLoja(ctx);
-  const treinadores = useTreinadoresLoja(ctx);
-  const movimentos = useListaLoja<Api['PaginaMovimentosLoja']>(
-    ctx,
-    produto ? '/produtos/' + produto + '/movimentacoes' + paginaLoja(movPage) : null
-  );
-  const vendas = useListaLoja<Api['PaginaVendasLoja']>(ctx, '/vendas' + paginaLoja(vendaPage));
-  const centavos = decimalCentavos(preco);
-  const unidades = inteiroPositivo(quantidade);
-  const unidadesVenda = inteiroPositivo(vQuantidade);
-  const selecionado = todos.data?.find((p) => String(p.id) === vProduto);
-  const produtoAjuste = todos.data?.find((p) => String(p.id) === produto);
-  const nomeValido = !!nome.trim() && Array.from(nome.trim()).length <= 160;
-  const precoValido = centavos !== null && centavos > 0 && centavos <= 1000000000;
-  const ajusteValido =
-    !!produtoAjuste &&
-    !!unidades &&
-    unidades <= 1000000000 &&
-    !!motivo.trim() &&
-    Array.from(motivo.trim()).length <= 500 &&
-    (tipo === 'entrada'
-      ? produtoAjuste.saldo + unidades <= 1000000000
-      : unidades <= produtoAjuste.saldo);
-  const vendaValida =
-    !!selecionado &&
-    !!unidadesVenda &&
-    unidadesVenda <= 1000000 &&
-    unidadesVenda <= selecionado.saldo &&
-    !!vendedor;
-
-  async function salvarProduto() {
-    if (!editando || !nomeValido || !precoValido || !centavos) return;
-    const ok = await acao.executar(
-      editando !== 'novo' ? '/produtos/' + editando : '/produtos',
-      { nome: nome.trim(), precoCentavos: centavos },
-      editando !== 'novo' ? 'PUT' : 'POST'
-    );
-    if (ok) {
-      setNome('');
-      setPreco('');
-      setEditando(null);
-    }
+  const { data, error, mutate, isValidating } = useProdutosLoja(ctx);
+  const completo = data ?? [];
+  const produtos = filtrarProdutos(completo, busca, filtro);
+  const pagina = Math.min(page, Math.max(0, Math.ceil(produtos.itens.length / 10) - 1));
+  const podeVender = !error && completo.some((p) => p.saldo > 0);
+  function abrir(proxima: Janela) {
+    acao.limpar();
+    mostrar(proxima);
   }
-  async function ajustar() {
-    if (!produto || !unidades || !ajusteValido) return;
-    const ok = await acao.executar(
-      '/produtos/' + produto + '/movimentacoes',
-      { variacao: tipo === 'entrada' ? unidades : -unidades, motivo: motivo.trim() },
-      'POST',
-      true
-    );
-    if (ok) {
-      setQuantidade('');
-      setMotivo('');
-      setMovPage(0);
-    }
+  function fechar() {
+    mostrar(undefined);
   }
-  async function vender() {
-    if (!vProduto || !unidadesVenda || !vendedor || !vendaValida) return;
-    const ok = await acao.executar(
-      '/vendas',
-      {
-        produtoId: Number(vProduto),
-        quantidade: unidadesVenda,
-        vendedorId: Number(vendedor),
-        ...(treinador ? { treinadorId: Number(treinador) } : {}),
-      },
-      'POST',
-      true
-    );
-    if (ok) {
-      setVQuantidade('');
-      setVendaPage(0);
-    }
+  function limpar() {
+    filtrar('todos');
+    buscar('');
+    setPage(0);
   }
-  async function estornar() {
-    if (!estorno || !motivoEstorno.trim()) return;
-    const ok = await acao.executar('/vendas/' + estorno + '/estorno', {
-      motivo: motivoEstorno.trim(),
-    });
-    if (ok) {
-      setEstorno(null);
-      setMotivoEstorno('');
-    }
+  function alternar() {
+    acao.limpar();
+    window.history.pushState(null, '', vendas ? '?aba=estoque' : '?aba=estoque&visao=vendas');
   }
-
+  function novo(sugestao?: string) {
+    abrir({ tipo: 'cadastro', sugestao });
+  }
+  const atual = janela?.produto;
+  const alvo = atual && (completo.find((p) => p.id === atual.id) ?? atual);
   return (
-    <Stack spacing={3}>
-      <MensagemLoja acao={acao} />
-      <SecaoLoja
-        titulo="Produtos e estoque"
-        acao={
-          !editando && (
-            <Button
-              variant="outlined"
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={() => setEditando('novo')}
-            >
-              Novo produto
-            </Button>
-          )
-        }
+    <Stack spacing={2.5}>
+      {!janela && <MensagemLoja acao={acao} />}
+      <Box
+        sx={{
+          display: 'grid',
+          alignItems: 'center',
+          gridTemplateColumns: { xs: 'minmax(0,1fr) auto', md: 'minmax(0,1fr) auto auto' },
+          rowGap: 1.5,
+          columnGap: 1.25,
+        }}
       >
-        {editando && (
-          <Stack spacing={2} sx={{ bgcolor: 'background.neutral', borderRadius: 1.5, p: 2 }}>
-            <Typography variant="subtitle1">
-              {editando === 'novo' ? 'Novo produto' : 'Editar produto'}
-            </Typography>
-            <GradeLoja>
-              <TextField
-                autoFocus
-                label="Nome do produto"
-                value={nome}
-                error={Array.from(nome.trim()).length > 160}
-                helperText={
-                  Array.from(nome.trim()).length > 160 ? 'Use até 160 caracteres.' : undefined
-                }
-                onChange={(e) => setNome(e.target.value)}
-              />
-              <CampoReais label="Preço de venda" value={preco} onChange={setPreco} />
-            </GradeLoja>
-            {preco !== '' && !precoValido && (
-              <Alert severity="warning">Informe um preço entre R$ 0,01 e R$ 10.000.000,00.</Alert>
-            )}
-            <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
+        <Typography component="h2" variant="h6">
+          {vendas ? 'Histórico de vendas' : 'Produtos e estoque'}
+        </Typography>
+        <Button
+          color="inherit"
+          onClick={alternar}
+          aria-label={vendas ? 'Produtos' : 'Histórico de vendas'}
+          startIcon={
+            <Iconify icon={vendas ? 'solar:alt-arrow-left-linear' : 'solar:history-bold'} />
+          }
+        >
+          {vendas ? (
+            'Produtos'
+          ) : (
+            <>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                Histórico de vendas
+              </Box>
+              <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                Vendas
+              </Box>
+            </>
+          )}
+        </Button>
+        {(podeVender || (!vendas && !!data?.length)) && (
+          <Stack
+            direction="row"
+            sx={{
+              gridColumn: { xs: '1/-1', md: 'auto' },
+              gap: 1.25,
+              justifyContent: 'flex-end',
+              '& .MuiButton-root': { flex: { xs: 1, sm: 'none' } },
+            }}
+          >
+            {!vendas && !!data?.length && (
               <Button
-                disabled={acao.ocupado}
-                onClick={() => {
-                  setEditando(null);
-                  setNome('');
-                  setPreco('');
-                }}
+                variant={podeVender ? 'outlined' : 'contained'}
+                color={podeVender ? 'inherit' : 'primary'}
+                startIcon={<Iconify icon="mingcute:add-line" />}
+                onClick={() => novo()}
               >
-                Cancelar
+                Novo produto
               </Button>
+            )}
+            {podeVender && (
               <Button
                 variant="contained"
                 color="primary"
-                disabled={acao.ocupado || !nomeValido || !precoValido}
-                onClick={salvarProduto}
+                onClick={() => abrir({ tipo: 'venda' })}
+                startIcon={<Iconify icon="solar:tag-price-bold-duotone" />}
               >
-                Salvar produto
-              </Button>
-            </Stack>
-          </Stack>
-        )}
-        <TextField
-          label="Buscar produto"
-          value={busca}
-          error={!buscaValida}
-          helperText={!buscaValida ? 'Use até 160 caracteres.' : undefined}
-          onChange={(e) => {
-            setBusca(e.target.value);
-            setPage(0);
-          }}
-        />
-        {buscaValida && (
-          <EstadoLoja
-            loading={!produtos.data && !produtos.error}
-            error={produtos.error}
-            repetir={() => {
-              void produtos.mutate();
-            }}
-            vazio={!!produtos.data && !produtos.data.items.length}
-          />
-        )}
-        {buscaValida &&
-          produtos.data?.items.map((p) => (
-            <Stack
-              key={p.id}
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={1}
-              sx={{
-                alignItems: { sm: 'center' },
-                justifyContent: 'space-between',
-                pt: 1.5,
-                borderTop: 1,
-                borderColor: 'divider',
-              }}
-            >
-              <Stack
-                direction="row"
-                spacing={2}
-                sx={{ alignItems: 'center', justifyContent: 'space-between', flex: 1 }}
-              >
-                <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                  <Typography variant="subtitle2">{p.nome}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {moedaLoja(p.precoCentavos)}
-                  </Typography>
-                </Box>
-                <Label color={p.saldo > 0 ? 'success' : 'warning'}>Saldo {p.saldo}</Label>
-              </Stack>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{ pl: { sm: 2 }, justifyContent: 'space-between' }}
-              >
-                <Button
-                  disabled={!!editando}
-                  color="inherit"
-                  startIcon={<Iconify icon="solar:pen-2-linear" />}
-                  onClick={() => {
-                    setEditando(p.id);
-                    setNome(p.nome);
-                    setPreco(reaisDigitados(p.precoCentavos));
-                  }}
-                >
-                  Editar
-                </Button>
-                <Button
-                  variant="soft"
-                  color="primary"
-                  startIcon={<Iconify icon="solar:history-bold" />}
-                  onClick={() => {
-                    setProduto(String(p.id));
-                    setMovPage(0);
-                    ajuste.current?.focus();
-                  }}
-                >
-                  Movimentações
-                </Button>
-              </Stack>
-            </Stack>
-          ))}
-        {buscaValida && (
-          <PaginacaoLoja page={page} total={produtos.data?.total ?? 0} mudar={setPage} />
-        )}
-      </SecaoLoja>
-      <SecaoLoja titulo="Ajustar estoque">
-        <GradeLoja>
-          <TextField
-            select
-            label="Produto"
-            value={produto}
-            onChange={(e) => {
-              setProduto(e.target.value);
-              setMovPage(0);
-            }}
-          >
-            <MenuItem value="">Selecione</MenuItem>
-            {todos.data?.map((p) => (
-              <MenuItem key={p.id} value={String(p.id)}>
-                {p.nome} · {p.saldo} em estoque
-              </MenuItem>
-            ))}
-          </TextField>
-          {todos.error && <Alert severity="error">Não foi possível carregar os produtos.</Alert>}
-          <TextField
-            select
-            label="Tipo de ajuste"
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value)}
-          >
-            <MenuItem value="entrada">Entrada</MenuItem>
-            <MenuItem value="saida">Saída</MenuItem>
-          </TextField>
-          <TextField
-            inputRef={ajuste}
-            label="Quantidade"
-            value={quantidade}
-            onChange={(e) => setQuantidade(e.target.value)}
-            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-          />
-          <TextField
-            label="Motivo do ajuste"
-            value={motivo}
-            error={Array.from(motivo.trim()).length > 500}
-            helperText={
-              Array.from(motivo.trim()).length > 500 ? 'Use até 500 caracteres.' : undefined
-            }
-            onChange={(e) => setMotivo(e.target.value)}
-          />
-        </GradeLoja>
-        {produtoAjuste && unidades && tipo === 'saida' && unidades > produtoAjuste.saldo && (
-          <Alert severity="warning">A saída supera o saldo disponível.</Alert>
-        )}
-        <Button
-          variant="outlined"
-          sx={{ alignSelf: 'flex-end' }}
-          disabled={acao.ocupado || !ajusteValido}
-          onClick={ajustar}
-        >
-          Registrar ajuste
-        </Button>
-        {produto && (
-          <>
-            <Typography variant="subtitle1">Histórico de movimentações</Typography>
-            <EstadoLoja
-              loading={!movimentos.data && !movimentos.error}
-              error={movimentos.error}
-              repetir={() => {
-                void movimentos.mutate();
-              }}
-              vazio={!!movimentos.data && !movimentos.data.items.length}
-            />
-            {movimentos.data?.items.map((m) => (
-              <Stack key={m.id} direction="row" sx={{ alignItems: 'center', gap: 1.5 }}>
-                <Label color={m.variacao > 0 ? 'success' : 'warning'}>
-                  {m.variacao > 0 ? '+' : ''}
-                  {m.variacao}
-                </Label>
-                <Box sx={{ overflowWrap: 'anywhere' }}>
-                  <Typography variant="subtitle2">{m.motivo}</Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {m.tipo} · {dataLoja(m.criadaEm, ctx.fuso)}
-                  </Typography>
-                </Box>
-              </Stack>
-            ))}
-            <PaginacaoLoja page={movPage} total={movimentos.data?.total ?? 0} mudar={setMovPage} />
-          </>
-        )}
-      </SecaoLoja>
-      <SecaoLoja titulo="Registrar venda">
-        <GradeLoja>
-          <TextField
-            select
-            label="Produto da venda"
-            value={vProduto}
-            onChange={(e) => setVProduto(e.target.value)}
-          >
-            <MenuItem value="">Selecione</MenuItem>
-            {todos.data?.map((p) => (
-              <MenuItem key={p.id} value={String(p.id)}>
-                {p.nome} · {moedaLoja(p.precoCentavos)}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            label="Quantidade da venda"
-            value={vQuantidade}
-            onChange={(e) => setVQuantidade(e.target.value)}
-            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-          />
-          {selecionado && unidadesVenda && (
-            <Typography>Subtotal {moedaLoja(selecionado.precoCentavos * unidadesVenda)}</Typography>
-          )}
-          {equipe.error && <Alert severity="error">Não foi possível carregar a equipe.</Alert>}
-          {treinadores.error && (
-            <Alert severity="error">Não foi possível carregar os treinadores.</Alert>
-          )}
-          <PessoaLoja
-            equipe={equipe.data ?? []}
-            treinadores={treinadores.data ?? []}
-            tipo="vendedor"
-            valor={vendedor}
-            mudar={setVendedor}
-          />
-          <PessoaLoja
-            equipe={equipe.data ?? []}
-            treinadores={treinadores.data ?? []}
-            tipo="treinador"
-            valor={treinador}
-            mudar={setTreinador}
-            opcional
-          />
-        </GradeLoja>
-        {selecionado && unidadesVenda && unidadesVenda > selecionado.saldo && (
-          <Alert severity="warning">A quantidade supera o saldo disponível.</Alert>
-        )}
-        <Button
-          variant="contained"
-          color="primary"
-          sx={{ alignSelf: 'flex-end' }}
-          disabled={acao.ocupado || !vendaValida}
-          onClick={vender}
-        >
-          Registrar venda
-        </Button>
-      </SecaoLoja>
-      <SecaoLoja titulo="Histórico de vendas">
-        <EstadoLoja
-          loading={!vendas.data && !vendas.error}
-          error={vendas.error}
-          repetir={() => {
-            void vendas.mutate();
-          }}
-          vazio={!!vendas.data && !vendas.data.items.length}
-        />
-        {vendas.data?.items.map((v) => (
-          <Stack
-            key={v.id}
-            spacing={0.5}
-            sx={{ borderTop: 1, borderColor: 'divider', pt: 2, overflowWrap: 'anywhere' }}
-          >
-            <Stack
-              direction="row"
-              sx={{ justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}
-            >
-              <Typography variant="subtitle1">{v.produtoNome}</Typography>
-              <StatusLoja status={v.estornadaEm ? 'estornada' : 'realizada'} />
-            </Stack>
-            <Typography variant="body2">
-              {v.quantidade} × {moedaLoja(v.unitarioCentavos)} ·{' '}
-              <strong>{moedaLoja(v.valorCentavos)}</strong>
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {dataLoja(v.realizadaEm, ctx.fuso)} ·{' '}
-              {nomePessoaLoja(equipe.data ?? [], 'vendedor', v.vendedorId, treinadores.data ?? [])}
-              {v.treinadorId
-                ? ' · ' +
-                  nomePessoaLoja(
-                    equipe.data ?? [],
-                    'treinador',
-                    v.treinadorId,
-                    treinadores.data ?? []
-                  )
-                : ''}
-              {v.estornadaEm ? ' · Estornada: ' + v.motivoEstorno : ''}
-            </Typography>
-            {!v.estornadaEm && (
-              <Button
-                color="error"
-                startIcon={<Iconify icon="solar:restart-bold" />}
-                sx={{ alignSelf: 'flex-start' }}
-                onClick={() => setEstorno(v.id)}
-              >
-                Estornar venda
+                Nova venda
               </Button>
             )}
           </Stack>
-        ))}
-        <PaginacaoLoja page={vendaPage} total={vendas.data?.total ?? 0} mudar={setVendaPage} />
-      </SecaoLoja>
-      <ConfirmarLoja
-        aberto={estorno !== null}
-        perigo
-        titulo="Confirmar estorno"
-        ocupado={acao.ocupado}
-        confirmavel={!!motivoEstorno.trim() && motivoEstorno.trim().length <= 500}
-        fechar={() => {
-          setEstorno(null);
-          setMotivoEstorno('');
-        }}
-        confirmar={() => {
-          if (motivoEstorno.trim()) void estornar();
+        )}
+      </Box>
+      {error && <Erro erro={error} repetir={mutate} />}
+      {vendas ? (
+        <HistoricoVendas
+          ctx={ctx}
+          acao={acao}
+          page={vendaPage}
+          mudar={setVendaPage}
+          podeVender={podeVender}
+        />
+      ) : (
+        !error &&
+        (!data ? (
+          <LinearProgress aria-label="Carregando produtos" />
+        ) : !data.length ? (
+          <PrimeiroProduto novo={novo} />
+        ) : (
+          <Card aria-busy={isValidating}>
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              sx={{
+                gap: 1.5,
+                p: { xs: 1.5, sm: 2.5 },
+                alignItems: { md: 'center' },
+                justifyContent: 'space-between',
+              }}
+            >
+              <BuscaCentral
+                rotulo="Buscar produto"
+                valor={busca}
+                mudar={(s) => {
+                  buscar(s);
+                  setPage(0);
+                }}
+              />
+              <Stack
+                role="group"
+                aria-label="Filtrar estoque"
+                direction="row"
+                sx={{
+                  gap: { xs: 0.25, sm: 0.75 },
+                  '& .MuiButton-root': {
+                    minWidth: 0,
+                    flex: { xs: '1 1 0', sm: 'none' },
+                    flexDirection: { xs: 'column-reverse', sm: 'row' },
+                    fontSize: { xs: 12, sm: 14 },
+                    lineHeight: { xs: 1.35, sm: 1.7 },
+                    px: { xs: 0.5, sm: 1 },
+                  },
+                }}
+              >
+                {filtros.map(([chave, nome]) => (
+                  <Button
+                    key={chave}
+                    aria-pressed={chave === filtro}
+                    color={chave === filtro ? 'primary' : 'inherit'}
+                    variant={chave === filtro ? 'soft' : 'text'}
+                    onClick={() => {
+                      filtrar(chave);
+                      setPage(0);
+                    }}
+                    sx={{ gap: 0.75, minHeight: 38, px: 1 }}
+                  >
+                    {nome}
+                    <Label
+                      variant="soft"
+                      color={chave === 'esgotados' && produtos[chave] ? 'warning' : 'default'}
+                    >
+                      {produtos[chave]}
+                    </Label>
+                  </Button>
+                ))}
+              </Stack>
+            </Stack>
+            {!produtos.itens.length ? (
+              <VazioCentral titulo="Nenhum produto neste filtro" icone="solar:magnifier-linear">
+                <Button onClick={limpar}>Limpar filtros</Button>
+              </VazioCentral>
+            ) : (
+              <>
+                <Box
+                  aria-hidden
+                  sx={{
+                    display: { xs: 'none', md: 'grid' },
+                    gridTemplateColumns: colunas,
+                    gap: 2,
+                    bgcolor: 'background.neutral',
+                    color: 'text.secondary',
+                    typography: 'subtitle2',
+                    px: 2.5,
+                    py: 1.5,
+                  }}
+                >
+                  <span>Produto</span>
+                  <span>Preço unitário</span>
+                  <span>Estoque</span>
+                  <Box sx={{ textAlign: 'right' }}>Ações</Box>
+                </Box>
+                {produtos.itens.slice(pagina * 10, pagina * 10 + 10).map((p) => (
+                  <Linha key={p.id} produto={p} abrir={abrir} />
+                ))}
+                <Paginas page={pagina} total={produtos.itens.length} mudar={setPage} />
+              </>
+            )}
+          </Card>
+        ))
+      )}
+      {janela?.tipo === 'cadastro' && (
+        <CadastroProduto
+          produto={janela.produto}
+          sugestao={janela.sugestao}
+          acao={acao}
+          fechar={fechar}
+          entrada={(produto) => {
+            limpar();
+            abrir({ tipo: 'ajuste', produto, novo: true });
+          }}
+        />
+      )}
+      {janela?.tipo === 'ajuste' && alvo && (
+        <AjusteProduto novo={!!janela.novo} produto={alvo} acao={acao} fechar={fechar} />
+      )}
+      {janela?.tipo === 'historico' && alvo && (
+        <MovimentosProduto
+          produto={alvo}
+          ctx={ctx}
+          fechar={fechar}
+          ajustar={() => abrir({ tipo: 'ajuste', produto: alvo })}
+        />
+      )}
+      {janela?.tipo === 'venda' && (
+        <NovaVenda
+          inicial={alvo?.id}
+          produtos={completo}
+          ctx={ctx}
+          acao={acao}
+          fechar={fechar}
+          concluir={() => {
+            setVendaPage(0);
+            fechar();
+          }}
+        />
+      )}
+    </Stack>
+  );
+}
+
+function PrimeiroProduto({ novo }: { novo: (nome?: string) => void }) {
+  return (
+    <Stack spacing={3}>
+      <Card
+        sx={(theme) => ({
+          p: { xs: 3, sm: 4, md: 5 },
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: { xs: 1.5, sm: 2 },
+          flexDirection: { xs: 'column-reverse', sm: 'row' },
+          backgroundImage:
+            'linear-gradient(110deg, transparent 10%, rgba(' +
+            theme.vars.palette.primary.mainChannel +
+            ' / 0.10))',
+        })}
+      >
+        <Stack
+          sx={{
+            gap: 1,
+            alignItems: { xs: 'center', sm: 'flex-start' },
+            textAlign: { xs: 'center', sm: 'left' },
+          }}
+        >
+          <Typography component="h3" variant="h4">
+            Cadastre seu primeiro produto
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Defina o preço e a quantidade em estoque para começar a vender.
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            color="primary"
+            sx={{ mt: 1.5 }}
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => novo()}
+          >
+            Novo produto
+          </Button>
+        </Stack>
+        <Vitrine />
+      </Card>
+      <Box>
+        <Typography variant="subtitle1" component="h3" sx={{ mb: 1.5 }}>
+          Cadastro rápido
+        </Typography>
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 1.5,
+            gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' },
+          }}
+        >
+          {sugestoes.map(([chave, nome, valor]) => (
+            <ButtonBase
+              key={chave}
+              onClick={() => novo(valor)}
+              aria-label={'Cadastrar ' + valor}
+              sx={{
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 2,
+                p: { xs: 1.5, sm: 2 },
+                gap: 1.5,
+                justifyContent: 'flex-start',
+                flexDirection: { xs: 'column', sm: 'row' },
+                textAlign: { sm: 'left' },
+                bgcolor: 'background.paper',
+                typography: 'subtitle2',
+                '&:hover,&.Mui-focusVisible': {
+                  borderColor: 'primary.main',
+                  color: 'primary.main',
+                  bgcolor: 'action.hover',
+                },
+              }}
+            >
+              <Miniatura nome={nome} />
+              {nome}
+              <Iconify
+                icon="mingcute:add-line"
+                width={18}
+                sx={{
+                  ml: 'auto',
+                  display: { xs: 'none', sm: 'inline-flex' },
+                  color: 'text.secondary',
+                }}
+              />
+            </ButtonBase>
+          ))}
+        </Box>
+      </Box>
+    </Stack>
+  );
+}
+
+function Linha({ produto: p, abrir }: { produto: Produto; abrir: (janela: Janela) => void }) {
+  const historico = () => abrir({ tipo: 'historico', produto: p });
+  const ajustar = () => abrir({ tipo: 'ajuste', produto: p });
+  return (
+    <Box
+      component="article"
+      aria-label={p.nome}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: colunas,
+        alignItems: 'center',
+        px: { xs: 2, md: 2.5 },
+        py: 1.5,
+        gap: { xs: 1, md: 2 },
+        borderBottom: '1px dashed',
+        borderColor: 'divider',
+        '&:last-child': { border: 0 },
+        '&:hover': { bgcolor: 'action.hover' },
+      }}
+    >
+      <ButtonBase
+        onClick={historico}
+        aria-label={'Movimentações de ' + p.nome}
+        sx={{
+          gap: 1.5,
+          gridColumn: { xs: '1/-1', md: 'auto' },
+          minWidth: 0,
+          justifySelf: 'start',
+          textAlign: 'left',
+          borderRadius: 1,
+          '&:hover,&.Mui-focusVisible': { color: 'primary.main', textDecoration: 'underline' },
         }}
       >
-        <Stack spacing={2}>
-          <Typography>O estoque será reposto uma única vez. Informe o motivo.</Typography>
-          <TextField
-            label="Motivo do estorno"
-            value={motivoEstorno}
-            required
-            error={motivoEstorno.trim().length > 500}
-            helperText={
-              !motivoEstorno.trim()
-                ? 'Informe o motivo para confirmar o estorno.'
-                : 'Até 500 caracteres.'
-            }
-            onChange={(e) => setMotivoEstorno(e.target.value)}
-          />
-          {acao.erro && <Alert severity="error">{acao.erro}</Alert>}
-        </Stack>
-      </ConfirmarLoja>
-    </Stack>
+        <Miniatura nome={p.nome} />
+        <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+          <Typography variant="subtitle2">{p.nome}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ display: { md: 'none' } }}>
+            {moedaLoja(p.precoCentavos)}
+          </Typography>
+        </Box>
+      </ButtonBase>
+      <Typography
+        variant="body2"
+        sx={{ display: { xs: 'none', md: 'block' }, fontVariantNumeric: 'tabular-nums' }}
+      >
+        {moedaLoja(p.precoCentavos)}
+      </Typography>
+      <Box>
+        <Label color={p.saldo ? 'success' : 'warning'}>
+          {p.saldo ? p.saldo + ' un.' : 'Esgotado'}
+        </Label>
+      </Box>
+      <Stack direction="row" sx={{ gap: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
+        {p.saldo ? (
+          <Button
+            color="primary"
+            variant="soft"
+            onClick={() => abrir({ tipo: 'venda', produto: p })}
+          >
+            Vender
+          </Button>
+        ) : (
+          <Button color="primary" variant="soft" onClick={ajustar}>
+            Dar entrada
+          </Button>
+        )}
+        <MenuAcoes
+          nome={'Opções de ' + p.nome}
+          opcoes={[
+            { rotulo: 'Ajustar estoque', icone: 'solar:archive-down-linear', executar: ajustar },
+            { rotulo: 'Movimentações', icone: 'solar:history-bold', executar: historico },
+            {
+              rotulo: 'Editar produto',
+              icone: 'solar:pen-2-linear',
+              executar: () => abrir({ tipo: 'cadastro', produto: p }),
+            },
+          ]}
+        />
+      </Stack>
+    </Box>
   );
 }

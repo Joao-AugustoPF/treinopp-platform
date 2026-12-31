@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import {
   Box,
@@ -9,14 +9,11 @@ import {
   Tabs,
   Alert,
   Stack,
-  Button,
   MenuItem,
   TextField,
   Typography,
   LinearProgress,
 } from '@mui/material';
-
-import { RouterLink } from 'src/routes/components';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -48,13 +45,12 @@ const Auditoria = dynamic(() => import('./gestao/auditoria').then((m) => m.Audit
 
 export function CentralView() {
   const { account, selection, membership } = useAuthContext();
-  const router = useRouter();
   const params = useSearchParams();
   const espaco = academiaDoVinculo(selection, account, membership);
   const abas = abasDaCentral(selection?.role, membership?.tipo);
   const aba = params.get('aba') || 'alunos';
   const alunoId = Number(params.get('alunoId'));
-  const navegar = (v: string) => router.push('/central/?aba=' + v, { scroll: false });
+  const navegar = (v: string) => window.history.pushState(null, '', '?aba=' + v);
   const titulo =
     membership?.tipo === 'personal' || selection?.role === 'TRAINER'
       ? 'Central do personal'
@@ -69,31 +65,9 @@ export function CentralView() {
     <DashboardContent maxWidth="xl">
       <Stack spacing={{ xs: 2, md: 3 }} sx={{ minWidth: 0 }}>
         <Box>
-          <Stack
-            direction="row"
-            sx={{
-              mb: { xs: 2, sm: 1 },
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
-          >
-            <Typography variant="h4" component="h1">
-              {titulo}
-            </Typography>
-            {aba === 'agenda' && (
-              <Button
-                component={RouterLink}
-                href="/aula/list/"
-                color="primary"
-                size="small"
-                endIcon={<Iconify icon="solar:arrow-right-linear" />}
-              >
-                Ver todas as aulas
-              </Button>
-            )}
-          </Stack>
+          <Typography variant="h4" component="h1" sx={{ mb: 2 }}>
+            {titulo}
+          </Typography>
           <TextField
             select
             size="small"
@@ -118,7 +92,16 @@ export function CentralView() {
             allowScrollButtonsMobile
             aria-label="Seções da central"
             onChange={(_, v: string) => navegar(v)}
-            sx={{ display: { xs: 'none', sm: 'flex' }, borderBottom: 1, borderColor: 'divider' }}
+            textColor="primary"
+            indicatorColor="primary"
+            sx={{
+              display: { xs: 'none', sm: 'flex' },
+              borderBottom: 1,
+              borderColor: 'divider',
+              '& .MuiTabs-list': { gap: { sm: 2.75, lg: 3.5 } },
+              '& .MuiTab-root': { minHeight: 48, mr: '0 !important', gap: 0.75 },
+              '& .MuiTab-root.Mui-selected': { color: 'primary.main' },
+            }}
           >
             {abas.map(([k, label, icon]) => (
               <Tab
@@ -139,7 +122,7 @@ export function CentralView() {
           )}
           role="tabpanel"
           id={'conteudo-' + aba}
-          aria-labelledby={'aba-' + aba}
+          aria-label={abas.find(([k]) => k === aba)?.[1]}
           sx={{ minWidth: 0 }}
         >
           {aba === 'alunos' && <Carteira />}

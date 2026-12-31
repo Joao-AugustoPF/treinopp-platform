@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { Box, Card, Chip, Stack, Button, Typography, LinearProgress } from '@mui/material';
 
 import { Label } from 'src/components/label';
-import { EmptyContent } from 'src/components/empty-content';
+import { Iconify } from 'src/components/iconify';
 
 import { usePeriodo } from './periodo';
 import { descreverAcao } from './regras';
 import { Erro, Paginas, useCentral } from './consulta';
+import { VazioCentral, CabecalhoCentral } from '../layout';
 
 const papeis = { admin: 'Administrador', recepcao: 'Recepção', treinador: 'Treinador' };
 
@@ -18,16 +19,19 @@ export function Auditoria() {
   const [autor, filtrar] = useState<{ id: number; nome: string }>();
   return (
     <Card>
-      <Stack
-        sx={{ gap: 2, alignItems: { sm: 'center' }, justifyContent: 'space-between', p: 2.5 }}
-        direction={{ xs: 'column', sm: 'row' }}
-      >
-        <Typography component="h2" variant="h6">
-          Ações da equipe
-        </Typography>
-        {autor && <Chip label={autor.nome} onDelete={() => filtrar(undefined)} />}
-        {campo}
-      </Stack>
+      <Box sx={{ p: 2.5 }}>
+        <CabecalhoCentral titulo="Ações da equipe">
+          {autor && (
+            <Chip
+              color="primary"
+              variant="soft"
+              label={autor.nome}
+              onDelete={() => filtrar(undefined)}
+            />
+          )}
+          {campo}
+        </CabecalhoCentral>
+      </Box>
       {espaco.error ? (
         <Erro erro={espaco.error} repetir={espaco.mutate} />
       ) : !espaco.data ? (
@@ -69,9 +73,37 @@ function Acoes({
   });
   if (error) return <Erro erro={error} repetir={mutate} />;
   if (!data) return <LinearProgress aria-label="Carregando ações" />;
-  if (!data.total) return <EmptyContent title="Nenhuma ação neste mês" />;
+  if (!data.total)
+    return (
+      <VazioCentral
+        titulo="Nenhuma ação neste mês"
+        texto={
+          autor
+            ? 'Remova o filtro de pessoa ou troque o mês.'
+            : 'Escolha outro mês para consultar a atividade.'
+        }
+        icone="solar:shield-user-bold-duotone"
+      />
+    );
   return (
     <>
+      <Box
+        sx={{
+          display: { xs: 'none', md: 'grid' },
+          gridTemplateColumns: '1.1fr 1.7fr 1fr',
+          gap: 1,
+          px: 2.5,
+          py: 1.25,
+          bgcolor: 'background.neutral',
+          typography: 'subtitle2',
+          color: 'text.secondary',
+        }}
+        aria-hidden
+      >
+        <span>Responsável</span>
+        <span>Ação e recurso</span>
+        <Box sx={{ textAlign: 'right' }}>Data e hora</Box>
+      </Box>
       {data.items.map((e) => {
         const { modulo, acao } = descreverAcao(e);
         const nome = e.autor || papeis[e.papel] + ' #' + e.autorId;
@@ -92,13 +124,20 @@ function Acoes({
           >
             <Box>
               <Button
-                color="inherit"
+                color="primary"
+                startIcon={<Iconify icon="mingcute:filter-line" width={16} />}
+                sx={{ textAlign: 'left', p: 0 }}
                 size="small"
                 aria-label={'Filtrar por ' + nome}
                 onClick={() => filtrar({ id: e.autorId, nome })}
               >
                 {nome}
               </Button>
+              {e.autor && (
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                  {papeis[e.papel]}
+                </Typography>
+              )}
             </Box>
             <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
               <Label

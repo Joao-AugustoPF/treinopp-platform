@@ -3773,6 +3773,11 @@ export interface components {
             id: number;
         };
         CentralAluno: {
+            /**
+             * Format: int64
+             * @description Foto cadastral, somente para administração com vínculo ativo.
+             */
+            fotoId?: number;
             /** Format: int64 */
             id: number;
             nome: string;
@@ -4092,6 +4097,11 @@ export interface components {
             xml: string;
         };
         HistoricoAluno: {
+            /**
+             * Format: int64
+             * @description Foto cadastral, somente para administração com vínculo ativo.
+             */
+            fotoId?: number;
             /** Format: int64 */
             id: number;
             nome: string;

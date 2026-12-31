@@ -468,7 +468,26 @@ try {
   if (process.env.TREINOPP_CAPTURAS) {
     mkdirSync(process.env.TREINOPP_CAPTURAS, { recursive: true });
     if (demo) {
-      for (const perfil of ['aluno', 'treinador']) {
+      for (const arquivo of ['venda-390.png', 'entrada-390.png'])
+        copyFileSync(
+          join(pasta, 'amostras', arquivo),
+          join(process.env.TREINOPP_CAPTURAS, arquivo),
+          constants.COPYFILE_EXCL
+        );
+      for (const perfil of [
+        'aluno',
+        'treinador',
+        'loja-vazia',
+        'produto',
+        'estoque',
+        'comissoes',
+        'alunos',
+        'agenda',
+        'historico',
+        'relatorios',
+        'auditoria',
+        'rede',
+      ]) {
         for (const largura of [1440, 390]) {
           const arquivo = perfil + '-' + largura + '.png';
           copyFileSync(

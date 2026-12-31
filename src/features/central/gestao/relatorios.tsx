@@ -19,10 +19,10 @@ import {
 import { moeda } from 'src/features/caixa/caixa-regras';
 
 import { Iconify } from 'src/components/iconify';
-import { EmptyContent } from 'src/components/empty-content';
 
 import { Redes } from './redes';
 import { usePeriodo } from './periodo';
+import { CabecalhoCentral } from '../layout';
 import { Erro, useCentral } from './consulta';
 import { proporcao, consolidar } from './regras';
 
@@ -38,15 +38,12 @@ export function Relatorios({ rede }: { rede: boolean }) {
   const pronto = !rede || !!ativa?.unidades.length;
   return (
     <Stack spacing={2.5}>
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        sx={{ alignItems: { md: 'center' }, gap: 2, justifyContent: 'space-between' }}
+      <CabecalhoCentral
+        titulo={rede ? 'Redes de academias' : 'Desempenho mensal'}
+        detalhe={rede ? undefined : espaco.data.nome}
       >
-        <Typography variant="h6" component="h2">
-          {rede ? 'Visão consolidada' : espaco.data.nome}
-        </Typography>
         {pronto && campo}
-      </Stack>
+      </CabecalhoCentral>
       {rede && grupos.data && (
         <Redes
           academia={espaco.data.id}
@@ -54,12 +51,6 @@ export function Relatorios({ rede }: { rede: boolean }) {
           ativa={ativa}
           escolher={escolher}
           recarregar={grupos.mutate}
-        />
-      )}
-      {rede && !ativa && (
-        <EmptyContent
-          title="Nenhuma rede cadastrada"
-          description="Agrupe as unidades que você administra."
         />
       )}
       {mes && pronto && <Indicadores mes={mes} rede={ativa} />}
@@ -86,23 +77,27 @@ function Indicadores({ mes, rede }: { mes: string; rede?: Api['CentralRede'] }) 
           gridTemplateColumns: {
             xs: '1fr',
             sm: 'repeat(2,minmax(0,1fr))',
-            lg: 'repeat(3,minmax(0,1fr))',
+            md: 'repeat(3,minmax(0,1fr))',
           },
         }}
       >
         <Card
           sx={{
             gridColumn: { sm: 'span 2' },
-            p: 3,
-            background: 'linear-gradient(120deg,#142e58,#1457af)',
+            p: { xs: 2.5, md: 3 },
+            background: 'linear-gradient(120deg,#152d52,#1457af)',
             color: 'common.white',
           }}
         >
-          <Typography variant="subtitle2">Faturamento líquido de estornos</Typography>
-          <Typography variant="h3" component="p" sx={{ my: 1, overflowWrap: 'anywhere' }}>
+          <Typography variant="subtitle2">Faturamento após estornos</Typography>
+          <Typography
+            variant="h3"
+            component="p"
+            sx={{ my: 1, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}
+          >
             {moeda(receita)}
           </Typography>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 3 }}>
+          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 3, mt: 2 }}>
             {(
               [
                 ['Mensalidades', t.mensalidadesCentavos],
@@ -196,9 +191,10 @@ function Indicadores({ mes, rede }: { mes: string; rede?: Api['CentralRede'] }) 
           </TableContainer>
         </Card>
       )}
-      <Box
+      <Card
         component="details"
         sx={{
+          p: 2.5,
           color: 'text.secondary',
           typography: 'body2',
           '& summary': { cursor: 'pointer', fontWeight: 600 },
@@ -227,7 +223,7 @@ function Indicadores({ mes, rede }: { mes: string; rede?: Api['CentralRede'] }) 
             </li>
           )}
         </Box>
-      </Box>
+      </Card>
     </>
   );
 }
@@ -251,7 +247,18 @@ function Indicador({
         <Typography variant="subtitle2" color="text.secondary">
           {titulo}
         </Typography>
-        <Iconify icon="solar:chart-2-bold-duotone" sx={{ color: cor + '.main' }} />
+        <Iconify
+          icon={
+            {
+              primary: 'solar:calendar-bold-duotone',
+              warning: 'solar:clock-circle-bold-duotone',
+              success: 'solar:users-group-rounded-bold-duotone',
+              error: 'solar:chart-2-bold-duotone',
+            }[cor]
+          }
+          width={25}
+          sx={{ color: cor + '.main' }}
+        />
       </Stack>
       <Typography variant="h4" component="p" sx={{ my: 1 }}>
         {proporcao(n, base)}
@@ -261,7 +268,7 @@ function Indicador({
         variant="determinate"
         color={cor}
         value={base ? (100 * n) / base : 0}
-        sx={{ mb: 1 }}
+        sx={{ mb: 1, height: 6 }}
       />
       <Typography variant="body2" color="text.secondary">
         {base ? detalhe : 'Sem base no período'}
