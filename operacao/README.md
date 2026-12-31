@@ -59,6 +59,16 @@ No administrador privado do Keycloak, configure e valide a entrega SMTP no realm
 
 Com uma conta de teste, valide entrega, recuperação de senha e a liberação manual. Após conferir o titular, use `docker compose run --rm operador liberar NUMERO academia` ou troque o último argumento por `personal` no projeto Compose do piloto. A cobrança da plataforma permanece manual.
 
+### Cenário exclusivo da TreinOPP Demo
+
+A carga é opcional e fica desligada nas implantações normais. Serve apenas para a primeira academia do piloto fechado, com nome exato `TreinOPP Demo`, administrador original e catálogo MoveKit. A operação recusa nomes ambíguos, outros vínculos, cadastros preexistentes e canais ativos de WhatsApp, Mercado Pago ou emissão fiscal. Mantenha essa academia separada da operação real.
+
+- Ensaie com `node operacao/ensaio.mjs ensaio --dokploy --fechado --primeira-academia --demonstracao` usando as imagens locais da seção anterior. Os testes de conflito e isolamento usam apenas o banco descartável.
+- Para a carga autorizada, use `COMPOSE_PROFILES=demonstracao` e `DEMO_CONFIRMAR=TreinOPP Demo` em uma implantação com cadastro fechado. O serviço usa somente a rede privada e a credencial do banco da API. Não combine com o perfil de criação de conta.
+- Confira a saída zero e `DEMO_OK` nos logs de `demonstracao`. Remova as duas variáveis e reimplante normalmente. Uma repetição retorna `DEMO_EXISTENTE` sem alterar os dados. A referência é a despesa com chave `demo-v1-0-1`, preservada mesmo em caso de cancelamento.
+
+Os contatos não recebem convites. Os pagamentos e despesas são lançamentos simulados e entram nos totais dessa academia. A agenda cobre duas semanas anteriores e quatro seguintes à carga, no fuso de São Paulo. Não há renovação automática do cenário.
+
 ## Instalar em um servidor novo
 
 Este roteiro é uma opção para Linux com Docker Compose, Node 22 e três nomes DNS. O Caddy atende às portas públicas 80 e 443. A API e a mensageria compartilham a rede do proxy por loopback. PostgreSQL usa bases separadas para o TreinOPP e o Keycloak. A administração do Keycloak fica fora do proxy público.

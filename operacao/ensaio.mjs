@@ -22,6 +22,8 @@ const dokploy = process.argv.includes('--dokploy');
 const fechado = process.argv.includes('--fechado');
 const reimplantar = process.argv.includes('--reimplantar');
 const primeira = process.argv.includes('--primeira-academia');
+const demo = process.argv.includes('--demonstracao');
+if (demo && !primeira) throw Error('O ensaio de demonstração exige --primeira-academia.');
 if (primeira && !(fechado && dokploy)) {
   throw Error('O primeiro acesso exige --dokploy --fechado.');
 }
@@ -48,7 +50,8 @@ const env = {
   COMPOSE_PROFILES: '',
   GESTOR_NOME: 'Gestor Inicial',
   GESTOR_EMAIL: 'gestor@example.org',
-  ACADEMIA_NOME: 'Academia Inicial',
+  ACADEMIA_NOME: demo ? 'TreinOPP Demo' : 'Academia Inicial',
+  DEMO_CONFIRMAR: '',
   GESTOR_CHAVE_PUBLICA: '',
   AVISOS_EXPO_HABILITADO: 'false',
 };
@@ -252,6 +255,90 @@ function testarAtualizacao() {
   console.log('Atualização verificada com o banco e o realm originais.');
 }
 
+function ensaiarDemonstracao(executar) {
+  const sql = (consulta) =>
+    compose(
+      'exec',
+      '-T',
+      'db',
+      'psql',
+      '-XAtq',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-U',
+      'treinopp_admin',
+      '-d',
+      'treinopp',
+      '-c',
+      "SET TIME ZONE 'America/Sao_Paulo'; " + consulta
+    ).trim();
+  const carregar = (...extra) => executar('demonstracao', extra);
+  assert.throws(carregar, /Demonstração não confirmada/);
+  env.DEMO_CONFIRMAR = 'TreinOPP Demo';
+  assert.throws(() => carregar('-e', 'TREINOPP_CADASTRO=aberto'), /cadastro aberto/);
+  const outra = sql("INSERT INTO academias(nome) VALUES ('TreinOPP Demo') RETURNING id");
+  assert.match(outra, /^\d+$/);
+  assert.throws(carregar, /gset/);
+  sql(`UPDATE academias SET nome='Controle' WHERE id=${outra}`);
+  sql(
+    "INSERT INTO treinadores(academia_id,nome,email) SELECT id,'Controle','teste@example.invalid' FROM academias"
+  );
+  assert.throws(carregar, /bloqueada por dados/);
+  assert.equal(sql('SELECT count(*) FROM alunos'), '0');
+  sql(`DELETE FROM treinadores WHERE academia_id<>${outra}`);
+
+  // A falta de um exercício só é detectada no fim, depois das baixas simuladas.
+  const filtro = `academia_id<>${outra} AND movekit_id='56'`;
+  sql(`UPDATE exercicios SET arquivado_em=now() WHERE ${filtro}`);
+  assert.throws(carregar, /Carga inconsistente/);
+  assert.equal(sql('SELECT count(*) FROM alunos'), '0');
+  assert.equal(sql('SELECT count(*) FROM pagamentos'), '0');
+  sql(`UPDATE exercicios SET arquivado_em=NULL WHERE ${filtro}`);
+  const resultado = carregar();
+  assert.match(resultado, /DEMO_OK alunos=36 treinadores=5 planos=5 matriculas=32 pausas=2/);
+  assert.match(resultado, /DEMO_FICHAS ativa=\d+ trancada=\d+ congelada=\d+/);
+  console.log(resultado.trim());
+  sql("UPDATE planos SET nome='Plano editado' WHERE nome='Livre mensal'");
+  assert.match(carregar(), /DEMO_EXISTENTE/);
+  assert.equal(sql("SELECT count(*) FROM planos WHERE nome='Plano editado'"), '1');
+  assert.equal(sql('SELECT count(*) FROM alunos'), '36');
+  assert.equal(sql('SELECT count(*) FROM usuarios'), '1');
+  assert.equal(
+    sql(`SELECT count(*) FROM treinadores WHERE academia_id=${outra} AND nome='Controle'`),
+    '1'
+  );
+  for (const tabela of [
+    'alunos',
+    'planos',
+    'assinaturas',
+    'mensalidades',
+    'pagamentos',
+    'despesas',
+    'aulas',
+    'treinos',
+  ]) {
+    assert.equal(sql(`SELECT count(*) FROM ${tabela} WHERE academia_id=${outra}`), '0', tabela);
+  }
+  assert.equal(
+    sql(`SELECT count(*) FROM aulas a WHERE a.capacidade <
+    (SELECT count(*) FROM reservas r WHERE r.aula_id=a.id)`),
+    '0'
+  );
+  assert.equal(
+    sql(`SELECT count(*) FROM reservas r JOIN espera_aulas e USING (academia_id,aula_id,aluno_id)`),
+    '0'
+  );
+  assert.equal(sql('SELECT count(*) FROM treinos WHERE concluido_em IS NOT NULL'), '12');
+  assert.equal(
+    sql(`SELECT count(DISTINCT CASE WHEN m.vencimento<current_date THEN 'atrasada'
+    WHEN m.vencimento=current_date THEN 'hoje' ELSE 'futura' END)
+    FROM mensalidades m LEFT JOIN pagamentos p ON p.mensalidade_id=m.id AND p.estornado_em IS NULL
+    WHERE p.id IS NULL`),
+    '3'
+  );
+  console.log('Demonstração isolada, edição preservada, agenda e parcelas aprovadas.');
+}
+
 function primeiroAcesso() {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 3072 });
   env.GESTOR_CHAVE_PUBLICA = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
@@ -271,7 +358,8 @@ function primeiroAcesso() {
   );
   assert.ok(!saida.includes(senha.toString()) && !saida.includes(env.GESTOR_EMAIL));
   assert.throws(() => executar('primeira-academia'), /base já utilizada/);
-  executar('navegador', ['-e', 'QA_PRIMEIRA=1'], senha);
+  if (demo) ensaiarDemonstracao(executar);
+  executar('navegador', ['-e', 'QA_PRIMEIRA=1', '-e', 'QA_DEMO=' + Number(demo)], senha);
   console.log('Primeira academia, repetição bloqueada, troca de senha e painel aprovados.');
 }
 

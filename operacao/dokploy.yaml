@@ -221,6 +221,26 @@ services:
       migrar: { condition: service_completed_successfully }
       identidade: { condition: service_healthy }
     networks: [privada]
+  demonstracao:
+    profiles: [demonstracao]
+    image: postgres:17.10-alpine
+    user: "65532:65532"
+    restart: "no"
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    entrypoint: [sh, /iniciar.sh, /credenciais/banco, --, sh, /demo/executar.sh]
+    environment:
+      TREINOPP_CADASTRO: ${TREINOPP_CADASTRO:-fechado}
+      LOGIN_HOST: ${LOGIN_HOST:?}
+      DEMO_CONFIRMAR: ${DEMO_CONFIRMAR:-}
+    volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-banco:/credenciais/banco:ro
+      - ./demonstracao:/demo:ro
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    networks: [privada]
   avisos:
     <<: *servidor
     profiles: [push]

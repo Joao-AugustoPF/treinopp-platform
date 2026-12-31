@@ -16,6 +16,7 @@ const destinos = {
   migrar: ['banco'],
   operador: ['banco'],
   'primeira-academia': ['banco', 'identidade'],
+  demonstracao: ['banco'],
   avisos: ['banco'],
   api: ['banco', 'fiscal', 'ia'],
   mensagens: ['banco', 'ia'],
@@ -100,7 +101,12 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
     return JSON.parse(json);
   }
   const { services, configs, networks } = config(nome);
-  assert.ok(!services.avisos && !services.operador && !services['primeira-academia']);
+  assert.ok(
+    !services.avisos &&
+      !services.operador &&
+      !services['primeira-academia'] &&
+      !services.demonstracao
+  );
   assert.deepEqual(
     Object.keys(services)
       .filter((id) => services[id].build)
@@ -166,7 +172,9 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
     '--profile',
     'operacao',
     '--profile',
-    'primeira-academia'
+    'primeira-academia',
+    '--profile',
+    'demonstracao'
   ).services;
   const primeira = perfis['primeira-academia'];
   assert.deepEqual(Object.keys(primeira.networks), ['privada']);
@@ -174,6 +182,13 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
   assert.equal(primeira.restart, 'no');
   assert.equal(primeira.build.target, 'primeira');
   assert.deepEqual(primeira.profiles, ['primeira-academia']);
+  const demo = perfis.demonstracao;
+  assert.deepEqual(demo.profiles, ['demonstracao']);
+  assert.deepEqual(Object.keys(demo.networks), ['privada']);
+  assert.ok(demo.read_only && !demo.ports?.length && demo.volumes.every((v) => v.read_only));
+  assert.equal(demo.user, '65532:65532');
+  assert.equal(demo.restart, 'no');
+  assert.equal(demo.image, services.db.image);
   for (const [id, permitidos] of Object.entries(destinos)) {
     const montagens = (perfis[id].volumes ?? []).filter((v) => v.source.startsWith('chave-'));
     assert.ok(montagens.every((v) => v.read_only));

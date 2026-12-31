@@ -190,8 +190,47 @@ async function primeiraAcademia(browser) {
   await page.locator('form [type="submit"]').first().click();
   etapa = 'abrir a primeira academia';
   await page.getByText('Atalhos', { exact: true }).first().waitFor();
-  await page.getByText('Academia Inicial', { exact: true }).first().waitFor();
+  const demo = process.env.QA_DEMO === '1';
+  await page
+    .getByText(demo ? 'TreinOPP Demo' : 'Academia Inicial', { exact: true })
+    .first()
+    .waitFor();
   await page.getByText('Administrador', { exact: true }).first().waitFor();
+  if (demo) {
+    const aulas = /Yoga • Despertar|Circuito funcional|Força em grupo|Mobilidade express/;
+    etapa = 'conferir agenda no painel';
+    await page.getByText(aulas).filter({ visible: true }).first().waitFor();
+    const telas = [
+      ['aluno/list', /Ana Luísa Moraes|Mateus Barros|Arthur Peixoto/],
+      ['treinador/list', /Marina Valença/],
+      ['plans/list', /Total anual/],
+      ['treino/list', /Adaptação • Corpo inteiro/],
+      ['aula/list', aulas],
+      ['caixa', /Aluguel do espaço/],
+    ];
+    page.on('pageerror', (erro) => respostas.push('JS · ' + erro.name));
+    page.on('response', (res) => {
+      if (res.status() >= 400) respostas.push(res.status() + ' ' + new URL(res.url()).pathname);
+    });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [rota, exemplo] of telas) {
+        etapa = 'verificar demonstração em ' + rota + ' com largura ' + width;
+        await page.goto('https://painel.example.org/' + rota + '/');
+        await page.getByText(exemplo).filter({ visible: true }).first().waitFor({ timeout: 12000 });
+        if (rota === 'aluno/list') {
+          const [nome, pausa] =
+            width === 1440 ? ['Letícia Soares', 'Trancada'] : ['Miguel Paiva', 'Congelada'];
+          etapa = 'conferir matrícula ' + pausa + ' com largura ' + width;
+          await page.getByLabel('Buscar aluno').fill(nome);
+          await page.getByRole('link', { name: nome }).first().click();
+          await page.getByRole('tab', { name: /Matrícula/ }).click();
+          await page.getByText(pausa, { exact: true }).first().waitFor({ timeout: 12000 });
+          await page.getByRole('heading', { name: 'Mensalidades', exact: true }).waitFor();
+        }
+      }
+    }
+  }
   assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
 }
 
