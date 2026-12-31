@@ -8,9 +8,14 @@
 }
 
 {$API_HOST} {
+	@sonda {
+		method HEAD
+		path / /readyz /healthz
+	}
+	method @sonda GET
 	@inicio {
 		path /
-		method GET HEAD
+		method GET
 	}
 	rewrite @inicio /readyz
 	reverse_proxy 127.0.0.1:8080

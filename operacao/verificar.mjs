@@ -12,18 +12,26 @@ export async function conferir(env, consultar = fetch) {
   const issuer = 'https://' + LOGIN_HOST + '/realms/treinopp';
   const oidc = issuer + '/protocol/openid-connect/';
   const resultados = [];
-  async function ler(url, status, conferirResposta) {
+  async function ler(url, status, conferirResposta, method = 'GET') {
     let resposta;
     const endereco = url.split('?')[0];
     try {
-      resposta = await consultar(url, { redirect: 'manual', signal: AbortSignal.timeout(12000) });
+      resposta = await consultar(url, {
+        method,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(12000),
+      });
       if (![status].flat().includes(resposta.status) || !(await conferirResposta(resposta))) {
         throw Error('resposta inesperada');
       }
       resultados.push(endereco);
     } catch {
       throw Error(
-        'Não foi possível validar ' + endereco + (resposta ? ' (HTTP ' + resposta.status + ')' : '')
+        'Não foi possível validar ' +
+          method +
+          ' ' +
+          endereco +
+          (resposta ? ' (HTTP ' + resposta.status + ')' : '')
       );
     } finally {
       if (resposta?.body && !resposta.bodyUsed) await resposta.body.cancel();
@@ -31,6 +39,14 @@ export async function conferir(env, consultar = fetch) {
   }
   await ler(api + '/readyz', 200, async (r) => (await r.json()).status === 'ok');
   await ler(api + '/', 200, async (r) => (await r.json()).status === 'ok');
+  for (const caminho of ['/', '/readyz', '/healthz']) {
+    await ler(
+      api + caminho,
+      200,
+      (r) => r.body === null && r.headers.get('content-type')?.includes('application/json'),
+      'HEAD'
+    );
+  }
   await ler(
     'https://' + LOGIN_HOST + '/?origem=teste',
     302,

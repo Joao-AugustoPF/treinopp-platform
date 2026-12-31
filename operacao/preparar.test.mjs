@@ -123,6 +123,10 @@ test('a conferência verifica o retorno do login e falha com troca de origem ou 
   const testar = async (url, opcoes) => {
     assert.equal(opcoes.redirect, 'manual');
     const { pathname } = new URL(url);
+    if (opcoes.method === 'HEAD') {
+      assert.ok(['/', '/readyz', '/healthz'].includes(pathname));
+      return new Response(null, { headers: { 'content-type': 'application/json' } });
+    }
     if (url.startsWith('https://login.example.org/?'))
       return Response.redirect('https://painel.example.org/api/auth/login/', 302);
     if (pathname === '/readyz' || url === 'https://api.example.org/')
@@ -155,7 +159,13 @@ test('a conferência verifica o retorno do login e falha com troca de origem ou 
     }
     return new Response('TreinOPP', { headers: { 'content-type': 'text/html' } });
   };
-  assert.equal((await conferir(env, testar)).length, 17);
+  assert.equal((await conferir(env, testar)).length, 20);
+  await assert.rejects(
+    conferir(env, (url, opcoes) =>
+      opcoes.method === 'HEAD' ? new Response(null, { status: 405 }) : testar(url, opcoes)
+    ),
+    /HEAD .*405/
+  );
   const fechado = { ...env, TREINOPP_CADASTRO: 'fechado' };
   await assert.rejects(conferir(fechado, testar), /sign-up/);
   const testarFechado = (url, opcoes) => {
@@ -165,7 +175,7 @@ test('a conferência verifica o retorno do login e falha com troca de origem ou 
     return testar(url, opcoes);
   };
   const urls = await conferir(fechado, testarFechado);
-  assert.equal(urls.length, 19);
+  assert.equal(urls.length, 22);
   assert.ok(urls.every((endereco) => !endereco.includes('?')));
   // A interface pode esconder o link e o realm antigo ainda permitir cadastro pelo aplicativo.
   await assert.rejects(

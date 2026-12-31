@@ -6,8 +6,8 @@ O teste parte de uma instalação nova, com uma base por execução. As imagens 
 
 | Comando na raiz | Resultado local |
 | --- | --- |
-| `node operacao/ensaio.mjs piloto-fechado-3101 --dokploy --fechado --reimplantar` | 19 verificações HTTPS antes e depois. Login disponível. Links antigos de cadastro e recuperação voltaram à entrada. O Keycloak recusou ambos os fluxos para os clientes web e móvel. Nenhum usuário criado ou e-mail enviado. |
-| `node operacao/ensaio.mjs piloto-fechado-3101 --dokploy --reimplantar` | 17 verificações HTTPS antes e depois. Cadastro, confirmação via Mailpit, liberação manual, revogação e nova liberação passaram. As duas sessões de teste retomaram o painel depois da recriação dos contêineres. |
+| `node operacao/ensaio.mjs piloto-fechado-3101 --dokploy --fechado --reimplantar` | 22 verificações HTTPS antes e depois. Login disponível. Links antigos de cadastro e recuperação voltaram à entrada. O Keycloak recusou ambos os fluxos para os clientes web e móvel. Nenhum usuário criado ou e-mail enviado. |
+| `node operacao/ensaio.mjs piloto-fechado-3101 --dokploy --reimplantar` | 17 verificações HTTPS antes e depois, na revisão anterior às sondas HEAD. Cadastro, confirmação via Mailpit, liberação manual, revogação e nova liberação passaram. As duas sessões de teste retomaram o painel depois da recriação dos contêineres. |
 
 O ensaio fechado gerou as chaves e senhas em um contêiner sem rede. Nos dois ensaios, valores inválidos de teste em `API_DB_PASSWORD`, `TREINOPP_REALM` e `TREINOPP_SESSION_KEY` no processo local não substituíram a configuração da instalação. A recriação usou as mesmas versões das imagens. O PostgreSQL manteve o identificador do banco, as migrações e os vínculos. O Keycloak manteve o identificador do realm e a quantidade esperada de usuários verificados.
 
@@ -18,6 +18,12 @@ O ensaio fechado gerou as chaves e senhas em um contêiner sem rede. Nos dois en
 - Executei `node node_modules/expo/bin/cli export --platform all --max-workers 1` com as variáveis dos perfis `piloto` e `production`, em diretórios distintos. Os pacotes JavaScript de Android e iOS contêm as origens da API e do login. A exportação web foi conferida no Chromium em 320, 390 e 844 px, sem acesso à rede externa. No perfil interno, tanto `/login` como `/register` apresentam a entrada com conta existente. Entrar e usar convite iniciam o login. No perfil das lojas, os botões de cadastro e recuperação iniciam os respectivos fluxos. A navegação ao provedor foi interceptada localmente. Falta validar o retorno nos aparelhos com os pacotes assinados.
 
 Os ensaios locais incluem o acesso direto ao domínio do login pela entrada do painel e o estado da API na raiz. Depois de cada implantação, valide novamente o HTTPS e a política efetiva do Keycloak no servidor.
+
+## Primeira ativação no Dokploy
+
+A revisão `edfba6a` passou nas 19 verificações HTTPS originais e nas 10 verificações públicas de roteamento, incluindo a separação entre TreinOPP e rastreio de encomendas. No Chrome, a página inicial encaminhou à entrada e o botão Entrar abriu o formulário em português do Keycloak. Nenhuma conta foi criada.
+
+A verificação complementar encontrou HTTP 405 nas consultas HEAD à raiz da API e às duas rotas de saúde. O ajuste no Caddy foi testado em rede isolada com respostas 200 e 503. Em ambos os casos o código da API foi preservado, sem corpo. Os demais caminhos e métodos mantiveram o comportamento anterior.
 
 ## Candidata `release/piloto-v1`
 
@@ -57,7 +63,7 @@ Após os ajustes, repeti os 35 testes do app, a análise de tipos, o lint, a ver
 
 ## O que continua pendente
 
-- A cada atualização, confirmar HTTPS e o roteamento de `painel.treinopp.com`, `api.treinopp.com` e `login.treinopp.com` com o serviço ativo. Executar as 19 verificações do piloto fechado. Antes de abrir o cadastro, configurar SMTP, validar a entrega e repetir as 17 verificações da instalação aberta.
+- A cada atualização, confirmar HTTPS e o roteamento de `painel.treinopp.com`, `api.treinopp.com` e `login.treinopp.com` com o serviço ativo. Executar as 22 verificações do piloto fechado. Antes de abrir o cadastro, configurar SMTP, validar a entrega e repetir as 20 verificações da instalação aberta.
 - Confirmar login, recuperação e retorno ao app nos domínios reais. Conferir as origens do perfil de produção nos pacotes assinados, instalar em Android e iOS e homologar antes de enviar às lojas. Validar entrega de push depois de configurar Firebase e Apple.
 - Designar quem atende os protocolos de exclusão. Revisar responsável, contato, tratamento de dados de saúde, retenção, declarações de privacidade e textos das lojas antes de expor as páginas aos clientes. O protocolo registra um pedido para análise manual.
 - Homologar separadamente Mercado Pago por vendedor, NFS-e, WhatsApp, provedores de IA e notificações externas antes de oferecer esses recursos. Os ensaios locais não processaram transações nem dispararam mensagens para clientes.

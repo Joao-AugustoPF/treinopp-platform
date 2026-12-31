@@ -126,6 +126,9 @@ services:
   entrada-treinopp:
     image: caddy:2.10-alpine
     restart: unless-stopped
+    # Recarregue o Caddyfile montado quando a revisão mudar.
+    labels:
+      - com.treinopp.entrada.revisao=${VERSAO:-piloto}
     environment:
       PAINEL_HOST: ${PAINEL_HOST:?}
       API_HOST: ${API_HOST:?}
