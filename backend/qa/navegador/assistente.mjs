@@ -65,7 +65,9 @@ await comPainel(async (ctx) => {
   await page.getByText(curta, { exact: true }).waitFor();
   assert.ok(api.ia.entradas.at(-1).includes(primeira));
   await ver('conversa');
-  await botao('Salvar como resposta rápida').last().click();
+  const menuResposta = botao('Opções da resposta').last();
+  await menuResposta.click();
+  await page.getByRole('menuitem', { name: 'Salvar como resposta rápida', exact: true }).click();
   await dialog.getByLabel(/Título da resposta/).fill('Convite para visita');
   await dialog.getByLabel(/Atalho opcional/).fill('visita');
   const revisada = 'Olá! ' + curta;
@@ -76,7 +78,8 @@ await comPainel(async (ctx) => {
   assert.equal(api.evolution.envios.length, 0);
   const comunicados = async () => req('GET', base + '/comunicados');
   assert.equal((await comunicados()).total, 0);
-  await botao('Preparar aviso').last().click();
+  await menuResposta.click();
+  await page.getByRole('menuitem', { name: 'Preparar aviso', exact: true }).click();
   const mensagem = dialog.getByLabel('Mensagem', { exact: true });
   assert.equal(await mensagem.inputValue(), curta);
   await dialog.getByLabel('Título', { exact: true }).fill('Convite da equipe');

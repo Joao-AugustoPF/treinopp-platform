@@ -1,0 +1,543 @@
+{
+  "paths": {
+    "/v1/academias/{id}/matriculas/regras": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "consultarRegrasMatricula",
+        "summary": "Consultar as regras de matrícula da unidade",
+        "responses": {
+          "200": {
+            "description": "Consultar as regras de matrícula da unidade",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegrasMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "salvarRegrasMatricula",
+        "summary": "Configurar permissões e limites de matrícula",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegrasMatricula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configurar permissões e limites de matrícula",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegrasMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas/{assinaturaId}/movimentos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/assinaturaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "historicoMatricula",
+        "summary": "Listar as alterações desta matrícula",
+        "responses": {
+          "200": {
+            "description": "Listar as alterações desta matrícula",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMovimentosMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "alterarMatricula",
+        "summary": "Confirmar a alteração da matrícula com a revisão da prévia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmacaoMatricula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmar a alteração da matrícula com a revisão da prévia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas/{assinaturaId}/movimentos/previsao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/assinaturaId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "preverMatricula",
+        "summary": "Revisar o efeito sobre a vigência e os vencimentos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoMatricula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revisar o efeito sobre a vigência e os vencimentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrevisaoMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegrasMatricula": {
+        "type": "object",
+        "properties": {
+          "trancar": {
+            "type": "boolean"
+          },
+          "congelar": {
+            "type": "boolean"
+          },
+          "minimoDias": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "maximoDias": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "limitePausas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1200
+          },
+          "retornoAntecipado": {
+            "type": "boolean"
+          },
+          "transferirAluno": {
+            "type": "boolean"
+          },
+          "transferirUnidade": {
+            "type": "boolean"
+          },
+          "trocarPlano": {
+            "type": "boolean"
+          },
+          "manterFimNaTroca": {
+            "type": "boolean"
+          },
+          "exigirMotivo": {
+            "type": "boolean"
+          },
+          "exigirEmDia": {
+            "type": "boolean"
+          },
+          "recepcao": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "trancar",
+          "congelar",
+          "minimoDias",
+          "maximoDias",
+          "limitePausas",
+          "retornoAntecipado",
+          "transferirAluno",
+          "transferirUnidade",
+          "trocarPlano",
+          "manterFimNaTroca",
+          "exigirMotivo",
+          "exigirEmDia",
+          "recepcao"
+        ],
+        "additionalProperties": false
+      },
+      "PedidoMatricula": {
+        "type": "object",
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar",
+              "reativar",
+              "transferir",
+              "trocar"
+            ]
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "academiaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "acao"
+        ],
+        "additionalProperties": false
+      },
+      "ConfirmacaoMatricula": {
+        "type": "object",
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar",
+              "reativar",
+              "transferir",
+              "trocar"
+            ]
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "academiaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "revisao": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "acao",
+          "revisao"
+        ],
+        "additionalProperties": false
+      },
+      "PrevisaoMatricula": {
+        "type": "object",
+        "properties": {
+          "revisao": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "dia": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "emitidas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "proximoVencimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "detalhe": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revisao",
+          "dia",
+          "fim",
+          "valorCentavos",
+          "emitidas",
+          "detalhe"
+        ],
+        "additionalProperties": false
+      },
+      "MovimentoMatricula": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "acao": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar",
+              "reativar",
+              "transferir",
+              "trocar",
+              "receber",
+              "iniciar"
+            ]
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": { "type": "string" },
+          "autorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "detalhe": {
+            "type": "string"
+          },
+          "fimAnterior": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date"
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "retomada": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "acao",
+          "autorId",
+          "registradoEm",
+          "motivo",
+          "detalhe",
+          "fimAnterior",
+          "fim"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaMovimentosMatricula": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimentoMatricula"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

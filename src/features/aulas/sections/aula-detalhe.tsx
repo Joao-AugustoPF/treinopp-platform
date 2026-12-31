@@ -23,12 +23,17 @@ import {
 import { horarioLocal } from 'src/lib/horarios';
 import { ApiError, type Api } from 'src/lib/treinopp';
 
+import { Label } from 'src/components/label';
+import { Iconify } from 'src/components/iconify';
+
 import { useAuthContext } from 'src/auth/hooks';
 
+import { FilaAula } from './fila-aula';
 import { mensagemAulas } from '../aulas-erros';
+import { CancelarSerieAula } from './cancelar-serie-aula';
 import { SeletorPessoaAula } from './seletor-pessoa-aula';
 import { useAcoesAulas, useDetalheAula, useReservasAula } from '../hooks';
-import { vagasDaAula, chaveDaReserva, formatarHorarioAula } from '../aulas-dados';
+import { vagasDaAula, chaveDaReserva, podeEntrarNaFila, formatarHorarioAula } from '../aulas-dados';
 
 type Confirmacao =
   | { tipo: 'reservar'; alunoId: number; nome: string }
@@ -114,15 +119,22 @@ function DetalheAberto({
     }
   };
 
-  const situacao = (r: Api['Reserva']) =>
-    r.cancelada ? 'Cancelada' : r.presenca ? 'Presença registrada' : 'Reservada';
+  const inicio = aula ? horarioLocal(aula.inicio, fuso) : '';
+  const fim = aula ? horarioLocal(aula.fim, fuso) : '';
+  const situacao = (r: Api['Reserva']) => (
+    <Label color={r.cancelada ? 'default' : r.presenca ? 'success' : 'info'}>
+      {r.cancelada ? 'Cancelada' : r.presenca ? 'Presença registrada' : 'Reservada'}
+    </Label>
+  );
   const acoesReserva = (r: Api['Reserva']) =>
     !r.cancelada &&
     !r.presenca && (
       <>
         {podePresenca && aula && aula.status !== 'cancelled' && (
           <Button
-            size="small"
+            variant="soft"
+            color="success"
+            startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
             onClick={() => {
               setErro('');
               setConfirmacao({ tipo: 'presenca', id: r.id, nome: r.nomeAluno });
@@ -133,14 +145,14 @@ function DetalheAberto({
         )}
         {equipe && aula && ['scheduled', 'confirmed'].includes(aula.status) && (
           <Button
-            size="small"
             color="error"
+            sx={{ ml: 0.75 }}
             onClick={() => {
               setErro('');
               setConfirmacao({ tipo: 'cancelar', id: r.id, nome: r.nomeAluno });
             }}
           >
-            Cancelar
+            Cancelar reserva
           </Button>
         )}
       </>
@@ -148,7 +160,20 @@ function DetalheAberto({
 
   return (
     <>
-      <Dialog open onClose={ocupado ? undefined : onClose} fullWidth maxWidth="md">
+      <Dialog
+        open
+        onClose={ocupado ? undefined : onClose}
+        fullWidth
+        maxWidth="md"
+        slotProps={{
+          paper: {
+            sx: {
+              m: { xs: 1.5, sm: 4 },
+              width: { xs: 'calc(100% - 24px)', sm: 'calc(100% - 64px)' },
+            },
+          },
+        }}
+      >
         <DialogTitle>Detalhes da aula</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
@@ -161,16 +186,51 @@ function DetalheAberto({
             )}
             {detalhe.isLoading && <CircularProgress size={24} />}
             {aula && (
-              <>
-                <Typography variant="h6">{aula.nome}</Typography>
-                <Typography>
-                  {formatarHorarioAula(horarioLocal(aula.inicio, fuso))} até{' '}
-                  {formatarHorarioAula(horarioLocal(aula.fim, fuso))} · {aula.local}
-                </Typography>
-                <Typography>
-                  Vagas disponíveis {vagasDaAula(aula)} de {aula.capacidade}
-                </Typography>
-              </>
+              <Stack
+                spacing={1}
+                sx={{
+                  bgcolor: 'background.neutral',
+                  p: 2,
+                  borderRadius: 1.5,
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                <Stack
+                  direction="row"
+                  sx={{
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <Typography variant="h6">{aula.nome}</Typography>
+                  <Label color={vagasDaAula(aula) > 0 ? 'success' : 'warning'}>
+                    Vagas livres · {vagasDaAula(aula)}/{aula.capacidade}
+                  </Label>
+                </Stack>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Iconify icon="solar:calendar-bold-duotone" sx={{ color: 'primary.main' }} />
+                  <Typography variant="body2">
+                    {formatarHorarioAula(inicio)} –{' '}
+                    {inicio.slice(0, 10) === fim.slice(0, 10)
+                      ? fim.slice(11)
+                      : formatarHorarioAula(fim)}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Iconify icon="solar:map-point-bold-duotone" sx={{ color: 'primary.main' }} />
+                  <Typography variant="body2">{aula.local}</Typography>
+                </Stack>
+              </Stack>
+            )}
+            {aula && (acessoReservas || papel === 'USER') && (
+              <FilaAula
+                aulaId={aulaId}
+                podeGerir={acessoReservas}
+                podeEntrar={podeEntrarNaFila(aula)}
+                atualizar={acoes.atualizar}
+              />
             )}
             {equipe && reservavel && (
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -203,53 +263,83 @@ function DetalheAberto({
             {reservas.isLoading && <CircularProgress size={24} />}
             {reservas.data && (
               <>
+                <Typography variant="subtitle1">
+                  Reservas <Label>{reservas.data.total}</Label>
+                </Typography>
                 <Stack spacing={1} sx={{ display: { xs: 'flex', sm: 'none' } }}>
                   {reservas.data.items.map((r) => (
                     <Stack
                       key={r.id}
                       sx={{ p: 1.5, border: 1, borderColor: 'divider', borderRadius: 1 }}
                     >
-                      <Typography sx={{ fontWeight: 'medium' }}>{r.nomeAluno}</Typography>
-                      <Typography variant="body2" color="text.secondary">
+                      <Stack
+                        direction="row"
+                        sx={{
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 0.75,
+                        }}
+                      >
+                        <Typography variant="subtitle2" sx={{ overflowWrap: 'anywhere' }}>
+                          {r.nomeAluno}
+                        </Typography>
                         {situacao(r)}
-                      </Typography>
-                      <Stack direction="row" sx={{ flexWrap: 'wrap' }}>
+                      </Stack>
+                      <Stack
+                        direction="row"
+                        sx={{ flexWrap: 'wrap', '&:not(:empty)': { mt: 1.5 } }}
+                      >
                         {acoesReserva(r)}
                       </Stack>
                     </Stack>
                   ))}
                 </Stack>
-                <Table size="small" sx={{ display: { xs: 'none', sm: 'table' } }}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Aluno</TableCell>
-                      <TableCell>Situação</TableCell>
-                      <TableCell>Ações</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {reservas.data.items.map((r) => (
-                      <TableRow key={r.id}>
-                        <TableCell>{r.nomeAluno}</TableCell>
-                        <TableCell>{situacao(r)}</TableCell>
-                        <TableCell>{acoesReserva(r)}</TableCell>
+                {!!reservas.data.items.length && (
+                  <Table size="small" sx={{ display: { xs: 'none', sm: 'table' } }}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Aluno</TableCell>
+                        <TableCell>Situação</TableCell>
+                        <TableCell>Ações</TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHead>
+                    <TableBody>
+                      {reservas.data.items.map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell>{r.nomeAluno}</TableCell>
+                          <TableCell>{situacao(r)}</TableCell>
+                          <TableCell>{acoesReserva(r)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
                 {!reservas.data.total && (
                   <Typography color="text.secondary">Nenhuma reserva.</Typography>
                 )}
-                <TablePagination
-                  component="div"
-                  count={reservas.data.total}
-                  page={page}
-                  rowsPerPage={10}
-                  rowsPerPageOptions={[10]}
-                  onPageChange={(_, p) => setPage(p)}
-                />
+                {(reservas.data.total > 10 || page > 0) && (
+                  <TablePagination
+                    component="div"
+                    count={reservas.data.total}
+                    page={page}
+                    rowsPerPage={10}
+                    rowsPerPageOptions={[10]}
+                    onPageChange={(_, p) => setPage(p)}
+                  />
+                )}
               </>
             )}
+            {aula &&
+              acessoReservas &&
+              equipe &&
+              ['scheduled', 'confirmed'].includes(aula.status) && (
+                <Stack
+                  sx={{ borderTop: 1, borderColor: 'divider', pt: 1, alignItems: 'flex-start' }}
+                >
+                  <CancelarSerieAula aulaId={aulaId} />
+                </Stack>
+              )}
           </Stack>
         </DialogContent>
         <DialogActions>
@@ -280,7 +370,12 @@ function DetalheAberto({
           <Button onClick={() => setConfirmacao(null)} disabled={ocupado}>
             Voltar
           </Button>
-          <Button variant="contained" onClick={executar} disabled={ocupado}>
+          <Button
+            variant="contained"
+            color={confirmacao?.tipo === 'cancelar' ? 'error' : 'primary'}
+            onClick={executar}
+            disabled={ocupado}
+          >
             Confirmar
           </Button>
         </DialogActions>

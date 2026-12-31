@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export default async function treinos({ owner, second, teacher, treinadorId, A, B, get, post, request, invite, sql }) {
+export default async function treinos({ owner, second, teacher, treinadorId, A, B, get, post, request, invite, sql, rodada }) {
   const aluno = 'aluno-treinos-021';
   const outro = 'outro-treinos-021';
   const criarAluno = async (sufixo, usuario) => {
@@ -62,6 +62,10 @@ export default async function treinos({ owner, second, teacher, treinadorId, A, 
   assert.equal(modelo.exercicios[1].nome, 'Exercício QA 021');
   const { id: treinoId } = await post(owner, A + '/treinos', { alunoId, modeloId });
   const treino = A + '/treinos/' + treinoId;
+  const avisosTreino = A + '/notificacoes?q=Treino%20dispon%C3%ADvel';
+  await rodada('api');
+  assert.equal((await get(aluno, avisosTreino)).naoLidas, 1);
+  assert.equal((await get(outro, avisosTreino)).total, 0);
   await get(outro, treino, 403);
   await get(second, B + '/treinos/' + treinoId, 404);
   const serie = { exercicioId: movekit.id, serie: 1, repeticoes: 9, pesoGramas: 11000 };
@@ -87,6 +91,11 @@ export default async function treinos({ owner, second, teacher, treinadorId, A, 
   assert.equal(detalhe.status, 'concluido');
   assert.equal(detalhe.seriesRealizadas.length, 3);
   assert.ok(detalhe.concluidoEm);
+  assert.equal((await get(aluno, avisosTreino)).total, 0);
+  const carteira = await get(teacher, A + '/central/alunos?q=Aluno%20principal&filtro=semTreino');
+  const concluido = carteira.items.find((item) => item.id === alunoId);
+  assert.ok(concluido?.temTreinoConcluido);
+  assert.equal(concluido.treinoId, null);
   await request(owner, 'DELETE', equipamentos + '/' + equipamentoId, undefined, 204);
   await post(owner, A + '/treinos', { alunoId, modeloId }, 409);
   await request(owner, 'DELETE', modelos + '/' + modeloId, undefined, 204);

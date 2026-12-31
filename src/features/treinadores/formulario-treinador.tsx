@@ -392,8 +392,10 @@ export function FormularioTreinador({ atual, fechar, aoSelecionar }: Props) {
         <DialogTitle id="descartar-treinador">Descartar alterações?</DialogTitle>
         <DialogContent>Os dados ainda não salvos serão perdidos.</DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmarSaida(false)}>Continuar editando</Button>
-          <Button color="error" onClick={fechar}>
+          <Button autoFocus onClick={() => setConfirmarSaida(false)}>
+            Continuar editando
+          </Button>
+          <Button variant="contained" color="error" onClick={fechar}>
             Descartar
           </Button>
         </DialogActions>

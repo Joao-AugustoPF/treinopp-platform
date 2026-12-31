@@ -3,6 +3,7 @@ import { withDatabase } from './banco.mjs';
 import { withServer } from './servidor.mjs';
 import { checkTeam } from './equipe.mjs';
 import { checkAccess } from './acesso.mjs';
+import { verificarLiberacoes } from './liberacoes.mjs';
 import { checkOperations } from './operacao.mjs';
 import { createContractCheck } from '../api/contrato.mjs';
 
@@ -16,6 +17,7 @@ await withDatabase(({ connection, sql }) =>
       return result;
     };
     const request = async (...args) => (await requestWithStatus(...args)).body;
+    await verificarLiberacoes(api, contract);
     const context = await checkAccess({ request, token: api.token });
     await checkOperations({ ...context, request, requestWithStatus, sql });
     await checkTeam({ ...context, request, requestWithStatus, sql });

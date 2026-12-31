@@ -508,7 +508,7 @@ function FormularioAluno({
           <Button autoFocus onClick={() => setConfirmar(false)}>
             Continuar preenchendo
           </Button>
-          <Button color="error" onClick={onClose}>
+          <Button color="error" variant="contained" onClick={onClose}>
             Descartar
           </Button>
         </DialogActions>

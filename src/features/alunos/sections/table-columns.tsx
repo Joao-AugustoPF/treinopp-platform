@@ -1,9 +1,10 @@
-import { Box, Chip, Stack, Button } from '@mui/material';
+import { Box, Stack, Button } from '@mui/material';
 import { type GridColDef, GridActionsCellItem, type GridCellParams } from '@mui/x-data-grid';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { formatarTelefone } from 'src/components/campos-br/formatacao';
 import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
@@ -29,6 +30,7 @@ type Acoes = {
   convite: (a: IAluno) => void;
   financeiro: (a: IAluno) => void;
   gerencia: boolean;
+  compacto: boolean;
 };
 
 export function getAlunoTableColumns({
@@ -38,25 +40,82 @@ export function getAlunoTableColumns({
   convite,
   financeiro,
   gerencia,
+  compacto,
 }: Acoes): GridColDef<IAluno>[] {
   return [
     {
       field: 'Nome',
       headerName: 'Aluno',
       flex: 1,
-      minWidth: 230,
+      minWidth: compacto ? 150 : 230,
       sortable: true,
       filterable: false,
-      renderCell: (p: GridCellParams<IAluno>) => (
-        <Box sx={{ gap: 2, display: 'flex', alignItems: 'center' }}>
-          <AvatarCadastro nome={p.row.Nome} fotoId={p.row.FotoId} />
-          <Stack sx={{ typography: 'body2' }}>
-            {p.row.Nome}
-            <Box component="span" sx={{ color: 'text.disabled' }}>
-              {p.row.Email}
+      renderCell: ({ row, tabIndex }: GridCellParams<IAluno>) => (
+        <Stack spacing={1.25} sx={{ width: 1, minWidth: 0, py: compacto ? 1.75 : 0 }}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+            <AvatarCadastro nome={row.Nome} fotoId={row.FotoId} />
+            <Box sx={{ minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+              <Box
+                component={RouterLink}
+                tabIndex={tabIndex}
+                href={paths.aluno.details(row.Id)}
+                sx={{
+                  typography: 'subtitle2',
+                  color: 'text.primary',
+                  textDecoration: 'none',
+                  '&:hover': { textDecoration: 'underline' },
+                  ...(!compacto && {
+                    display: 'block',
+                    whiteSpace: 'nowrap',
+                    textOverflow: 'ellipsis',
+                    overflow: 'hidden',
+                  }),
+                }}
+              >
+                {row.Nome}
+              </Box>
+              <Box
+                sx={{
+                  color: 'text.secondary',
+                  typography: 'caption',
+                  ...(!compacto && {
+                    whiteSpace: 'nowrap',
+                    textOverflow: 'ellipsis',
+                    overflow: 'hidden',
+                  }),
+                }}
+              >
+                {row.Email}
+              </Box>
             </Box>
           </Stack>
-        </Box>
+          {compacto && (
+            <>
+              {row.Telefone && (
+                <Box sx={{ typography: 'body2', color: 'text.secondary' }}>
+                  {formatarTelefone(row.Telefone)}
+                </Box>
+              )}
+              <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Label color={cores[row.Status]}>{statusLabels[row.Status]}</Label>
+                <Box sx={{ typography: 'caption', color: 'text.secondary' }}>
+                  {row.MaxBookings} {row.MaxBookings === 1 ? 'reserva' : 'reservas'}
+                </Box>
+              </Stack>
+              {gerencia && (
+                <Button
+                  sx={{ alignSelf: 'flex-start' }}
+                  variant="soft"
+                  color="primary"
+                  startIcon={<Iconify icon="solar:user-id-bold-duotone" />}
+                  onClick={() => financeiro(row)}
+                >
+                  Gerenciar matrícula
+                </Button>
+              )}
+            </>
+          )}
+        </Stack>
       ),
     },
     {
@@ -76,7 +135,7 @@ export function getAlunoTableColumns({
       sortable: true,
       filterable: false,
       renderCell: (p: GridCellParams<IAluno>) => (
-        <Chip label={statusLabels[p.row.Status]} color={cores[p.row.Status]} size="small" />
+        <Label color={cores[p.row.Status]}>{statusLabels[p.row.Status]}</Label>
       ),
     },
     {
@@ -90,12 +149,12 @@ export function getAlunoTableColumns({
       ? [
           {
             field: 'financeiro',
-            headerName: 'Mensalidades',
+            headerName: 'Matrícula',
             width: 150,
             sortable: false,
             filterable: false,
             renderCell: (p: GridCellParams<IAluno>) => (
-              <Button size="small" variant="outlined" onClick={() => financeiro(p.row)}>
+              <Button size="small" variant="soft" color="primary" onClick={() => financeiro(p.row)}>
                 Gerenciar
               </Button>
             ),
@@ -105,8 +164,8 @@ export function getAlunoTableColumns({
     {
       type: 'actions',
       field: 'actions',
-      headerName: 'Ações',
-      width: 80,
+      headerName: compacto ? '' : 'Ações',
+      width: compacto ? 54 : 80,
       sortable: false,
       filterable: false,
       getActions: (p) => [
@@ -114,7 +173,7 @@ export function getAlunoTableColumns({
           key="acompanhamento"
           showInMenu
           component={RouterLink}
-          icon={<Iconify icon="solar:eye-bold" />}
+          icon={<Iconify icon="solar:clipboard-check-bold-duotone" />}
           label="Acompanhamento"
           href={'/acompanhamento/?alunoId=' + encodeURIComponent(p.row.Id) + '&origem=alunos'}
         />,
@@ -146,8 +205,24 @@ export function getAlunoTableColumns({
               <GridActionsCellItem
                 key="estado"
                 showInMenu
-                icon={<Iconify icon="solar:flag-bold" />}
-                label={p.row.Status === Status.INACTIVE ? 'Reativar' : 'Inativar'}
+                icon={
+                  <Iconify
+                    sx={{ color: p.row.Status === Status.INACTIVE ? 'primary.main' : 'error.main' }}
+                    icon={
+                      p.row.Status === Status.INACTIVE
+                        ? 'solar:check-circle-bold'
+                        : 'solar:forbidden-bold-duotone'
+                    }
+                  />
+                }
+                label={
+                  <Box
+                    component="span"
+                    sx={{ color: p.row.Status === Status.INACTIVE ? 'primary.main' : 'error.main' }}
+                  >
+                    {p.row.Status === Status.INACTIVE ? 'Reativar' : 'Inativar'}
+                  </Box>
+                }
                 onClick={() =>
                   p.row.Status === Status.INACTIVE ? reativar(p.row) : inativar(p.row)
                 }

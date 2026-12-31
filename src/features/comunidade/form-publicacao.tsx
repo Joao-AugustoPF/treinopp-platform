@@ -19,9 +19,11 @@ import {
   FormControlLabel,
 } from '@mui/material';
 
-import { ApiError } from 'src/lib/treinopp';
 import { enviarImagem } from 'src/lib/arquivos';
+import { request, ApiError, academyPath } from 'src/lib/treinopp';
 import { erroComunicacao } from 'src/features/notificacoes/erros';
+import { usePerfilAcademia } from 'src/features/account/perfil-contexto';
+import { validarNomePerfil } from 'src/features/academias/gestao-regras';
 
 import { useAcaoPublicacao } from './dados';
 import { MidiaPrivada } from './midia-privada';
@@ -40,6 +42,12 @@ export function FormPublicacao({
   fechar: VoidFunction;
   salvo: VoidFunction;
 }) {
+  const perfil = usePerfilAcademia();
+  const [nome, setNome] = useState('');
+  const [nomeSolicitado, setNomeSolicitado] = useState(false);
+  const [erroNome, setErroNome] = useState<string | null>(null);
+  const campoNome = useRef<HTMLInputElement>(null);
+  const faltaNome = !publicacao && (nomeSolicitado || perfil.data?.nome.trim() === '');
   const [conteudo, setConteudo] = useState(publicacao?.conteudo ?? '');
   const [midiaId, setMidiaId] = useState<number | null>(publicacao?.midiaId ?? null);
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -83,11 +91,28 @@ export function FormPublicacao({
   };
   const salvar = async () => {
     if (enviando || acao.isPending) return;
+    if (faltaNome) {
+      const mensagem = validarNomePerfil(nome);
+      if (mensagem) {
+        setErroNome(mensagem);
+        campoNome.current?.focus();
+        return;
+      }
+    }
     try {
       textoPublicacao(conteudo);
       if (!arquivo) publicacaoValida(conteudo, midiaId);
       setErro(null);
       setEnviando(true);
+      if (faltaNome) {
+        const atualizado = await request<Api['Perfil']>(academyPath(academiaId, '/perfil'), {
+          method: 'PATCH',
+          body: { nome: nome.trim() },
+        });
+        perfil.atualizar(atualizado);
+        setNomeSolicitado(false);
+        setErroNome(null);
+      }
       let id = midiaId;
       if (arquivo) {
         if (!upload.current || upload.current.arquivo !== arquivo)
@@ -103,6 +128,11 @@ export function FormPublicacao({
       salvo();
       fechar();
     } catch (error) {
+      if (!publicacao && error instanceof ApiError && error.code === 'perfil_sem_nome') {
+        setNomeSolicitado(true);
+        setErroNome('Informe seu nome para publicar.');
+        return;
+      }
       setErro(
         erroComunicacao(error) +
           (error instanceof ApiError && error.status === 0
@@ -118,8 +148,26 @@ export function FormPublicacao({
       <DialogTitle>{publicacao ? 'Editar publicação' : 'Nova publicação'}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
+          {faltaNome && (
+            <TextField
+              required
+              autoFocus={nomeSolicitado}
+              inputRef={campoNome}
+              label="Seu nome no mural"
+              value={nome}
+              disabled={enviando}
+              error={!!erroNome}
+              helperText={erroNome || 'O nome também será salvo no seu perfil neste espaço.'}
+              slotProps={{ htmlInput: { maxLength: 120 } }}
+              onChange={(e) => {
+                setNome(e.target.value);
+                setErroNome(null);
+              }}
+            />
+          )}
           <TextField
             label="Texto"
+            disabled={enviando}
             fullWidth
             multiline
             minRows={4}
@@ -131,6 +179,7 @@ export function FormPublicacao({
             <Button
               component="label"
               variant="outlined"
+              disabled={enviando}
               sx={{
                 alignSelf: 'flex-start',
                 '&:focus-within': { outline: '2px solid', outlineColor: 'primary.main' },
@@ -140,6 +189,7 @@ export function FormPublicacao({
               <input
                 style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
                 type="file"
+                disabled={enviando}
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => {
                   escolher(e.target.files?.[0]);
@@ -170,7 +220,7 @@ export function FormPublicacao({
             />
           )}
           {(arquivo || midiaId !== null) && (
-            <Button onClick={remover} color="error">
+            <Button onClick={remover} color="error" disabled={enviando}>
               Remover imagem
             </Button>
           )}
@@ -181,6 +231,7 @@ export function FormPublicacao({
           )}
           {!publicacao && (
             <FormControlLabel
+              disabled={enviando}
               control={
                 <Checkbox checked={notificar} onChange={(e) => setNotificar(e.target.checked)} />
               }
@@ -195,7 +246,7 @@ export function FormPublicacao({
           Cancelar
         </Button>
         <Button disabled={enviando} variant="contained" onClick={salvar}>
-          {enviando ? 'Salvando...' : 'Salvar'}
+          {enviando ? 'Salvando...' : faltaNome ? 'Salvar nome e publicar' : 'Salvar'}
         </Button>
       </DialogActions>
     </Dialog>

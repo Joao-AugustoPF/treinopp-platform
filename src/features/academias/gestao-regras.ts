@@ -111,13 +111,19 @@ export function mensagemGestao(error: unknown) {
   return error instanceof Error ? error.message : 'Não foi possível concluir a operação.';
 }
 
+export function validarNomePerfil(nome: string) {
+  if (!nome.trim() || nome.trim().length > 120) return 'Informe um nome de até 120 caracteres.';
+  return null;
+}
+
 export function validarPerfil(
   nome: string,
   telefone: string,
   nascimento: string,
   endereco: CamposEndereco
 ) {
-  if (!nome.trim() || nome.trim().length > 120) return 'Informe um nome de até 120 caracteres.';
+  const erroNome = validarNomePerfil(nome);
+  if (erroNome) return erroNome;
   if (!telefoneValido(telefone.trim())) return 'Informe um telefone válido.';
   if (nascimento) {
     const date = new Date(nascimento + 'T00:00:00Z');

@@ -81,6 +81,9 @@ export function isAccount(value: unknown): value is Account {
   return (
     Number.isSafeInteger(account.id) &&
     Number(account.id) > 0 &&
+    (account.liberacoes === undefined ||
+      (Array.isArray(account.liberacoes) &&
+        account.liberacoes.every((type) => type === 'academia' || type === 'personal'))) &&
     Array.isArray(account.vinculos) &&
     account.vinculos.every(
       (membership) =>

@@ -23,6 +23,8 @@ import { criarEspaco } from 'src/features/academias/criacao-espaco';
 import { useAuthContext } from 'src/auth/hooks';
 import { invitationRequest } from 'src/auth/session';
 
+import { WorkspaceRelease } from './workspace-release';
+
 export type MembershipAction = 'create' | 'invite';
 
 export function MembershipDialog({
@@ -34,10 +36,13 @@ export function MembershipDialog({
 }) {
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
-  const { finishMembershipChange } = useAuthContext();
+  const { account, checkUserSession, finishMembershipChange } = useAuthContext();
   const [name, setName] = useState('');
   const [timezone, setTimezone] = useState('America/Sao_Paulo');
-  const [spaceType, setSpaceType] = useState<'academia' | 'personal'>('academia');
+  const [choice, setChoice] = useState<'academia' | 'personal'>();
+  const allowed = account?.liberacoes ?? [];
+  const spaceType = choice ?? allowed[0];
+  const waiting = action === 'create' && !allowed.includes(spaceType);
   const [email, setEmail] = useState('');
   const [kind, setKind] = useState<'aluno' | 'equipe'>('aluno');
   const [token, setToken] = useState('');
@@ -48,7 +53,7 @@ export function MembershipDialog({
     if (submitting) return;
     setName('');
     setTimezone('America/Sao_Paulo');
-    setSpaceType('academia');
+    setChoice(undefined);
     setEmail('');
     setKind('aluno');
     setToken('');
@@ -58,7 +63,7 @@ export function MembershipDialog({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting || !action) return;
+    if (submitting || !action || waiting) return;
     setError('');
     setSubmitting(true);
     try {
@@ -76,6 +81,7 @@ export function MembershipDialog({
       }
     } catch (cause) {
       setError(errorMessage(cause));
+      if (action === 'create') await checkUserSession();
       setSubmitting(false);
     }
   }
@@ -87,23 +93,34 @@ export function MembershipDialog({
         onSubmit={submit}
         sx={{ minHeight: 0, height: fullScreen ? '100%' : 'auto' }}
       >
-        <DialogTitle>{action === 'create' ? 'Criar espaço' : 'Aceitar convite'}</DialogTitle>
+        <DialogTitle>
+          {waiting
+            ? 'Liberar novo espaço'
+            : action === 'create'
+              ? 'Criar espaço'
+              : 'Aceitar convite'}
+        </DialogTitle>
         <DialogContent dividers sx={{ flex: 1 }}>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             {error && <Alert severity="error">{error}</Alert>}
-            {action === 'create' ? (
+            {waiting ? (
+              <WorkspaceRelease />
+            ) : action === 'create' ? (
               <>
                 <TextField
                   select
                   fullWidth
                   label="Tipo de espaço"
+                  disabled={allowed.length === 1 || submitting}
                   value={spaceType}
                   onChange={(e) =>
-                    setSpaceType(e.target.value === 'personal' ? 'personal' : 'academia')
+                    setChoice(e.target.value === 'personal' ? 'personal' : 'academia')
                   }
                 >
-                  <MenuItem value="academia">Academia</MenuItem>
-                  <MenuItem value="personal">Personal trainer</MenuItem>
+                  {allowed.includes('academia') && <MenuItem value="academia">Academia</MenuItem>}
+                  {allowed.includes('personal') && (
+                    <MenuItem value="personal">Personal trainer</MenuItem>
+                  )}
                 </TextField>
                 {spaceType === 'personal' && (
                   <TextField
@@ -113,7 +130,7 @@ export function MembershipDialog({
                     label="E-mail profissional"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    helperText="Seu cadastro de treinador será criado e novos alunos serão atribuídos inicialmente a você."
+                    helperText="Você será o treinador responsável."
                   />
                 )}
                 <TextField
@@ -153,9 +170,11 @@ export function MembershipDialog({
           <Button onClick={close} disabled={submitting}>
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={submitting}>
-            {submitting ? 'Aguarde...' : action === 'create' ? 'Criar espaço' : 'Aceitar convite'}
-          </Button>
+          {!waiting && (
+            <Button type="submit" variant="contained" disabled={submitting}>
+              {submitting ? 'Aguarde...' : action === 'create' ? 'Criar espaço' : 'Aceitar convite'}
+            </Button>
+          )}
         </DialogActions>
       </Stack>
     </Dialog>

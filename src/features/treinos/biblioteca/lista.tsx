@@ -6,7 +6,7 @@ import { Box, Stack, Button, Typography } from '@mui/material';
 
 import { IconeTreino } from '../visual/icone';
 import { FotoExercicio } from '../visual/midia';
-import { linkCatalogo, GradeCatalogo, type Visualizacao } from '../visual/controles';
+import { GradeCatalogo, type Visualizacao } from '../visual/controles';
 
 export function Dificuldade({ valor }: { valor?: string }) {
   if (!valor) return null;
@@ -122,12 +122,19 @@ export function ListaExercicios({
           </Box>
         );
         const acoes = selecionando ? (
-          <Button sx={linkCatalogo} disabled={!podeAdicionar(e.id)} onClick={() => onAdicionar(e)}>
+          <Button
+            variant="soft"
+            color="primary"
+            disabled={!podeAdicionar(e.id)}
+            onClick={() => onAdicionar(e)}
+          >
             Adicionar
           </Button>
         ) : gerenciar ? (
           <Button
-            sx={{ fontSize: 14, fontWeight: 550, color: 'text.primary' }}
+            color="inherit"
+            size="small"
+            sx={{ color: 'text.secondary', minHeight: 36 }}
             onClick={() => onEditar(e)}
             startIcon={<IconeTreino nome="editar" />}
           >
@@ -202,7 +209,10 @@ export function ListaExercicios({
               }}
             >
               <Button
-                sx={linkCatalogo}
+                variant="soft"
+                color="primary"
+                size="small"
+                sx={{ minHeight: 36 }}
                 onClick={() => onFicha(e)}
                 endIcon={<IconeTreino nome="seta" width={16} />}
               >

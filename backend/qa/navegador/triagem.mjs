@@ -55,8 +55,42 @@ await comPainel(async (ctx) => {
     page.locator('g[data-area="' + id + '"][data-lado="' + lado + '"] path').first();
   await area('chest', 'direito').click();
   await ver('masculino', page.getByRole('img', { name: /Corpo masculino/ }));
-  await clicar('Feminino', 'Ampliar mapa', 'Reduzir mapa');
-  await area('knees', 'esquerdo').click();
+  await clicar('Feminino');
+  const mapa = page.getByRole('group', { name: /^Mapa corporal\./ });
+  const joelho = area('knees', 'esquerdo');
+  const normal = await joelho.boundingBox();
+  await clicar('Ampliar mapa');
+  const ampliado = await joelho.boundingBox();
+  assert.ok(ampliado.width > normal.width * 1.9);
+  await mapa.press('ArrowDown');
+  assert.ok((await joelho.boundingBox()).y < ampliado.y - 40);
+  await clicar('Reduzir mapa');
+  assert.ok(await botao('Reduzir mapa').isDisabled());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mapa.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await clicar('Ampliar mapa', 'Ampliar mapa');
+  const caixa = await mapa.boundingBox();
+  const x = caixa.x + caixa.width / 2;
+  const y = caixa.y + caixa.height / 2;
+  const antes = await joelho.boundingBox();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 140, { steps: 8 });
+  await page.mouse.up();
+  assert.ok((await joelho.boundingBox()).y < antes.y - 110);
+  assert.equal(await page.getByRole('combobox', { name: 'Região' }).innerText(), 'Peitoral');
+  await joelho.click();
+  assert.equal(await page.getByRole('combobox', { name: 'Região' }).innerText(), 'Joelho');
+  assert.equal(await page.getByRole('combobox', { name: 'Lado' }).innerText(), 'Esquerdo');
+  await ver('zoom-joelho', mapa, async () => {
+    if (await botao('Restaurar zoom').isDisabled()) {
+      await clicar('Ampliar mapa', 'Ampliar mapa');
+      for (let i = 0; i < 3; i++) await mapa.press('ArrowDown');
+    }
+    await page.getByText('300%', { exact: true }).waitFor();
+  });
+  await clicar('Restaurar zoom');
+  assert.ok(await botao('Restaurar zoom').isDisabled());
   await ver('feminino', page.getByRole('img', { name: /Corpo feminino/ }));
   await clicar('Continuar', 'Dor', 'Moderada', 'Durante o treino');
   await page.getByText('É aqui que dói?').waitFor();

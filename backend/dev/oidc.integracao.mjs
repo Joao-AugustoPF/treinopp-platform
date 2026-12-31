@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import test from 'node:test';
 
 const emissor = 'http://127.0.0.1:18981/realms/treinopp';
@@ -22,6 +23,33 @@ test('descoberta aponta para o emissor e as chaves locais', async () => {
 });
 
 for (const [cliente, callback] of clientes) {
+  test(cliente + ' abre o formulário com o tema TreinOPP e a foto local', async () => {
+    const parametros = new URLSearchParams({
+      client_id: cliente,
+      redirect_uri: callback,
+      response_type: 'code',
+      scope: 'openid',
+      code_challenge: randomBytes(32).toString('base64url'),
+      code_challenge_method: 'S256',
+    });
+    const resposta = await fetch(oidc + '/auth?' + parametros, { redirect: 'error' });
+    assert.equal(resposta.status, 200);
+    const html = await resposta.text();
+    assert.ok(html.includes('lang="pt-BR"'));
+    assert.ok(html.includes('id="kc-form-login"'));
+    const caminho = html.match(/href="([^"]+\/login\/treinopp\/css\/treinopp\.css)"/)?.[1];
+    assert.ok(caminho, 'Folha de estilo do TreinOPP ausente');
+    const url = new URL(caminho, emissor);
+    assert.equal(url.origin, new URL(emissor).origin);
+    const estilo = await fetch(url, { redirect: 'error' });
+    assert.equal(estilo.status, 200);
+    assert.ok((await estilo.text()).includes('../img/treino.jpg'));
+    const foto = await fetch(new URL('../img/treino.jpg', url), { redirect: 'error' });
+    assert.equal(foto.status, 200);
+    assert.equal(foto.headers.get('content-type'), 'image/jpeg');
+    await foto.body.cancel();
+  });
+
   test(cliente + ' rejeita senha direta e autorização sem PKCE', async () => {
     const senha = await fetch(oidc + '/token', {
       method: 'POST',

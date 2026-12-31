@@ -173,13 +173,17 @@ export async function comPainel(cenario, modo = 'producao') {
                 'Conteúdo fora da tela em ' + new URL(page.url()).pathname
               );
             };
-            const ver = async (nome, alvo) => {
+            const ver = async (nome, alvo, verificarTamanho) => {
               await page.evaluate(() => document.fonts.ready);
               const pasta = process.env.TREINOPP_CAPTURAS_QA;
               for (const tamanho of [celular, desktop]) {
                 await redimensionar(tamanho);
+                if (verificarTamanho) await verificarTamanho(tamanho);
                 if (!pasta) continue;
-                if (alvo) await alvo.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+                if (alvo)
+                  await alvo.evaluate((el) =>
+                    el.scrollIntoView({ block: 'center', behavior: 'instant' })
+                  );
                 await page.screenshot({
                   path: join(pasta, nome + '-' + tamanho.width + '.png'),
                   animations: 'disabled',

@@ -2,12 +2,23 @@
 
 import { useState, useEffect } from 'react';
 
-import { Alert, Button, Dialog, DialogTitle, DialogActions, DialogContent } from '@mui/material';
+import {
+  Box,
+  Alert,
+  Button,
+  Dialog,
+  IconButton,
+  DialogTitle,
+  DialogActions,
+  DialogContent,
+  useMediaQuery,
+} from '@mui/material';
 
 import { AlunoFinanceiro } from 'src/features/financeiro/aluno-financeiro';
 import { request, type Api, academyPath, errorMessage } from 'src/lib/treinopp';
 
 import { toast } from 'src/components/snackbar';
+import { Iconify } from 'src/components/iconify';
 
 import { useAuthContext } from 'src/auth/hooks';
 
@@ -31,6 +42,7 @@ export function AlunoAcoesDialog({
   onClose: VoidFunction;
 }) {
   const { selection, account } = useAuthContext();
+  const celular = useMediaQuery((theme) => theme.breakpoints.down('sm'));
   const { salvar } = useAlunoAcoes();
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
@@ -60,14 +72,26 @@ export function AlunoAcoesDialog({
   if (acao === 'convite') return <AlunoConvite id={aluno.Id} onClose={onClose} />;
   if (acao === 'financeiro')
     return (
-      <Dialog open onClose={onClose} fullWidth maxWidth="lg">
-        <DialogTitle>Mensalidades - {aluno.Nome}</DialogTitle>
-        <DialogContent>
+      <Dialog open onClose={onClose} fullWidth maxWidth="lg" fullScreen={celular}>
+        <DialogTitle
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1,
+            p: { xs: 2, md: 3 },
+          }}
+        >
+          <Box component="span" sx={{ overflowWrap: 'anywhere' }}>
+            {aluno.Nome}
+          </Box>
+          <IconButton aria-label="Fechar" onClick={onClose}>
+            <Iconify icon="mingcute:close-line" />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ px: { xs: 2, md: 3 }, pt: 1, pb: 3 }}>
           <AlunoFinanceiro alunoId={Number(aluno.Id)} />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Fechar</Button>
-        </DialogActions>
       </Dialog>
     );
   return (

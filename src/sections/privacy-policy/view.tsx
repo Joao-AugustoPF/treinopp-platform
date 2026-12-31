@@ -19,7 +19,7 @@ export function PrivacyPolicyView() {
         Política de Privacidade – TreinOPP
       </Typography>
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-        Última atualização: 30 de junho de 2025
+        Texto atualizado em 30 de dezembro de 2026
       </Typography>
 
       <Box sx={{ mt: 4 }}>
@@ -29,7 +29,7 @@ export function PrivacyPolicyView() {
         <Typography sx={{ mb: 2 }}>
           Bem-vindo(a) ao TreinOPP (“Aplicativo”, “nós”, “nosso” ou “empresa”). Esta Política de
           Privacidade explica como coletamos, usamos, armazenamos, compartilhamos e protegemos os
-          seus dados pessoais quando você utiliza o nosso aplicativo Android. Priorizamos a
+          seus dados pessoais quando você utiliza o aplicativo para Android e iOS. Priorizamos a
           transparência e a proteção de seus direitos, em conformidade com a Lei Geral de Proteção
           de Dados (Lei 13.709/2018 – LGPD), o Regulamento Geral de Proteção de Dados da União
           Europeia (GDPR) e as políticas da Google Play Store.
@@ -100,32 +100,32 @@ export function PrivacyPolicyView() {
                 Dados de dispositivo
               </Box>
               <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Modelo, sistema operacional, ID do dispositivo, idioma, fuso horário
+                Identificador de notificações e plataforma, se você ativar os avisos
               </Box>
               <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Otimizar desempenho, prevenir fraudes e erros
-              </Box>
-            </Box>
-            <Box component="tr">
-              <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Dados de uso
-              </Box>
-              <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Telas visitadas, cliques, duração de sessão
-              </Box>
-              <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Melhorar a experiência do usuário e o produto
+                Enviar os avisos escolhidos para o seu aparelho
               </Box>
             </Box>
             <Box component="tr">
               <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Dados de localização (opcional)
+                Triagem de treino
               </Box>
               <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Localização aproximada via GPS
+                Objetivos, rotina, restrições, informações de saúde e marcações no mapa corporal
               </Box>
               <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
-                Encontrar academias próximas ou ofertas regionais
+                Adaptar o treino com revisão do profissional
+              </Box>
+            </Box>
+            <Box component="tr">
+              <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
+                Fotos e comunidade
+              </Box>
+              <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
+                Imagem de perfil e conteúdo que você publicar
+              </Box>
+              <Box component="td" sx={{ border: 1, borderColor: 'grey.300', p: 1 }}>
+                Identificar seu perfil e permitir a participação na comunidade
               </Box>
             </Box>
           </Box>
@@ -139,6 +139,11 @@ export function PrivacyPolicyView() {
       <Box sx={{ mt: 4 }}>
         <Typography component="h2" variant="h5" gutterBottom>
           3. Como usamos seus dados
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
+          Com sua autorização, a equipe de treino pode consultar as respostas da triagem. Quando a
+          academia usa IA para personalizar a ficha, o serviço recebe preferências de treino e faixa
+          etária. O treinador revisa a sugestão antes de liberar o treino.
         </Typography>
         <Typography component="ul" sx={{ pl: 3 }}>
           <li>
@@ -266,6 +271,10 @@ export function PrivacyPolicyView() {
           7. Seus direitos
         </Typography>
         <Typography sx={{ mb: 2 }}>
+          Para solicitar a exclusão, abra Perfil e escolha Privacidade no app. O pedido fica
+          vinculado à conta inteira. Guarde o protocolo e consulte a situação no mesmo local.
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
           Você pode exercer, a qualquer momento, os direitos previstos nos arts. 18 e 20 da LGPD,
           como: confirmar a existência de tratamento, acessar, corrigir, portar, revogar
           consentimento, solicitar anonimização, bloqueio ou eliminação de dados desnecessários.
@@ -279,9 +288,8 @@ export function PrivacyPolicyView() {
           8. Cookies e tecnologias semelhantes
         </Typography>
         <Typography sx={{ mb: 2 }}>
-          Utilizamos cookies e identificadores (ex.: Firebase Analytics) para análise de desempenho
-          e personalização. Você pode desativá-los no dispositivo, mas algumas funções podem ser
-          afetadas.
+          O site usa cookies para manter a sessão. O app guarda as credenciais da sessão no
+          armazenamento protegido do dispositivo e usa o navegador para o login.
         </Typography>
       </Box>
 

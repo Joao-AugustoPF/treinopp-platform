@@ -3,6 +3,7 @@ import type { UserRole } from '../../../auth/session';
 
 export const dashboardRoutes = {
   home: '/',
+  central: '/central/',
   account: '/account/',
   notifications: '/notificacao/list/',
   community: '/comunidade/',
@@ -41,6 +42,18 @@ export function dashboardNavigation(
       subheader: 'Operação',
       items: [
         { title: 'Dashboard', path: dashboardRoutes.home, icon: 'dashboard' },
+        ...(training
+          ? [
+              {
+                title:
+                  type === 'personal' || role === 'TRAINER'
+                    ? 'Central do personal'
+                    : 'Central de gestão',
+                path: dashboardRoutes.central,
+                icon: 'analytics',
+              },
+            ]
+          : []),
         ...(operation
           ? [
               { title: 'Aulas', path: dashboardRoutes.classes, icon: 'course' },

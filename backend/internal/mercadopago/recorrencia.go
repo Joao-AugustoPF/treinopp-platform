@@ -123,6 +123,10 @@ type periodo struct {
 }
 
 func periodoRecorrencia(inicio, fim, hoje time.Time, agora time.Time, fuso *time.Location, pagas map[string]bool) (periodo, bool) {
+	return periodoNoCalendario(inicio, fim, hoje, agora, fuso, pagas, nil)
+}
+
+func periodoNoCalendario(inicio, fim, hoje time.Time, agora time.Time, fuso *time.Location, pagas map[string]bool, ajustadas map[string]time.Time) (periodo, bool) {
 	primeiro := time.Date(inicio.Year(), inicio.Month(), 1, 0, 0, 0, 0, time.UTC)
 	mesHoje := time.Date(hoje.Year(), hoje.Month(), 1, 0, 0, 0, 0, time.UTC)
 	if primeiro.Before(mesHoje) {
@@ -138,10 +142,12 @@ func periodoRecorrencia(inicio, fim, hoje time.Time, agora time.Time, fuso *time
 			dia = ultimo
 		}
 		venc := time.Date(mes.Year(), mes.Month(), dia, 0, 0, 0, 0, time.UTC)
-		if venc.Before(hoje) || venc.After(fim) {
-			continue
+		if ajustadas != nil {
+			venc = ajustadas[mes.Format("2006-01")]
 		}
-		if pagas[mes.Format("2006-01")] {
+		// Uma autorização mensal não pode avançar sobre um mês dispensado ou uma data irregular.
+		irregular := ajustadas != nil && !primeiroDia.IsZero() && venc.Day() != min(primeiroDia.Day(), ultimo)
+		if venc.Before(hoje) || venc.After(fim) || irregular || pagas[mes.Format("2006-01")] {
 			if !primeiroDia.IsZero() {
 				limite = mes.AddDate(0, 0, -1)
 				break
@@ -261,7 +267,32 @@ func (s *Service) reservarRecorrencia(ctx context.Context, db *sql.DB, academia,
 	if e1 != nil || e2 != nil || e3 != nil || e4 != nil {
 		return vazio, errConflito
 	}
-	periodo, ok := periodoRecorrencia(di, df, dh, time.Now(), fuso, pagas)
+	var pausa bool
+	var calendario []byte
+	err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pausas_matricula WHERE academia_id=$1 AND assinatura_id=$2),
+		to_json(vencimentos_ajustados) FROM assinaturas WHERE academia_id=$1 AND id=$2`, academia, assinatura).Scan(&pausa, &calendario)
+	if err != nil {
+		return vazio, err
+	}
+	if pausa {
+		return vazio, errConflito
+	}
+	var ajustadas map[string]time.Time
+	if len(calendario) > 0 {
+		var datas []string
+		if err = json.Unmarshal(calendario, &datas); err != nil {
+			return vazio, err
+		}
+		ajustadas = map[string]time.Time{}
+		for _, dia := range datas {
+			vencimento, err := dataLocal(dia)
+			if err != nil {
+				return vazio, err
+			}
+			ajustadas[dia[:7]] = vencimento
+		}
+	}
+	periodo, ok := periodoNoCalendario(di, df, dh, time.Now(), fuso, pagas, ajustadas)
 	if !ok {
 		return vazio, errConflito
 	}

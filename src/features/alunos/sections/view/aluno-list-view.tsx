@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { Box, Card, Alert, Stack, Button, useTheme, TextField } from '@mui/material';
+import { Box, Card, Alert, Stack, Button, useTheme, TextField, useMediaQuery } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
@@ -32,6 +32,7 @@ import { AlunoFiltersResult } from '../aluno-filters-result';
 import { type AcaoAluno, AlunoAcoesDialog } from '../aluno-acoes';
 import { statusLabels, getAlunoTableColumns } from '../table-columns';
 
+const alturaCompacta = () => 'auto' as const;
 export function AlunoListView() {
   const { selection, membership, account } = useAuthContext();
   const router = useRouter();
@@ -61,6 +62,7 @@ export function AlunoListView() {
 
 function AlunosDaAcademia({ treinadorId }: { treinadorId?: number }) {
   const theme = useTheme();
+  const compacto = useMediaQuery(theme.breakpoints.down('md'));
   const { selection, account } = useAuthContext();
   const router = useRouter();
   const gerencia = podeGerenciarAlunos(selection?.role);
@@ -97,13 +99,14 @@ function AlunosDaAcademia({ treinadorId }: { treinadorId?: number }) {
     () =>
       getAlunoTableColumns({
         gerencia,
+        compacto,
         editar: (aluno) => setAcao({ tipo: 'editar', aluno }),
         inativar: (aluno) => setAcao({ tipo: 'inativar', aluno }),
         reativar: (aluno) => setAcao({ tipo: 'reativar', aluno }),
         convite: (aluno) => setAcao({ tipo: 'convite', aluno }),
         financeiro: (aluno) => setAcao({ tipo: 'financeiro', aluno }),
       }),
-    [gerencia]
+    [gerencia, compacto]
   );
   const options = {
     status: Object.values(Status).map((value) => ({ value, label: statusLabels[value] })),
@@ -204,19 +207,29 @@ function AlunosDaAcademia({ treinadorId }: { treinadorId?: number }) {
               onChange={(e) => setBusca(e.target.value)}
               sx={{ flexGrow: 1 }}
             />
-            <AlunoSort
-              sort={sort}
-              direction={direction}
-              onSort={(field, order) => table.onChangeSort([{ field, sort: order }])}
-            />
-            <AlunoFiltersDrawer
-              open={drawer}
-              onOpen={() => setDrawer(true)}
-              onClose={() => setDrawer(false)}
-              canReset={filters.hasActiveFilters()}
-              filters={filters}
-              options={options}
-            />
+            <Stack
+              direction="row"
+              sx={{
+                alignItems: 'center',
+                gap: 1,
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+              }}
+            >
+              <AlunoSort
+                sort={sort}
+                direction={direction}
+                onSort={(field, order) => table.onChangeSort([{ field, sort: order }])}
+              />
+              <AlunoFiltersDrawer
+                open={drawer}
+                onOpen={() => setDrawer(true)}
+                onClose={() => setDrawer(false)}
+                canReset={filters.hasActiveFilters()}
+                filters={filters}
+                options={options}
+              />
+            </Stack>
           </Stack>
           <AlunoFiltersResult
             busca={busca}
@@ -235,15 +248,29 @@ function AlunosDaAcademia({ treinadorId }: { treinadorId?: number }) {
         )}
         <Card
           sx={{
-            minHeight: 640,
+            minHeight: { xs: 340, md: 640 },
             flexGrow: { md: 1 },
             display: { md: 'flex' },
-            height: { xs: 800, md: '1px' },
+            height: { xs: 'min(65vh,720px)', md: '1px' },
             flexDirection: { md: 'column' },
           }}
         >
           <DataGrid
-            table={table}
+            table={
+              compacto
+                ? {
+                    ...table,
+                    visibleColumns: {
+                      Telefone: false,
+                      Status: false,
+                      MaxBookings: false,
+                      financeiro: false,
+                    },
+                  }
+                : table
+            }
+            disableColumnMenu={compacto}
+            getRowHeight={compacto ? alturaCompacta : undefined}
             rows={busca === query ? alunos : []}
             columns={columns}
             loading={busca !== query || isLoading || isValidating}

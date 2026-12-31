@@ -3,7 +3,7 @@
 import useSWR, { useSWRConfig } from 'swr';
 import { useRef, useState, useEffect, useCallback } from 'react';
 
-import { Alert, Stack, Button, Typography, CircularProgress } from '@mui/material';
+import { Alert, Stack, Button, CircularProgress } from '@mui/material';
 
 import { ApiError } from 'src/lib/treinopp';
 import { useEspacoAtual } from 'src/features/academias/use-espaco-atual';
@@ -11,9 +11,10 @@ import { useEspacoAtual } from 'src/features/academias/use-espaco-atual';
 import { useAuthContext } from 'src/auth/hooks';
 
 import { mensagemFinanceira } from './erros';
+import { ListaMensalidades } from './listas-financeiras';
+import { ListaAssinaturas } from './matriculas/matriculas';
 import { AcaoFinanceiraDialog } from './acao-financeira-dialog';
 import { consultarAluno, solicitarCheckout } from './dados-financeiros';
-import { ListaAssinaturas, ListaMensalidades } from './listas-financeiras';
 import {
   checkoutDisponivel,
   destinoMercadoPago,
@@ -147,31 +148,34 @@ function FinanceiroDoAluno({
   const linkDisponivel = link && checkoutDisponivel(link.mensalidade, mensalidades);
   return (
     <Stack spacing={3}>
-      <Stack
-        direction="row"
-        sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
-      >
-        <Typography variant="h6">Financeiro</Typography>
-        <Button
-          onClick={() => {
-            setErro('');
-            void atualizar();
-          }}
-        >
-          Atualizar
-        </Button>
-      </Stack>
       {erro && <Alert severity="error">{erro}</Alert>}
       {linkDisponivel && link && (
         <Alert severity="info">
           O pagamento será confirmado após consulta à API.{' '}
-          <Button component="a" href={link.url} target="_blank" rel="noopener noreferrer">
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ m: 0.5 }}
+            component="a"
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Abrir Checkout Pro
           </Button>
         </Alert>
       )}
       <ListaAssinaturas
         assinaturas={assinaturas}
+        emAtraso={mensalidades.reduce(
+          (total, m) => (m.status === 'atrasado' ? total + m.valorCentavos : total),
+          0
+        )}
+        aluno={alunoId}
+        atualizar={() => {
+          setErro('');
+          return atualizar();
+        }}
         fuso={fuso}
         abrir={abrir}
         academia={academia}
@@ -179,6 +183,8 @@ function FinanceiroDoAluno({
         papel={papel}
       />
       <ListaMensalidades
+        atual={assinaturas.find((a) => a.ativa && !a.canceladaEm)?.id}
+        atualizar={atualizar}
         mensalidades={mensalidades}
         academia={academia}
         fuso={fuso}
@@ -191,6 +197,8 @@ function FinanceiroDoAluno({
         <AcaoFinanceiraDialog
           key={acao.tipo + ('id' in acao ? acao.id : '')}
           acao={acao}
+          assinaturas={assinaturas}
+          mensalidades={mensalidades}
           academia={academia}
           aluno={alunoId}
           fuso={fuso}

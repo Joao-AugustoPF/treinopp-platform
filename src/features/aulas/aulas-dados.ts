@@ -100,6 +100,17 @@ export function consultaAulas(
   return query.toString();
 }
 
+export function errosCadastroAula(form: FormAula) {
+  return {
+    nome: form.nome.trim() ? undefined : 'Informe o nome da aula.',
+    local: form.local.trim() ? undefined : 'Selecione ou digite o local da aula.',
+    capacidade:
+      Number.isSafeInteger(form.capacidade) && form.capacidade > 0
+        ? undefined
+        : 'Informe um número inteiro de vagas maior que zero.',
+  };
+}
+
 export function payloadAula(
   form: FormAula,
   fuso: string,
@@ -107,13 +118,12 @@ export function payloadAula(
 ): Api['NovaAula'] {
   const inicio = converter(form.inicio, fuso);
   const fim = converter(form.fim, fuso);
+  const erros = errosCadastroAula(form);
+  const erro = erros.nome || erros.local || erros.capacidade;
+  if (erro) throw new Error(erro);
   if (
-    !form.nome.trim() ||
-    !form.local.trim() ||
     !Number.isSafeInteger(form.treinadorId) ||
     form.treinadorId <= 0 ||
-    !Number.isSafeInteger(form.capacidade) ||
-    form.capacidade <= 0 ||
     Date.parse(fim) <= Date.parse(inicio)
   )
     throw new Error('Confira os dados e o intervalo da aula.');
@@ -136,4 +146,15 @@ export function chaveDaReserva(
   gerar: () => string
 ) {
   return anterior?.alvo === alvo ? anterior : { alvo, chave: gerar() };
+}
+
+export function podeEntrarNaFila(
+  aula: Pick<Aula, 'status' | 'inicio' | 'vagas'>,
+  agora = Date.now()
+) {
+  return (
+    ['scheduled', 'confirmed'].includes(aula.status) &&
+    Date.parse(aula.inicio) > agora &&
+    vagasDaAula(aula) === 0
+  );
 }

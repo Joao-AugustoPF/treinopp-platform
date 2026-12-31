@@ -134,7 +134,8 @@ function ControleDaAcademia({
               {data?.disponivel &&
                 (data.conectado ? (
                   <Button
-                    size="small"
+                    color="error"
+                    startIcon={<Iconify icon="solar:forbidden-bold-duotone" />}
                     disabled={ocupado}
                     onClick={() => {
                       setErro('');
@@ -144,13 +145,18 @@ function ControleDaAcademia({
                     Desvincular
                   </Button>
                 ) : (
-                  <Button size="small" disabled={ocupado} onClick={() => executar('conectar')}>
+                  <Button
+                    variant="soft"
+                    color="primary"
+                    disabled={ocupado}
+                    onClick={() => executar('conectar')}
+                  >
                     Conectar Mercado Pago
                   </Button>
                 ))}
               <Button
-                size="small"
                 variant="outlined"
+                disabled={ocupado}
                 startIcon={<Iconify icon="solar:history-bold" width={16} />}
                 onClick={() => {
                   setErro('');
@@ -201,6 +207,7 @@ function ControleDaAcademia({
               </Button>
               <Button
                 variant="contained"
+                color={dialogo === 'desconectar' ? 'error' : 'primary'}
                 disabled={ocupado}
                 onClick={() => executar(dialogo === 'gerar' ? 'gerar' : 'desconectar')}
               >

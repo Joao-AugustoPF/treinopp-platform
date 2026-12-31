@@ -1,0 +1,20 @@
+{
+	admin off
+}
+
+{$PAINEL_HOST} {
+	encode zstd gzip
+	reverse_proxy painel:3000
+}
+
+{$API_HOST} {
+	reverse_proxy 127.0.0.1:8080
+}
+
+{$LOGIN_HOST} {
+	@publico path /realms/treinopp /realms/treinopp/* /resources/*
+	handle @publico {
+		reverse_proxy identidade:8080
+	}
+	respond 404
+}

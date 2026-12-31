@@ -12,14 +12,18 @@ import (
 	"treinopp/backend/internal/acompanhamento"
 	"treinopp/backend/internal/agenda"
 	"treinopp/backend/internal/arquivos"
+	"treinopp/backend/internal/auditoria"
 	"treinopp/backend/internal/avisos"
 	"treinopp/backend/internal/cadastro"
 	"treinopp/backend/internal/caixa"
 	"treinopp/backend/internal/catalogo"
+	"treinopp/backend/internal/central"
 	"treinopp/backend/internal/financeiro"
 	"treinopp/backend/internal/fiscal"
+	"treinopp/backend/internal/historico"
 	"treinopp/backend/internal/httpapi"
 	"treinopp/backend/internal/ia"
+	"treinopp/backend/internal/loja"
 	"treinopp/backend/internal/mercadopago"
 	"treinopp/backend/internal/nacional"
 	"treinopp/backend/internal/rotinas"
@@ -57,6 +61,9 @@ func configure(ctx context.Context) (http.Handler, *sql.DB, error) {
 	caixa.Register(private, db)
 	cadastro.Register(private, db)
 	catalogo.Register(private, db)
+	central.Register(private, db)
+	historico.Register(private, db)
+	loja.Register(private, db)
 	financeiro.Register(private, db)
 	agenda.Register(private, db)
 	social.Register(private, db)
@@ -86,7 +93,7 @@ func configure(ctx context.Context) (http.Handler, *sql.DB, error) {
 	arquivos.RegisterMidia(mux, db)
 	mux.HandleFunc("POST /triagem", treinos.ResponderLink(db, inteligencia))
 	mux.HandleFunc("POST /mercadopago/webhook", mp.Webhook(db))
-	authenticated := verifier.Middleware(db, private)
+	authenticated := verifier.Middleware(db, auditoria.Registrar(db, private))
 	mux.HandleFunc("/v1/", func(w http.ResponseWriter, r *http.Request) {
 		timeout := 10 * time.Second
 		if strings.HasSuffix(r.URL.Path, "/recorrencia") ||
@@ -102,6 +109,7 @@ func configure(ctx context.Context) (http.Handler, *sql.DB, error) {
 	})
 	mux.Handle("/", httpapi.NewHandler(db))
 	err = rotinas.Agendar(ctx,
+		rotinas.Tarefa{Nome: "avisos", Intervalo: time.Minute, Executar: func(c context.Context) (int, error) { return avisos.AtualizarCaixa(c, db) }},
 		rotinas.Tarefa{Nome: "agentes", Intervalo: 3 * time.Second, Executar: func(c context.Context) (int, error) { return inteligencia.ProcessarTarefas(c, db) }},
 		rotinas.Tarefa{Nome: "nfse", Intervalo: time.Minute, Executar: func(c context.Context) (int, error) { return fiscal.Processar(c, db, nacionalCliente, 20) }},
 		rotinas.Tarefa{Nome: "recorrencias", Intervalo: 5 * time.Minute, Executar: func(c context.Context) (int, error) { return mp.ReconciliarLote(c, db, 20) }},

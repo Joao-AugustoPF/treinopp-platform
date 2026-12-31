@@ -14,24 +14,27 @@ import {
   Tabs,
   Alert,
   Stack,
-  Table,
+  Avatar,
   Button,
   Dialog,
-  TableRow,
-  TableBody,
-  TableCell,
-  TableHead,
+  Divider,
   TextField,
   Typography,
+  ButtonBase,
   DialogTitle,
+  ListItemText,
   DialogActions,
   DialogContent,
-  TableContainer,
+  ListItemButton,
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+
+import { Label } from 'src/components/label';
+import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
 
 import { RoleBasedGuard } from 'src/auth/guard';
 
@@ -169,38 +172,89 @@ function ListaModelos({ explorar }: { explorar: () => void }) {
           }}
           vazio={!consulta.data?.items.length}
         >
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Nome</TableCell>
-                  <TableCell>Tipo</TableCell>
-                  <TableCell>Frequência</TableCell>
-                  <TableCell align="right">Ações</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {consulta.data?.items.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell>
-                      <Button onClick={() => abrir(m.id, 'detalhe')}>{m.nome}</Button>
-                    </TableCell>
-                    <TableCell>{m.tipo || '—'}</TableCell>
-                    <TableCell>{m.frequenciaSemanal} por semana</TableCell>
-                    <TableCell align="right">
-                      <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
-                        <Button onClick={() => abrir(m.id, 'atribuir')}>Atribuir</Button>
-                        <Button onClick={() => abrir(m.id, 'editar')}>Editar</Button>
-                        <Button color="error" onClick={() => abrir(m.id, 'arquivar')}>
-                          Arquivar
-                        </Button>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+          <Card component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
+            {consulta.data?.items.map((m) => (
+              <Stack
+                component="li"
+                key={m.id}
+                direction="row"
+                sx={{
+                  alignItems: 'center',
+                  p: { xs: 1.75, sm: 2.5 },
+                  gap: { xs: 1, sm: 2 },
+                  flexWrap: 'wrap',
+                  '& + li': { borderTop: 1, borderColor: 'divider' },
+                }}
+              >
+                <ButtonBase
+                  onClick={() => abrir(m.id, 'detalhe')}
+                  sx={{
+                    borderRadius: 1,
+                    gap: 1.75,
+                    justifyContent: 'flex-start',
+                    textAlign: 'left',
+                    minWidth: 0,
+                    flex: '1 1 210px',
+                    '&:hover .MuiTypography-subtitle1': { color: 'primary.main' },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      flexShrink: 0,
+                      width: 48,
+                      height: 48,
+                      borderRadius: 1.5,
+                      display: 'grid',
+                      placeItems: 'center',
+                      bgcolor: 'action.selected',
+                      color: 'primary.main',
+                    }}
+                  >
+                    <Iconify icon="solar:dumbbell-large-linear" width={26} />
+                  </Box>
+                  <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                    <Typography component="span" variant="subtitle1" sx={{ display: 'block' }}>
+                      {m.nome}
+                    </Typography>
+                    <Typography component="span" variant="body2" color="text.secondary">
+                      {m.tipo || 'Sem tipo'} · {m.frequenciaSemanal}x por semana
+                    </Typography>
+                  </Box>
+                </ButtonBase>
+                <Stack direction="row" sx={{ alignItems: 'center', gap: 1, ml: 'auto' }}>
+                  <Button
+                    variant="soft"
+                    color="primary"
+                    startIcon={<Iconify icon="solar:user-id-bold-duotone" />}
+                    onClick={() => abrir(m.id, 'atribuir')}
+                  >
+                    Atribuir
+                  </Button>
+                  <MenuAcoes
+                    nome={'Opções de ' + m.nome}
+                    opcoes={[
+                      {
+                        rotulo: 'Ver modelo',
+                        icone: 'solar:eye-bold',
+                        executar: () => abrir(m.id, 'detalhe'),
+                      },
+                      {
+                        rotulo: 'Editar',
+                        icone: 'solar:pen-2-linear',
+                        executar: () => abrir(m.id, 'editar'),
+                      },
+                      {
+                        rotulo: 'Arquivar',
+                        icone: 'solar:archive-down-linear',
+                        perigo: true,
+                        executar: () => abrir(m.id, 'arquivar'),
+                      },
+                    ]}
+                  />
+                </Stack>
+              </Stack>
+            ))}
+          </Card>
         </EstadoConsulta>
       )}
       {total > size && (
@@ -279,6 +333,7 @@ function ModeloDialog({
         {acao === 'arquivar' && m && (
           <Button
             color="error"
+            variant="contained"
             disabled={operacao.ocupado}
             onClick={() => {
               void arquivar();
@@ -354,11 +409,37 @@ function BuscaAluno({
           }}
           vazio={false}
         >
-          {itens.map((a) => (
-            <Button key={a.id} variant="outlined" onClick={() => selecionar(a)}>
-              {a.nome} · cadastro #{a.id}
-            </Button>
-          ))}
+          <Stack divider={<Divider />}>
+            {itens.map((a) => (
+              <ListItemButton
+                key={a.id}
+                aria-label={a.nome + ' · cadastro #' + a.id}
+                onClick={() => selecionar(a)}
+                sx={{ py: 1.25, gap: 1.5, borderRadius: 1 }}
+              >
+                <Avatar
+                  sx={{
+                    bgcolor: 'action.selected',
+                    color: 'primary.main',
+                    width: 38,
+                    height: 38,
+                    typography: 'subtitle1',
+                  }}
+                >
+                  {a.nome.charAt(0).toUpperCase()}
+                </Avatar>
+                <ListItemText
+                  primary={a.nome}
+                  secondary={'Cadastro #' + a.id}
+                  slotProps={{
+                    primary: { variant: 'subtitle2', sx: { overflowWrap: 'anywhere' } },
+                    secondary: { variant: 'caption' },
+                  }}
+                />
+                <Iconify icon="solar:alt-arrow-right-linear" sx={{ color: 'text.disabled' }} />
+              </ListItemButton>
+            ))}
+          </Stack>
         </EstadoConsulta>
       )}
       {!consulta.error && total > busca.size && (
@@ -533,15 +614,47 @@ function ListaTreinosAluno({ alunoId }: { alunoId: number }) {
           sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 2 }}
         >
           {consulta.data?.items.map((t) => (
-            <Card key={t.id} variant="outlined" sx={{ p: 2 }}>
-              <Typography variant="h6">{t.nome}</Typography>
-              <Typography color="text.secondary">{t.tipo || 'Sem tipo'}</Typography>
-              <Chip size="small" label={t.status.replace('_', ' ')} sx={{ my: 1 }} />
-              <Box>
-                <Button component={Link} href={paths.treino.details(String(t.id))}>
-                  Ver treino
-                </Button>
-              </Box>
+            <Card key={t.id} sx={{ p: 2.5 }}>
+              <Stack
+                direction="row"
+                sx={{
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                }}
+              >
+                <Typography variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>
+                  {t.nome}
+                </Typography>
+                <Label
+                  color={
+                    t.status === 'concluido'
+                      ? 'success'
+                      : t.status === 'em_andamento'
+                        ? 'info'
+                        : 'warning'
+                  }
+                >
+                  {
+                    { pendente: 'Pendente', em_andamento: 'Em andamento', concluido: 'Concluído' }[
+                      t.status
+                    ]
+                  }
+                </Label>
+              </Stack>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                {t.tipo || 'Sem tipo'} · {t.frequenciaSemanal}x por semana
+              </Typography>
+              <Button
+                component={Link}
+                variant="soft"
+                color="primary"
+                endIcon={<Iconify icon="solar:arrow-right-linear" />}
+                href={paths.treino.details(String(t.id))}
+              >
+                Ver treino
+              </Button>
             </Card>
           ))}
         </Box>

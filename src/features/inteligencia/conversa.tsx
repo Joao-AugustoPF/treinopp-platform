@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Box, Chip, Stack, Button, Tooltip, IconButton, Typography } from '@mui/material';
 
 import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
 
 export type Turno = Api['RespostaChatIA'] & { pedido: string; modelo: string };
 export const titulos = { aulas: 'Próximas aulas', planos: 'Planos ativos' };
@@ -81,7 +82,15 @@ function Resposta({
               : 'Nenhum item disponível.'}
           </Box>
         ))}
-        <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            gap: 0.5,
+            flexWrap: 'wrap',
+            '& .MuiIconButton-root': { width: 40, height: 40 },
+          }}
+        >
           <Tooltip title="Copiar texto">
             <IconButton size="small" aria-label="Copiar texto" onClick={() => void copiar()}>
               <Iconify icon="solar:copy-bold" width={18} />
@@ -101,30 +110,23 @@ function Resposta({
               <Iconify icon="solar:restart-bold" width={18} />
             </IconButton>
           </Tooltip>
-          {gravar && (
-            <Tooltip title="Salvar como resposta rápida">
-              <IconButton
-                size="small"
-                aria-label="Salvar como resposta rápida"
-                onClick={() => gravar(turno.resposta)}
-              >
-                <Iconify icon="solar:bookmark-linear" width={18} />
-              </IconButton>
-            </Tooltip>
-          )}
-          {prepararAviso && (
-            <Tooltip title="Preparar aviso">
-              <IconButton
-                size="small"
-                aria-label="Preparar aviso"
-                onClick={() => prepararAviso(turno.resposta)}
-              >
-                <Iconify icon="solar:letter-bold" width={18} />
-              </IconButton>
-            </Tooltip>
-          )}
+          <MenuAcoes
+            nome="Opções da resposta"
+            opcoes={[
+              gravar && {
+                rotulo: 'Salvar como resposta rápida',
+                icone: 'solar:bookmark-linear',
+                executar: () => gravar(turno.resposta),
+              },
+              prepararAviso && {
+                rotulo: 'Preparar aviso',
+                icone: 'solar:letter-bold',
+                executar: () => prepararAviso(turno.resposta),
+              },
+            ]}
+          />
           <Button
-            size="small"
+            sx={{ ml: 'auto' }}
             color="primary"
             variant="soft"
             aria-label="Delegar a um agente"

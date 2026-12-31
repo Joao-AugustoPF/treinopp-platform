@@ -362,7 +362,7 @@ export function CanalWhatsApp({ conta, academia, papel }: Contexto) {
             <Button disabled={ocupado} onClick={() => setConfirmar(false)}>
               Cancelar
             </Button>
-            <Button color="error" disabled={ocupado} onClick={desconectar}>
+            <Button variant="contained" color="error" disabled={ocupado} onClick={desconectar}>
               Desconectar
             </Button>
           </DialogActions>

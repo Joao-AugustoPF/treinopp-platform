@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
-export default async function testarAvisos({ A, B, owner, second, student, teacher, treinadorId, alunos, reception, request, get, post, sql, me, connection }) {
+export default async function testarAvisos({ A, B, owner, second, student, teacher, treinadorId, alunos, reception, request, get, post, sql, me, connection, rodada }) {
   const caixa = A + '/notificacoes';
   const corpo = { titulo: 'Comunicado de ensaio', mensagem: 'Mensagem de ensaio', tipo: 'info' };
   const enviar = (quem, path, body, chave, status = 201) =>
@@ -75,8 +75,17 @@ export default async function testarAvisos({ A, B, owner, second, student, teach
   const eventos = (origem, id) => sql(`SELECT count(*) FROM eventos_avisos WHERE origem='${origem}' AND referencia=${id} AND usuario_id=${usuario}`);
   assert.equal(eventos('comunidade', anterior.id), '0');
   assert.notEqual(eventos('comunidade', publicacao.id), '0');
+  const avisosDoAluno = (q) => get(student, caixa + '?q=' + encodeURIComponent(q));
+  await alterar(student, 'PUT', dispositivo, token);
+  await Promise.all([rodada('api'), rodada('api')]);
+  const mural = await avisosDoAluno('Há uma nova publicação');
+  assert.equal(mural.total, 1, 'a caixa deve funcionar sem processo de push e sem duplicação');
+  assert.equal(mural.naoLidas, 1);
+  assert.equal(sql('SELECT count(*) FROM entregas_avisos WHERE aviso_id=' + mural.items[0].id), '0');
+  await alterar(student, 'DELETE', dispositivo, token);
   await request(teacher, 'PATCH', A + '/perfil', { privacidade: { publicProfile: false } });
   assert.equal(eventos('comunidade', publicacao.id), '0');
+  assert.equal((await avisosDoAluno('Há uma nova publicação')).total, 0);
   await request(teacher, 'PATCH', A + '/perfil', { privacidade: { publicProfile: true } });
   await alterar(student, 'DELETE', seguir);
 
@@ -85,8 +94,12 @@ export default async function testarAvisos({ A, B, owner, second, student, teach
   const assinatura = await post(owner, A + '/assinaturas', { alunoId: alunos[0], planoId: plano.id, inicio: '2001-01-01' });
   const mensalidade = await post(owner, A + '/assinaturas/' + assinatura.id + '/mensalidades', { competencia: '2001-01' });
   assert.notEqual(eventos('cobranca', mensalidade.id), '0');
+  await rodada('api');
+  const cobrancas = (await avisosDoAluno('cobrança pendente')).total;
+  assert.ok(cobrancas > 0);
   await post(reception, A + '/mensalidades/' + mensalidade.id + '/pagamentos', { forma: 'pix' });
   assert.equal(eventos('cobranca', mensalidade.id), '0');
+  assert.equal((await avisosDoAluno('cobrança pendente')).total, cobrancas - 1);
   // O cancelamento individual não gera aviso de cancelamento de aula.
   const base = Date.now() + 60 * 86400000;
   const aula = async (hora) => post(owner, A + '/aulas', {
@@ -105,6 +118,12 @@ export default async function testarAvisos({ A, B, owner, second, student, teach
   await request(reception, 'DELETE', A + '/aulas/' + segundaAula.id, undefined, 200);
   assert.notEqual(eventos('aula', reserva.id), '0');
   assert.equal(eventos('aula', individual.id), '0');
+  await rodada('api');
+  const canceladas = await avisosDoAluno('Uma aula reservada foi cancelada');
+  assert.equal(canceladas.total, 1);
+  await alterar(student, 'DELETE', caixa + '/' + canceladas.items[0].id);
+  await rodada('api');
+  assert.equal((await avisosDoAluno('Uma aula reservada foi cancelada')).total, 0);
 
   // A conexão fica somente no ambiente do processo de ensaio.
   assert.ok(connection, 'Conexão descartável obrigatória');

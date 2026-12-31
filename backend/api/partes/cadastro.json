@@ -6,7 +6,7 @@
           "Cadastro"
         ],
         "operationId": "criarAcademia",
-        "summary": "Criar academia com o solicitante como administrador",
+        "summary": "Criar um espaço com liberação manual para a conta e o tipo selecionado",
         "requestBody": {
           "required": true,
           "content": {
@@ -33,6 +33,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
           },
           "500": {
             "$ref": "#/components/responses/Erro500"

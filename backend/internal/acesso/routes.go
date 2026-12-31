@@ -19,6 +19,7 @@ type vinculo struct {
 
 func Register(mux *http.ServeMux, db *sql.DB) {
 	registrarEquipe(mux, db)
+	registrarPedidosExclusao(mux, db)
 	mux.HandleFunc("GET /v1/me", func(w http.ResponseWriter, r *http.Request) {
 		id := UserID(r)
 		if id == 0 {
@@ -65,17 +66,33 @@ func Register(mux *http.ServeMux, db *sql.DB) {
 			web.Error(w, 500, "erro_interno", "Erro interno.")
 			return
 		}
+		var academia, personal bool
+		err = db.QueryRowContext(r.Context(), `SELECT count(*) FILTER (WHERE tipo='academia') > 0,
+			count(*) FILTER (WHERE tipo='personal') > 0 FROM liberacoes_espacos
+			WHERE usuario_id=$1 AND academia_id IS NULL AND revogada_em IS NULL`, id).Scan(&academia, &personal)
+		if err != nil {
+			web.Error(w, 500, "erro_interno", "Erro interno.")
+			return
+		}
+		liberacoes := []string{}
+		if academia {
+			liberacoes = append(liberacoes, "academia")
+		}
+		if personal {
+			liberacoes = append(liberacoes, "personal")
+		}
 		claims, _ := r.Context().Value(claimsKey{}).(*accessClaims)
 		var nome, email string
 		if claims != nil {
 			nome, email = claims.Nome, claims.Email
 		}
 		web.JSON(w, 200, struct {
-			ID       int64     `json:"id"`
-			Nome     string    `json:"nome,omitempty"`
-			Email    string    `json:"email,omitempty"`
-			Vinculos []vinculo `json:"vinculos"`
-		}{id, nome, email, vinculos})
+			ID         int64     `json:"id"`
+			Nome       string    `json:"nome,omitempty"`
+			Email      string    `json:"email,omitempty"`
+			Vinculos   []vinculo `json:"vinculos"`
+			Liberacoes []string  `json:"liberacoes"`
+		}{id, nome, email, vinculos, liberacoes})
 	})
 	mux.HandleFunc("DELETE /v1/academias/{id}/vinculos/{usuarioId}", func(w http.ResponseWriter, r *http.Request) {
 		academia, usuario, ok := Require(w, r, db, "admin")

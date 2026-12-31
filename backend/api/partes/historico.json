@@ -1,0 +1,302 @@
+{
+  "paths": {
+    "/v1/academias/{id}/historico/alunos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Histórico"
+        ],
+        "operationId": "listarAlunosHistorico",
+        "summary": "Buscar alunos autorizados para histórico",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoAlunosPagina"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/historico": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Histórico"
+        ],
+        "operationId": "consultarHistoricoAluno",
+        "summary": "Consultar avaliações e triagens consentidas",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avaliacao",
+                "triagem"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoPagina"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HistoricoAluno": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoAlunosPagina": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoAluno"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "HistoricoMetrica": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tipo",
+          "valor",
+          "unidade"
+        ],
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "number"
+          },
+          "unidade": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoResposta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "campo",
+          "resposta"
+        ],
+        "properties": {
+          "campo": {
+            "type": "string"
+          },
+          "resposta": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoPonto": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "regiao",
+          "local",
+          "lado",
+          "sensacao",
+          "intensidade",
+          "momento"
+        ],
+        "properties": {
+          "regiao": {
+            "type": "string"
+          },
+          "local": {
+            "type": "string"
+          },
+          "lado": {
+            "type": "string"
+          },
+          "sensacao": {
+            "type": "string"
+          },
+          "intensidade": {
+            "type": "string"
+          },
+          "momento": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoRegistro": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tipo",
+          "data",
+          "metricas",
+          "respostas",
+          "pontos"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "avaliacao",
+              "triagem"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metricas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoMetrica"
+            }
+          },
+          "respostas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoResposta"
+            }
+          },
+          "pontos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoPonto"
+            }
+          }
+        }
+      },
+      "HistoricoPagina": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoRegistro"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

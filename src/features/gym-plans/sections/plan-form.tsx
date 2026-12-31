@@ -214,8 +214,10 @@ function PlanFormAberto({ open, onClose, currentPlan }: PlanFormProps) {
         <DialogTitle id="descartar-plano">Descartar alterações?</DialogTitle>
         <DialogContent>As alterações deste formulário serão perdidas.</DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmarSaida(false)}>Continuar editando</Button>
-          <Button color="error" onClick={onClose}>
+          <Button autoFocus onClick={() => setConfirmarSaida(false)}>
+            Continuar editando
+          </Button>
+          <Button color="error" variant="contained" onClick={onClose}>
             Descartar
           </Button>
         </DialogActions>

@@ -4,6 +4,26 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { prepararConfiguracao, validarSubnet } from './ambiente.mjs';
+import { ajustesDeTema } from './conta.mjs';
+
+test('o tema entra em instalações existentes sem reenviar contas, clientes ou SMTP', () => {
+  const atual = {
+    displayName: 'TreinOPP',
+    supportedLocales: ['es', 'en'],
+    users: [],
+    clients: [],
+    smtpServer: { host: 'mailpit' },
+  };
+  const ajustes = ajustesDeTema(atual);
+  assert.deepEqual(ajustes, {
+    displayNameHtml: 'Trein<span>OPP</span>',
+    loginTheme: 'treinopp',
+    internationalizationEnabled: true,
+    defaultLocale: 'pt-BR',
+    supportedLocales: ['es', 'en', 'pt-BR'],
+  });
+  assert.deepEqual(ajustesDeTema({ ...atual, ...ajustes }), {});
+});
 
 test('segredos são exclusivos, persistentes e inválidos são recusados', () => {
   const diretorio = mkdtempSync(join(tmpdir(), 'treinopp-dev-'));

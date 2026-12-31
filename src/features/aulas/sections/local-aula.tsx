@@ -26,9 +26,11 @@ const filtrar = createFilterOptions<string>({ trim: true });
 export function LocalAula({
   value,
   onChange,
+  mensagem,
 }: {
   value: string;
   onChange: (nome: string) => void;
+  mensagem?: string;
 }) {
   const { selection, account } = useAuthContext();
   const id = selection?.academyId;
@@ -71,7 +73,7 @@ export function LocalAula({
     <Stack spacing={0.75} sx={{ minWidth: 0 }}>
       <Autocomplete
         freeSolo
-        openOnFocus
+        openOnFocus={!mensagem}
         forcePopupIcon={locais.length > 0}
         value={locais.includes(value) ? value : null}
         disabled={salvando}
@@ -111,14 +113,17 @@ export function LocalAula({
           <TextField
             {...params}
             required
+            name="local"
+            error={!!mensagem}
             label="Local"
             placeholder={locais.length ? 'Escolha ou digite um local' : 'Ex.: Sala de yoga'}
             helperText={
-              salvando
+              mensagem ??
+              (salvando
                 ? 'Cadastrando local…'
                 : !value && !locais.length
                   ? 'Digite o nome para cadastrar um local.'
-                  : undefined
+                  : undefined)
             }
             slotProps={{
               ...params.slotProps,

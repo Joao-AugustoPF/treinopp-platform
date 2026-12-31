@@ -111,13 +111,23 @@ export default async function cadastro({ A, B, owner, second, teacher, reception
   const invite = await post(owner, alunoPath + '/convites', {});
   await del(reception, alunoPath);
   assert.equal((await get(owner, alunoPath)).status, 'inativo');
-  await post(owner, alunoPath + '/convites', {}, 409);
+  const inativo = await post(owner, alunoPath + '/convites', {}, 409);
+  assert.equal(inativo.code, 'conflito');
+  assert.match(inativo.message, /inativo/);
   await post('aceite-inativo-cadastro', '/convites/aceitar', invite, 409);
   await put(reception, alunoPath, { ...alunoData, status: 'bloqueado' });
   await post(owner, alunoPath + '/convites', {}, 409);
   await put(reception, alunoPath, { ...alunoData, status: 'ativo' });
   const fresh = await post(owner, alunoPath + '/convites', {});
+  const inexistente = await post('titular-cadastro', '/convites/aceitar', { token: Buffer.alloc(32).toString('base64url') }, 404);
+  assert.equal(inexistente.code, 'nao_encontrado');
+  assert.match(inexistente.message, /convite completo/);
+  const substituido = await post('titular-cadastro', '/convites/aceitar', invite, 409);
+  assert.equal(substituido.code, 'conflito');
+  assert.match(substituido.message, /código mais recente/);
   await post('titular-cadastro', '/convites/aceitar', fresh, 204);
+  const vinculado = await post(owner, alunoPath + '/convites', {}, 409);
+  assert.match(vinculado.message, /conta vinculada/);
   assert.equal((await get('titular-cadastro', alunoPath)).cpf, alunoData.cpf);
 
   const teamInvite = await post(owner, A + '/equipe/convites', { papel: 'treinador', treinadorId: trainerId });

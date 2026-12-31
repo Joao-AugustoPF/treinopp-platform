@@ -43,16 +43,21 @@ func criarAssinatura(r *http.Request, db *sql.DB, academia, aluno, plano int64, 
 }
 
 type assinatura struct {
-	ID          int64      `json:"id"`
-	PlanoID     int64      `json:"planoId"`
-	Nome        string     `json:"nome"`
-	Inicio      string     `json:"inicio"`
-	Fim         string     `json:"fim"`
-	Valor       int64      `json:"valorCentavos"`
-	Duracao     int        `json:"duracaoMeses"`
-	Condicoes   string     `json:"condicoes"`
-	Ativa       bool       `json:"ativa"`
-	CanceladaEm *time.Time `json:"canceladaEm,omitempty"`
+	ID                int64      `json:"id"`
+	PlanoID           int64      `json:"planoId"`
+	Nome              string     `json:"nome"`
+	Inicio            string     `json:"inicio"`
+	Fim               string     `json:"fim"`
+	Valor             int64      `json:"valorCentavos"`
+	Duracao           int        `json:"duracaoMeses"`
+	Condicoes         string     `json:"condicoes"`
+	Ativa             bool       `json:"ativa"`
+	CanceladaEm       *time.Time `json:"canceladaEm,omitempty"`
+	Pausa             string     `json:"pausa,omitempty"`
+	Retorno           string     `json:"retorno,omitempty"`
+	Encerramento      string     `json:"encerramento,omitempty"`
+	EncerradaDesde    string     `json:"encerradaDesde,omitempty"`
+	ProximoVencimento string     `json:"proximoVencimento,omitempty"`
 }
 
 func listarAssinaturas(w http.ResponseWriter, r *http.Request, db *sql.DB, academia, usuario, aluno int64) (any, int, error) {
@@ -69,9 +74,21 @@ func listarAssinaturas(w http.ResponseWriter, r *http.Request, db *sql.DB, acade
 	}
 	rows, err := db.QueryContext(r.Context(), `SELECT s.id,s.plano_id,s.nome_plano,s.inicio::text,s.fim::text,
 		s.valor_centavos,s.duracao_meses,s.condicoes,s.cancelada_em,
-		(s.inicio <= (now() AT TIME ZONE a.fuso)::date AND
-		 (now() AT TIME ZONE a.fuso)::date < coalesce(s.cancelamento_efetivo,s.fim + 1))
+		(p.id IS NULL AND s.inicio <= (now() AT TIME ZONE a.fuso)::date AND
+		 (now() AT TIME ZONE a.fuso)::date < coalesce(s.cancelamento_efetivo,s.fim + 1)),
+		coalesce(p.acao,''),coalesce(p.retorno::text,''),coalesce(f.acao,''),coalesce(s.cancelamento_efetivo::text,''),
+		CASE WHEN p.id IS NULL AND s.cancelada_em IS NULL AND s.fim>=(now() AT TIME ZONE a.fuso)::date
+		THEN coalesce((SELECT min(v.dia)::text FROM (
+		  SELECT (s.inicio + make_interval(months=>i))::date AS dia
+		  FROM generate_series(0,s.duracao_meses-1) i WHERE s.vencimentos_ajustados IS NULL
+		  UNION ALL SELECT unnest(s.vencimentos_ajustados)
+		) v WHERE v.dia BETWEEN (now() AT TIME ZONE a.fuso)::date AND s.fim
+		  AND NOT EXISTS (SELECT 1 FROM mensalidades m WHERE m.academia_id=s.academia_id AND m.aluno_id=s.aluno_id
+		  AND m.competencia=date_trunc('month',v.dia)::date)), '') ELSE '' END
 		FROM assinaturas s JOIN academias a ON a.id=s.academia_id
+		LEFT JOIN pausas_matricula p ON p.academia_id=s.academia_id AND p.assinatura_id=s.id
+		   AND (now() AT TIME ZONE a.fuso)::date<=s.fim
+		LEFT JOIN movimentos_matricula f ON f.academia_id=s.academia_id AND f.assinatura_id=s.id AND f.acao IN ('trocar','transferir')
 		WHERE s.academia_id=$1 AND s.aluno_id=$2 ORDER BY s.inicio DESC,s.id DESC LIMIT $3 OFFSET $4`,
 		academia, aluno, size, page*size)
 	if err != nil {
@@ -81,7 +98,7 @@ func listarAssinaturas(w http.ResponseWriter, r *http.Request, db *sql.DB, acade
 	items := []assinatura{}
 	for rows.Next() {
 		var a assinatura
-		if err := rows.Scan(&a.ID, &a.PlanoID, &a.Nome, &a.Inicio, &a.Fim, &a.Valor, &a.Duracao, &a.Condicoes, &a.CanceladaEm, &a.Ativa); err != nil {
+		if err := rows.Scan(&a.ID, &a.PlanoID, &a.Nome, &a.Inicio, &a.Fim, &a.Valor, &a.Duracao, &a.Condicoes, &a.CanceladaEm, &a.Ativa, &a.Pausa, &a.Retorno, &a.Encerramento, &a.EncerradaDesde, &a.ProximoVencimento); err != nil {
 			return nil, 0, err
 		}
 		items = append(items, a)
@@ -102,7 +119,7 @@ func cancelarAssinatura(r *http.Request, db *sql.DB, academia, id int64) (any, i
 		return nil, 0, err
 	}
 	var ativa bool
-	err = tx.QueryRowContext(r.Context(), `SELECT EXISTS (SELECT 1 FROM mp_recorrencias
+	err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM pausas_matricula WHERE academia_id=$1 AND assinatura_id=$2) OR EXISTS (SELECT 1 FROM mp_recorrencias
 WHERE academia_id=$1 AND assinatura_id=$2 AND situacao<>'cancelada')`, academia, id).Scan(&ativa)
 	if err != nil {
 		return nil, 0, err

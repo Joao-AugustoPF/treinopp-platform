@@ -6,6 +6,8 @@ Painel de gestão em Next.js 16, React 19 e MUI 9, [aplicativo Expo para o aluno
 
 ## Executar em desenvolvimento
 
+Para o piloto com HTTPS, siga o [guia de publicação e operação](operacao/README.md). Os comandos abaixo são do ambiente local.
+
 Use Docker com Compose, Go 1.25 ou superior, [Node 22.14](.nvmrc) e Yarn 1.22.22. As [instruções do Windows](backend/README.md#ferramentas-locais-no-windows) também mostram como usar as ferramentas locais da revisão. Na raiz do painel, inicie os serviços e depois a API.
 
 ```powershell
@@ -23,7 +25,7 @@ yarn dev
 ```
 
 1. Abra o [painel local](http://127.0.0.1:8082/), cadastre uma conta de desenvolvimento e abra a confirmação no [Mailpit local](http://127.0.0.1:18984/). Use endereços fictícios.
-2. Crie uma academia ou um espaço de personal e selecione o papel de administrador. Abra **Treinos → Biblioteca**. Busque por `Supino reto com barra` ou `barbell bench press`. Cada academia pode personalizar os exercícios sem alterar as demais. O catálogo inclui texto, classificação e créditos. O vídeo opcional é enviado pela academia.
+2. O painel mostra o número da conta. Na raiz, execute `node backend/dev/api.mjs liberacao liberar NUMERO academia` ou troque o último argumento por `personal`. Clique em **Verificar liberação**, crie o espaço e selecione o papel de administrador. Cada liberação vale para uma criação. Quem recebeu convite pode aceitá-lo diretamente. Abra **Treinos → Biblioteca** e busque por `Supino reto com barra` ou `barbell bench press`. Cada academia pode personalizar os exercícios sem alterar as demais.
 3. Cadastre um aluno e gere um convite. No [projeto Expo](https://github.com/Joao-AugustoPF/treinup-app), use a conta correspondente para aceitar o convite. Em desenvolvimento local, o checkout do app fica ao lado do painel em `../treinup-app`. O README daquele repositório explica o emulador.
 4. Para conferir o serviço, abra a [saúde da API](http://127.0.0.1:18980/healthz). Ao encerrar, interrompa os processos iniciados e execute `node backend/dev/ambiente.mjs down`. Os volumes são persistentes. Preserve os arquivos de configuração gerados em `backend/dev/.local`. Nunca os publique.
 

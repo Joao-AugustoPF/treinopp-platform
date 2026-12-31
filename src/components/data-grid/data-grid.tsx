@@ -46,7 +46,7 @@ export function DataGrid<R extends LinhaTabela>({ table, ...props }: DataGridPro
       keepNonExistentRowsSelected
       disableRowSelectionOnClick
       getRowId={(row) => row.Id}
-      getRowHeight={(params) => (params.densityFactor ?? 1) * 64}
+      getRowHeight={props.getRowHeight ?? ((params) => (params.densityFactor ?? 1) * 64)}
       pageSizeOptions={[5, 10, 20]}
       slots={{
         noRowsOverlay: () => <EmptyContent />,

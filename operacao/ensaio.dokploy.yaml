@@ -1,0 +1,13 @@
+# Termina TLS em uma rede de teste no lugar do Traefik do servidor.
+services:
+  entrada:
+    image: caddy:2.10-alpine
+    networks:
+      dokploy-network: {}
+      publica:
+        aliases: [painel.example.org, login.example.org, api.example.org]
+networks:
+  dokploy-network: !override
+    internal: true
+    ipam:
+      config: [{subnet: "${QA_ENTRADA}"}]

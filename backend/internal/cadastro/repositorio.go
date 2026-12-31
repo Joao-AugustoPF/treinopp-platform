@@ -12,6 +12,7 @@ import (
 var (
 	errNaoEncontrado = errors.New("recurso não encontrado")
 	errConflito      = errors.New("conflito de cadastro")
+	errSemLiberacao  = errors.New("criação de espaço não liberada")
 )
 
 type Academia struct {
@@ -65,6 +66,16 @@ func (p repositorio) criarAcademia(ctx context.Context, usuario int64, d novaAca
 		return Academia{}, err
 	}
 	defer tx.Rollback()
+	var liberacao int64
+	err = tx.QueryRowContext(ctx, `SELECT id FROM liberacoes_espacos
+		WHERE usuario_id=$1 AND tipo=$2 AND academia_id IS NULL AND revogada_em IS NULL
+		FOR UPDATE`, usuario, d.Tipo).Scan(&liberacao)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Academia{}, errSemLiberacao
+	}
+	if err != nil {
+		return Academia{}, err
+	}
 	a, err := lerAcademia(tx.QueryRowContext(ctx, `INSERT INTO academias (nome,fuso,telefone,endereco,latitude,longitude,tipo)
 		VALUES ($1,$2,NULLIF($3,''),$4::jsonb,$5,$6,$7) RETURNING `+colAcademia,
 		d.Nome, d.Fuso, d.Telefone, EnderecoSQL(d.Endereco), d.Latitude, d.Longitude, d.Tipo))
@@ -92,6 +103,9 @@ func (p repositorio) criarAcademia(ctx context.Context, usuario int64, d novaAca
 		}
 	}
 	if _, err = tx.ExecContext(ctx, "SELECT instalar_exercicios($1)", a.ID); err != nil {
+		return Academia{}, err
+	}
+	if _, err = tx.ExecContext(ctx, "UPDATE liberacoes_espacos SET academia_id=$1 WHERE id=$2", a.ID, liberacao); err != nil {
 		return Academia{}, err
 	}
 	return a, tx.Commit()

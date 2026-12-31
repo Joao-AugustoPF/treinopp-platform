@@ -172,7 +172,8 @@ func (a *api) registrarSerie(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 	var concluido bool
-	err = tx.QueryRowContext(r.Context(), `SELECT concluido_em IS NOT NULL FROM treinos WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&concluido)
+	err = tx.QueryRowContext(r.Context(), `SELECT concluido_em IS NOT NULL OR matricula_suspensa(academia_id,aluno_id)
+		FROM treinos WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&concluido)
 	if err != nil {
 		responderErro(w, err)
 		return

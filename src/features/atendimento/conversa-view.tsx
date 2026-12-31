@@ -19,6 +19,7 @@ import { RouterLink } from 'src/routes/components';
 import { request, ApiError, type Api, errorMessage } from 'src/lib/treinopp';
 
 import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
 import { formatarTelefone } from 'src/components/campos-br/formatacao';
 
 import { useAssistente } from '../inteligencia/dados';
@@ -170,6 +171,8 @@ export function ConversaView({
   const base = caminhoWhatsApp(academia, '/conversas/' + id);
   const podeEnviar = !!conversa && podeResponder(conversa, usuario, papel, disponivel);
   const acoes = conversa ? acoesPermitidas(conversa, usuario, papel, disponivel) : [];
+  const principal = acoes.find((a) => a === 'assumir' || a === 'reabrir');
+  const outras = acoes.filter((a) => a !== principal);
   const mostrarTransferencia =
     !!conversa && transferenciaValida(conversa, transferir, usuario, papel, disponivel);
   const origem = ultimaEntrada(mensagens);
@@ -398,39 +401,62 @@ export function ConversaView({
       {erro && <Alert severity="error">{erro}</Alert>}
       {conversa && (
         <>
-          <Typography variant="h5" ref={titulo} tabIndex={-1}>
-            {conversa.alunoNome || formatarTelefone(conversa.telefone)}
-          </Typography>
-          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Chip
-              size="small"
-              variant="outlined"
-              color={conversa.estado === 'aberta' ? 'success' : 'default'}
-              label={conversa.estado === 'aberta' ? 'Aberta' : 'Encerrada'}
-            />
-            <Typography variant="body2" color="text.secondary">
-              {conversa.responsavelNome || 'Na fila'} ·{' '}
-              {conversa.provedor === 'evolution' ? 'Evolution' : 'Cloud API oficial'}
-            </Typography>
-          </Stack>
-          {conversa.alunoId && (
-            <Button
-              component={RouterLink}
-              startIcon={<Iconify icon="solar:eye-bold" width={16} />}
-              href={'/acompanhamento/?alunoId=' + conversa.alunoId}
-              sx={{ alignSelf: 'flex-start' }}
-            >
-              Ver acompanhamento do aluno
-            </Button>
-          )}
-          {!!acoes.length && (
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-              {acoes.map((a) => (
+          <Stack
+            direction="row"
+            sx={{
+              justifyContent: 'space-between',
+              gap: 1.5,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+            }}
+          >
+            <Stack spacing={0.75} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <Typography variant="h5" ref={titulo} tabIndex={-1}>
+                {conversa.alunoNome || formatarTelefone(conversa.telefone)}
+              </Typography>
+              <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+                <Chip
+                  size="small"
+                  variant="soft"
+                  color={conversa.estado === 'aberta' ? 'success' : 'default'}
+                  label={conversa.estado === 'aberta' ? 'Aberta' : 'Encerrada'}
+                />
+                <Typography variant="body2" color="text.secondary">
+                  {conversa.responsavelNome || 'Na fila'} ·{' '}
+                  {conversa.provedor === 'evolution' ? 'Evolution' : 'Cloud API oficial'}
+                </Typography>
+              </Stack>
+            </Stack>
+            <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+              {principal && (
                 <Button
-                  key={a}
-                  startIcon={<Iconify icon={iconesAcao[a]} width={18} />}
+                  color="primary"
+                  variant="contained"
+                  startIcon={<Iconify icon={iconesAcao[principal]} />}
                   disabled={acaoOcupada || edicao.ocupado}
-                  onClick={() => {
+                  onClick={() => void agir(principal)}
+                >
+                  {nomesAcao[principal]}
+                </Button>
+              )}
+              {conversa.alunoId && (
+                <Button
+                  component={RouterLink}
+                  startIcon={<Iconify icon="solar:user-id-bold-duotone" />}
+                  href={'/acompanhamento/?alunoId=' + conversa.alunoId}
+                  aria-label="Ver acompanhamento do aluno"
+                >
+                  Acompanhamento
+                </Button>
+              )}
+              <MenuAcoes
+                nome="Opções da conversa"
+                desabilitado={acaoOcupada || edicao.ocupado}
+                opcoes={outras.map((a) => ({
+                  rotulo: nomesAcao[a],
+                  icone: iconesAcao[a],
+                  perigo: a === 'encerrar',
+                  executar: () => {
                     if (a === 'transferir') {
                       setTransferencia('');
                       setTransferir({
@@ -439,15 +465,13 @@ export function ConversaView({
                         responsavelId: conversa.responsavelId,
                       });
                     } else void agir(a);
-                  }}
-                >
-                  {nomesAcao[a]}
-                </Button>
-              ))}
+                  },
+                }))}
+              />
             </Stack>
-          )}
+          </Stack>
           {mostrarTransferencia && (
-            <Stack spacing={1}>
+            <Stack spacing={1.5} sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 1.5 }}>
               <TextField
                 select
                 label="Novo responsável"
@@ -465,6 +489,8 @@ export function ConversaView({
               </TextField>
               <Stack direction="row">
                 <Button
+                  variant="contained"
+                  color="primary"
                   disabled={!transferencia || acaoOcupada}
                   onClick={() => void agir('transferir')}
                 >
@@ -584,9 +610,10 @@ export function ConversaView({
               <Box
                 sx={{
                   display: 'grid',
-                  gap: 1.5,
-                  gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) auto' },
-                  alignItems: 'start',
+                  gap: 1,
+                  gridTemplateColumns: { xs: 'minmax(0,1fr) auto', sm: 'minmax(0,1fr) auto auto' },
+                  alignItems: 'center',
+                  '& .MuiFormControl-root': { gridColumn: { xs: '1/-1', sm: 'auto' } },
                 }}
               >
                 <TextField
@@ -604,18 +631,10 @@ export function ConversaView({
                     </MenuItem>
                   ))}
                 </TextField>
-              </Box>
-              {respostas.error && (
-                <Alert
-                  severity="warning"
-                  action={<Button onClick={() => void respostas.mutate()}>Tentar</Button>}
-                >
-                  Respostas compartilhadas indisponíveis.
-                </Alert>
-              )}
-              <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+
                 <Button
                   type="button"
+                  variant="outlined"
                   startIcon={<Iconify icon="solar:letter-bold" width={16} />}
                   disabled={!resposta || edicao.ocupado}
                   onClick={() => {
@@ -642,7 +661,9 @@ export function ConversaView({
                 ) : (
                   <Button
                     type="button"
-                    startIcon={<Iconify icon="solar:pen-2-linear" width={16} />}
+                    variant="soft"
+                    color="secondary"
+                    startIcon={<Iconify icon="solar:stars-bold-duotone" width={18} />}
                     disabled={
                       !podeGerarSugestao(podeEnviar, origem, gerando, !!previa) || edicao.ocupado
                     }
@@ -651,10 +672,30 @@ export function ConversaView({
                     {gerando ? 'Gerando sugestão...' : 'Sugerir com IA'}
                   </Button>
                 )}
-              </Stack>
+              </Box>
+              {respostas.error && (
+                <Alert
+                  severity="warning"
+                  action={<Button onClick={() => void respostas.mutate()}>Tentar</Button>}
+                >
+                  Respostas compartilhadas indisponíveis.
+                </Alert>
+              )}
               {previa && (
-                <Stack spacing={1}>
-                  <Typography variant="subtitle2">Rascunho da IA para revisão</Typography>
+                <Stack
+                  spacing={1.75}
+                  sx={{
+                    p: 2,
+                    border: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'background.neutral',
+                    borderRadius: 1.5,
+                  }}
+                >
+                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                    <Iconify icon="solar:stars-bold-duotone" sx={{ color: 'secondary.main' }} />
+                    <Typography variant="subtitle2">Rascunho da IA para revisão</Typography>
+                  </Stack>
                   {!mostrarPrevia && (
                     <Alert severity="warning">
                       A conversa mudou. Descarte este rascunho antes de gerar outro.
@@ -668,9 +709,11 @@ export function ConversaView({
                     disabled={!mostrarPrevia}
                     onChange={(e) => setPrevia({ ...previa, texto: e.target.value })}
                   />
-                  <Stack direction="row">
+                  <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
                     <Button
                       type="button"
+                      variant="soft"
+                      color="primary"
                       disabled={!mostrarPrevia || !previa.texto.trim() || edicao.ocupado}
                       onClick={() => {
                         editar((v) => ({
@@ -718,10 +761,11 @@ export function ConversaView({
               )}
               <Button
                 type="submit"
-                startIcon={<Iconify icon="solar:arrow-right-linear" width={16} />}
+                endIcon={<Iconify icon="solar:arrow-right-linear" width={18} />}
                 variant="contained"
+                color="primary"
                 disabled={edicao.ocupado || !edicao.texto.trim()}
-                sx={{ alignSelf: 'flex-start' }}
+                sx={{ alignSelf: { xs: 'stretch', sm: 'flex-end' } }}
               >
                 {edicao.ocupado ? 'Enviando...' : 'Enviar mensagem'}
               </Button>

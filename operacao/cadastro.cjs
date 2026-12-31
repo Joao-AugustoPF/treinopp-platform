@@ -1,0 +1,150 @@
+// Executado somente no contêiner de ensaio, com CA e caixa postal descartáveis.
+const { chromium } = require('playwright-core');
+const { randomBytes } = require('node:crypto');
+const { once } = require('node:events');
+const { setTimeout: esperar } = require('node:timers/promises');
+const assert = require('node:assert/strict');
+
+let etapa = 'abrir navegador';
+const respostas = [];
+async function confirmar(email) {
+  const base = 'http://mailpit:8025/api/v1';
+  for (let i = 0; i < 35; i++) {
+    const caixa = await fetch(base + '/messages').then((r) => r.json());
+    const envio = caixa.messages.find((item) => item.To.some((dest) => dest.Address === email));
+    if (envio) {
+      const carta = await fetch(base + '/message/' + envio.ID).then((r) => r.json());
+      const link = (carta.Text + ' ' + carta.HTML).match(
+        /https:\/\/login\.example\.org\/realms\/treinopp\/login-actions\/action-token\?[^\s<>"]+/
+      );
+      assert.ok(link);
+      return link[0].replaceAll('&amp;', '&');
+    }
+    await esperar(500);
+  }
+  throw Error('E-mail de verificação ausente.');
+}
+
+async function cadastrar(browser, tipo) {
+  const personal = tipo === 'personal';
+  const page = await browser.newPage({
+    locale: 'pt-BR',
+    ignoreHTTPSErrors: true,
+    viewport: personal ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+  });
+  page.setDefaultTimeout(25000);
+  page.on('response', (res) => {
+    const url = new URL(res.url());
+    if (
+      res.request().isNavigationRequest() ||
+      url.pathname.startsWith('/api/') ||
+      res.status() >= 400
+    ) {
+      respostas.push(res.status() + ' ' + url.pathname);
+    }
+  });
+  page.on('pageerror', (erro) => respostas.push('JS · ' + erro.name));
+  const botao = (name) => page.getByRole('button', { name, exact: true });
+  const host = 'https://painel.example.org';
+  async function conferirTela(tela) {
+    await page.locator('#kc-header-wrapper').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal((await page.locator('#kc-header-wrapper').textContent()).trim(), 'TreinOPP');
+    assert.ok(
+      await page
+        .locator('#kc-header-wrapper')
+        .evaluate((el) => getComputedStyle(el).fontFamily.includes('Inter'))
+    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    const caixa = await page.getByRole('main').boundingBox();
+    assert.ok(caixa && Math.abs(caixa.x * 2 + caixa.width - page.viewportSize().width) <= 2);
+    await page.screenshot({ path: '/amostras/' + tela + '-' + tipo + '.png', fullPage: true });
+  }
+  etapa = tipo + ' · visualizar o login';
+  await page.goto(host + '/api/auth/login/');
+  await conferirTela('entrar');
+  etapa = tipo + ' · entrar no cadastro';
+  const resposta = await page.goto(host + '/api/auth/sign-up/');
+  etapa += ' (HTTP ' + resposta.status() + ' em ' + new URL(page.url()).pathname + ')';
+  await page.locator('input[name="email"]').waitFor({ timeout: 10000 });
+  await conferirTela('cadastro');
+  const senha = randomBytes(24).toString('hex') + '!Aa3';
+  const email = tipo + '@example.org';
+  for (const [key, value] of Object.entries({
+    firstName: 'Equipe',
+    lastName: 'TreinOPP',
+    email,
+    password: senha,
+    'password-confirm': senha,
+  })) {
+    const campo = page.locator('input[name="' + key + '"]').first();
+    if (await campo.count()) await campo.fill(value);
+  }
+  etapa = tipo + ' · confirmar o e-mail no Mailpit';
+  await page.locator('button[type="submit"],input[type="submit"]').first().click();
+  await page.goto(await confirmar(email));
+  const senhaNova = page.locator('input[name="password-new"]');
+  if (await senhaNova.count()) {
+    etapa = tipo + ' · escolher a senha após a confirmação do e-mail';
+    await senhaNova.fill(senha);
+    await page.locator('input[name="password-confirm"]').fill(senha);
+    await page.locator('button[type="submit"],input[type="submit"]').first().click();
+    await page.waitForLoadState('domcontentloaded');
+  }
+  if (new URL(page.url()).pathname.includes('/login-actions/required-action')) {
+    respostas.push(
+      'Campos da confirmação · ' +
+        (await page
+          .locator('input:visible')
+          .evaluateAll((items) => items.map((item) => item.name).join(', ')))
+    );
+  }
+  etapa = tipo + ' · retornar pelo callback e aguardar a liberação';
+  if (await page.locator('#kc-info-message a, a#backToApplication').count()) {
+    await page.locator('#kc-info-message a, a#backToApplication').first().click();
+  }
+  await page.getByText('Aguardando liberação', { exact: true }).waitFor();
+  assert.equal(await botao('Criar espaço').count(), 0);
+  const conta = await page.getByText(/^Conta #\d+$/).textContent();
+  etapa = tipo + ' · liberar e recarregar permissões';
+  const liberado = once(process.stdin, 'data');
+  process.stdin.resume();
+  console.log('liberar', conta.split('#')[1], tipo);
+  const [sinal] = await liberado;
+  process.stdin.pause();
+  assert.equal(sinal.toString().trim(), 'ok');
+  await botao('Verificar liberação').click();
+  await botao('Criar espaço').click();
+  etapa = tipo + ' · cadastrar o espaço';
+  const dialog = page.getByRole('dialog');
+  if (personal) await dialog.getByLabel(/E-mail profissional/).fill(email);
+  await dialog
+    .getByLabel(personal ? /Nome do personal/ : /Nome da academia/)
+    .fill('Espaço de ensaio');
+  await dialog.getByRole('button', { name: 'Criar espaço', exact: true }).click();
+  etapa = tipo + ' · abrir o painel e retomar a sessão';
+  await page.getByText('Atalhos', { exact: true }).first().waitFor();
+  await page.reload();
+  await page.getByText('Atalhos', { exact: true }).first().waitFor();
+  await page.close();
+}
+
+async function executar() {
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: '/ms-playwright/chromium-1208/chrome-linux64/chrome',
+  });
+  try {
+    await cadastrar(browser, 'academia');
+    await cadastrar(browser, 'personal');
+  } finally {
+    await browser.close();
+  }
+}
+
+executar().catch(() => {
+  // Erros de navegação podem conter códigos de autorização e links de confirmação.
+  console.error('Falha na etapa de teste · ' + etapa);
+  console.error(respostas.slice(-16).join('\n'));
+  process.exitCode = 1;
+});

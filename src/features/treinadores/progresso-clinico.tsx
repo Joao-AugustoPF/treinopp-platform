@@ -250,7 +250,17 @@ export function ProgressoClinico({ alunoId, fuso }: { alunoId: number; fuso: str
       <Card>
         <CardHeader
           title="Métricas físicas"
-          action={<Button onClick={() => setRegistro('metrica')}>Registrar</Button>}
+          sx={{ gap: 1, flexWrap: 'wrap', '& .MuiCardHeader-action': { m: 0 } }}
+          action={
+            <Button
+              variant="soft"
+              color="primary"
+              startIcon={<Iconify icon="solar:add-linear" />}
+              onClick={() => setRegistro('metrica')}
+            >
+              Nova métrica
+            </Button>
+          }
         />
         <CardContent>
           <EstadoDados loading={m.isLoading} error={m.error} retry={() => void m.mutate()} />
@@ -258,35 +268,65 @@ export function ProgressoClinico({ alunoId, fuso }: { alunoId: number; fuso: str
             m.data &&
             (m.data.items.length ? (
               m.data.items.map((v) => (
-                <Typography
+                <Stack
+                  direction="row"
                   key={v.id}
-                  sx={{ py: 1, borderBottom: 1, borderColor: 'divider', overflowWrap: 'anywhere' }}
+                  sx={{
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                    py: 1.5,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                  }}
                 >
-                  {horarioEmPortugues(horarioLocal(v.registradoEm, fuso))} ·{' '}
-                  {metricasFisicas[v.tipo][0]} · {numeroVisivel(v.valor)}{' '}
-                  {unidadeVisivel(v.unidade)}
-                </Typography>
+                  <Stack>
+                    <Typography variant="subtitle2">{metricasFisicas[v.tipo][0]}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {horarioEmPortugues(horarioLocal(v.registradoEm, fuso))}
+                    </Typography>
+                  </Stack>
+                  <Typography variant="h6">
+                    {numeroVisivel(v.valor)}{' '}
+                    <Typography component="span" variant="body2" color="text.secondary">
+                      {unidadeVisivel(v.unidade)}
+                    </Typography>
+                  </Typography>
+                </Stack>
               ))
             ) : (
               <Typography>Nenhuma métrica registrada.</Typography>
             ))}
-          <Stack direction="row">
-            <Button disabled={!paginaM} onClick={() => setPaginaM((p) => p - 1)}>
-              Anterior
-            </Button>
-            <Button
-              disabled={!m.data || (paginaM + 1) * 10 >= m.data.total}
-              onClick={() => setPaginaM((p) => p + 1)}
-            >
-              Próxima
-            </Button>
-          </Stack>
+          {(paginaM > 0 || (m.data?.total ?? 0) > 10) && (
+            <Stack direction="row">
+              <Button disabled={!paginaM} onClick={() => setPaginaM((p) => p - 1)}>
+                Anterior
+              </Button>
+              <Button
+                disabled={!m.data || (paginaM + 1) * 10 >= m.data.total}
+                onClick={() => setPaginaM((p) => p + 1)}
+              >
+                Próxima
+              </Button>
+            </Stack>
+          )}
         </CardContent>
       </Card>
       <Card>
         <CardHeader
           title="Avaliações físicas"
-          action={<Button onClick={() => setRegistro('fisica')}>Registrar</Button>}
+          sx={{ gap: 1, flexWrap: 'wrap', '& .MuiCardHeader-action': { m: 0 } }}
+          action={
+            <Button
+              variant="soft"
+              color="primary"
+              startIcon={<Iconify icon="solar:add-linear" />}
+              onClick={() => setRegistro('fisica')}
+            >
+              Registrar avaliação física
+            </Button>
+          }
         />
         <CardContent>
           <EstadoDados loading={a.isLoading} error={a.error} retry={() => void a.mutate()} />
@@ -307,12 +347,27 @@ export function ProgressoClinico({ alunoId, fuso }: { alunoId: number; fuso: str
                   <Typography variant="subtitle2">
                     {horarioEmPortugues(horarioLocal(v.data, fuso))}
                   </Typography>
-                  {v.metricas.map((mtr) => (
-                    <Typography key={mtr.id}>
-                      {metricasFisicas[mtr.tipo][0]} · {numeroVisivel(mtr.valor)}{' '}
-                      {unidadeVisivel(mtr.unidade)}
-                    </Typography>
-                  ))}
+                  <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5 }}>
+                    {v.metricas.map((mtr) => (
+                      <Stack
+                        key={mtr.id}
+                        spacing={0.25}
+                        sx={{
+                          p: 1.5,
+                          borderRadius: 1.5,
+                          bgcolor: 'background.neutral',
+                          minWidth: 132,
+                        }}
+                      >
+                        <Typography variant="caption" color="text.secondary">
+                          {metricasFisicas[mtr.tipo][0]}
+                        </Typography>
+                        <Typography variant="subtitle1">
+                          {numeroVisivel(mtr.valor)} {unidadeVisivel(mtr.unidade)}
+                        </Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
                   {v.observacoes && <Typography>{v.observacoes}</Typography>}
                   <ExportarAvaliacao avaliacao={v} fuso={fuso} />
                 </Stack>
@@ -320,17 +375,19 @@ export function ProgressoClinico({ alunoId, fuso }: { alunoId: number; fuso: str
             ) : (
               <Typography>Nenhuma avaliação física registrada.</Typography>
             ))}
-          <Stack direction="row">
-            <Button disabled={!paginaA} onClick={() => setPaginaA((p) => p - 1)}>
-              Anterior
-            </Button>
-            <Button
-              disabled={!a.data || (paginaA + 1) * 10 >= a.data.total}
-              onClick={() => setPaginaA((p) => p + 1)}
-            >
-              Próxima
-            </Button>
-          </Stack>
+          {(paginaA > 0 || (a.data?.total ?? 0) > 10) && (
+            <Stack direction="row">
+              <Button disabled={!paginaA} onClick={() => setPaginaA((p) => p - 1)}>
+                Anterior
+              </Button>
+              <Button
+                disabled={!a.data || (paginaA + 1) * 10 >= a.data.total}
+                onClick={() => setPaginaA((p) => p + 1)}
+              >
+                Próxima
+              </Button>
+            </Stack>
+          )}
         </CardContent>
       </Card>
       {registro && (

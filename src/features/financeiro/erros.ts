@@ -10,6 +10,7 @@ export function mensagemFinanceira(error: unknown) {
       case 404:
         return 'O recurso não foi encontrado nesta academia. Atualize os dados.';
       case 409:
+        if (error.code === 'conflito_matricula') return error.message;
         return 'Os dados mudaram ou a operação já foi realizada. Atualize e tente novamente.';
       case 503:
         return 'A integração está indisponível. Tente novamente mais tarde.';

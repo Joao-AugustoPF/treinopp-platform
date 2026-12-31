@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
+import { Tooltip, IconButton } from '@mui/material';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
@@ -44,9 +45,14 @@ export function PlanCard({ plano, gerencia, onEdit, onArchive }: Props) {
       </Stack>
       <Box sx={{ overflowWrap: 'anywhere', minWidth: 0 }}>
         <Typography variant="h4">{moeda.format(plano.Valor)}</Typography>
-        <Typography variant="body2" color="text.secondary">
-          {duracaoEmMeses(plano.Duracao)}
-        </Typography>
+        <Stack
+          direction="row"
+          spacing={0.75}
+          sx={{ alignItems: 'center', mt: 0.5, color: 'text.secondary' }}
+        >
+          <Iconify icon="solar:calendar-bold-duotone" width={18} />
+          <Typography variant="body2">{duracaoEmMeses(plano.Duracao)}</Typography>
+        </Stack>
       </Box>
       <Divider sx={{ borderStyle: 'dashed' }} />
       <Box sx={{ flexGrow: 1, overflowWrap: 'anywhere', minWidth: 0 }}>
@@ -74,10 +80,14 @@ export function PlanCard({ plano, gerencia, onEdit, onArchive }: Props) {
         )}
       </Box>
       {gerencia && (
-        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <Button
-            size="small"
-            variant="outlined"
+            variant="soft"
+            color="primary"
             startIcon={<Iconify icon="solar:pen-bold" />}
             aria-label={`Editar ${plano.Nome}`}
             onClick={() => onEdit(plano)}
@@ -85,15 +95,15 @@ export function PlanCard({ plano, gerencia, onEdit, onArchive }: Props) {
             Editar
           </Button>
           {plano.Ativo && (
-            <Button
-              size="small"
-              color="inherit"
-              startIcon={<Iconify icon="solar:archive-bold" />}
-              aria-label={`Arquivar ${plano.Nome}`}
-              onClick={() => onArchive(plano)}
-            >
-              Arquivar
-            </Button>
+            <Tooltip title="Arquivar plano">
+              <IconButton
+                aria-label={'Arquivar ' + plano.Nome}
+                onClick={() => onArchive(plano)}
+                sx={{ '&:hover,&:focus-visible': { color: 'error.main' } }}
+              >
+                <Iconify icon="solar:archive-down-linear" />
+              </IconButton>
+            </Tooltip>
           )}
         </Stack>
       )}

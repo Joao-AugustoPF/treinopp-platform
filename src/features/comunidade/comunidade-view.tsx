@@ -22,6 +22,7 @@ import { erroComunicacao } from 'src/features/notificacoes/erros';
 import { dataComunicacao, ConfirmarComunicacao } from 'src/features/notificacoes/aviso-item';
 
 import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
 import { EmptyContent } from 'src/components/empty-content';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
@@ -95,7 +96,7 @@ export function ComunidadeView() {
                 <Stack spacing={2}>
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
                     <Avatar>{item.autor.nome.slice(0, 1).toUpperCase()}</Avatar>
-                    <Box sx={{ minWidth: 0 }}>
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Typography variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>
                         {item.autor.nome}
                       </Typography>
@@ -103,6 +104,26 @@ export function ComunidadeView() {
                         {dataComunicacao(item.criadoEm)}
                       </Typography>
                     </Box>
+                    <MenuAcoes
+                      nome={'Opções da publicação de ' + item.autor.nome}
+                      desabilitado={acao.isPending}
+                      opcoes={[
+                        permissoes.editar && {
+                          rotulo: 'Editar',
+                          icone: 'solar:pen-2-linear',
+                          executar: () => setForm(item),
+                        },
+                        permissoes.excluir && {
+                          rotulo: 'Excluir',
+                          icone: 'solar:trash-bin-trash-bold',
+                          perigo: true,
+                          executar: () => {
+                            acao.reset();
+                            setApagar(item.id);
+                          },
+                        },
+                      ]}
+                    />
                   </Stack>
                   {item.conteudo && (
                     <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -131,7 +152,7 @@ export function ComunidadeView() {
                     <Button
                       aria-pressed={item.curtida}
                       disabled={acao.isPending}
-                      variant="outlined"
+                      variant={item.curtida ? 'soft' : 'text'}
                       color={item.curtida ? 'primary' : 'inherit'}
                       onClick={() =>
                         acao.mutate({
@@ -143,29 +164,6 @@ export function ComunidadeView() {
                     >
                       {item.curtida ? 'Descurtir' : 'Curtir'} · {item.curtidas}
                     </Button>
-                    {permissoes.editar && (
-                      <Button
-                        color="inherit"
-                        startIcon={<Iconify icon="solar:pen-2-linear" />}
-                        disabled={acao.isPending}
-                        onClick={() => setForm(item)}
-                      >
-                        Editar
-                      </Button>
-                    )}
-                    {permissoes.excluir && (
-                      <Button
-                        disabled={acao.isPending}
-                        color="error"
-                        startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-                        onClick={() => {
-                          acao.reset();
-                          setApagar(item.id);
-                        }}
-                      >
-                        Excluir
-                      </Button>
-                    )}
                   </Stack>
                 </Stack>
               </CardContent>
@@ -183,6 +181,7 @@ export function ComunidadeView() {
       </Stack>
       {form && academiaId && usuarioId > 0 && (
         <FormPublicacao
+          key={JSON.stringify([academiaId, usuarioId, selection?.role])}
           academiaId={academiaId}
           usuarioId={usuarioId}
           publicacao={form === 'nova' ? undefined : form}

@@ -47,6 +47,11 @@ func (identityConn) QueryContext(_ context.Context, query string, args []driver.
 			{int64(2), "Academia B", "personal", "treinador", nil, int64(22)},
 			{int64(2), "Academia B", "personal", "recepcao", nil, int64(22)},
 		}}, nil
+	case strings.Contains(query, "FROM liberacoes_espacos"):
+		if len(args) != 1 || args[0].Value != int64(42) {
+			return nil, driver.ErrSkip
+		}
+		return &identityRows{[]string{"academia", "personal"}, [][]driver.Value{{false, true}}}, nil
 	case strings.Contains(query, "SELECT p.papel FROM vinculos"):
 		return &identityRows{[]string{"papel"}, [][]driver.Value{{"admin"}}}, nil
 	}
@@ -88,15 +93,17 @@ func TestMeUsesVerifiedIdentityAndDatabaseRoles(t *testing.T) {
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 	var response struct {
-		ID       int64     `json:"id"`
-		Nome     string    `json:"nome"`
-		Email    string    `json:"email"`
-		Vinculos []vinculo `json:"vinculos"`
+		ID         int64     `json:"id"`
+		Nome       string    `json:"nome"`
+		Email      string    `json:"email"`
+		Vinculos   []vinculo `json:"vinculos"`
+		Liberacoes []string  `json:"liberacoes"`
 	}
 	if rec.Code != 200 || json.Unmarshal(rec.Body.Bytes(), &response) != nil {
 		t.Fatalf("resposta /me: %d %s", rec.Code, rec.Body.String())
 	}
 	if response.ID != 42 || response.Nome != claims.Nome || response.Email != claims.Email ||
+		len(response.Liberacoes) != 1 || response.Liberacoes[0] != "personal" ||
 		len(response.Vinculos) != 2 || response.Vinculos[0].Tipo != "academia" || response.Vinculos[1].Tipo != "personal" ||
 		response.Vinculos[0].AlunoID == nil || *response.Vinculos[0].AlunoID != 11 ||
 		response.Vinculos[0].TreinadorID != nil || response.Vinculos[1].TreinadorID == nil ||

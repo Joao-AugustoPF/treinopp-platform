@@ -39,6 +39,7 @@ export function Indicador({ titulo, icon, cor, percent, valor, descricao }: Prop
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        '&:first-child .valor-indicador': { color: 'primary.main', fontWeight: 700 },
       }}
     >
       <Stack
@@ -96,6 +97,7 @@ export function Indicador({ titulo, icon, cor, percent, valor, descricao }: Prop
         )}
         <Box
           component="span"
+          className="valor-indicador"
           sx={{ color: 'text.secondary', typography: 'body2', fontSize: 'var(--indicador-valor)' }}
         >
           {valor}

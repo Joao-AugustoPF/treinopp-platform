@@ -41,6 +41,7 @@ import type { FormularioPrescricao } from './regras';
 type Ficha = Api['FichaTriagem'];
 type Modo = NonNullable<Ficha['modo']>;
 const canais: Record<Modo, string> = {
+  app: 'App do aluno',
   presencial: 'No balcão',
   link: 'Link individual',
   whatsapp: 'WhatsApp',
@@ -246,7 +247,7 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
             )}
             <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ flexWrap: 'wrap', gap: 1 }}>
               <Button
-                variant="contained"
+                variant={ficha.aplicativo ? 'outlined' : 'contained'}
                 color="primary"
                 startIcon={<Iconify icon="solar:pen-2-linear" />}
                 disabled={ocupado}
@@ -256,6 +257,17 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
               </Button>
               {ficha.idade >= 18 && (
                 <>
+                  {ficha.aplicativo && (
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" />}
+                      disabled={ocupado}
+                      onClick={() => void acao({ acao: 'iniciar', modo: 'app' })}
+                    >
+                      App do aluno
+                    </Button>
+                  )}
                   <Button
                     variant="outlined"
                     startIcon={<Iconify icon="solar:copy-bold" />}
@@ -291,7 +303,9 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
                   ? 'Envio interrompido. Confira a conversa e a autorização.'
                   : pendente
                     ? 'Enviando pergunta…'
-                    : 'Aguardando o aluno.'}
+                    : ficha.modo === 'app'
+                      ? 'Ficha disponível no início do app do aluno.'
+                      : 'Aguardando o aluno.'}
               </Typography>
             )}
             <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
@@ -302,7 +316,8 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
               )}
               {remota && (
                 <Button
-                  variant="outlined"
+                  variant="soft"
+                  color="primary"
                   startIcon={<Iconify icon="solar:restart-bold" />}
                   onClick={() => void atualizar()}
                 >
@@ -314,7 +329,11 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
                   Ver conversa
                 </Button>
               )}
-              <Button color="error" onClick={() => setJanela('cancelar')}>
+              <Button
+                sx={{ ml: { sm: 'auto' } }}
+                color="error"
+                onClick={() => setJanela('cancelar')}
+              >
                 Cancelar triagem
               </Button>
             </Stack>
@@ -350,6 +369,8 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
                     aplicar={(inicial) => setForm({ inicial, versao: ficha.versao })}
                   />
                   <Button
+                    variant="outlined"
+                    startIcon={<Iconify icon="solar:pen-2-linear" />}
                     onClick={() =>
                       setForm({
                         inicial: {
@@ -366,6 +387,7 @@ export function TriagemAluno({ alunoId, nome }: { alunoId: number; nome: string 
               )}
               <Button
                 color="inherit"
+                startIcon={<Iconify icon="solar:restart-bold" />}
                 sx={{ ml: { sm: 'auto' } }}
                 onClick={() => setJanela('trocar')}
               >

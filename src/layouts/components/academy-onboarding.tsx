@@ -16,6 +16,7 @@ import { roleLabels, membershipRoles } from 'src/auth/session';
 
 import { SignOutButton } from './sign-out-button';
 import { MembershipDialog } from './membership-dialog';
+import { WorkspaceRelease } from './workspace-release';
 
 import type { MembershipAction } from './membership-dialog';
 
@@ -25,19 +26,19 @@ export function AcademyAccess({ children }: { children: React.ReactNode }) {
   const [selectionError, setSelectionError] = useState('');
   if (membership) return <>{children}</>;
   const available = account?.vinculos ?? [];
+  const released = !!account?.liberacoes?.length;
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2 }}>
       <Card sx={{ width: '100%', maxWidth: 520, p: { xs: 3, sm: 5 } }}>
         <Stack spacing={2.5}>
           <Logo isSingle={false} />
-          <Typography variant="h4">
-            {available.length ? 'Selecionar academia' : 'Seu primeiro espaço'}
-          </Typography>
-          <Typography color="text.secondary">
+          <Typography variant="h4" component="h1">
             {available.length
-              ? 'Selecione um vínculo ativo para continuar.'
-              : 'Crie uma academia ou um espaço de personal trainer, ou aceite um convite.'}
+              ? 'Selecionar espaço'
+              : released
+                ? 'Acesso liberado'
+                : 'Aguardando liberação'}
           </Typography>
           {selectionError && <Alert severity="error">{selectionError}</Alert>}
           {available.flatMap((item) =>
@@ -57,9 +58,13 @@ export function AcademyAccess({ children }: { children: React.ReactNode }) {
               </Button>
             ))
           )}
-          <Button variant="contained" size="large" onClick={() => setAction('create')}>
-            Criar espaço
-          </Button>
+          {released ? (
+            <Button variant="contained" size="large" onClick={() => setAction('create')}>
+              Criar espaço
+            </Button>
+          ) : (
+            !available.length && <WorkspaceRelease />
+          )}
           <Button variant="outlined" size="large" onClick={() => setAction('invite')}>
             Aceitar convite
           </Button>

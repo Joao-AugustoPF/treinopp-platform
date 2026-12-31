@@ -1,0 +1,167 @@
+# O Traefik do Dokploy entrega os três hosts em entrada-treinopp:8085.
+# Somente essa entrada participa da rede compartilhada. Não vincule portas ao host.
+x-servidor: &servidor
+  image: treinopp-servidor:${VERSAO:-piloto}
+  build:
+    context: ..
+    dockerfile: operacao/Dockerfile
+    target: servidor
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:noexec,nosuid,size=100m"]
+
+x-banco: &banco
+  DATABASE_URL: postgres://treinopp_api:${API_DB_PASSWORD:?}@treinopp-piloto-db:5432/treinopp?sslmode=disable
+
+x-api: &api
+  <<: *banco
+  OIDC_ISSUER: https://${LOGIN_HOST:?}/realms/treinopp
+  OIDC_AUDIENCE: treinopp-api
+  OIDC_JWKS_URL: https://${LOGIN_HOST:?}/realms/treinopp/protocol/openid-connect/certs
+  IA_CHAVE: ${IA_CHAVE:?}
+
+x-dependencias: &dependencias
+  migrar: { condition: service_completed_successfully }
+  entrada-treinopp: { condition: service_started, restart: true }
+  identidade: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:17.10-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: treinopp_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ../backend/dev/postgres/01-bancos.sql:/docker-entrypoint-initdb.d/01-bancos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U treinopp_admin -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks:
+      privada:
+        aliases: [treinopp-piloto-db]
+  migrar:
+    <<: *servidor
+    command: [migrate, up]
+    environment: *banco
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [privada]
+  identidade:
+    image: quay.io/keycloak/keycloak:26.8.4
+    restart: unless-stopped
+    mem_limit: 1g
+    command: [start, --import-realm]
+    environment:
+      KC_HOSTNAME: https://${LOGIN_HOST:?}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/treinopp_keycloak
+      KC_DB_USERNAME: treinopp_keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: operador
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?}
+    configs:
+      - source: realm
+        target: /opt/keycloak/data/import/treinopp-realm.json
+    volumes:
+      - ./tema:/opt/keycloak/themes/treinopp:ro
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /realms/treinopp/.well-known/openid-configuration HTTP/1.0\r\nHost: localhost\r\nX-Forwarded-Proto: https\r\n\r\n" >&3 && read -r linha <&3 && [[ "$$linha" == *" 200 "* ]]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+      start_period: 20s
+    depends_on:
+      db: { condition: service_healthy }
+    networks:
+      privada: {}
+      publica:
+        aliases: [treinopp-piloto-login]
+  entrada-treinopp:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      PAINEL_HOST: ${PAINEL_HOST:?}
+      API_HOST: ${API_HOST:?}
+      LOGIN_HOST: ${LOGIN_HOST:?}
+    volumes:
+      - ./Caddyfile.dokploy:/etc/caddy/Caddyfile:ro
+    expose: ["8085"]
+    networks: [privada, publica, dokploy-network]
+  api:
+    <<: *servidor
+    restart: unless-stopped
+    network_mode: service:entrada-treinopp
+    environment:
+      <<: *api
+      PORT: "8080"
+      MENSAGENS_ORIGEM: http://127.0.0.1:8081
+      NFSE_CHAVE: ${NFSE_CHAVE:?}
+    depends_on: *dependencias
+  mensagens:
+    <<: *servidor
+    restart: unless-stopped
+    command: [mensagens]
+    network_mode: service:entrada-treinopp
+    environment:
+      <<: *api
+      PORT: "8081"
+    depends_on: *dependencias
+  painel:
+    image: treinopp-painel:${VERSAO:-piloto}
+    build:
+      context: ..
+      dockerfile: operacao/Dockerfile
+      target: painel
+    environment:
+      TREINOPP_PANEL_URL: https://${PAINEL_HOST:?}
+      TREINOPP_API_URL: https://${API_HOST:?}
+      TREINOPP_ISSUER: https://${LOGIN_HOST:?}/realms/treinopp
+      TREINOPP_SESSION_KEY: ${TREINOPP_SESSION_KEY:?}
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_started }
+    networks:
+      publica:
+        aliases: [treinopp-piloto-painel]
+  operador:
+    <<: *servidor
+    profiles: [operacao]
+    environment: *banco
+    entrypoint: [liberacao]
+    networks: [privada]
+  avisos:
+    <<: *servidor
+    profiles: [push]
+    environment:
+      <<: *banco
+      AVISOS_EXPO_HABILITADO: ${AVISOS_EXPO_HABILITADO:-false}
+    command: [avisos, -repetir, -habilitar-expo]
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    networks: [privada, publica]
+
+configs:
+  realm:
+    content: ${TREINOPP_REALM:?gere o ambiente com --dokploy}
+
+volumes:
+  dados:
+
+networks:
+  privada: { internal: true }
+  publica: {}
+  dokploy-network: { external: true }

@@ -100,7 +100,9 @@ await comPainel(async (ctx) => {
   await botao('Cancelar', modal).click();
   await fechar();
   await item('Concluídas', nome).click();
-  await botao('Levar ao chat').click();
+  await botao('Usar entrega').click();
+  await ver('acoes-entrega');
+  await page.getByRole('menuitem', { name: 'Levar ao chat', exact: true }).click();
   const pedido = page.getByLabel('Pedido ao assistente');
   assert.equal(await pedido.inputValue(), revisado);
   await page.getByRole('tab', { name: 'Quadro' }).click();

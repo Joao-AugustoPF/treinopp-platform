@@ -966,6 +966,11 @@
           "ativa": {
             "type": "boolean"
           },
+          "pausa": { "type": "string", "enum": ["trancar", "congelar"] },
+          "retorno": { "type": "string", "format": "date" },
+          "encerramento": { "type": "string", "enum": ["transferir", "trocar"] },
+          "encerradaDesde": { "type": "string", "format": "date" },
+          "proximoVencimento": { "type": "string", "format": "date", "description": "Próximo vencimento ainda não emitido, no fuso da unidade." },
           "canceladaEm": {
             "type": "string",
             "format": "date-time"

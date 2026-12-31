@@ -110,7 +110,9 @@ export function WorkspacesPopover({ sx, ...props }: ButtonBaseProps) {
             ))
           )}
           <Divider sx={{ my: 1 }} />
-          <MenuItem onClick={() => openAction('create')}>Criar espaço</MenuItem>
+          <MenuItem onClick={() => openAction('create')}>
+            {account?.liberacoes?.length ? 'Criar espaço' : 'Liberar novo espaço'}
+          </MenuItem>
           <MenuItem onClick={() => openAction('invite')}>Aceitar convite</MenuItem>
         </MenuList>
       </CustomPopover>

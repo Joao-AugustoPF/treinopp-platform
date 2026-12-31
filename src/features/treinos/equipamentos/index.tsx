@@ -200,7 +200,7 @@ export function Equipamentos({ abrirExercicios }: { abrirExercicios: (tipo: stri
                     sx={{ p: 2, justifyContent: 'space-between', alignItems: 'center' }}
                   >
                     <Typography sx={{ fontWeight: 700, fontSize: 18 }}>{m.nome}</Typography>
-                    <Button sx={linkCatalogo} onClick={() => editar(undefined, m)}>
+                    <Button variant="soft" color="primary" onClick={() => editar(undefined, m)}>
                       Cadastrar
                     </Button>
                   </Stack>
@@ -430,7 +430,8 @@ function FormularioEquipamento({
           <>
             {registro && (
               <Button
-                color="inherit"
+                color="error"
+                disabled={acao.ocupado}
                 sx={{ mr: 'auto' }}
                 startIcon={<IconeTreino nome="arquivar" />}
                 onClick={() => setConfirmar(true)}
@@ -536,6 +537,7 @@ function FormularioEquipamento({
         <DialogActions>
           <Button onClick={() => setConfirmar(false)}>Cancelar</Button>
           <Button
+            variant="contained"
             color="error"
             disabled={acao.ocupado}
             onClick={() => {

@@ -114,7 +114,7 @@ func (h handlers) publicar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !textoValido(perfil.Nome, 160) {
-		falha(w, errConflito)
+		web.Error(w, http.StatusConflict, "perfil_sem_nome", "Informe seu nome no perfil para publicar.")
 		return
 	}
 	if entrada.MidiaID != nil && falha(w, arquivos.ValidarMidia(r.Context(), h.db, academia, usuario, *entrada.MidiaID)) {

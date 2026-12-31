@@ -1,0 +1,1407 @@
+{
+  "paths": {
+    "/v1/academias/{id}/produtos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarProdutosLoja",
+        "summary": "Listar produtos e saldos",
+        "responses": {
+          "200": {
+            "description": "Listar produtos e saldos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaProdutosLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "criarProdutoLoja",
+        "summary": "Cadastrar produto",
+        "responses": {
+          "201": {
+            "description": "Cadastrar produto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/produtos/{produtoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "produtoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "alterarProdutoLoja",
+        "summary": "Alterar nome e preço",
+        "responses": {
+          "200": {
+            "description": "Alterar nome e preço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/produtos/{produtoId}/movimentacoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "produtoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarMovimentosLoja",
+        "summary": "Listar movimentações",
+        "responses": {
+          "200": {
+            "description": "Listar movimentações",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMovimentosLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "ajustarEstoqueLoja",
+        "summary": "Registrar ajuste de estoque",
+        "responses": {
+          "200": {
+            "description": "Registrar ajuste de estoque",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registrar ajuste de estoque",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjusteLojaEntrada"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/vendas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarVendasLoja",
+        "summary": "Listar vendas",
+        "responses": {
+          "200": {
+            "description": "Listar vendas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaVendasLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "registrarVendaLoja",
+        "summary": "Registrar venda de produto",
+        "responses": {
+          "200": {
+            "description": "Registrar venda de produto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registrar venda de produto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendaLojaEntrada"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/vendas/{vendaId}/estorno": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "vendaId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "estornarVendaLoja",
+        "summary": "Estornar venda e repor estoque",
+        "responses": {
+          "200": {
+            "description": "Estornar venda e repor estoque",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstornoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comissoes/configuracao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "consultarConfiguracaoComissoesLoja",
+        "summary": "Consultar percentuais de comissão",
+        "responses": {
+          "200": {
+            "description": "Consultar percentuais de comissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "configurarComissoesLoja",
+        "summary": "Configurar percentuais de comissão",
+        "responses": {
+          "200": {
+            "description": "Configurar percentuais de comissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoComissoesLoja"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comissoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarComissoesLoja",
+        "summary": "Listar comissões e totais por pessoa",
+        "responses": {
+          "200": {
+            "description": "Listar comissões e totais por pessoa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "pessoaTipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pessoaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/inicio"
+          },
+          {
+            "$ref": "#/components/parameters/fim"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "atribuirComissoesLoja",
+        "summary": "Atribuir comissão a recebimento existente",
+        "responses": {
+          "200": {
+            "description": "Atribuir comissão a recebimento existente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtribuicaoComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComissaoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comissoes/{comissaoId}/acerto": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "comissaoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "acertarComissaoLoja",
+        "summary": "Confirmar acerto interno",
+        "responses": {
+          "200": {
+            "description": "Confirmar acerto interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcertoComissaoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/recebimentos-comissionaveis": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarRecebimentosComissionaveis",
+        "summary": "Listar pagamentos ativos de mensalidades",
+        "responses": {
+          "200": {
+            "description": "Listar pagamentos ativos de mensalidades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaRecebimentosComissionaveis"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProdutoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "nome",
+          "precoCentavos"
+        ],
+        "additionalProperties": false
+      },
+      "ProdutoLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldo": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "precoCentavos",
+          "saldo"
+        ],
+        "additionalProperties": false
+      },
+      "AjusteLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "variacao": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variacao",
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "MovimentoLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "variacao": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ajuste",
+              "venda",
+              "estorno"
+            ]
+          },
+          "vendaId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "criadaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "variacao",
+          "motivo",
+          "tipo",
+          "vendaId",
+          "criadaEm"
+        ],
+        "additionalProperties": false
+      },
+      "VendaLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "produtoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantidade": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vendedorId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "produtoId",
+          "quantidade",
+          "vendedorId"
+        ],
+        "additionalProperties": false
+      },
+      "VendaLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "produtoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "produtoNome": {
+            "type": "string"
+          },
+          "vendedorId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantidade": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unitarioCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "realizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estornadaEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motivoEstorno": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "produtoId",
+          "produtoNome",
+          "vendedorId",
+          "treinadorId",
+          "quantidade",
+          "unitarioCentavos",
+          "valorCentavos",
+          "realizadaEm",
+          "estornadaEm",
+          "motivoEstorno"
+        ],
+        "additionalProperties": false
+      },
+      "EstornoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "ConfiguracaoComissoesLoja": {
+        "type": "object",
+        "properties": {
+          "vendedorPontos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "treinadorPontos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "vendedorPontos",
+          "treinadorPontos"
+        ],
+        "additionalProperties": false
+      },
+      "ComissaoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "venda",
+              "pagamento"
+            ]
+          },
+          "origemId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vendedorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tipo",
+          "origemId"
+        ],
+        "additionalProperties": false
+      },
+      "ComissaoLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "venda",
+              "pagamento"
+            ]
+          },
+          "origemId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pessoaTipo": {
+            "type": "string",
+            "enum": [
+              "vendedor",
+              "treinador"
+            ]
+          },
+          "pessoaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pontos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "baseCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "realizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "acertada",
+              "estornada"
+            ]
+          },
+          "acertadaEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "origemId",
+          "pessoaTipo",
+          "pessoaId",
+          "pontos",
+          "baseCentavos",
+          "valorCentavos",
+          "realizadaEm",
+          "status",
+          "acertadaEm"
+        ],
+        "additionalProperties": false
+      },
+      "TotalComissaoLoja": {
+        "type": "object",
+        "properties": {
+          "pessoaTipo": {
+            "type": "string",
+            "enum": [
+              "vendedor",
+              "treinador"
+            ]
+          },
+          "pessoaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "acertada",
+              "estornada"
+            ]
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "pessoaTipo",
+          "pessoaId",
+          "status",
+          "valorCentavos"
+        ],
+        "additionalProperties": false
+      },
+      "ListaComissoesLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComissaoLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totais": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalComissaoLoja"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totais"
+        ],
+        "additionalProperties": false
+      },
+      "AtribuicaoComissoesLoja": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "AcertoComissaoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "confirmado": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirmado"
+        ],
+        "additionalProperties": false
+      },
+      "RecebimentoComissionavel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pagoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "valorCentavos",
+          "pagoEm"
+        ],
+        "additionalProperties": false
+      },
+      "IdentificadorLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaProdutosLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutoLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaMovimentosLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimentoLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaVendasLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendaLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaRecebimentosComissionaveis": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecebimentoComissionavel"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

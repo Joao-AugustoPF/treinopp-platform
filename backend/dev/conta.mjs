@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 const host = 'http://127.0.0.1:18981';
 async function adminLocal(values) {
   const response = await fetch(host + '/realms/master/protocol/openid-connect/token', {
@@ -27,6 +29,20 @@ async function adminLocal(values) {
   };
 }
 
+// O Keycloak só importa o JSON na primeira inicialização do banco.
+export function ajustesDeTema(atual) {
+  const modelo = JSON.parse(readFileSync(new URL('./keycloak/treinopp-realm.json', import.meta.url)));
+  const campos = ['displayName', 'displayNameHtml', 'loginTheme', 'internationalizationEnabled', 'defaultLocale'];
+  const ajustes = Object.fromEntries(
+    campos.filter((nome) => modelo[nome] !== atual[nome]).map((nome) => [nome, modelo[nome]])
+  );
+  const idiomas = atual.supportedLocales ?? [];
+  if (modelo.supportedLocales.some((idioma) => !idiomas.includes(idioma))) {
+    ajustes.supportedLocales = [...new Set([...idiomas, ...modelo.supportedLocales])];
+  }
+  return ajustes;
+}
+
 export async function configurarContaLocal(valores) {
   const admin = await adminLocal(valores);
   const rota = '/authentication/required-actions/delete_account';
@@ -36,8 +52,10 @@ export async function configurarContaLocal(valores) {
   if (contas.length !== 1 || contas[0].clientId !== 'account')
     throw Error('Cliente de conta local ausente.');
   const papel = await admin('/clients/' + contas[0].id + '/roles/delete-account');
-  const { defaultRole } = await admin('');
-  const caminho = '/roles/' + encodeURIComponent(defaultRole.name) + '/composites';
+  const realm = await admin('');
+  const tema = ajustesDeTema(realm);
+  if (Object.keys(tema).length) await admin('', 'PUT', tema);
+  const caminho = '/roles/' + encodeURIComponent(realm.defaultRole.name) + '/composites';
   const temPapel = async () => (await admin(caminho)).some((item) => item.id === papel.id);
   if (!(await temPapel())) await admin(caminho, 'POST', [papel]);
   if (!(await admin(rota)).enabled || !(await temPapel())) {

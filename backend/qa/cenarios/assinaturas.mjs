@@ -60,6 +60,7 @@ export default async function checkSubscriptions({
       nome: dados.nome,
       inicio: '2000-01-31',
       fim: '2100-01-30',
+      proximoVencimento: sql("SELECT (date_trunc('month',now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month - 1 day')::date::text"),
       valorCentavos: 12345,
       duracaoMeses: 1200,
       condicoes: dados.condicoes,

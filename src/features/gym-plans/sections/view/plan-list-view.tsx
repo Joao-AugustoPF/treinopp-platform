@@ -21,6 +21,7 @@ import { paths } from 'src/routes/paths';
 import { useTable } from 'src/hooks/use-table';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { RegrasMatricula } from 'src/features/financeiro/matriculas/politica';
 import { ControleFinanceiroAcademia } from 'src/features/financeiro/controle-academia';
 
 import { Iconify } from 'src/components/iconify';
@@ -112,13 +113,16 @@ function PlanosDaAcademia() {
           links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Planos' }]}
           action={
             gerencia && (
-              <Button
-                variant="contained"
-                startIcon={<Iconify icon="mingcute:add-line" />}
-                onClick={() => abrirFormulario(null)}
-              >
-                Novo Plano
-              </Button>
+              <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+                <RegrasMatricula />
+                <Button
+                  variant="contained"
+                  startIcon={<Iconify icon="mingcute:add-line" />}
+                  onClick={() => abrirFormulario(null)}
+                >
+                  Novo Plano
+                </Button>
+              </Stack>
             )
           }
         />

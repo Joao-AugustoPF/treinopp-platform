@@ -26,22 +26,16 @@ func gerarMensalidade(r *http.Request, db *sql.DB, academia, assinatura int64, c
 	var inicio string
 	var aluno, valor int64
 	var duracao int
-	var cancelamento *time.Time
-	err = tx.QueryRowContext(r.Context(), `SELECT inicio::text,aluno_id,duracao_meses,valor_centavos,cancelamento_efetivo
-		FROM assinaturas WHERE academia_id=$1 AND id=$2 FOR SHARE`, academia, assinatura).
-		Scan(&inicio, &aluno, &duracao, &valor, &cancelamento)
+	var cancelamento, ajustado *time.Time
+	var especial bool
+	mes := competencia + "-01"
+	err = tx.QueryRowContext(r.Context(), `SELECT inicio::text,aluno_id,duracao_meses,valor_centavos,cancelamento_efetivo,
+		vencimentos_ajustados IS NOT NULL,(SELECT d FROM unnest(vencimentos_ajustados) d WHERE date_trunc('month',d)::date=$3::date)
+		FROM assinaturas WHERE academia_id=$1 AND id=$2 FOR SHARE`, academia, assinatura, mes).
+		Scan(&inicio, &aluno, &duracao, &valor, &cancelamento, &especial, &ajustado)
 	if err != nil {
 		return nil, 0, err
 	}
-	data, ok := dataCivil(inicio)
-	if !ok {
-		return nil, 0, errInvalido
-	}
-	venc, ok := vencimento(data, duracao, competencia)
-	if !ok {
-		return nil, 0, errInvalido
-	}
-	mes := competencia + "-01"
 	var id int64
 	err = tx.QueryRowContext(r.Context(), `SELECT id FROM mensalidades
 		WHERE academia_id=$1 AND assinatura_id=$2 AND competencia=$3::date`, academia, assinatura, mes).Scan(&id)
@@ -50,6 +44,26 @@ func gerarMensalidade(r *http.Request, db *sql.DB, academia, assinatura int64, c
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return nil, 0, err
+	}
+	var pausa bool
+	if err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM pausas_matricula WHERE academia_id=$1 AND assinatura_id=$2)`, academia, assinatura).Scan(&pausa); err != nil {
+		return nil, 0, err
+	}
+	if pausa {
+		return nil, 0, errConflito
+	}
+	data, ok := dataCivil(inicio)
+	if !ok {
+		return nil, 0, errInvalido
+	}
+	venc, ok := vencimento(data, duracao, competencia)
+	if especial {
+		if ajustado == nil {
+			return nil, 0, errConflito
+		}
+		venc = *ajustado
+	} else if !ok {
+		return nil, 0, errInvalido
 	}
 	if cancelamento != nil && !venc.Before(*cancelamento) {
 		return nil, 0, errConflito
@@ -81,8 +95,10 @@ func gerarLote(r *http.Request, db *sql.DB, academia int64, competencia string) 
 		return nil, 0, errInvalido
 	}
 	rows, err := db.QueryContext(r.Context(), `SELECT id FROM assinaturas WHERE academia_id=$1
-		AND date_trunc('month',$2::date) >= date_trunc('month',inicio)
-		AND date_trunc('month',$2::date) < date_trunc('month',inicio) + make_interval(months => duracao_meses)
+		AND CASE WHEN vencimentos_ajustados IS NULL THEN
+			date_trunc('month',$2::date) >= date_trunc('month',inicio)
+			AND date_trunc('month',$2::date) < date_trunc('month',inicio) + make_interval(months => duracao_meses)
+		ELSE EXISTS(SELECT 1 FROM unnest(vencimentos_ajustados) d WHERE date_trunc('month',d)::date=$2::date) END
 		ORDER BY id`, academia, competencia+"-01")
 	if err != nil {
 		return nil, 0, err

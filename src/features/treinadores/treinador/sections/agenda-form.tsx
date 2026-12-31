@@ -18,6 +18,7 @@ import {
   DialogContent,
 } from '@mui/material';
 
+import { Iconify } from 'src/components/iconify';
 import { CampoData } from 'src/components/campos-br/campo-data';
 
 import { EstadoDados } from '../../treinador-ui';
@@ -150,9 +151,27 @@ function LinhasDisponibilidade({
             spacing={1.5}
             sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 2 }}
           >
+            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+              <Typography variant="subtitle2">Período {i + 1}</Typography>
+              {podeEditar && (
+                <IconButton
+                  aria-label={'Remover período ' + (i + 1)}
+                  color="error"
+                  onClick={() => setLinhas((p) => p.filter((_, n) => n !== i))}
+                >
+                  <Iconify icon="solar:trash-bin-trash-bold" />
+                </IconButton>
+              )}
+            </Stack>
             <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              sx={{ gap: 1, '& > *': { minWidth: 0, flex: 1 } }}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'repeat(2,minmax(0,1fr))',
+                  sm: 'repeat(3,minmax(0,1fr))',
+                },
+                gap: 1.5,
+              }}
             >
               <TextField
                 select
@@ -160,7 +179,7 @@ function LinhasDisponibilidade({
                 value={linha.dia}
                 disabled={!podeEditar}
                 onChange={(e) => alterar(i, 'dia', e.target.value)}
-                sx={{ minWidth: { sm: 155 } }}
+                sx={{ gridColumn: { xs: '1/-1', sm: 'auto' } }}
               >
                 {dias.map((d, n) => (
                   <MenuItem key={d} value={String(n)}>
@@ -185,8 +204,14 @@ function LinhasDisponibilidade({
               />
             </Stack>
             <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              sx={{ gap: 1, '& > *': { minWidth: 0, flex: 1 } }}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'repeat(2,minmax(0,1fr))',
+                  sm: 'repeat(3,minmax(0,1fr))',
+                },
+                gap: 1.5,
+              }}
             >
               <TextField
                 type="number"
@@ -204,23 +229,19 @@ function LinhasDisponibilidade({
               />
               <TextField
                 label="Local"
+                sx={{ gridColumn: { xs: '1/-1', sm: 'auto' } }}
                 value={linha.local}
                 disabled={!podeEditar}
                 onChange={(e) => alterar(i, 'local', e.target.value)}
               />
-              {podeEditar && (
-                <IconButton
-                  aria-label="Remover período"
-                  onClick={() => setLinhas((p) => p.filter((_, n) => n !== i))}
-                >
-                  ×
-                </IconButton>
-              )}
             </Stack>
           </Stack>
         ))}
         {podeEditar && (
           <Button
+            variant="soft"
+            color="primary"
+            startIcon={<Iconify icon="solar:add-linear" />}
             onClick={() =>
               setLinhas((p) => [
                 ...p,

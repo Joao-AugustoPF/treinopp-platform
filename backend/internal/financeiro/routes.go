@@ -45,6 +45,7 @@ func pathID(r *http.Request, name string) (int64, error) {
 }
 
 func Register(mux *http.ServeMux, db *sql.DB) {
+	registrarMatriculas(mux, db)
 	registrar(mux, "POST /v1/academias/{id}/planos", db, []string{"admin"}, func(w http.ResponseWriter, r *http.Request, a, _ int64) (any, int, error) {
 		var input dadosPlano
 		if !web.Decode(w, r, &input) {

@@ -88,7 +88,7 @@ export function ExercicioForm({
         <>
           {onArquivar && (
             <Button
-              color="inherit"
+              color="error"
               sx={{ mr: 'auto', minHeight: 44 }}
               onClick={onArquivar}
               disabled={acao.ocupado}

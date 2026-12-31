@@ -30,9 +30,9 @@ O comando de migração lê toda a sequência antes de executá-la. O leitor rec
 
 O administrador local está em `dev/.local/compose.env`. Consulte o arquivo apenas na máquina de desenvolvimento. As contas de teste devem usar endereços fictícios. O cadastro envia a confirmação ao Mailpit, onde é possível abrir a mensagem e seguir o link. A opção de senha esquecida do Keycloak também envia a recuperação ao Mailpit.
 
-O realm é importado apenas quando ainda não existe. Alterações posteriores em `keycloak/treinopp-realm.json` não substituem o realm persistido. Para alterar uma instância existente, use a administração local do Keycloak e mantenha o arquivo versionado sincronizado.
+O realm é importado apenas quando ainda não existe. Em instalações existentes, `up` monta o [tema TreinOPP](../../operacao/tema) em modo de leitura e sincroniza o nome, o tema e os idiomas de login. Preserva os idiomas extras, as contas e os clientes. As demais alterações no JSON não substituem o realm persistido.
 
-Os testes em `oidc.integracao.mjs` exigem a pilha em execução e verificam a descoberta e a recusa de fluxos sem PKCE ou com senha direta.
+Os testes em `oidc.integracao.mjs` exigem a pilha em execução. Verificam a descoberta, o carregamento do tema nos dois clientes e a recusa de fluxos sem PKCE ou com senha direta.
 
 ## Renovar uma chave de desenvolvimento
 

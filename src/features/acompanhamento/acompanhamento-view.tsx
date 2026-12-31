@@ -25,6 +25,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { request, type Api, academyPath, errorMessage } from 'src/lib/treinopp';
 
 import { Label } from 'src/components/label';
+import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
 import { CampoData } from 'src/components/campos-br/campo-data';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -445,7 +446,19 @@ function Historico({
       {data && (
         <>
           <Card>
-            <CardHeader title={data.aluno.nome} subheader="Resumo do acompanhamento" />
+            <CardHeader
+              title={data.aluno.nome}
+              action={
+                <Button
+                  component={RouterLink}
+                  href={'/aluno/' + aluno + '/'}
+                  endIcon={<Iconify icon="solar:arrow-right-linear" />}
+                >
+                  Ver ficha do aluno
+                </Button>
+              }
+              sx={{ flexWrap: 'wrap', gap: 1, overflowWrap: 'anywhere' }}
+            />
             <CardContent>
               <Stack spacing={2}>
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
@@ -458,13 +471,12 @@ function Historico({
                   <Dado label="Treinador">{data.aluno.treinadorNome || 'Sem treinador'}</Dado>
                 </Stack>
                 <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap' }}>
-                  <Button component={RouterLink} href={'/aluno/' + aluno + '/'} variant="outlined">
-                    Ver ficha do aluno
-                  </Button>
                   <Button
                     component={RouterLink}
                     href={'/atendimento/?alunoId=' + aluno}
-                    variant="outlined"
+                    variant="soft"
+                    color="primary"
+                    startIcon={<Iconify icon="solar:chat-round-dots-bold-duotone" />}
                   >
                     Ver conversas
                   </Button>
@@ -472,7 +484,8 @@ function Historico({
                     <Button
                       component={RouterLink}
                       href={'/atendimento/automacao/?alunoId=' + aluno}
-                      variant="outlined"
+                      color="inherit"
+                      startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" />}
                     >
                       Consentimento
                     </Button>

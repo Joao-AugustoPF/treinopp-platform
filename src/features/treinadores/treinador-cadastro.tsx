@@ -29,7 +29,9 @@ import {
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
+import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { AvatarCadastro, useFotoCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 import { formatarCep, formatarCpf, formatarTelefone } from 'src/components/campos-br/formatacao';
@@ -94,7 +96,12 @@ function AlterarEstado({ treinador, fechar }: { treinador: Treinador; fechar: ()
         <Button onClick={fechar} disabled={salvando}>
           Cancelar
         </Button>
-        <Button variant="contained" onClick={executar} disabled={salvando}>
+        <Button
+          variant="contained"
+          color={reativar ? 'primary' : 'error'}
+          onClick={executar}
+          disabled={salvando}
+        >
           {reativar ? 'Ativar' : 'Inativar'}
         </Button>
       </DialogActions>
@@ -123,6 +130,40 @@ function ListaTreinadores() {
   if (data) contagem.current = { escopo, total: data.total };
   else if (contagem.current?.escopo !== escopo) contagem.current = null;
   const gerencia = podeGerirTreinadores(papel);
+  const acoes = (row: Treinador) => (
+    <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, height: '100%' }}>
+      <Button
+        variant="soft"
+        color="primary"
+        startIcon={<Iconify icon="solar:pen-2-linear" />}
+        onClick={() => setForm(row)}
+      >
+        Editar
+      </Button>
+      <MenuAcoes
+        nome={'Opções de ' + row.nome}
+        opcoes={[
+          {
+            rotulo: 'Ver perfil',
+            icone: 'solar:user-id-bold-duotone',
+            href: '/treinador/' + row.id,
+          },
+          {
+            rotulo: 'Ver agenda',
+            icone: 'solar:calendar-bold-duotone',
+            href: '/treinador/' + row.id + '/agenda',
+          },
+          {
+            rotulo: row.status === 'inativo' ? 'Ativar' : 'Inativar',
+            icone:
+              row.status === 'inativo' ? 'solar:check-circle-bold' : 'solar:forbidden-bold-duotone',
+            perigo: row.status !== 'inativo',
+            executar: () => setEstado(row),
+          },
+        ]}
+      />
+    </Stack>
+  );
   return (
     <DashboardContent>
       <CustomBreadcrumbs
@@ -198,7 +239,13 @@ function ListaTreinadores() {
                   <Button
                     component={Link}
                     href={'/treinador/' + row.id}
-                    sx={{ p: 0, textTransform: 'none', textAlign: 'left' }}
+                    sx={{
+                      p: 0,
+                      typography: 'subtitle1',
+                      textTransform: 'none',
+                      textAlign: 'left',
+                      overflowWrap: 'anywhere',
+                    }}
                   >
                     {row.nome}
                   </Button>
@@ -214,27 +261,27 @@ function ListaTreinadores() {
                   >
                     {row.email}
                   </Typography>
+                  {row.telefone && (
+                    <Typography variant="body2" color="text.secondary">
+                      {formatarTelefone(row.telefone)}
+                    </Typography>
+                  )}
                 </Stack>
               </Stack>
-              <Chip
-                size="small"
-                sx={{ alignSelf: 'flex-start' }}
-                color={row.status === 'ativo' ? 'success' : 'default'}
-                label={estadosTreinador[row.status]}
-              />
-              {row.telefone && (
-                <Typography variant="body2">{formatarTelefone(row.telefone)}</Typography>
-              )}
-              {gerencia && (
-                <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
-                  <Button size="small" onClick={() => setForm(row)}>
-                    Editar
-                  </Button>
-                  <Button size="small" color="inherit" onClick={() => setEstado(row)}>
-                    {row.status === 'inativo' ? 'Ativar' : 'Inativar'}
-                  </Button>
-                </Stack>
-              )}
+              <Stack
+                direction="row"
+                sx={{
+                  alignItems: 'center',
+                  gap: 1,
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Label color={row.status === 'ativo' ? 'success' : 'default'}>
+                  {estadosTreinador[row.status]}
+                </Label>
+                {gerencia && acoes(row)}
+              </Stack>
             </Stack>
           ))}
           {(contagem.current?.total ?? 0) > pagina.pageSize && (
@@ -294,7 +341,13 @@ function ListaTreinadores() {
                       <Button
                         component={Link}
                         href={'/treinador/' + row.id}
-                        sx={{ p: 0, textTransform: 'none' }}
+                        sx={{
+                          p: 0,
+                          typography: 'subtitle2',
+                          textTransform: 'none',
+                          textAlign: 'left',
+                          maxWidth: 1,
+                        }}
                       >
                         {row.nome}
                       </Button>
@@ -324,32 +377,22 @@ function ListaTreinadores() {
                 headerName: 'Status',
                 minWidth: 110,
                 renderCell: ({ row }) => (
-                  <Chip
-                    size="small"
-                    color={row.status === 'ativo' ? 'success' : 'default'}
-                    label={estadosTreinador[row.status]}
-                  />
+                  <Label color={row.status === 'ativo' ? 'success' : 'default'}>
+                    {estadosTreinador[row.status]}
+                  </Label>
                 ),
               },
-              {
-                field: 'acoes',
-                hideable: gerencia,
-                headerName: 'Ações',
-                minWidth: gerencia ? 200 : 80,
-                sortable: false,
-                renderCell: ({ row }) => (
-                  <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, height: '100%' }}>
-                    {gerencia && (
-                      <>
-                        <Button onClick={() => setForm(row)}>Editar</Button>
-                        <Button color="inherit" onClick={() => setEstado(row)}>
-                          {row.status === 'inativo' ? 'Ativar' : 'Inativar'}
-                        </Button>
-                      </>
-                    )}
-                  </Stack>
-                ),
-              },
+              ...(gerencia
+                ? [
+                    {
+                      field: 'acoes',
+                      headerName: 'Ações',
+                      minWidth: 154,
+                      sortable: false,
+                      renderCell: ({ row }: { row: Treinador }) => acoes(row),
+                    },
+                  ]
+                : []),
             ]}
           />
         </Box>
@@ -392,66 +435,124 @@ function PerfilTreinador({ id }: { id: string }) {
       {t && (
         <>
           <CustomBreadcrumbs
-            heading={t.nome}
+            heading={papel === 'TRAINER' ? 'Meu perfil' : 'Perfil do treinador'}
+            action={
+              podeGerirTreinadores(papel) && (
+                <Button
+                  variant="outlined"
+                  startIcon={<Iconify icon="solar:pen-2-linear" />}
+                  onClick={() => setEditando(true)}
+                >
+                  Editar
+                </Button>
+              )
+            }
+            sx={{ mb: 3 }}
             links={
               papel === 'TRAINER'
                 ? [{ name: 'Meu perfil' }]
                 : [{ name: 'Treinadores', href: '/treinador/list' }, { name: t.nome }]
             }
           />
-          <Card sx={{ mb: 3, height: { xs: 280, md: 230 }, position: 'relative' }}>
-            <ProfileCover
-              name={t.nome}
-              role={estadosTreinador[t.status]}
-              avatarUrl={foto.url ?? t.foto ?? ''}
-              coverUrl="/assets/images/banners/aluno-banner.jpg"
-              sx={{
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                textShadow: '0 1px 4px rgba(0,0,0,0.9)',
-              }}
-            />
-          </Card>
-          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 1.5, mb: 3, flexWrap: 'wrap' }}>
-            <Button component={Link} href={'/treinador/' + id + '/agenda'} variant="contained">
-              Ver agenda
-            </Button>
-            <Button component={Link} href={'/treinador/' + id + '/avaliacoes'} variant="outlined">
-              Avaliações
-            </Button>
-            {papel !== 'SUPPORT' && (
-              <Button component={Link} href="/treino/list">
-                Treinos
+          <Card sx={{ mb: 3 }}>
+            <Box sx={{ minHeight: 180, display: 'grid' }}>
+              <ProfileCover
+                name={t.nome}
+                role={estadosTreinador[t.status]}
+                avatarUrl={foto.url ?? t.foto ?? ''}
+                coverUrl="/assets/images/banners/aluno-banner.jpg"
+                sx={{
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  textShadow: '0 1px 4px rgba(0,0,0,0.9)',
+                }}
+              />
+            </Box>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{ p: 1.5, gap: 1, flexWrap: 'wrap', alignItems: { sm: 'center' } }}
+            >
+              <Button
+                component={Link}
+                href={'/treinador/' + id + '/agenda'}
+                variant="contained"
+                color="primary"
+                startIcon={<Iconify icon="solar:calendar-bold-duotone" />}
+              >
+                Ver agenda
               </Button>
-            )}
-            <Button component={Link} href={'/aluno/list?treinadorId=' + id}>
-              Alunos vinculados
-            </Button>
-            {podeGerirTreinadores(papel) && (
-              <Button onClick={() => setEditando(true)}>Editar</Button>
-            )}
-          </Stack>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', md: 'repeat(3,auto)' },
+                  gap: 0.5,
+                  mr: { md: 1 },
+                  ml: { md: 'auto' },
+                }}
+              >
+                <Button
+                  component={Link}
+                  href={'/aluno/list?treinadorId=' + id}
+                  color="inherit"
+                  sx={{ justifyContent: 'flex-start', px: 1.5 }}
+                  startIcon={<Iconify icon="solar:users-group-rounded-bold-duotone" />}
+                >
+                  Alunos vinculados
+                </Button>
+                <Button
+                  component={Link}
+                  href={'/treinador/' + id + '/avaliacoes'}
+                  color="inherit"
+                  sx={{ justifyContent: 'flex-start', px: 1.5 }}
+                  startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" />}
+                >
+                  Avaliações
+                </Button>
+                {papel !== 'SUPPORT' && (
+                  <Button
+                    component={Link}
+                    href="/treino/list"
+                    color="inherit"
+                    sx={{ justifyContent: 'flex-start', px: 1.5 }}
+                    startIcon={<Iconify icon="solar:dumbbell-large-linear" />}
+                  >
+                    Treinos
+                  </Button>
+                )}
+              </Box>
+            </Stack>
+          </Card>
           <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 3, overflowWrap: 'anywhere' }}>
             <Card sx={{ flex: 1, minWidth: 0 }}>
-              <CardHeader title="Informações" />
-              <CardContent sx={{ display: 'grid', gap: 1 }}>
-                <Typography>E-mail · {t.email || 'Não informado'}</Typography>
-                <Typography>
-                  Telefone · {t.telefone ? formatarTelefone(t.telefone) : 'Não informado'}
-                </Typography>
-                {t.cpf && <Typography>CPF · {formatarCpf(t.cpf)}</Typography>}
-                {t.dataNascimento && (
-                  <Typography>Nascimento · {dataEmPortugues(t.dataNascimento)}</Typography>
-                )}
-                {t.endereco && (
-                  <Typography>
-                    {Object.entries(t.endereco)
-                      .filter(([, valor]) => !!valor)
-                      .map(([chave, valor]) =>
-                        chave === 'cep' ? formatarCep(String(valor)) : valor
-                      )
-                      .join(', ')}
-                  </Typography>
+              <CardHeader title="Dados pessoais" />
+              <CardContent component="dl" sx={{ display: 'grid', gap: 1.75, m: 0 }}>
+                {[
+                  ['E-mail', t.email || 'Não informado'],
+                  ['Telefone', t.telefone ? formatarTelefone(t.telefone) : 'Não informado'],
+                  ['CPF', t.cpf && formatarCpf(t.cpf)],
+                  ['Nascimento', t.dataNascimento && dataEmPortugues(t.dataNascimento)],
+                  [
+                    'Endereço',
+                    t.endereco &&
+                      Object.entries(t.endereco)
+                        .filter(([, valor]) => !!valor)
+                        .map(([chave, valor]) =>
+                          chave === 'cep' ? formatarCep(String(valor)) : valor
+                        )
+                        .join(', '),
+                  ],
+                ].map(
+                  ([label, valor]) =>
+                    valor && (
+                      <Box key={label}>
+                        <Typography component="dt" variant="caption" color="text.secondary">
+                          {label}
+                        </Typography>
+                        <Typography component="dd" variant="body2" sx={{ m: 0 }}>
+                          {valor}
+                        </Typography>
+                      </Box>
+                    )
                 )}
               </CardContent>
             </Card>
@@ -469,10 +570,18 @@ function PerfilTreinador({ id }: { id: string }) {
                     <Chip key={v} label={v} />
                   ))}
                 </Stack>
-                <Typography sx={{ mt: 2 }}>
-                  Certificações · {t.certificacoes?.join(', ') || 'Não informadas'}
+                <Typography variant="subtitle2" sx={{ mt: 2 }}>
+                  Certificações
                 </Typography>
-                <Typography sx={{ mt: 2 }}>Biografia · {t.biografia || 'Não informada'}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t.certificacoes?.join(', ') || 'Não informadas'}
+                </Typography>
+                <Typography variant="subtitle2" sx={{ mt: 2 }}>
+                  Biografia
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t.biografia || 'Não informada'}
+                </Typography>
               </CardContent>
             </Card>
           </Stack>

@@ -101,6 +101,71 @@
         }
       }
     },
+    "/v1/me/exclusao": {
+      "get": {
+        "tags": [
+          "Acesso"
+        ],
+        "operationId": "consultarExclusao",
+        "summary": "Consultar o pedido de exclusão da própria conta",
+        "responses": {
+          "200": {
+            "description": "Situação atual do pedido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoExclusao"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Acesso"
+        ],
+        "operationId": "alterarExclusao",
+        "summary": "Solicitar revisão manual ou cancelar o protocolo de exclusão",
+        "responses": {
+          "200": {
+            "description": "Situação atual do pedido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoExclusao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcaoExclusao"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "tags": [
@@ -534,6 +599,327 @@
           },
           "409": {
             "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/aulas/series": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "criarSerieAulas",
+        "summary": "Criar série semanal",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaSerieAulas"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solicitação repetida sem novo efeito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SerieAulasCriada"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SerieAulasCriada"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/series-aulas/{serieId}/proximas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "serieId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "cancelarProximasAulasSerie",
+        "summary": "Cancelar aulas futuras da série",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/aulas/{aulaId}/espera": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/aulaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "listarEsperaAula",
+        "summary": "Consultar fila da aula",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaEsperaAula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "entrarEsperaAula",
+        "summary": "Entrar na fila da aula cheia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaEsperaAula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solicitação repetida sem novo efeito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/aulas/{aulaId}/espera/{esperaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/aulaId"
+        },
+        {
+          "name": "esperaId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "sairEsperaAula",
+        "summary": "Sair da fila da aula",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/aulas/{aulaId}/serie": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/aulaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "obterSerieDaAula",
+        "summary": "Consultar série da aula",
+        "responses": {
+          "200": {
+            "description": "Série encontrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SerieAulasCriada"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
           },
           "500": {
             "$ref": "#/components/responses/Erro500"
@@ -3264,7 +3650,7 @@
           "Cadastro"
         ],
         "operationId": "criarAcademia",
-        "summary": "Criar academia com o solicitante como administrador",
+        "summary": "Criar um espaço com liberação manual para a conta e o tipo selecionado",
         "requestBody": {
           "required": true,
           "content": {
@@ -3291,6 +3677,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
           },
           "500": {
             "$ref": "#/components/responses/Erro500"
@@ -4529,6 +4918,402 @@
         }
       }
     },
+    "/v1/academias/{id}/central/alunos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "carteiraCentral",
+        "summary": "Consultar a carteira de alunos permitida e os retornos",
+        "parameters": [
+          {
+            "name": "filtro",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "todos",
+                "retornos",
+                "inativos",
+                "semTreino"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "required": false
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultar a carteira de alunos permitida e os retornos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentralCarteira"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/central/auditoria": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "auditoriaCentral",
+        "summary": "Consultar ações da equipe no mês local",
+        "parameters": [
+          {
+            "name": "mes",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": true
+          },
+          {
+            "name": "autorId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "required": false
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultar ações da equipe no mês local",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentralAuditoria"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/central/relatorios": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "relatorioCentral",
+        "summary": "Consultar indicadores do mês por unidade autorizada",
+        "parameters": [
+          {
+            "name": "mes",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": true
+          },
+          {
+            "name": "redeId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultar indicadores do mês por unidade autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentralRelatorio"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/central/redes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "redesCentral",
+        "summary": "Listar redes particulares e unidades administradas",
+        "responses": {
+          "200": {
+            "description": "Listar redes particulares e unidades administradas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentralRedes"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "criarRedeCentral",
+        "summary": "Agrupar unidades para consolidação",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CentralEntradaRede"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Agrupar unidades para consolidação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentralRedeSalva"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/central/redes/{redeId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "redeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "alterarRedeCentral",
+        "summary": "Alterar o agrupamento de unidades",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CentralEntradaRede"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Alterar o agrupamento de unidades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CentralRedeSalva"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Central"
+        ],
+        "operationId": "removerRedeCentral",
+        "summary": "Desfazer o agrupamento sem excluir unidades",
+        "responses": {
+          "204": {
+            "description": "Desfazer o agrupamento sem excluir unidades"
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
     "/v1/academias/{id}/planos": {
       "parameters": [
         {
@@ -5488,6 +6273,126 @@
         }
       }
     },
+    "/v1/academias/{id}/historico/alunos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Histórico"
+        ],
+        "operationId": "listarAlunosHistorico",
+        "summary": "Buscar alunos autorizados para histórico",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoAlunosPagina"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/alunos/{alunoId}/historico": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/alunoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Histórico"
+        ],
+        "operationId": "consultarHistoricoAluno",
+        "summary": "Consultar avaliações e triagens consentidas",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avaliacao",
+                "triagem"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoPagina"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
     "/v1/academias/{id}/ia/configuracao": {
       "parameters": [
         {
@@ -5575,6 +6480,1071 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/produtos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarProdutosLoja",
+        "summary": "Listar produtos e saldos",
+        "responses": {
+          "200": {
+            "description": "Listar produtos e saldos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaProdutosLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "criarProdutoLoja",
+        "summary": "Cadastrar produto",
+        "responses": {
+          "201": {
+            "description": "Cadastrar produto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/produtos/{produtoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "produtoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "alterarProdutoLoja",
+        "summary": "Alterar nome e preço",
+        "responses": {
+          "200": {
+            "description": "Alterar nome e preço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/produtos/{produtoId}/movimentacoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "produtoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarMovimentosLoja",
+        "summary": "Listar movimentações",
+        "responses": {
+          "200": {
+            "description": "Listar movimentações",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMovimentosLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "ajustarEstoqueLoja",
+        "summary": "Registrar ajuste de estoque",
+        "responses": {
+          "200": {
+            "description": "Registrar ajuste de estoque",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registrar ajuste de estoque",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjusteLojaEntrada"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/vendas": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarVendasLoja",
+        "summary": "Listar vendas",
+        "responses": {
+          "200": {
+            "description": "Listar vendas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaVendasLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "registrarVendaLoja",
+        "summary": "Registrar venda de produto",
+        "responses": {
+          "200": {
+            "description": "Registrar venda de produto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registrar venda de produto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendaLojaEntrada"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/vendas/{vendaId}/estorno": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "vendaId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "estornarVendaLoja",
+        "summary": "Estornar venda e repor estoque",
+        "responses": {
+          "200": {
+            "description": "Estornar venda e repor estoque",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstornoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comissoes/configuracao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "consultarConfiguracaoComissoesLoja",
+        "summary": "Consultar percentuais de comissão",
+        "responses": {
+          "200": {
+            "description": "Consultar percentuais de comissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "configurarComissoesLoja",
+        "summary": "Configurar percentuais de comissão",
+        "responses": {
+          "200": {
+            "description": "Configurar percentuais de comissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoComissoesLoja"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comissoes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarComissoesLoja",
+        "summary": "Listar comissões e totais por pessoa",
+        "responses": {
+          "200": {
+            "description": "Listar comissões e totais por pessoa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "pessoaTipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pessoaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/inicio"
+          },
+          {
+            "$ref": "#/components/parameters/fim"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "atribuirComissoesLoja",
+        "summary": "Atribuir comissão a recebimento existente",
+        "responses": {
+          "200": {
+            "description": "Atribuir comissão a recebimento existente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtribuicaoComissoesLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComissaoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comissoes/{comissaoId}/acerto": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "comissaoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "acertarComissaoLoja",
+        "summary": "Confirmar acerto interno",
+        "responses": {
+          "200": {
+            "description": "Confirmar acerto interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentificadorLoja"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcertoComissaoLojaEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/recebimentos-comissionaveis": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Loja"
+        ],
+        "operationId": "listarRecebimentosComissionaveis",
+        "summary": "Listar pagamentos ativos de mensalidades",
+        "responses": {
+          "200": {
+            "description": "Listar pagamentos ativos de mensalidades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaRecebimentosComissionaveis"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/matriculas/regras": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "consultarRegrasMatricula",
+        "summary": "Consultar as regras de matrícula da unidade",
+        "responses": {
+          "200": {
+            "description": "Consultar as regras de matrícula da unidade",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegrasMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "salvarRegrasMatricula",
+        "summary": "Configurar permissões e limites de matrícula",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegrasMatricula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configurar permissões e limites de matrícula",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegrasMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas/{assinaturaId}/movimentos": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/assinaturaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "historicoMatricula",
+        "summary": "Listar as alterações desta matrícula",
+        "responses": {
+          "200": {
+            "description": "Listar as alterações desta matrícula",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaMovimentosMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "alterarMatricula",
+        "summary": "Confirmar a alteração da matrícula com a revisão da prévia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmacaoMatricula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmar a alteração da matrícula com a revisão da prévia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identificador"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/assinaturas/{assinaturaId}/movimentos/previsao": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/assinaturaId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Financeiro"
+        ],
+        "operationId": "preverMatricula",
+        "summary": "Revisar o efeito sobre a vigência e os vencimentos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoMatricula"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revisar o efeito sobre a vigência e os vencimentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrevisaoMatricula"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
           }
         }
       }
@@ -6568,7 +8538,8 @@
           "Comunidade e progresso"
         ],
         "operationId": "criarPublicacao",
-        "summary": "Publicar como administrador ou treinador; texto ou mídia local obrigatórios. notificar solicita notificação aos seguidores.",
+        "summary": "Publicar como administrador ou treinador",
+        "description": "Requer texto ou mídia local. O campo notificar solicita notificação aos seguidores. Quando falta o nome no perfil do espaço, retorna 409 com o código perfil_sem_nome antes de criar a publicação.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8213,6 +10184,97 @@
         "security": []
       }
     },
+    "/v1/academias/{id}/minha-triagem": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "consultarMinhaTriagem",
+        "summary": "Consultar a etapa da triagem do aluno autenticado",
+        "responses": {
+          "200": {
+            "description": "Etapa da ficha individual sem histórico ou token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "responderMinhaTriagem",
+        "summary": "Registrar uma resposta do aluno autenticado no aplicativo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostaTriagemApp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Etapa da ficha individual sem histórico ou token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
     "/v1/academias/{id}/whatsapp": {
       "parameters": [
         {
@@ -9233,9 +11295,69 @@
         ],
         "additionalProperties": false
       },
+      "PedidoExclusao": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "estado"
+        ],
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "sem_pedido",
+              "pendente"
+            ]
+          },
+          "protocolo": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "solicitadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AcaoExclusao": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "acao"
+        ],
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "solicitar",
+              "cancelar"
+            ]
+          },
+          "protocolo": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Obrigatório para cancelar. Deve identificar o pedido pendente da conta."
+          }
+        }
+      },
       "Conta": {
         "type": "object",
         "properties": {
+          "liberacoes": {
+            "description": "Tipos de espaço que a conta está autorizada a criar uma vez.",
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "enum": [
+                "academia",
+                "personal"
+              ]
+            }
+          },
           "id": {
             "type": "integer",
             "minimum": 1,
@@ -9646,6 +11768,118 @@
           "items",
           "page",
           "pageSize",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "NovaSerieAulas": {
+        "type": "object",
+        "properties": {
+          "aula": {
+            "$ref": "#/components/schemas/NovaAula"
+          },
+          "quantidade": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 52
+          }
+        },
+        "required": [
+          "aula",
+          "quantidade"
+        ],
+        "additionalProperties": false
+      },
+      "SerieAulasCriada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "aulas": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "aulas"
+        ],
+        "additionalProperties": false
+      },
+      "EntradaEsperaAula": {
+        "type": "object",
+        "properties": {
+          "alunoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "EsperaAula": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "alunoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nomeAluno": {
+            "type": "string"
+          },
+          "ordem": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "aguardando",
+              "promovido",
+              "saiu",
+              "cancelada"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "nomeAluno",
+          "ordem",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaEsperaAula": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EsperaAula"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
           "total"
         ],
         "additionalProperties": false
@@ -12561,6 +14795,431 @@
         ],
         "additionalProperties": false
       },
+      "CentralAluno": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "inativo",
+              "pendente",
+              "bloqueado"
+            ]
+          },
+          "treinoId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "temTreinoConcluido": {
+            "type": "boolean",
+            "description": "O aluno já concluiu um treino nesta academia, mesmo que tenha outro ativo."
+          },
+          "treino": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retornoEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retornar": {
+            "type": "boolean"
+          },
+          "ultimaAtividade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diasSemAtividade": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seriesFeitas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seriesPrevistas": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "status",
+          "treinoId",
+          "temTreinoConcluido",
+          "treino",
+          "retornoEm",
+          "retornar",
+          "ultimaAtividade",
+          "diasSemAtividade",
+          "seriesFeitas",
+          "seriesPrevistas"
+        ],
+        "additionalProperties": false
+      },
+      "CentralCarteira": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "todos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "retornos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "semTreino": {
+            "description": "Alunos ativos sem treino em aberto, inclusive quem já concluiu uma ficha.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "inativos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentralAluno"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "todos",
+          "retornos",
+          "semTreino",
+          "inativos",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "CentralAcao": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "autorId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "autor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "treinador",
+              "recepcao"
+            ]
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          },
+          "rota": {
+            "type": "string"
+          },
+          "recursoId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registradaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "autorId",
+          "autor",
+          "papel",
+          "metodo",
+          "rota",
+          "recursoId",
+          "registradaEm"
+        ],
+        "additionalProperties": false
+      },
+      "CentralAuditoria": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentralAcao"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "CentralUnidade": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "CentralRede": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "unidades": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "unidades"
+        ],
+        "additionalProperties": false
+      },
+      "CentralRedes": {
+        "type": "object",
+        "properties": {
+          "unidades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentralUnidade"
+            }
+          },
+          "redes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentralRede"
+            }
+          }
+        },
+        "required": [
+          "unidades",
+          "redes"
+        ],
+        "additionalProperties": false
+      },
+      "CentralEntradaRede": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "unidades": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "nome",
+          "unidades"
+        ],
+        "additionalProperties": false
+      },
+      "CentralRedeSalva": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "CentralIndicadores": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "mensalidadesCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vendasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "base": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "retidos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vencidas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "emAtraso": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "atrasoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reservas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vagas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "aulas": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "mensalidadesCentavos",
+          "vendasCentavos",
+          "base",
+          "retidos",
+          "vencidas",
+          "emAtraso",
+          "atrasoCentavos",
+          "reservas",
+          "vagas",
+          "aulas"
+        ],
+        "additionalProperties": false
+      },
+      "CentralRelatorio": {
+        "type": "object",
+        "properties": {
+          "unidades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentralIndicadores"
+            }
+          }
+        },
+        "required": [
+          "unidades"
+        ],
+        "additionalProperties": false
+      },
       "NovoPlano": {
         "type": "object",
         "properties": {
@@ -12951,6 +15610,33 @@
           },
           "ativa": {
             "type": "boolean"
+          },
+          "pausa": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar"
+            ]
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "encerramento": {
+            "type": "string",
+            "enum": [
+              "transferir",
+              "trocar"
+            ]
+          },
+          "encerradaDesde": {
+            "type": "string",
+            "format": "date"
+          },
+          "proximoVencimento": {
+            "type": "string",
+            "format": "date",
+            "description": "Próximo vencimento ainda não emitido, no fuso da unidade."
           },
           "canceladaEm": {
             "type": "string",
@@ -13387,6 +16073,180 @@
         ],
         "additionalProperties": false
       },
+      "HistoricoAluno": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nome"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoAlunosPagina": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoAluno"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "HistoricoMetrica": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tipo",
+          "valor",
+          "unidade"
+        ],
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "number"
+          },
+          "unidade": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoResposta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "campo",
+          "resposta"
+        ],
+        "properties": {
+          "campo": {
+            "type": "string"
+          },
+          "resposta": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoPonto": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "regiao",
+          "local",
+          "lado",
+          "sensacao",
+          "intensidade",
+          "momento"
+        ],
+        "properties": {
+          "regiao": {
+            "type": "string"
+          },
+          "local": {
+            "type": "string"
+          },
+          "lado": {
+            "type": "string"
+          },
+          "sensacao": {
+            "type": "string"
+          },
+          "intensidade": {
+            "type": "string"
+          },
+          "momento": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoRegistro": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tipo",
+          "data",
+          "metricas",
+          "respostas",
+          "pontos"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "avaliacao",
+              "triagem"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metricas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoMetrica"
+            }
+          },
+          "respostas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoResposta"
+            }
+          },
+          "pontos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoPonto"
+            }
+          }
+        }
+      },
+      "HistoricoPagina": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoricoRegistro"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
       "EntradaConfiguracaoIA": {
         "type": "object",
         "properties": {
@@ -13469,6 +16329,877 @@
           "limiteDiario",
           "respostasElegiveis",
           "respostasLiberadas"
+        ],
+        "additionalProperties": false
+      },
+      "ProdutoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "nome",
+          "precoCentavos"
+        ],
+        "additionalProperties": false
+      },
+      "ProdutoLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldo": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "precoCentavos",
+          "saldo"
+        ],
+        "additionalProperties": false
+      },
+      "AjusteLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "variacao": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variacao",
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "MovimentoLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "variacao": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ajuste",
+              "venda",
+              "estorno"
+            ]
+          },
+          "vendaId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "criadaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "variacao",
+          "motivo",
+          "tipo",
+          "vendaId",
+          "criadaEm"
+        ],
+        "additionalProperties": false
+      },
+      "VendaLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "produtoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantidade": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vendedorId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "produtoId",
+          "quantidade",
+          "vendedorId"
+        ],
+        "additionalProperties": false
+      },
+      "VendaLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "produtoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "produtoNome": {
+            "type": "string"
+          },
+          "vendedorId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantidade": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unitarioCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "realizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estornadaEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motivoEstorno": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "produtoId",
+          "produtoNome",
+          "vendedorId",
+          "treinadorId",
+          "quantidade",
+          "unitarioCentavos",
+          "valorCentavos",
+          "realizadaEm",
+          "estornadaEm",
+          "motivoEstorno"
+        ],
+        "additionalProperties": false
+      },
+      "EstornoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "ConfiguracaoComissoesLoja": {
+        "type": "object",
+        "properties": {
+          "vendedorPontos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "treinadorPontos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "vendedorPontos",
+          "treinadorPontos"
+        ],
+        "additionalProperties": false
+      },
+      "ComissaoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "venda",
+              "pagamento"
+            ]
+          },
+          "origemId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vendedorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "treinadorId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tipo",
+          "origemId"
+        ],
+        "additionalProperties": false
+      },
+      "ComissaoLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "venda",
+              "pagamento"
+            ]
+          },
+          "origemId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pessoaTipo": {
+            "type": "string",
+            "enum": [
+              "vendedor",
+              "treinador"
+            ]
+          },
+          "pessoaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pontos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "baseCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "realizadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "acertada",
+              "estornada"
+            ]
+          },
+          "acertadaEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "origemId",
+          "pessoaTipo",
+          "pessoaId",
+          "pontos",
+          "baseCentavos",
+          "valorCentavos",
+          "realizadaEm",
+          "status",
+          "acertadaEm"
+        ],
+        "additionalProperties": false
+      },
+      "TotalComissaoLoja": {
+        "type": "object",
+        "properties": {
+          "pessoaTipo": {
+            "type": "string",
+            "enum": [
+              "vendedor",
+              "treinador"
+            ]
+          },
+          "pessoaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "acertada",
+              "estornada"
+            ]
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "pessoaTipo",
+          "pessoaId",
+          "status",
+          "valorCentavos"
+        ],
+        "additionalProperties": false
+      },
+      "ListaComissoesLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComissaoLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totais": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalComissaoLoja"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "totais"
+        ],
+        "additionalProperties": false
+      },
+      "AtribuicaoComissoesLoja": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "AcertoComissaoLojaEntrada": {
+        "type": "object",
+        "properties": {
+          "confirmado": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirmado"
+        ],
+        "additionalProperties": false
+      },
+      "RecebimentoComissionavel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pagoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "valorCentavos",
+          "pagoEm"
+        ],
+        "additionalProperties": false
+      },
+      "IdentificadorLoja": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaProdutosLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutoLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaMovimentosLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimentoLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaVendasLoja": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendaLoja"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaRecebimentosComissionaveis": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecebimentoComissionavel"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "RegrasMatricula": {
+        "type": "object",
+        "properties": {
+          "trancar": {
+            "type": "boolean"
+          },
+          "congelar": {
+            "type": "boolean"
+          },
+          "minimoDias": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "maximoDias": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "limitePausas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1200
+          },
+          "retornoAntecipado": {
+            "type": "boolean"
+          },
+          "transferirAluno": {
+            "type": "boolean"
+          },
+          "transferirUnidade": {
+            "type": "boolean"
+          },
+          "trocarPlano": {
+            "type": "boolean"
+          },
+          "manterFimNaTroca": {
+            "type": "boolean"
+          },
+          "exigirMotivo": {
+            "type": "boolean"
+          },
+          "exigirEmDia": {
+            "type": "boolean"
+          },
+          "recepcao": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "trancar",
+          "congelar",
+          "minimoDias",
+          "maximoDias",
+          "limitePausas",
+          "retornoAntecipado",
+          "transferirAluno",
+          "transferirUnidade",
+          "trocarPlano",
+          "manterFimNaTroca",
+          "exigirMotivo",
+          "exigirEmDia",
+          "recepcao"
+        ],
+        "additionalProperties": false
+      },
+      "PedidoMatricula": {
+        "type": "object",
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar",
+              "reativar",
+              "transferir",
+              "trocar"
+            ]
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "academiaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "acao"
+        ],
+        "additionalProperties": false
+      },
+      "ConfirmacaoMatricula": {
+        "type": "object",
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar",
+              "reativar",
+              "transferir",
+              "trocar"
+            ]
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "academiaId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "planoId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "revisao": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "acao",
+          "revisao"
+        ],
+        "additionalProperties": false
+      },
+      "PrevisaoMatricula": {
+        "type": "object",
+        "properties": {
+          "revisao": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "dia": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "emitidas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "proximoVencimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "detalhe": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revisao",
+          "dia",
+          "fim",
+          "valorCentavos",
+          "emitidas",
+          "detalhe"
+        ],
+        "additionalProperties": false
+      },
+      "MovimentoMatricula": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "acao": {
+            "type": "string",
+            "enum": [
+              "trancar",
+              "congelar",
+              "reativar",
+              "transferir",
+              "trocar",
+              "receber",
+              "iniciar"
+            ]
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": {
+            "type": "string"
+          },
+          "autorId": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "detalhe": {
+            "type": "string"
+          },
+          "fimAnterior": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date"
+          },
+          "retorno": {
+            "type": "string",
+            "format": "date"
+          },
+          "retomada": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "acao",
+          "autorId",
+          "registradoEm",
+          "motivo",
+          "detalhe",
+          "fimAnterior",
+          "fim"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaMovimentosMatricula": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimentoMatricula"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ],
         "additionalProperties": false
       },
@@ -15580,7 +19311,8 @@
             "enum": [
               "presencial",
               "link",
-              "whatsapp"
+              "whatsapp",
+              "app"
             ]
           },
           "whatsapp": {
@@ -15671,6 +19403,10 @@
               "padrao",
               "personalizado"
             ]
+          },
+          "aplicativo": {
+            "type": "boolean",
+            "description": "O aluno pode responder a uma nova triagem no app."
           }
         }
       },
@@ -15695,7 +19431,8 @@
             "enum": [
               "presencial",
               "link",
-              "whatsapp"
+              "whatsapp",
+              "app"
             ]
           },
           "versao": {
@@ -15829,6 +19566,45 @@
           "momento"
         ],
         "additionalProperties": false
+      },
+      "RespostaTriagemApp": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "versao",
+          "pergunta",
+          "opcao"
+        ],
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pergunta": {
+            "type": "string",
+            "minLength": 1
+          },
+          "opcao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "esquerdo",
+              "direito",
+              "ambos",
+              "centro"
+            ]
+          },
+          "figura": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          }
+        }
       },
       "CanalWhatsApp": {
         "type": "object",

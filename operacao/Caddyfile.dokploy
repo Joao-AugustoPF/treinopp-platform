@@ -1,0 +1,38 @@
+{
+	admin off
+	auto_https off
+}
+
+(origem_https) {
+	header_up X-Forwarded-Proto https
+	header_up X-Forwarded-Port 443
+}
+
+:8085 {
+	@painel host {$PAINEL_HOST}
+	handle @painel {
+		encode zstd gzip
+		reverse_proxy treinopp-piloto-painel:3000 {
+			import origem_https
+		}
+	}
+
+	@api host {$API_HOST}
+	handle @api {
+		reverse_proxy 127.0.0.1:8080 {
+			import origem_https
+		}
+	}
+
+	@identidade {
+		host {$LOGIN_HOST}
+		path /realms/treinopp /realms/treinopp/* /resources/*
+	}
+	handle @identidade {
+		reverse_proxy treinopp-piloto-login:8080 {
+			import origem_https
+		}
+	}
+
+	respond 404
+}

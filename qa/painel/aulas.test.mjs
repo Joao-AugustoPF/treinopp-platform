@@ -52,6 +52,16 @@ test('payload converte horários e rejeita intervalo ou capacidade inválidos', 
   assert.equal(body.fim, '2026-12-22T13:00:00.000Z');
   assert.equal(body.nome, 'Yoga');
   assert.equal(body.local, 'Sala');
+  for (const [campo, valor, mensagem] of [
+    ['local', '   ', /Selecione ou digite o local da aula/],
+    ['nome', '   ', /Informe o nome da aula/],
+    ['capacidade', 1.5, /número inteiro de vagas/],
+  ]) {
+    assert.throws(
+      () => payloadAula({ ...form, [campo]: valor }, 'America/Sao_Paulo', instanteDaAcademia),
+      mensagem
+    );
+  }
   assert.throws(() => payloadAula({ ...form, fim: form.inicio }, 'America/Sao_Paulo', instanteDaAcademia));
   assert.throws(() => payloadAula({ ...form, capacidade: 0 }, 'America/Sao_Paulo', instanteDaAcademia));
 });

@@ -9,8 +9,15 @@ import (
 	"treinopp/backend/internal/web"
 )
 
+type conflitoMatricula string
+
+func (e conflitoMatricula) Error() string { return string(e) }
+
 func responderErro(w http.ResponseWriter, err error) {
+	var conflito conflitoMatricula
 	switch {
+	case errors.As(err, &conflito):
+		web.Error(w, 409, "conflito_matricula", conflito.Error())
 	case errors.Is(err, errInvalido):
 		web.Error(w, 400, "dados_invalidos", "Dados inválidos.")
 	case errors.Is(err, errProibido):

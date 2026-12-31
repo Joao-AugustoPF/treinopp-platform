@@ -19,7 +19,14 @@ if (
   throw new Error('Configuração de desenvolvimento inesperada. Execute node dev/ambiente.mjs up.');
 }
 const servico = process.argv[2] ?? 'api';
-if (!['api', 'mensagens'].includes(servico)) throw new Error('Informe api ou mensagens.');
+if (servico === 'liberacao') {
+  const child = spawnSync('go', ['run', './cmd/liberacao', ...process.argv.slice(3)], {
+    cwd, env: { ...process.env, DATABASE_URL: config.DATABASE_URL }, stdio: 'inherit', windowsHide: true,
+  });
+  if (child.error) throw child.error;
+  process.exit(child.status ?? 1);
+}
+if (!['api', 'mensagens'].includes(servico)) throw new Error('Informe api, mensagens ou liberacao.');
 const env = {
   ...process.env, ...config, OIDC_PUBLIC_KEY_FILE: '',
   PORT: servico === 'api' ? config.PORT : '18985',

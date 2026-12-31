@@ -228,6 +228,11 @@ await comPainel(async (ctx) => {
     .waitFor();
   await botao('Sugerir com IA').waitFor();
   await ver('atendimento');
+  await botao('Opções da conversa').click();
+  await page.getByRole('menuitem', { name: 'Encerrar', exact: true }).waitFor();
+  await page.getByRole('menuitem', { name: 'Transferir', exact: true }).click();
+  assert.ok(await botao('Confirmar transferência').isDisabled());
+  await botao('Cancelar').click();
   const rota = wa + '/conversas/' + conversa.id;
   const editor = page.getByLabel('Mensagem', { exact: true });
   await page.getByRole('combobox', { name: /Resposta compartilhada/ }).click();
@@ -241,7 +246,7 @@ await comPainel(async (ctx) => {
   const revisada = 'Qual turno funciona melhor para você?';
   await sugestao.fill(revisada);
   assert.ok(await botao('Sugerir com IA').isDisabled());
-  await ver('rascunho');
+  await ver('rascunho', sugestao);
   await botao('Inserir no editor').click();
   const pronta = resposta + '\n' + revisada;
   assert.equal(await editor.inputValue(), pronta);

@@ -107,6 +107,8 @@ func Register(mux *http.ServeMux, db *sql.DB, inteligencia *ia.Servico) {
 	a := &api{db: db, inteligencia: inteligencia}
 	mux.HandleFunc("GET /v1/academias/{id}/alunos/{alunoId}/triagem", a.triagemAluno)
 	mux.HandleFunc("POST /v1/academias/{id}/alunos/{alunoId}/triagem", a.triagemAluno)
+	mux.HandleFunc("GET /v1/academias/{id}/minha-triagem", a.minhaTriagem)
+	mux.HandleFunc("POST /v1/academias/{id}/minha-triagem", a.minhaTriagem)
 	mux.HandleFunc("POST /v1/academias/{id}/alunos/{alunoId}/treino-individual", a.treinoIndividual)
 	mux.HandleFunc("POST /v1/academias/{id}/modelos-treino", a.criarModelo)
 	mux.HandleFunc("PUT /v1/academias/{id}/modelos-treino/{modeloId}", a.editarModelo)

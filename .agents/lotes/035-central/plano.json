@@ -1,0 +1,90 @@
+{
+  "tarefas": [
+    {
+      "id": "099-agenda",
+      "escopo": [
+        "backend/internal/agenda/",
+        "backend/db/migrations/042_agenda.up.sql",
+        "backend/db/migrations/042_agenda.down.sql",
+        "backend/api/partes/agenda-central.json",
+        "backend/qa/cenarios/agenda-central.mjs",
+        "src/features/aulas/",
+        "src/features/central/agenda/",
+        "qa/painel/agenda-central.test.mjs"
+      ]
+    },
+    {
+      "id": "100-loja",
+      "escopo": [
+        "backend/internal/loja/",
+        "backend/db/migrations/043_loja.up.sql",
+        "backend/db/migrations/043_loja.down.sql",
+        "backend/api/partes/loja.json",
+        "backend/qa/cenarios/loja.mjs",
+        "src/features/central/loja/",
+        "qa/painel/loja.test.mjs"
+      ]
+    },
+    {
+      "id": "101-historico",
+      "escopo": [
+        "backend/internal/historico/",
+        "backend/db/migrations/044_historico.up.sql",
+        "backend/db/migrations/044_historico.down.sql",
+        "backend/api/partes/historico.json",
+        "backend/qa/cenarios/historico.mjs",
+        "src/features/central/historico/",
+        "qa/painel/historico.test.mjs",
+        "backend/cmd/api/config.go",
+        "backend/cmd/mensagens/main.go",
+        "backend/internal/central/",
+        "backend/internal/auditoria/",
+        "backend/db/migrations/045_central.up.sql",
+        "backend/db/migrations/045_central.down.sql",
+        "backend/api/partes/central.json",
+        "backend/api/openapi.yaml",
+        "backend/clientes/api.d.ts",
+        "backend/qa/cenarios/central.mjs",
+        "backend/qa/navegador/central.mjs",
+        "src/app/(private)/central/",
+        "src/features/central/central-view.tsx",
+        "src/features/central/gestao/",
+        "src/sections/overview/app/dashboard-data.ts",
+        "src/sections/overview/app/view/",
+        "src/layouts/nav-config-dashboard.tsx",
+        "src/lib/treinopp/",
+        "qa/painel/central.test.mjs",
+        "qa/painel/grupos-menu.test.mjs",
+        "qa/painel/dashboard.test.mjs",
+        "backend/qa/CENTRAL.md"
+      ],
+      "exclusivoCodex": [
+        "backend/cmd/api/config.go",
+        "backend/cmd/mensagens/main.go",
+        "backend/internal/central/",
+        "backend/internal/auditoria/",
+        "backend/db/migrations/045_central.up.sql",
+        "backend/db/migrations/045_central.down.sql",
+        "backend/api/partes/central.json",
+        "backend/api/openapi.yaml",
+        "backend/clientes/api.d.ts",
+        "backend/qa/cenarios/central.mjs",
+        "backend/qa/navegador/central.mjs",
+        "src/app/(private)/central/",
+        "src/features/central/central-view.tsx",
+        "src/features/central/gestao/",
+        "src/sections/overview/app/dashboard-data.ts",
+        "src/sections/overview/app/view/",
+        "src/layouts/nav-config-dashboard.tsx",
+        "src/lib/treinopp/",
+        "qa/painel/central.test.mjs",
+        "qa/painel/grupos-menu.test.mjs",
+        "qa/painel/dashboard.test.mjs",
+        "backend/qa/CENTRAL.md"
+      ],
+      "externoCodex": [
+        "../treinup-app/types/treinopp-api.d.ts"
+      ]
+    }
+  ]
+}

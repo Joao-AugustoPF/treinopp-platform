@@ -17,6 +17,7 @@ type handlers struct{ repositorio }
 func Register(mux *http.ServeMux, db *sql.DB) {
 	h := handlers{repositorio{db: db}}
 	registrarDisponibilidade(mux, h)
+	registrarCentral(mux, h)
 	mux.HandleFunc("GET /v1/academias/{id}/locais-aula", h.listarLocais)
 	mux.HandleFunc("POST /v1/academias/{id}/locais-aula", h.cadastrarLocal)
 	mux.HandleFunc("POST /v1/academias/{id}/aulas", h.criarAula)

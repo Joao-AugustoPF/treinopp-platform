@@ -91,6 +91,24 @@ func (e *expo) Recibo(ctx context.Context, id string) (string, error) {
 	return "", errors.New("recibo inválido")
 }
 
+const inserirAvisos = `INSERT INTO avisos(academia_id,usuario_id,origem,referencia,titulo,mensagem,tipo)
+    SELECT e.academia_id,e.usuario_id,e.origem,e.referencia,e.titulo,e.mensagem,e.tipo
+    FROM eventos_avisos e
+    WHERE NOT EXISTS (SELECT 1 FROM avisos a WHERE (a.academia_id,a.usuario_id,a.origem,a.referencia)
+        =(e.academia_id,e.usuario_id,e.origem,e.referencia))
+    ORDER BY e.academia_id,e.usuario_id,e.origem,e.referencia
+    ON CONFLICT(academia_id,usuario_id,origem,referencia) DO NOTHING`
+
+// AtualizarCaixa disponibiliza os avisos no app e no painel mesmo sem o serviço de push.
+func AtualizarCaixa(ctx context.Context, db *sql.DB) (int, error) {
+	resultado, err := db.ExecContext(ctx, inserirAvisos)
+	if err != nil {
+		return 0, err
+	}
+	n, err := resultado.RowsAffected()
+	return int(n), err
+}
+
 // Preparar materializa eventos e cria uma entrega única por geração do dispositivo.
 func Preparar(ctx context.Context, db *sql.DB) error {
 	tx, err := db.BeginTx(ctx, nil)
@@ -98,9 +116,7 @@ func Preparar(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	defer tx.Rollback()
-	_, err = tx.ExecContext(ctx, `INSERT INTO avisos(academia_id,usuario_id,origem,referencia,titulo,mensagem,tipo)
-        SELECT academia_id,usuario_id,origem,referencia,titulo,mensagem,tipo FROM eventos_avisos
-        ON CONFLICT(academia_id,usuario_id,origem,referencia) DO NOTHING`)
+	_, err = tx.ExecContext(ctx, inserirAvisos)
 	if err != nil {
 		return err
 	}

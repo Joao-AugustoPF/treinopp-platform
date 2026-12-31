@@ -43,6 +43,7 @@ services:
       - "127.0.0.1:18981:8080"
     volumes:
       - ./keycloak/treinopp-realm.json:/opt/keycloak/data/import/treinopp-realm.json:ro
+      - ../../operacao/tema:/opt/keycloak/themes/treinopp:ro
     depends_on:
       db:
         condition: service_healthy

@@ -1,0 +1,131 @@
+name: treinopp
+x-servidor: &servidor
+  image: treinopp-servidor:${VERSAO:?defina VERSAO}
+  build:
+    context: ..
+    dockerfile: operacao/Dockerfile
+    target: servidor
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:noexec,nosuid,size=100m"]
+
+services:
+  db:
+    image: postgres:17.10-alpine
+    restart: unless-stopped
+    env_file: ${TREINOPP_CONFIG:?informe a pasta privada}/db.env
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ../backend/dev/postgres/01-bancos.sql:/docker-entrypoint-initdb.d/01-bancos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U treinopp_admin -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [privada]
+  migrar:
+    <<: *servidor
+    env_file: ${TREINOPP_CONFIG}/banco.env
+    command: [migrate, up]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [privada]
+  identidade:
+    image: quay.io/keycloak/keycloak:26.8.4
+    restart: unless-stopped
+    command: [start, --import-realm]
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /realms/treinopp/.well-known/openid-configuration HTTP/1.0\r\nHost: localhost\r\nX-Forwarded-Proto: https\r\n\r\n" >&3 && read -r linha <&3 && [[ "$$linha" == *" 200 "* ]]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+      start_period: 20s
+    env_file: ${TREINOPP_CONFIG}/identidade.env
+    volumes:
+      - ${TREINOPP_CONFIG}/treinopp-realm.json:/opt/keycloak/data/import/treinopp-realm.json:ro
+      - ./tema:/opt/keycloak/themes/treinopp:ro
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [privada, publica]
+  entrada:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    env_file: ${TREINOPP_CONFIG}/dominios.env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+      - caddy_config:/config
+    networks:
+      privada: {}
+      publica:
+        aliases:
+          - ${PAINEL_HOST:?informe PAINEL_HOST}
+          - ${API_HOST:?informe API_HOST}
+          - ${LOGIN_HOST:?informe LOGIN_HOST}
+  api:
+    <<: *servidor
+    restart: unless-stopped
+    network_mode: service:entrada
+    env_file:
+      - ${TREINOPP_CONFIG}/banco.env
+      - ${TREINOPP_CONFIG}/oidc.env
+      - ${TREINOPP_CONFIG}/api.env
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      entrada: { condition: service_started, restart: true }
+      identidade: { condition: service_healthy }
+  mensagens:
+    <<: *servidor
+    restart: unless-stopped
+    network_mode: service:entrada
+    command: [mensagens]
+    env_file:
+      - ${TREINOPP_CONFIG}/banco.env
+      - ${TREINOPP_CONFIG}/oidc.env
+      - ${TREINOPP_CONFIG}/mensagens.env
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      entrada: { condition: service_started, restart: true }
+      identidade: { condition: service_healthy }
+  painel:
+    image: treinopp-painel:${VERSAO}
+    build:
+      context: ..
+      dockerfile: operacao/Dockerfile
+      target: painel
+    env_file: ${TREINOPP_CONFIG}/painel.env
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_started }
+    networks: [publica]
+  operador:
+    <<: *servidor
+    profiles: [operacao]
+    env_file: ${TREINOPP_CONFIG}/banco.env
+    entrypoint: [liberacao]
+    networks: [privada]
+  avisos:
+    <<: *servidor
+    profiles: [push]
+    env_file: ${TREINOPP_CONFIG}/banco.env
+    environment:
+      AVISOS_EXPO_HABILITADO: ${AVISOS_EXPO_HABILITADO:-false}
+    command: [avisos, -repetir, -habilitar-expo]
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    networks: [privada, publica]
+
+volumes:
+  dados:
+  certificados:
+  caddy_config:
+
+networks:
+  privada: { internal: true }
+  publica: {}

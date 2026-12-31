@@ -32,6 +32,7 @@ test('menu contém apenas destinos reais permitidos ao papel selecionado', () =>
       assert.ok(existsSync('src/app/(private)' + route + 'page.tsx'), route);
     }
     assert.equal(paths.includes(dashboardRoutes.plans), role === 'OWNER');
+    assert.equal(paths.includes(dashboardRoutes.central), role === 'OWNER' || role === 'TRAINER');
     assert.equal(paths.includes(dashboardRoutes.monitoring), role !== 'USER');
     assert.equal(paths.includes(dashboardRoutes.inbox), role !== 'USER');
     assert.equal(paths.includes(dashboardRoutes.cash), role === 'OWNER');

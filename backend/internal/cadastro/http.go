@@ -349,6 +349,10 @@ func (h handlers) emitirConvite(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token, err := h.repositorio.emitirConvite(r.Context(), academiaID, alunoID)
+	if errors.Is(err, errConflito) {
+		web.Error(w, http.StatusConflict, "conflito", "Confira se o aluno já tem conta vinculada, está inativo ou foi bloqueado.")
+		return
+	}
 	if responderErro(w, err) {
 		return
 	}
@@ -373,10 +377,17 @@ func (h handlers) aceitarConvite(w http.ResponseWriter, r *http.Request) {
 		web.Error(w, http.StatusBadRequest, "convite_invalido", "Convite inválido.")
 		return
 	}
-	if responderErro(w, h.repositorio.aceitarConvite(r.Context(), dados.Token, usuario)) {
-		return
+	err := h.repositorio.aceitarConvite(r.Context(), dados.Token, usuario)
+	switch {
+	case errors.Is(err, errNaoEncontrado):
+		web.Error(w, http.StatusNotFound, "nao_encontrado", "Código não encontrado. Confira se copiou o convite completo.")
+	case errors.Is(err, errConflito):
+		web.Error(w, http.StatusConflict, "conflito", "Convite indisponível. Use o código mais recente ou fale com a equipe.")
+	case err != nil:
+		responderErro(w, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
 	}
-	w.WriteHeader(http.StatusNoContent)
 }
 
 func responderErro(w http.ResponseWriter, err error) bool {
@@ -385,6 +396,8 @@ func responderErro(w http.ResponseWriter, err error) bool {
 	}
 	var estado interface{ SQLState() string }
 	switch {
+	case errors.Is(err, errSemLiberacao):
+		web.Error(w, http.StatusForbidden, "liberacao_necessaria", "A criação deste espaço precisa de liberação do TreinOPP.")
 	case errors.Is(err, errNaoEncontrado):
 		web.Error(w, http.StatusNotFound, "nao_encontrado", "Recurso não encontrado.")
 	case errors.Is(err, errConflito), errors.As(err, &estado) && estado.SQLState() == "23505":

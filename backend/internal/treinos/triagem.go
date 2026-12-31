@@ -1,6 +1,7 @@
 package treinos
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"net/http"
@@ -25,6 +26,7 @@ type painelTriagem struct {
 	Modo         string           `json:"modo,omitempty"`
 	Token        string           `json:"token,omitempty"`
 	Whatsapp     bool             `json:"whatsapp"`
+	Aplicativo   bool             `json:"aplicativo"`
 	Envio        string           `json:"envio,omitempty"`
 	AtualizadaEm *time.Time       `json:"atualizadaEm,omitempty"`
 	Resumo       []triagem.Resumo `json:"resumo,omitempty"`
@@ -39,6 +41,19 @@ type respostaTriagem struct {
 	Versao   int64  `json:"versao"`
 	Pergunta string `json:"pergunta"`
 	Opcao    string `json:"opcao"`
+}
+
+func (in respostaTriagem) aplicar(ctx context.Context, db *sql.DB, f *triagem.Ficha, s *ia.Servico) error {
+	if f.Versao != in.Versao {
+		return triagem.ErrVersao
+	}
+	if err := f.Responder(ctx, db, in.Pergunta, in.Opcao, in.Selecao); err != nil {
+		return err
+	}
+	if in.Pergunta == "duracao" {
+		return f.Complementar(ctx, db, s)
+	}
+	return nil
 }
 
 func erroTriagem(w http.ResponseWriter, err error) {
@@ -70,14 +85,7 @@ func ResponderLink(db *sql.DB, s *ia.Servico) http.HandlerFunc {
 		}
 		f, err := triagem.DoLink(r.Context(), db, in.Token)
 		if err == nil && (in.Pergunta != "" || in.Opcao != "" || in.Versao != 0) {
-			if f.Versao != in.Versao {
-				err = triagem.ErrVersao
-			} else {
-				err = f.Responder(r.Context(), db, in.Pergunta, in.Opcao, in.Selecao)
-				if err == nil && in.Pergunta == "duracao" {
-					err = f.Complementar(r.Context(), db, s)
-				}
-			}
+			err = in.aplicar(r.Context(), db, &f, s)
 		}
 		if err != nil {
 			erroTriagem(w, err)
@@ -137,10 +145,7 @@ func (a *api) triagemAluno(w http.ResponseWriter, r *http.Request) {
 			if f.Modo != "presencial" {
 				err = errNegado
 			} else {
-				err = f.Responder(ctx, a.db, in.Pergunta, in.Opcao, in.Selecao)
-				if err == nil && in.Pergunta == "duracao" {
-					err = f.Complementar(ctx, a.db, a.inteligencia)
-				}
+				err = in.aplicar(ctx, a.db, &f, a.inteligencia)
 			}
 		case "cancelar":
 			err = f.Cancelar(ctx, a.db)
@@ -164,6 +169,11 @@ func (a *api) triagemAluno(w http.ResponseWriter, r *http.Request) {
 	}
 	p := painelTriagem{etapa: etapa{Estado: f.Estado, Versao: f.Versao}, Idade: idade, Modo: f.Modo, AtualizadaEm: f.AtualizadaEm, Token: token, Envio: f.Envio, TreinoID: f.TreinoID}
 	if idade >= 18 {
+		p.Aplicativo, err = triagem.AplicativoDisponivel(ctx, a.db, academia, aluno)
+		if err != nil {
+			erroTriagem(w, err)
+			return
+		}
 		p.Whatsapp, err = triagem.Disponivel(ctx, a.db, academia, aluno, usuario)
 		if err != nil {
 			erroTriagem(w, err)

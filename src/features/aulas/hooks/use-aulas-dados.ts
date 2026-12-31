@@ -134,7 +134,15 @@ export function useAcoesAulas() {
     mutate(
       (key) =>
         noEscopo(key) &&
-        ['aulas', 'aulas-detalhe', 'aulas-reservas', 'aulas-locais'].includes(key[0])
+        [
+          'aulas',
+          'aulas-detalhe',
+          'aulas-reservas',
+          'aulas-locais',
+          'aulas-espera',
+          'aulas-central',
+          'aulas-serie',
+        ].includes(key[0])
     );
   return {
     atualizar,
@@ -142,6 +150,14 @@ export function useAcoesAulas() {
       mutate((key) => noEscopo(key) && key[0] === 'aulas-opcoes' && key[4] === 'treinadores'),
     criar: (body: Api['NovaAula']) =>
       request<{ id: number }>(caminho('/aulas'), { method: 'POST', body }),
+    criarSerie: (body: Api['NovaSerieAulas'], chave: string) =>
+      request<Api['SerieAulasCriada']>(caminho('/aulas/series'), {
+        method: 'POST',
+        body,
+        idempotencyKey: chave,
+      }),
+    cancelarSerie: (serieId: number) =>
+      request<void>(caminho('/series-aulas/' + serieId + '/proximas'), { method: 'DELETE' }),
     editar: (aulaId: number, body: Api['NovaAula']) =>
       request<Api['Aula']>(caminho('/aulas/' + aulaId), { method: 'PUT', body }),
     cancelarAula: (aulaId: number) =>

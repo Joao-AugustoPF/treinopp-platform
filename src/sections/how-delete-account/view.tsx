@@ -17,34 +17,31 @@ export function HowDeleteAccountView() {
         Como excluir minha conta
       </Typography>
       <Typography variant="body1" sx={{ mb: 2 }}>
-        Para garantir a segurança e o suporte especializado, a exclusão de contas no TreinOPP é
-        realizada diretamente pelo responsável da academia.
+        O pedido vale para sua conta TreinOPP em todos os espaços. Para sair de uma única academia,
+        fale com a equipe da unidade.
       </Typography>
-      <Box sx={{ mt: 2 }}>
-        <Typography variant="h5" gutterBottom>
-          Passo a passo para solicitar a exclusão da conta:
-        </Typography>
-        <Typography component="ol" sx={{ pl: 3 }}>
-          <li>Procure o dono ou responsável da academia onde você está cadastrado.</li>
-          <li>
-            Solicite a ele que entre em contato com o suporte do TreinOPP para realizar a exclusão
-            da sua conta.
-          </li>
-          <li>O responsável fará o contato conosco e sua conta será excluída com segurança.</li>
-        </Typography>
+      <Box component="ol" sx={{ pl: 3, '& li': { mb: 1 } }}>
+        <li>Abra o app e acesse Perfil → Privacidade.</li>
+        <li>
+          Toque em <strong>Solicitar exclusão da conta</strong> e confirme a solicitação.
+        </li>
+        <li>
+          Guarde o protocolo. Enquanto o pedido estiver pendente, você pode cancelá-lo na mesma
+          tela.
+        </li>
       </Box>
-      <Box sx={{ mt: 4 }}>
-        <Typography variant="body1" sx={{ mb: 2 }}>
-          Se preferir, você também pode enviar um e-mail diretamente para{' '}
-          <b>joaoaugustopfpf@gmail.com</b> solicitando a exclusão da sua conta. Nossa equipe irá
-          processar sua solicitação o mais breve possível.
-        </Typography>
-      </Box>
-      <Box sx={{ mt: 4 }}>
-        <Typography variant="body2" color="text.secondary">
-          Dúvidas? Entre em contato com nosso suporte para mais informações.
-        </Typography>
-      </Box>
+      <Typography sx={{ my: 2 }}>
+        Ainda sem convite? A opção também fica na tela de seleção de espaços. A equipe TreinOPP
+        analisa a solicitação antes de concluir a exclusão.
+      </Typography>
+      <Typography variant="h6" component="h2" gutterBottom>
+        Sem acesso ao app
+      </Typography>
+      <Typography>
+        Envie o pedido pelo e-mail de cadastro para{' '}
+        <a href="mailto:joaoaugustopfpf@gmail.com">joaoaugustopfpf@gmail.com</a>. Não envie senhas,
+        documentos ou informações de saúde.
+      </Typography>
     </Container>
   );
 }

@@ -33,6 +33,7 @@ import {
 import { request, academyPath } from 'src/lib/treinopp';
 import { DashboardContent } from 'src/layouts/dashboard';
 
+import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { useAuthContext } from 'src/auth/hooks';
@@ -98,7 +99,11 @@ export function EquipeGestao({
         links={[{ name: 'Dashboard', href: '/' }, { name: 'Equipe' }]}
         action={
           admin && id ? (
-            <Button variant="contained" onClick={() => setConvite(true)}>
+            <Button
+              variant="contained"
+              startIcon={<Iconify icon="solar:letter-bold" />}
+              onClick={() => setConvite(true)}
+            >
               Gerar convite
             </Button>
           ) : undefined
@@ -138,8 +143,15 @@ export function EquipeGestao({
                     {result.data.items.map((m) => (
                       <TableRow key={m.usuarioId}>
                         <TableCell>
-                          {identificarMembro(m)}
-                          {m.usuarioId === account?.id ? ' (você)' : ''}
+                          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                            <Avatar sx={{ height: 36, width: 36, fontSize: 15 }}>
+                              {identificarMembro(m).charAt(0).toUpperCase()}
+                            </Avatar>
+                            <Typography variant="subtitle2" sx={{ overflowWrap: 'anywhere' }}>
+                              {identificarMembro(m)}
+                              {m.usuarioId === account?.id ? ' (você)' : ''}
+                            </Typography>
+                          </Stack>
                         </TableCell>
                         <TableCell>
                           <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
@@ -151,7 +163,12 @@ export function EquipeGestao({
                         <TableCell>{m.treinadorId ? '#' + m.treinadorId : '—'}</TableCell>
                         <TableCell>
                           {m.usuarioId !== account?.id && (
-                            <Button color="error" onClick={() => solicitarRevogacao(m)}>
+                            <Button
+                              startIcon={<Iconify icon="solar:forbidden-bold-duotone" />}
+                              color="error"
+                              aria-label={'Revogar acesso de ' + identificarMembro(m)}
+                              onClick={() => solicitarRevogacao(m)}
+                            >
                               Revogar acesso
                             </Button>
                           )}
@@ -190,7 +207,12 @@ export function EquipeGestao({
                         <Typography variant="body2">Treinador #{m.treinadorId}</Typography>
                       )}
                       {m.usuarioId !== account?.id && (
-                        <Button color="error" onClick={() => solicitarRevogacao(m)}>
+                        <Button
+                          startIcon={<Iconify icon="solar:forbidden-bold-duotone" />}
+                          color="error"
+                          aria-label={'Revogar acesso de ' + identificarMembro(m)}
+                          onClick={() => solicitarRevogacao(m)}
+                        >
                           Revogar acesso
                         </Button>
                       )}

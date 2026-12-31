@@ -7,6 +7,7 @@ import {
   Dialog,
   Button,
   Divider,
+  Tooltip,
   TextField,
   Typography,
   IconButton,
@@ -18,6 +19,7 @@ import {
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
+import { MenuAcoes } from 'src/components/menu-acoes';
 
 import { titulos } from './conversa';
 import { ocupada, identidade } from './agentes';
@@ -244,22 +246,45 @@ export function RevisaoTarefa({
                   )}
                   {final && (
                     <Stack spacing={1}>
-                      <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>
-                        {aviso && (
-                          <Button variant="soft" color="primary" onClick={() => aviso(texto)}>
-                            Preparar aviso
-                          </Button>
-                        )}
-                        {resposta && (
-                          <Button variant="soft" color="primary" onClick={() => resposta(texto)}>
-                            Resposta rápida
-                          </Button>
-                        )}
-                        <Button onClick={() => repassar(texto)} color="primary" variant="outlined">
+                      <Stack
+                        direction="row"
+                        useFlexGap
+                        sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
+                      >
+                        <Button
+                          color="primary"
+                          variant="contained"
+                          startIcon={<Iconify icon="solar:users-group-rounded-bold-duotone" />}
+                          onClick={() => repassar(texto)}
+                        >
                           Repassar
                         </Button>
-                        <Button onClick={() => usar(texto)}>Levar ao chat</Button>
-                        <Button onClick={() => void copiar()}>Copiar</Button>
+                        <MenuAcoes
+                          nome="Usar entrega"
+                          texto="Usar entrega"
+                          opcoes={[
+                            {
+                              rotulo: 'Levar ao chat',
+                              icone: 'solar:chat-round-dots-bold-duotone',
+                              executar: () => usar(texto),
+                            },
+                            aviso && {
+                              rotulo: 'Preparar aviso',
+                              icone: 'solar:letter-bold',
+                              executar: () => aviso(texto),
+                            },
+                            resposta && {
+                              rotulo: 'Resposta rápida',
+                              icone: 'solar:bookmark-linear',
+                              executar: () => resposta(texto),
+                            },
+                          ]}
+                        />
+                        <Tooltip title="Copiar entrega">
+                          <IconButton aria-label="Copiar" onClick={() => void copiar()}>
+                            <Iconify icon="solar:copy-bold" />
+                          </IconButton>
+                        </Tooltip>
                       </Stack>
                       {copiado && (
                         <Typography role="status" variant="caption">
@@ -289,7 +314,12 @@ export function RevisaoTarefa({
             <Button onClick={() => setArquivar(false)} disabled={ocupado}>
               Cancelar
             </Button>
-            <Button color="error" loading={ocupado} onClick={() => mudar('arquivar')}>
+            <Button
+              variant="contained"
+              color="error"
+              loading={ocupado}
+              onClick={() => mudar('arquivar')}
+            >
               Confirmar arquivamento
             </Button>
           </>
@@ -297,7 +327,8 @@ export function RevisaoTarefa({
           <>
             {!ocupada(tarefa) && (
               <Button
-                color="inherit"
+                color="error"
+                startIcon={<Iconify icon="solar:archive-down-linear" />}
                 sx={{ mr: 'auto' }}
                 disabled={ocupado}
                 onClick={() => setArquivar(true)}
@@ -344,7 +375,12 @@ export function RevisaoTarefa({
               </Button>
             )}
             {final && (
-              <Button loading={ocupado} onClick={() => mudar('reabrir')}>
+              <Button
+                variant="outlined"
+                startIcon={<Iconify icon="solar:restart-bold" />}
+                loading={ocupado}
+                onClick={() => mudar('reabrir')}
+              >
                 Reabrir tarefa
               </Button>
             )}

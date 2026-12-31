@@ -21,6 +21,7 @@ jobs:
           node-version: '22.14.0'
       - run: npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --non-interactive
       - run: npm test
+      - run: node --test operacao/preparar.test.mjs operacao/dokploy.test.mjs
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run fm:check

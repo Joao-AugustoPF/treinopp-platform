@@ -26,6 +26,8 @@ import {
 import { horarioLocal } from 'src/lib/horarios';
 import { DashboardContent } from 'src/layouts/dashboard';
 
+import { Label } from 'src/components/label';
+import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { EstadoDados } from './treinador-ui';
@@ -96,13 +98,8 @@ function SeletorAluno({
         onChange={(_, valor) => selecionar(valor)}
         renderInput={(paramsInput) => <TextField {...paramsInput} label="Buscar aluno pelo nome" />}
       />
-      {aluno && (
-        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-          Aluno selecionado · {aluno.nome} · Cadastro {aluno.id}
-        </Typography>
-      )}
       <EstadoDados error={error} retry={() => void mutate()} />
-      {data && (
+      {data && (pagina > 0 || data.total > 20) && (
         <Stack direction="row" sx={{ alignItems: 'center' }}>
           <Button disabled={!pagina} onClick={() => setPagina((p) => p - 1)}>
             Anterior
@@ -146,7 +143,7 @@ function CancelarAvaliacao({ avaliacao, fechar }: { avaliacao: Avaliacao; fechar
         <Button onClick={fechar} disabled={salvando}>
           Voltar
         </Button>
-        <Button color="error" onClick={cancelar} disabled={salvando}>
+        <Button variant="contained" color="error" onClick={cancelar} disabled={salvando}>
           Cancelar avaliação
         </Button>
       </DialogActions>
@@ -187,6 +184,8 @@ function HistoricoAluno({
           action={
             <Button
               variant="contained"
+              color="primary"
+              startIcon={<Iconify icon="solar:add-linear" />}
               disabled={aluno.status !== 'ativo'}
               onClick={() => setAgendar(true)}
             >
@@ -199,63 +198,86 @@ function HistoricoAluno({
           {!error && data && (
             <>
               {!avaliacoes.length && (
-                <Typography>Nenhuma avaliação deste treinador nesta página.</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Nenhuma avaliação encontrada.
+                </Typography>
               )}
-              {avaliacoes.map((a) => (
-                <Stack
-                  key={a.id}
-                  spacing={1}
-                  sx={{ py: 2, borderBottom: 1, borderColor: 'divider' }}
-                >
-                  <Typography variant="subtitle1">
-                    {horarioEmPortugues(horarioLocal(a.inicio, fuso))} a{' '}
-                    {horarioEmPortugues(horarioLocal(a.fim, fuso))}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    {a.local} ·{' '}
-                    {a.canceladaEm
-                      ? 'Cancelada'
-                      : Date.parse(a.fim) <= Date.now()
-                        ? 'Encerrada'
-                        : 'Agendada'}
-                  </Typography>
-                  {!a.canceladaEm && Date.parse(a.fim) > Date.now() && (
-                    <Stack
-                      direction={{ xs: 'column', sm: 'row' }}
-                      sx={{ gap: 1, alignItems: { sm: 'center' } }}
-                    >
-                      <Button
-                        component={Link}
-                        href={
-                          '/treinador/' +
-                          treinadorId +
-                          '/avaliacoes/' +
-                          a.id +
-                          '/edit?alunoId=' +
-                          aluno.id
-                        }
+              {avaliacoes.map((a) => {
+                const inicio = horarioLocal(a.inicio, fuso);
+                const fim = horarioLocal(a.fim, fuso);
+                const encerrada = Date.parse(a.fim) <= Date.now();
+                return (
+                  <Stack
+                    key={a.id}
+                    direction={{ xs: 'column', md: 'row' }}
+                    sx={{
+                      py: 2,
+                      gap: 1.5,
+                      borderBottom: 1,
+                      borderColor: 'divider',
+                      alignItems: { md: 'center' },
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <Stack spacing={0.5} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <Stack
+                        direction="row"
+                        sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
                       >
-                        Reagendar
-                      </Button>
-                      <Button color="error" onClick={() => setCancelar(a)}>
-                        Cancelar
-                      </Button>
+                        <Typography variant="subtitle1">
+                          {horarioEmPortugues(inicio)} –{' '}
+                          {inicio.slice(0, 10) === fim.slice(0, 10)
+                            ? fim.slice(11)
+                            : horarioEmPortugues(fim)}
+                        </Typography>
+                        <Label color={a.canceladaEm ? 'error' : encerrada ? 'default' : 'info'}>
+                          {a.canceladaEm ? 'Cancelada' : encerrada ? 'Encerrada' : 'Agendada'}
+                        </Label>
+                      </Stack>
+                      <Typography variant="body2" color="text.secondary">
+                        {a.local}
+                      </Typography>
                     </Stack>
-                  )}
+                    {!a.canceladaEm && !encerrada && (
+                      <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+                        <Button
+                          color="primary"
+                          variant="soft"
+                          startIcon={<Iconify icon="solar:calendar-bold-duotone" />}
+                          component={Link}
+                          href={
+                            '/treinador/' +
+                            treinadorId +
+                            '/avaliacoes/' +
+                            a.id +
+                            '/edit?alunoId=' +
+                            aluno.id
+                          }
+                        >
+                          Reagendar
+                        </Button>
+                        <Button color="error" onClick={() => setCancelar(a)}>
+                          Cancelar
+                        </Button>
+                      </Stack>
+                    )}
+                  </Stack>
+                );
+              })}
+              {(pagina > 0 || data.total > 10) && (
+                <Stack direction="row" sx={{ alignItems: 'center' }}>
+                  <Button disabled={!pagina} onClick={() => setPagina((p) => p - 1)}>
+                    Anterior
+                  </Button>
+                  <Typography variant="caption">Página {pagina + 1}</Typography>
+                  <Button
+                    disabled={(pagina + 1) * 10 >= data.total}
+                    onClick={() => setPagina((p) => p + 1)}
+                  >
+                    Próxima
+                  </Button>
                 </Stack>
-              ))}
-              <Stack direction="row" sx={{ alignItems: 'center' }}>
-                <Button disabled={!pagina} onClick={() => setPagina((p) => p - 1)}>
-                  Anterior
-                </Button>
-                <Typography variant="caption">Página {pagina + 1}</Typography>
-                <Button
-                  disabled={(pagina + 1) * 10 >= data.total}
-                  onClick={() => setPagina((p) => p + 1)}
-                >
-                  Próxima
-                </Button>
-              </Stack>
+              )}
             </>
           )}
         </CardContent>
@@ -294,11 +316,8 @@ function ConteudoAvaliacoes({ id, fuso }: { id: number; fuso: string }) {
               ]
         }
       />
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
-        Fuso da academia · {fuso}
-      </Typography>
-      <Card sx={{ mb: 3 }}>
-        <CardHeader title="Selecionar aluno" />
+      <Card sx={{ mb: 3, mt: 3 }}>
+        <CardHeader title="Selecionar aluno" subheader={'Fuso da academia · ' + fuso} />
         <CardContent>
           <SeletorAluno treinadorId={id} aluno={aluno} selecionar={setAluno} />
         </CardContent>

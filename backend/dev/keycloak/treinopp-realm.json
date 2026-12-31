@@ -1,6 +1,12 @@
 {
   "realm": "treinopp",
   "enabled": true,
+  "displayName": "TreinOPP",
+  "displayNameHtml": "Trein<span>OPP</span>",
+  "loginTheme": "treinopp",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pt-BR", "en"],
+  "defaultLocale": "pt-BR",
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
   "loginWithEmailAllowed": true,

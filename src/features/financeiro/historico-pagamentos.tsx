@@ -3,7 +3,9 @@
 import useSWR from 'swr';
 import { useState } from 'react';
 
-import { Alert, Stack, Button, Collapse, Typography } from '@mui/material';
+import { Alert, Stack, Button, Tooltip, Collapse, Typography, IconButton } from '@mui/material';
+
+import { Iconify } from 'src/components/iconify';
 
 import { useAuthContext } from 'src/auth/hooks';
 
@@ -32,16 +34,21 @@ export function HistoricoPagamentos({
     { revalidateOnFocus: false }
   );
   return (
-    <Stack sx={{ mt: 2 }}>
-      <Button
-        size="small"
-        sx={{ alignSelf: 'flex-start' }}
-        onClick={() => setAberto(!aberto)}
-        aria-expanded={aberto}
-      >
-        {aberto ? 'Ocultar histórico de baixas' : 'Histórico de baixas'}
-      </Button>
-      <Collapse in={aberto} unmountOnExit>
+    <>
+      <Tooltip title="Histórico de baixas">
+        <IconButton
+          sx={{ gridArea: 'historico' }}
+          onClick={() => setAberto(!aberto)}
+          aria-expanded={aberto}
+          aria-label={aberto ? 'Ocultar histórico de baixas' : 'Histórico de baixas'}
+        >
+          <Iconify
+            icon="solar:alt-arrow-down-linear"
+            sx={{ transform: aberto ? 'rotate(180deg)' : 'none' }}
+          />
+        </IconButton>
+      </Tooltip>
+      <Collapse in={aberto} unmountOnExit sx={{ gridColumn: '1 / -1' }}>
         <Stack spacing={1}>
           {isLoading && <Typography variant="caption">Consultando baixas…</Typography>}
           {error && (
@@ -84,6 +91,6 @@ export function HistoricoPagamentos({
           ))}
         </Stack>
       </Collapse>
-    </Stack>
+    </>
   );
 }

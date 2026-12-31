@@ -68,8 +68,11 @@ export function AcademiasGestao() {
             <Button variant="outlined" onClick={() => setDialog('invite')}>
               Aceitar convite
             </Button>
-            <Button variant="contained" onClick={() => setDialog('create')}>
-              Criar espaço
+            <Button
+              variant={account?.liberacoes?.length ? 'contained' : 'outlined'}
+              onClick={() => setDialog('create')}
+            >
+              {account?.liberacoes?.length ? 'Criar espaço' : 'Liberar novo espaço'}
             </Button>
           </Stack>
         }

@@ -16,6 +16,8 @@ import {
 
 import { ApiError } from 'src/lib/treinopp';
 
+import { Iconify } from 'src/components/iconify';
+
 import { mensagemFinanceira } from './erros';
 import { urlAutorizacao, podeIniciarRecorrencia } from '../caixa/caixa-regras';
 import { cancelarRecorrencia, consultarOuIniciarRecorrencia } from './recorrencia-dados';
@@ -108,93 +110,130 @@ export function RecorrenciaAssinatura({
     }
   }
   return (
-    <Stack spacing={1} sx={{ flexWrap: 'wrap' }}>
+    <>
       <Button
-        size="small"
-        sx={{ alignSelf: 'flex-start' }}
+        color="inherit"
+        fullWidth
+        startIcon={<Iconify icon="solar:restart-bold" sx={{ color: 'text.secondary' }} />}
+        endIcon={<Iconify icon="solar:alt-arrow-right-linear" />}
+        sx={{ justifyContent: 'flex-start', minHeight: 40, '& .MuiButton-endIcon': { ml: 'auto' } }}
         onClick={() => setAberto(!aberto)}
-        aria-expanded={aberto}
+        aria-haspopup="dialog"
       >
-        {aberto ? 'Ocultar pagamento automático' : 'Pagamento automático'}
+        Pagamento automático
       </Button>
-      {aberto && (
-        <>
-          {isLoading && <Typography variant="body2">Consultando recorrência…</Typography>}
-          {error && (
-            <Alert severity="error" action={<Button onClick={() => mutate()}>Repetir</Button>}>
-              {mensagemFinanceira(error)}
-            </Alert>
-          )}
-          {erro && <Alert severity="error">{erro}</Alert>}
-          {falhaConsulta && <Alert severity="warning">{falhaConsulta}</Alert>}
-          {aviso && <Alert severity="info">{aviso}</Alert>}
-          {data && (
-            <>
-              <Typography variant="body2">Mercado Pago · {rotulos[data.situacao]}</Typography>
-              {!!data.parcelasPendentes && (
-                <Alert severity="warning">
-                  {data.parcelasPendentes} parcela(s) com conciliação pendente.
-                </Alert>
-              )}
-              {data.situacao === 'pendente' && !url && (
-                <Alert severity="warning">
-                  Endereço de autorização indisponível. Consulte novamente.
-                </Alert>
-              )}
-              {url && (
-                <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-                  <Button component="a" href={url} target="_blank" rel="noopener noreferrer">
-                    Abrir autorização
-                  </Button>
-                  <Button onClick={copiar}>Copiar link</Button>
-                </Stack>
-              )}
-              <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-                {podeIniciarRecorrencia(data.situacao) ? (
-                  permiteIniciar && (
+      <Dialog open={aberto} fullWidth maxWidth="xs" onClose={() => !ocupado && setAberto(false)}>
+        <DialogTitle>Pagamento automático</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2}>
+            {isLoading && <Typography variant="body2">Consultando recorrência…</Typography>}
+            {error && (
+              <Alert severity="error" action={<Button onClick={() => mutate()}>Repetir</Button>}>
+                {mensagemFinanceira(error)}
+              </Alert>
+            )}
+            {erro && <Alert severity="error">{erro}</Alert>}
+            {falhaConsulta && <Alert severity="warning">{falhaConsulta}</Alert>}
+            {aviso && <Alert severity="info">{aviso}</Alert>}
+            {data && (
+              <>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 1.5 }}
+                >
+                  Mercado Pago · {rotulos[data.situacao]}
+                </Typography>
+                {!!data.parcelasPendentes && (
+                  <Alert severity="warning">
+                    {data.parcelasPendentes} parcela(s) com conciliação pendente.
+                  </Alert>
+                )}
+                {data.situacao === 'pendente' && !url && (
+                  <Alert severity="warning">
+                    Endereço de autorização indisponível. Consulte novamente.
+                  </Alert>
+                )}
+                {url && (
+                  <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
                     <Button
+                      variant="contained"
+                      color="primary"
+                      component="a"
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      endIcon={<Iconify icon="solar:arrow-right-linear" />}
+                    >
+                      Abrir autorização
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      startIcon={<Iconify icon="solar:copy-bold" />}
+                      onClick={copiar}
+                    >
+                      Copiar link
+                    </Button>
+                  </Stack>
+                )}
+                <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+                  {podeIniciarRecorrencia(data.situacao) ? (
+                    permiteIniciar && (
+                      <Button
+                        color="primary"
+                        variant="contained"
+                        disabled={ocupado}
+                        onClick={() => {
+                          setErro('');
+                          setAviso('');
+                          setConfirmacao('iniciar');
+                        }}
+                      >
+                        Iniciar débito
+                      </Button>
+                    )
+                  ) : (
+                    <Button
+                      color="error"
+                      variant="text"
+                      startIcon={<Iconify icon="solar:forbidden-bold-duotone" />}
                       disabled={ocupado}
                       onClick={() => {
                         setErro('');
                         setAviso('');
-                        setConfirmacao('iniciar');
+                        setConfirmacao('cancelar');
                       }}
                     >
-                      Iniciar débito
+                      Interromper débito
                     </Button>
-                  )
-                ) : (
+                  )}
                   <Button
-                    color="error"
+                    variant="soft"
+                    color="inherit"
+                    startIcon={<Iconify icon="solar:restart-bold" />}
                     disabled={ocupado}
-                    onClick={() => {
+                    onClick={async () => {
                       setErro('');
                       setAviso('');
-                      setConfirmacao('cancelar');
+                      await consultar();
                     }}
                   >
-                    Interromper débito
+                    Consultar situação
                   </Button>
-                )}
-                <Button
-                  disabled={ocupado}
-                  onClick={async () => {
-                    setErro('');
-                    setAviso('');
-                    await consultar();
-                  }}
-                >
-                  Consultar situação
-                </Button>
-              </Stack>
-              <Typography variant="caption" color="text.secondary">
-                O retorno do navegador não confirma pagamento. Consulte a situação para acompanhar a
-                conciliação.
-              </Typography>
-            </>
-          )}
-        </>
-      )}
+                </Stack>
+                <Typography variant="caption" color="text.secondary">
+                  O retorno do navegador não confirma pagamento. Consulte a situação para acompanhar
+                  a conciliação.
+                </Typography>
+              </>
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button disabled={ocupado} onClick={() => setAberto(false)}>
+            Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Dialog
         open={!!confirmacao}
         onClose={() => !ocupado && setConfirmacao(null)}
@@ -227,11 +266,16 @@ export function RecorrenciaAssinatura({
           <Button disabled={ocupado} onClick={() => setConfirmacao(null)}>
             Voltar
           </Button>
-          <Button variant="contained" disabled={ocupado} onClick={executar}>
+          <Button
+            variant="contained"
+            color={confirmacao === 'cancelar' ? 'error' : 'primary'}
+            disabled={ocupado}
+            onClick={executar}
+          >
             Confirmar
           </Button>
         </DialogActions>
       </Dialog>
-    </Stack>
+    </>
   );
 }

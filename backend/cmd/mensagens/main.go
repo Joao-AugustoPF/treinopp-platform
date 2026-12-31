@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"treinopp/backend/internal/auditoria"
 	"treinopp/backend/internal/httpapi"
 	"treinopp/backend/internal/ia"
 	"treinopp/backend/internal/rotinas"
@@ -56,7 +57,7 @@ func executar(ctx context.Context) error {
 	if err != nil || rotinas.UmaVez() {
 		return err
 	}
-	publico.Handle("/v1/", verifier.Middleware(db, privado))
+	publico.Handle("/v1/", verifier.Middleware(db, auditoria.Registrar(db, privado)))
 	publico.Handle("/", httpapi.NewHandler(db))
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")

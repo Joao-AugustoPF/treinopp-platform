@@ -147,7 +147,8 @@
           "Comunidade e progresso"
         ],
         "operationId": "criarPublicacao",
-        "summary": "Publicar como administrador ou treinador; texto ou mídia local obrigatórios. notificar solicita notificação aos seguidores.",
+        "summary": "Publicar como administrador ou treinador",
+        "description": "Requer texto ou mídia local. O campo notificar solicita notificação aos seguidores. Quando falta o nome no perfil do espaço, retorna 409 com o código perfil_sem_nome antes de criar a publicação.",
         "requestBody": {
           "required": true,
           "content": {

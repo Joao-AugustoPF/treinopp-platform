@@ -6,18 +6,15 @@ import {
   Box,
   Stack,
   Button,
-  Tooltip,
   MenuItem,
   TextField,
-  IconButton,
   Typography,
   ButtonBase,
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
 
-import { Iconify } from 'src/components/iconify';
-
+import { ZoomMapa } from './zoom-mapa';
 import silhuetas from './silhuetas.json';
 
 type Pergunta = Api['PerguntaTriagem'];
@@ -49,13 +46,13 @@ function Corpo({
   selecionar?: (regiao: string, lado: Lado) => void;
   opcoes?: Pergunta['opcoes'];
 }) {
-  const [ampliado, setAmpliado] = useState(false);
   const vistas: Exclude<Vista, 'Geral'>[] = vista === 'Geral' ? ['Frente', 'Costas'] : [vista];
-  return (
+  const corpos = (
     <Box
       sx={{
         display: 'flex',
-        position: 'relative',
+        width: selecionar ? (vista === 'Geral' ? 320 : 188) : 1,
+        maxWidth: 1,
         justifyContent: 'center',
         borderRadius: 2,
         bgcolor: 'background.neutral',
@@ -64,23 +61,6 @@ function Corpo({
         gap: 0.5,
       }}
     >
-      {selecionar && vista !== 'Geral' && (
-        <Tooltip title={ampliado ? 'Reduzir mapa' : 'Ampliar mapa'}>
-          <IconButton
-            aria-label={ampliado ? 'Reduzir mapa' : 'Ampliar mapa'}
-            onClick={() => setAmpliado(!ampliado)}
-            sx={{ position: 'absolute', right: 4, top: 4, zIndex: 1 }}
-          >
-            <Iconify
-              icon={
-                ampliado
-                  ? 'solar:quit-full-screen-square-outline'
-                  : 'solar:full-screen-square-outline'
-              }
-            />
-          </IconButton>
-        </Tooltip>
-      )}
       {vistas.map((v) => {
         const costas = v === 'Costas';
         const modelo = silhuetas[`${figura}${v}`];
@@ -100,7 +80,7 @@ function Corpo({
               sx={{
                 width: 1,
                 height: 'auto',
-                maxHeight: vista === 'Geral' ? 300 : ampliado ? 'min(76dvh, 720px)' : 345,
+                maxHeight: vista === 'Geral' ? 300 : 345,
                 aspectRatio: '1 / 2',
                 '& g': {
                   fill: '#b8c9dc',
@@ -142,7 +122,10 @@ function Corpo({
                       data-area={id}
                       data-lado={lado}
                       style={{ fill: marca?.cor, stroke: marca ? '#fff' : undefined }}
-                      onClick={selecionar ? () => selecionar(id, lado) : undefined}
+                      onPointerUp={selecionar ? () => selecionar(id, lado) : undefined}
+                      onClick={(e) => {
+                        if (e.detail === 0) selecionar?.(id, lado);
+                      }}
                     >
                       {nome && <title>{nome + ' · ' + lados[lado]}</title>}
                       {parte[pos].map((d) => (
@@ -158,6 +141,7 @@ function Corpo({
       })}
     </Box>
   );
+  return selecionar ? <ZoomMapa key={figura + vista}>{corpos}</ZoomMapa> : corpos;
 }
 
 function Silhueta({ figura, mudar }: { figura: Figura; mudar: (v: Figura) => void }) {

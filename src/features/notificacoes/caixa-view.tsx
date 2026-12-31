@@ -130,25 +130,32 @@ export function NotificacaoListView() {
                   ))}
                 </TextField>
               </Stack>
-              <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
-                <Button
-                  variant="outlined"
-                  startIcon={<Iconify icon="eva:done-all-fill" />}
-                  disabled={acoes.ocupado || !caixa.data?.naoLidas}
-                  onClick={acoes.lerTodas}
+              {!!caixa.data?.total && (
+                <Stack
+                  direction="row"
+                  useFlexGap
+                  spacing={1}
+                  sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}
                 >
-                  Marcar todas como lidas
-                </Button>
-                <Button
-                  variant="outlined"
-                  color="error"
-                  startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
-                  disabled={acoes.ocupado || !caixa.data?.total}
-                  onClick={() => acoes.escolher('todos')}
-                >
-                  Limpar caixa
-                </Button>
-              </Stack>
+                  <Button
+                    variant="soft"
+                    color="primary"
+                    startIcon={<Iconify icon="eva:done-all-fill" />}
+                    disabled={acoes.ocupado || !caixa.data?.naoLidas}
+                    onClick={acoes.lerTodas}
+                  >
+                    Marcar todas como lidas
+                  </Button>
+                  <Button
+                    color="error"
+                    startIcon={<Iconify icon="solar:trash-bin-trash-bold" />}
+                    disabled={acoes.ocupado || !caixa.data?.total}
+                    onClick={() => acoes.escolher('todos')}
+                  >
+                    Limpar caixa
+                  </Button>
+                </Stack>
+              )}
               {acoes.alerta}
               {caixa.isError && (
                 <Alert

@@ -293,14 +293,30 @@ function Consentimentos({
                   key={a.id}
                   sx={{
                     justifyContent: 'space-between',
+                    px: 1.5,
+                    py: 1.25,
                     textAlign: 'left',
                     gap: 1,
                     overflowWrap: 'anywhere',
+                    borderBottom: 1,
+                    borderColor: 'divider',
                   }}
                   endIcon={<Iconify icon="solar:alt-arrow-right-linear" />}
                   onClick={() => router.push('/atendimento/automacao/?alunoId=' + a.id)}
                 >
-                  {a.nome} · {formatarTelefone(a.telefone)}
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
+                    <Iconify
+                      icon="solar:user-id-bold-duotone"
+                      sx={{ color: 'primary.main' }}
+                      width={25}
+                    />
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="subtitle2">{a.nome}</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {formatarTelefone(a.telefone)}
+                      </Typography>
+                    </Box>
+                  </Stack>
                 </Button>
               ))}
               <Stack
@@ -581,7 +597,12 @@ function FormularioConsentimento({
               <Button disabled={ocupado} onClick={() => setConfirmar(false)}>
                 Cancelar
               </Button>
-              <Button disabled={ocupado} onClick={() => void salvar()}>
+              <Button
+                variant="contained"
+                color="primary"
+                disabled={ocupado}
+                onClick={() => void salvar()}
+              >
                 Confirmar
               </Button>
             </DialogActions>
@@ -793,6 +814,8 @@ function Historico({
                 Cancelar
               </Button>
               <Button
+                variant="contained"
+                color="warning"
                 disabled={ocupado || !!previa.error || previa.isValidating || !previa.data}
                 onClick={() => void executar()}
               >

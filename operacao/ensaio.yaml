@@ -1,0 +1,44 @@
+# Sobreposição exclusiva do ensaio descartável, sem portas no host.
+x-ca: &ca
+  environment:
+    SSL_CERT_FILE: /qa-ca/root.crt
+  volumes:
+    - ${TREINOPP_CONFIG}/ca:/qa-ca:ro
+services:
+  entrada:
+    ports: !reset []
+    volumes:
+      - ${TREINOPP_CONFIG}/Caddyfile:/etc/caddy/Caddyfile:ro
+  api: *ca
+  mensagens: *ca
+  painel:
+    environment:
+      NODE_EXTRA_CA_CERTS: /qa-ca/root.crt
+      PAINEL_HOST: ${PAINEL_HOST}
+      LOGIN_HOST: ${LOGIN_HOST}
+      API_HOST: ${API_HOST}
+    volumes:
+      - ${TREINOPP_CONFIG}/ca:/qa-ca:ro
+      - ./:/operacao:ro
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    networks: [publica]
+  navegador:
+    image: mcr.microsoft.com/playwright:v1.58.2-noble
+    profiles: [ensaio]
+    networks: [publica]
+    shm_size: 512m
+    volumes:
+      - ../backend/qa/navegador/node_modules/playwright-core:/qa/node_modules/playwright-core:ro
+      - ./cadastro.cjs:/qa/cadastro.cjs:ro
+      - ${TREINOPP_CONFIG}/amostras:/amostras
+    command: [node, /qa/cadastro.cjs]
+networks:
+  privada:
+    internal: true
+    ipam:
+      config: [{subnet: "${QA_PRIVADA}"}]
+  publica:
+    internal: true
+    ipam:
+      config: [{subnet: "${QA_PUBLICA}"}]

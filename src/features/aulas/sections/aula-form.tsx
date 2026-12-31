@@ -8,6 +8,7 @@ import {
   Stack,
   Button,
   Dialog,
+  Checkbox,
   MenuItem,
   TextField,
   Typography,
@@ -16,6 +17,7 @@ import {
   ToggleButton,
   DialogContent,
   DialogActions,
+  FormControlLabel,
   ToggleButtonGroup,
 } from '@mui/material';
 
@@ -32,7 +34,14 @@ import { LocalAula } from './local-aula';
 import { AulaHorario } from './aula-horarios';
 import { mensagemAulas } from '../aulas-erros';
 import { SeletorPessoaAula } from './seletor-pessoa-aula';
-import { tiposAula, type Aula, payloadAula, type FormAula } from '../aulas-dados';
+import {
+  tiposAula,
+  type Aula,
+  payloadAula,
+  type FormAula,
+  chaveDaReserva,
+  errosCadastroAula,
+} from '../aulas-dados';
 
 type Props = { open: boolean; onClose: VoidFunction; aula: Aula | null; fuso: string };
 
@@ -109,6 +118,9 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
   const podeCadastrar = !aula && podeGerirTreinadores(selection?.role);
   const cadastroAberto = cadastrando && podeCadastrar;
   const enviando = useRef(false);
+  const tentativa = useRef<{ alvo: string; chave: string } | null>(null);
+  const [serie, setSerie] = useState(false);
+  const [quantidade, setQuantidade] = useState(2);
   const [form, setForm] = useState<FormAula>(() => ({
     nome: aula?.nome ?? '',
     tipo: aula?.tipo ?? 'yoga',
@@ -121,6 +133,8 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
   }));
   const acoes = useAcoesAulas();
   const [erro, setErro] = useState('');
+  const [validarCampos, setValidarCampos] = useState(false);
+  const erros = errosCadastroAula(form);
   const [salvando, setSalvando] = useState(false);
   const alterar = <K extends keyof FormAula>(campo: K, valor: FormAula[K]) =>
     setForm((anterior) => ({ ...anterior, [campo]: valor }));
@@ -142,13 +156,30 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
   const salvar = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (enviando.current || horario.erroInicio || horario.erroFim) return;
-    enviando.current = true;
     setErro('');
+    setValidarCampos(true);
+    const invalido = Object.entries(erros).find(([, mensagem]) => mensagem);
+    if (invalido) {
+      const campo = event.currentTarget.elements.namedItem(invalido[0]);
+      if (campo instanceof HTMLInputElement) requestAnimationFrame(() => campo.focus());
+      return;
+    }
+    enviando.current = true;
     setSalvando(true);
     try {
       const body = payloadAula(form, fuso, instanteDaAcademia);
       if (aula) await acoes.editar(aula.id, body);
-      else await acoes.criar(body);
+      else if (serie) {
+        if (!Number.isSafeInteger(quantidade) || quantidade < 2 || quantidade > 52)
+          throw new Error('Informe de 2 a 52 aulas.');
+        tentativa.current = chaveDaReserva(
+          tentativa.current,
+          JSON.stringify([body, quantidade]),
+          () => crypto.randomUUID()
+        );
+        await acoes.criarSerie({ aula: body, quantidade }, tentativa.current.chave);
+        tentativa.current = null;
+      } else await acoes.criar(body);
       await acoes.atualizar();
       onClose();
     } catch (e) {
@@ -174,6 +205,7 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
     >
       <Box
         component="form"
+        noValidate
         onSubmit={salvar}
         sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
       >
@@ -215,6 +247,9 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
               <TextField
                 label="Nome"
                 required
+                name="nome"
+                error={validarCampos && !!erros.nome}
+                helperText={validarCampos && erros.nome}
                 value={form.nome}
                 onChange={(e) => alterar('nome', e.target.value)}
                 slotProps={{ htmlInput: { maxLength: 160 } }}
@@ -284,16 +319,43 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
                 gap: { xs: 1, sm: 2 },
               }}
             >
-              <LocalAula value={form.local} onChange={(nome) => alterar('local', nome)} />
+              <LocalAula
+                value={form.local}
+                onChange={(nome) => alterar('local', nome)}
+                mensagem={validarCampos ? erros.local : undefined}
+              />
               <TextField
                 label="Capacidade"
                 required
+                name="capacidade"
+                error={validarCampos && !!erros.capacidade}
+                helperText={validarCampos && erros.capacidade}
                 type="number"
                 value={form.capacidade || ''}
                 onChange={(e) => alterar('capacidade', Number(e.target.value))}
                 slotProps={{ htmlInput: { min: 1, step: 1 } }}
               />
             </Box>
+            {!aula && (
+              <Stack spacing={1}>
+                <FormControlLabel
+                  control={
+                    <Checkbox checked={serie} onChange={(e) => setSerie(e.target.checked)} />
+                  }
+                  label="Repetir semanalmente"
+                />
+                {serie && (
+                  <TextField
+                    label="Quantidade de aulas"
+                    type="number"
+                    value={quantidade}
+                    onChange={(e) => setQuantidade(Number(e.target.value))}
+                    slotProps={{ htmlInput: { min: 2, max: 52, step: 1 } }}
+                    helperText="Inclui a primeira aula. Os horários seguem o fuso da academia."
+                  />
+                )}
+              </Stack>
+            )}
             <Stack spacing={1}>
               <Typography variant="subtitle2" id={tituloId + '-status'}>
                 Status
@@ -345,7 +407,14 @@ function FormularioAula({ aula, fuso, onClose }: Props) {
             variant="contained"
             loading={salvando}
             startIcon={<Iconify icon={aula ? 'solar:pen-2-linear' : 'mingcute:add-line'} />}
-            disabled={!!horario.erroInicio || !!horario.erroFim || !form.treinadorId}
+            disabled={
+              !!horario.erroInicio ||
+              !!horario.erroFim ||
+              !form.treinadorId ||
+              (!aula &&
+                serie &&
+                (!Number.isSafeInteger(quantidade) || quantidade < 2 || quantidade > 52))
+            }
           >
             {aula ? 'Salvar' : 'Criar'}
           </Button>

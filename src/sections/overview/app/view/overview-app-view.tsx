@@ -372,6 +372,11 @@ function DashboardForScope({
           ...(role === 'OWNER' || role === 'TRAINER'
             ? [
                 {
+                  title: 'Central',
+                  href: dashboardRoutes.central,
+                  icon: 'solar:chart-2-bold-duotone',
+                },
+                {
                   title: 'Treinos',
                   href: dashboardRoutes.workouts,
                   icon: 'solar:dumbbell-small-linear',
@@ -403,31 +408,29 @@ function DashboardForScope({
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  '@media(max-width: 359px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+                  gridTemplateColumns:
+                    'repeat(' + Math.max(1, Math.min(3, shortcuts.length)) + ',minmax(0,1fr))',
                   gap: 1,
                 }}
               >
-                {shortcuts.map((item) => (
+                {shortcuts.slice(0, 3).map((item, i) => (
                   <Button
                     key={item.href}
                     component={RouterLink}
                     href={item.href}
-                    variant="text"
+                    variant="soft"
+                    color={i === 0 ? 'primary' : i === 1 ? 'info' : 'success'}
                     sx={{
-                      minHeight: { xs: 68, md: 78 },
+                      minHeight: { xs: 80, md: 86 },
                       minWidth: 0,
                       whiteSpace: 'normal',
                       overflowWrap: 'anywhere',
-                      fontSize: { xs: 11.5, sm: 13 },
+                      fontSize: { xs: 12, sm: 13 },
                       textAlign: 'center',
-                      gap: 0.75,
+                      gap: 1,
                       px: 0.5,
                       flexDirection: 'column',
-                      bgcolor: 'action.hover',
-                      '&:hover': { bgcolor: 'primary.lighter', color: 'primary.darker' },
-                      '& .MuiButton-startIcon': { m: 0, flexShrink: 0, color: 'primary.main' },
-                      '[data-color-scheme="dark"] & .MuiButton-startIcon': { color: '#a9d5ff' },
+                      '& .MuiButton-startIcon': { m: 0, flexShrink: 0 },
                     }}
                     startIcon={
                       item.icon === 'conversa' ? (
@@ -444,6 +447,48 @@ function DashboardForScope({
                   </Button>
                 ))}
               </Box>
+              {shortcuts.length > 3 && (
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
+                    mt: 1.5,
+                    gap: 0.5,
+                    columnGap: 1,
+                  }}
+                >
+                  {shortcuts.slice(3).map((item) => (
+                    <Button
+                      component={RouterLink}
+                      href={item.href}
+                      key={item.href}
+                      color="inherit"
+                      sx={{
+                        minHeight: 42,
+                        justifyContent: 'flex-start',
+                        minWidth: 0,
+                        px: 1,
+                        whiteSpace: 'normal',
+                        textAlign: 'left',
+                        overflowWrap: 'anywhere',
+                        '& .MuiButton-startIcon': { color: 'text.secondary' },
+                      }}
+                      startIcon={
+                        item.icon === 'conversa' ? (
+                          <SvgColor
+                            src={CONFIG.assetsDir + '/assets/icons/navbar/ic-chat.svg'}
+                            sx={{ width: 20, height: 20 }}
+                          />
+                        ) : (
+                          <Iconify icon={item.icon} width={20} />
+                        )
+                      }
+                    >
+                      {item.title}
+                    </Button>
+                  ))}
+                </Box>
+              )}
             </CardContent>
           </Card>
         </Grid>

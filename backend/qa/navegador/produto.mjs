@@ -19,6 +19,16 @@ await comPainel(async (ctx) => {
     return status === 204 || rota === '/academias' ? null : res.json();
   };
   await ir('/');
+  await texto('Aguardando liberação').waitFor();
+  assert.equal(await botao('Criar espaço').count(), 0);
+  await botao('Verificar liberação').click();
+  await texto('Ainda aguardando a liberação.').waitFor();
+  await ver('liberacao');
+  const conta = await req('GET', '/me');
+  api.liberacao('liberar', conta.id, 'academia');
+  api.liberacao('liberar', conta.id, 'personal');
+  await botao('Verificar liberação').click();
+  await texto('Acesso liberado').waitFor();
   await botao('Criar espaço').click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('combobox').click();

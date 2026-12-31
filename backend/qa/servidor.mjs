@@ -112,6 +112,7 @@ export async function withServer(connection, test) {
   const root = realpathSync(tmpdir());
   const directory = mkdtempSync(join(root, 'treinopp-http-'));
   const exe = join(directory, process.platform === 'win32' ? 'api.exe' : 'api');
+  const operador = join(directory, process.platform === 'win32' ? 'liberacao.exe' : 'liberacao');
   let api;
   const exeMensagens = join(directory, process.platform === 'win32' ? 'mensagens.exe' : 'mensagens');
   let liveApi;
@@ -129,6 +130,7 @@ export async function withServer(connection, test) {
     evolution = await iniciarEvolution();
     run('go', ['build', '-tags', 'treinopp_qa', '-o', exeMensagens, './cmd/mensagens'], { stdio: 'inherit' });
     run('go', ['build', '-tags', 'treinopp_qa', '-o', exe, './cmd/api'], { stdio: 'inherit' });
+    run('go', ['build', '-o', operador, './cmd/liberacao'], { stdio: 'inherit' });
     const { pem, token } = testIssuer(directory);
     const portaMensagens = await localPort();
     const origemMensagens = 'http://127.0.0.1:' + portaMensagens;
@@ -188,7 +190,22 @@ export async function withServer(connection, test) {
       const [codigo] = await once(tarefa, 'exit');
       check.equal(codigo, 0, 'Falha na rodada de ' + servico);
     }
-    await test({ rodada, requestWithStatus: client(url, token), token, media, wa: { ...wa, api: url }, ia,
+    const request = client(url, token);
+    const liberacao = (acao, conta, tipo) =>
+      run(operador, [acao, String(conta), tipo], {
+        windowsHide: true, env: { ...process.env, DATABASE_URL: connection }, stdio: 'pipe',
+      });
+    // Os cenários que precisam de um espaço pronto usam o mesmo comando do operador.
+    // Para testar a autorização diretamente, use requestSemPreparo.
+    const requestWithStatus = async (...args) => {
+      const [usuario, metodo, rota, dados, esperado] = args;
+      if (metodo === 'POST' && rota === '/academias' && esperado === 201) {
+        const { body } = await request(usuario, 'GET', '/me');
+        liberacao('liberar', body.id, dados.tipo || 'academia');
+      }
+      return request(...args);
+    };
+    await test({ rodada, requestWithStatus, requestSemPreparo: request, liberacao, token, media, wa: { ...wa, api: url }, ia,
       nfse, evolution: { ...evolution, api: url }, mp: { ...mp,
       get refreshCount() { return mp.refreshCount; },
       notify: (id, seller, options) => mp.notify(url, id, seller, options),

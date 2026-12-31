@@ -38,6 +38,12 @@ type reserva struct {
 	Presenca  bool   `json:"presenca"`
 }
 
+// Serializa reservas, filas e alterações de capacidade na mesma academia.
+func bloquearAgenda(ctx context.Context, tx *sql.Tx, academia int64) error {
+	_, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('agenda:' || $1::bigint::text, 0))`, academia)
+	return err
+}
+
 func bloquearVinculo(ctx context.Context, tx *sql.Tx, academia, usuario int64) error {
 	var ativo bool
 	err := tx.QueryRowContext(ctx, `SELECT ativo FROM vinculos WHERE academia_id=$1 AND usuario_id=$2 FOR SHARE`, academia, usuario).Scan(&ativo)
@@ -53,6 +59,9 @@ func (p repositorio) criarAula(ctx context.Context, academia, usuario int64, ent
 		return 0, err
 	}
 	defer tx.Rollback()
+	if err = bloquearAgenda(ctx, tx, academia); err != nil {
+		return 0, err
+	}
 	if err = bloquearVinculo(ctx, tx, academia, usuario); err != nil {
 		return 0, err
 	}
@@ -236,6 +245,9 @@ func (p repositorio) alterarAula(ctx context.Context, academia, usuario, id int6
 		return err
 	}
 	defer tx.Rollback()
+	if err = bloquearAgenda(ctx, tx, academia); err != nil {
+		return err
+	}
 	if err = bloquearVinculo(ctx, tx, academia, usuario); err != nil {
 		return err
 	}
@@ -281,6 +293,11 @@ func (p repositorio) alterarAula(ctx context.Context, academia, usuario, id int6
 	if err != nil {
 		return err
 	}
+	if entrada.Capacidade > a.capacidade {
+		if err = promoverEspera(ctx, tx, academia, id, usuario); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 
@@ -290,6 +307,9 @@ func (p repositorio) cancelarAula(ctx context.Context, academia, usuario, id int
 		return err
 	}
 	defer tx.Rollback()
+	if err = bloquearAgenda(ctx, tx, academia); err != nil {
+		return err
+	}
 	if err = bloquearVinculo(ctx, tx, academia, usuario); err != nil {
 		return err
 	}
@@ -319,6 +339,10 @@ func (p repositorio) cancelarAula(ctx context.Context, academia, usuario, id int
 		WHERE r.academia_id=$1 AND r.aula_id=$2 AND r.cancelada_em IS NULL
 		AND NOT EXISTS (SELECT 1 FROM presencas p WHERE p.academia_id=r.academia_id AND p.reserva_id=r.id)`, academia, id)
 	if err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE espera_aulas SET status='cancelada', encerrada_em=clock_timestamp()
+        WHERE academia_id=$1 AND aula_id=$2 AND status='aguardando'`, academia, id); err != nil {
 		return err
 	}
 	_, err = tx.ExecContext(ctx, `UPDATE aulas SET status='cancelled', atualizado_em=clock_timestamp()
@@ -371,6 +395,9 @@ func (p repositorio) reservar(ctx context.Context, academia, usuario, aulaID int
 		return 0, false, err
 	}
 	defer tx.Rollback()
+	if err = bloquearAgenda(ctx, tx, academia); err != nil {
+		return 0, false, err
+	}
 	if err = bloquearVinculo(ctx, tx, academia, usuario); err != nil {
 		return 0, false, err
 	}
@@ -393,7 +420,7 @@ func (p repositorio) reservar(ctx context.Context, academia, usuario, aulaID int
 	// O aluno é bloqueado antes da aula para serializar reservas em aulas diferentes.
 	var status string
 	var limite int64
-	err = tx.QueryRowContext(ctx, `SELECT status, max_reservas FROM alunos
+	err = tx.QueryRowContext(ctx, `SELECT CASE WHEN matricula_suspensa(academia_id,id) THEN 'suspensa' ELSE status END, max_reservas FROM alunos
 		WHERE academia_id=$1 AND id=$2 FOR NO KEY UPDATE`, academia, aluno).Scan(&status, &limite)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, false, errAusente
@@ -416,6 +443,9 @@ func (p repositorio) reservar(ctx context.Context, academia, usuario, aulaID int
 	if status != "ativo" || a.status == "cancelled" || !agora.Before(a.inicio) {
 		return 0, false, errConflito
 	}
+	if err = promoverEspera(ctx, tx, academia, aulaID, usuario); err != nil {
+		return 0, false, err
+	}
 	if limite > 0 {
 		var futuras int64
 		err = tx.QueryRowContext(ctx, `SELECT count(*) FROM reservas r
@@ -436,6 +466,9 @@ func (p repositorio) reservar(ctx context.Context, academia, usuario, aulaID int
 		return 0, false, err
 	}
 	if ocupadas >= a.capacidade {
+		if err = tx.Commit(); err != nil {
+			return 0, false, err
+		}
 		return 0, false, errConflito
 	}
 	var chaveSQL any
@@ -566,6 +599,9 @@ func (p repositorio) cancelar(ctx context.Context, academia, usuario, id int64) 
 		return err
 	}
 	defer tx.Rollback()
+	if err = bloquearAgenda(ctx, tx, academia); err != nil {
+		return err
+	}
 	if err = bloquearVinculo(ctx, tx, academia, usuario); err != nil {
 		return err
 	}
@@ -601,6 +637,11 @@ func (p repositorio) cancelar(ctx context.Context, academia, usuario, id int64) 
 	if _, err = tx.ExecContext(ctx, `UPDATE reservas SET cancelada_em=clock_timestamp() WHERE academia_id=$1 AND id=$2`, academia, id); err != nil {
 		return err
 	}
+	if r.aula.status != "cancelled" {
+		if err = promoverEspera(ctx, tx, academia, r.aulaID, usuario); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 
@@ -610,6 +651,9 @@ func (p repositorio) confirmarPresenca(ctx context.Context, academia, usuario, i
 		return err
 	}
 	defer tx.Rollback()
+	if err = bloquearAgenda(ctx, tx, academia); err != nil {
+		return err
+	}
 	if err = bloquearVinculo(ctx, tx, academia, usuario); err != nil {
 		return err
 	}
@@ -628,6 +672,13 @@ func (p repositorio) confirmarPresenca(ctx context.Context, academia, usuario, i
 		return errNegado
 	}
 	if r.cancelada || r.aula.status == "cancelled" {
+		return errConflito
+	}
+	var suspensa bool
+	if err = tx.QueryRowContext(ctx, `SELECT matricula_suspensa($1,$2)`, academia, r.alunoID).Scan(&suspensa); err != nil {
+		return err
+	}
+	if suspensa {
 		return errConflito
 	}
 	_, err = tx.ExecContext(ctx, `INSERT INTO presencas (academia_id, reserva_id, usuario_id)

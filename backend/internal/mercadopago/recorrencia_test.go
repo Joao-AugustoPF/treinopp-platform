@@ -51,6 +51,20 @@ func TestPeriodoRecorrencia(t *testing.T) {
 	}
 }
 
+func TestRecorrenciaRespeitaPausaEParcelasDeslocadas(t *testing.T) {
+	dia := func(m time.Month, d int) time.Time { return time.Date(2028, m, d, 0, 0, 0, 0, time.UTC) }
+	inicio := dia(1, 10)
+	ajustadas := map[string]time.Time{"2028-02": dia(2, 19), "2028-03": dia(3, 19), "2028-05": dia(5, 19)}
+	p, ok := periodoNoCalendario(inicio, dia(6, 10), inicio, inicio, time.UTC, nil, ajustadas)
+	if !ok || p.Primeira != "2028-02-01" || p.Ultima != "2028-03-01" || !p.Inicio.Equal(dia(2, 19)) {
+		t.Fatal(p, ok)
+	}
+	_, ok = periodoNoCalendario(inicio, dia(6, 10), inicio, inicio, time.UTC, nil, map[string]time.Time{})
+	if ok {
+		t.Fatal("calendário sem parcelas habilitou débito")
+	}
+}
+
 func TestDebitoDentroDaVigenciaAutorizada(t *testing.T) {
 	inicio := time.Date(2028, 2, 15, 3, 0, 0, 0, time.UTC)
 	fim := time.Date(2028, 3, 31, 23, 59, 59, 0, time.UTC)

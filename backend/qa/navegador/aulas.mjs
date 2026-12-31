@@ -119,6 +119,39 @@ await comPainel(async ({ page, painel, req, api, owner, sessao, ver }) => {
   await treinador.fill('Busca sem resultado');
   await page.getByText('Nenhum treinador encontrado', { exact: true }).waitFor();
   assert.equal(await cadastrar.count(), 0);
+
+  await req('POST', base + '/locais-aula', { nome: 'Sala 3' }, 200);
+  await abrir(owner);
+  await nome.fill('Mobilidade');
+  await treinador.click();
+  await page.getByRole('option', { name: /Marina Lima/ }).click();
+  assert.equal(await local.inputValue(), '');
+  await botao('Criar', aula).click();
+  await aula.getByText('Selecione ou digite o local da aula.').waitFor();
+  await aula.locator('input[name="local"]:focus').waitFor();
+  assert.equal(await nome.inputValue(), 'Mobilidade');
+  await botao('Cancelar', aula).click();
+  await page
+    .getByRole('row', { name: /Funcional em grupo/ })
+    .getByRole('button')
+    .click();
+  await page.getByRole('menuitem', { name: 'Editar', exact: true }).click();
+  const edicao = page.getByRole('dialog', { name: 'Editar Aula' });
+  const localEdicao = edicao.getByRole('combobox', { name: /^Local/ });
+  assert.equal(await localEdicao.inputValue(), 'Sala 2');
+  await localEdicao.fill('');
+  await botao('Salvar', edicao).click();
+  await edicao.getByText('Selecione ou digite o local da aula.').waitFor();
+  assert.equal((await req('GET', base + '/aulas/' + aulaId)).local, 'Sala 2');
+  await localEdicao.fill('Sala 3');
+  await page.getByRole('option', { name: 'Sala 3', exact: true }).click();
+  await botao('Salvar', edicao).click();
+  await edicao.waitFor({ state: 'hidden' });
+  const atualizada = await req('GET', base + '/aulas/' + aulaId);
+  assert.equal(atualizada.local, 'Sala 3');
+  assert.equal(atualizada.inicio, salva.inicio);
+  assert.equal(atualizada.treinadorId, treinadorId);
+
   await page.goto(painel + '/treinador/list/');
   await botao('Editar').first().click();
   const editar = page.getByRole('dialog', { name: 'Editar treinador' });

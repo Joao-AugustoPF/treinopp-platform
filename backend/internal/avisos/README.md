@@ -7,8 +7,13 @@ de um token altera sua geração e invalida entregas anteriores.
 
 A listagem `GET /v1/academias/{id}/notificacoes` aceita `q`, `tipo`, `lida`, `page` e `pageSize`. Na mesma transação, retorna `items` da página e os totais da seleção antes de paginar em `total`, `naoLidas` e `porTipo`. O sino do painel usa a primeira página com dez itens e não precisa buscar o histórico inteiro.
 
-O comando Go materializa eventos e processa a fila. Configure `DATABASE_URL`
-no ambiente do servidor. O envio ao Expo exige habilitação explícita.
+A API atualiza a caixa a cada minuto junto com as outras rotinas. A opção
+`api -uma-vez` também processa os avisos. Essa etapa funciona com o perfil
+`push` desligado e não cria entregas externas. Avisos já lidos ou limpos
+mantêm o estado quando o evento volta a aparecer.
+
+O comando de push prepara as entregas e processa a fila. Configure
+`DATABASE_URL` no servidor. O envio ao Expo exige habilitação explícita.
 
 ```powershell
 go run ./cmd/avisos -habilitar-expo -repetir

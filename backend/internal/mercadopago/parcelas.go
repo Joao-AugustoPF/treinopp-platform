@@ -230,10 +230,13 @@ func (s *Service) conciliarParcela(ctx context.Context, db *sql.DB, academia int
 	// Repete as regras de vencimento da assinatura e respeita o cancelamento efetivo.
 	err = tx.QueryRowContext(ctx, `INSERT INTO mensalidades(academia_id,assinatura_id,aluno_id,competencia,vencimento,valor_centavos)
 		SELECT s.academia_id,s.id,s.aluno_id,$3::date,
-		$3::date + least(extract(day FROM s.inicio)::int,extract(day FROM ($3::date+interval '1 month - 1 day'))::int) - 1,
-		s.valor_centavos FROM assinaturas s WHERE s.academia_id=$1 AND s.id=$2
-		AND ($3::date + least(extract(day FROM s.inicio)::int,extract(day FROM ($3::date+interval '1 month - 1 day'))::int) - 1)
-		BETWEEN s.inicio AND least(s.fim,coalesce(s.cancelamento_efetivo-1,s.fim))
+		cal.vencimento,
+		s.valor_centavos FROM assinaturas s CROSS JOIN LATERAL (SELECT CASE WHEN s.vencimentos_ajustados IS NULL THEN
+		$3::date + least(extract(day FROM s.inicio)::int,extract(day FROM ($3::date+interval '1 month - 1 day'))::int) - 1
+		ELSE (SELECT d FROM unnest(s.vencimentos_ajustados) d WHERE date_trunc('month',d)::date=$3::date) END AS vencimento) cal
+		WHERE s.academia_id=$1 AND s.id=$2
+		AND NOT EXISTS(SELECT 1 FROM pausas_matricula WHERE academia_id=$1 AND assinatura_id=$2)
+		AND cal.vencimento BETWEEN s.inicio AND least(s.fim,coalesce(s.cancelamento_efetivo-1,s.fim))
 		ON CONFLICT DO NOTHING RETURNING id`, academia, assinatura, competencia).Scan(&mensal)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = tx.QueryRowContext(ctx, `SELECT id FROM mensalidades WHERE academia_id=$1 AND assinatura_id=$2

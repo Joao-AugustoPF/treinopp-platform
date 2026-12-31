@@ -200,6 +200,97 @@
         },
         "security": []
       }
+    },
+    "/v1/academias/{id}/minha-triagem": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "consultarMinhaTriagem",
+        "summary": "Consultar a etapa da triagem do aluno autenticado",
+        "responses": {
+          "200": {
+            "description": "Etapa da ficha individual sem histórico ou token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "operationId": "responderMinhaTriagem",
+        "summary": "Registrar uma resposta do aluno autenticado no aplicativo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostaTriagemApp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Etapa da ficha individual sem histórico ou token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtapaTriagem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -316,7 +407,8 @@
             "enum": [
               "presencial",
               "link",
-              "whatsapp"
+              "whatsapp",
+              "app"
             ]
           },
           "whatsapp": {
@@ -407,6 +499,10 @@
               "padrao",
               "personalizado"
             ]
+          },
+          "aplicativo": {
+            "type": "boolean",
+            "description": "O aluno pode responder a uma nova triagem no app."
           }
         }
       },
@@ -431,7 +527,8 @@
             "enum": [
               "presencial",
               "link",
-              "whatsapp"
+              "whatsapp",
+              "app"
             ]
           },
           "versao": {
@@ -565,6 +662,45 @@
           "momento"
         ],
         "additionalProperties": false
+      },
+      "RespostaTriagemApp": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "versao",
+          "pergunta",
+          "opcao"
+        ],
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pergunta": {
+            "type": "string",
+            "minLength": 1
+          },
+          "opcao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "esquerdo",
+              "direito",
+              "ambos",
+              "centro"
+            ]
+          },
+          "figura": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          }
+        }
       }
     }
   }

@@ -1,5 +1,70 @@
 {
   "paths": {
+    "/v1/me/exclusao": {
+      "get": {
+        "tags": [
+          "Acesso"
+        ],
+        "operationId": "consultarExclusao",
+        "summary": "Consultar o pedido de exclusão da própria conta",
+        "responses": {
+          "200": {
+            "description": "Situação atual do pedido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoExclusao"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Acesso"
+        ],
+        "operationId": "alterarExclusao",
+        "summary": "Solicitar revisão manual ou cancelar o protocolo de exclusão",
+        "responses": {
+          "200": {
+            "description": "Situação atual do pedido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoExclusao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcaoExclusao"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "tags": ["Acesso"],
@@ -296,9 +361,66 @@
         "required": ["academiaId", "nome", "papeis"],
         "additionalProperties": false
       },
+      "PedidoExclusao": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "estado"
+        ],
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "sem_pedido",
+              "pendente"
+            ]
+          },
+          "protocolo": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "solicitadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AcaoExclusao": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "acao"
+        ],
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "solicitar",
+              "cancelar"
+            ]
+          },
+          "protocolo": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Obrigatório para cancelar. Deve identificar o pedido pendente da conta."
+          }
+        }
+      },
       "Conta": {
         "type": "object",
         "properties": {
+          "liberacoes": {
+            "description": "Tipos de espaço que a conta está autorizada a criar uma vez.",
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "enum": ["academia", "personal"]
+            }
+          },
           "id": {
             "type": "integer",
             "minimum": 1,

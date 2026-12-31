@@ -1,0 +1,104 @@
+# TreinOPP · Primeiro piloto
+
+Veja o [resultado dos testes e as pendências da versão](VALIDACAO.md).
+
+O acesso à gestão é liberado manualmente, uma criação por conta e por tipo. O cadastro do aluno depende de convite. Nenhuma cobrança de assinatura do TreinOPP é iniciada nesta instalação. As mensalidades dos alunos continuam com as regras do espaço.
+
+## Ensaiar as imagens antes de publicar
+
+Use Node 22 e Docker Compose com suporte a `!reset`. Rode na raiz do painel. A imagem do painel usa a saída `standalone` do Next.js. O desenvolvimento local continua com os mesmos comandos.
+
+```sh
+npm --prefix backend/qa/navegador ci --ignore-scripts
+docker build -f operacao/Dockerfile --target servidor -t treinopp-servidor:ensaio .
+docker build -f operacao/Dockerfile --target painel -t treinopp-painel:ensaio .
+docker pull postgres:17.10-alpine
+docker pull quay.io/keycloak/keycloak:26.8.4
+docker pull caddy:2.10-alpine
+docker pull axllent/mailpit:v1.27.8
+docker pull mcr.microsoft.com/playwright:v1.58.2-noble
+node operacao/ensaio.mjs ensaio
+```
+
+O último comando recebe a etiqueta comum às duas imagens locais. Ele prepara um projeto temporário, verifica a ausência de portas públicas, inicia o PostgreSQL e aplica as migrações. O cadastro usa o Keycloak com e-mails retidos no Mailpit. O Chromium percorre a criação de academia e de personal e aguarda a liberação pelo comando do operador. O ensaio usa uma autoridade de certificados descartável, sem mudar a confiança do computador. Ao encerrar, remove apenas os volumes e arquivos do ensaio. As imagens permanecem no Docker.
+
+Para guardar uma prévia das telas vazias de login e cadastro, defina `TREINOPP_CAPTURAS` com o caminho de uma nova pasta antes de iniciar o ensaio. Os arquivos existentes são preservados.
+
+## Piloto no Dokploy
+
+Use o projeto TreinOPP, ambiente production, repositório `Joao-AugustoPF/treinopp-platform`, branch `release/piloto-v1`. O painel, a API e o login usam a mesma revisão. O app do aluno fica em `Joao-AugustoPF/treinup-app` e só vai às lojas após homologação.
+
+1. Depois de construir as duas imagens, rode `node operacao/ensaio.mjs ensaio --dokploy`. Ele simula a terminação TLS do Traefik, testa os três endereços e exige que o acesso público à administração do Keycloak responda 404. Não usa a rede externa do servidor.
+2. Defina `PAINEL_HOST=painel.treinopp.com`, `API_HOST=api.treinopp.com` e `LOGIN_HOST=login.treinopp.com`. Configure `SMTP_HOST`, `SMTP_PORT` (587 ou 465), `SMTP_FROM`, `SMTP_USER` e `SMTP_PASSWORD` em um ambiente privado. Sem SMTP, mantenha o cadastro público fechado.
+3. Na primeira instalação, gere uma única pasta privada fora do Git com `node operacao/preparar.mjs /srv/treinopp-privado --dokploy`. Guarde uma cópia protegida. O arquivo `.env.dokploy` contém as senhas e a importação do realm. Use-o somente no ambiente restrito do Compose. Nunca imprima a configuração expandida nos logs. Preserve chaves e volume nas atualizações. O Keycloak importa o realm na primeira inicialização. A troca posterior de SMTP é feita no administrador privado.
+4. No serviço Docker Compose, selecione o GitHub acima e o caminho `./operacao/dokploy.yaml`. Use Compose com suporte a `configs.content`. Configure `VERSAO` com a revisão do código. Deixe a implantação automática desligada durante a homologação. Valide com `docker compose --env-file /srv/treinopp-privado/.env.dokploy -f operacao/dokploy.yaml config --quiet`.
+5. No Dokploy, associe os três domínios HTTPS ao serviço **entrada-treinopp**, porta interna **8085**, caminho `/`, mantendo o Host original. Restrinja a rede `dokploy-network` a essa entrada. O Traefik termina TLS. Mantenha o certificado de origem válido e a verificação estrita do Cloudflare. Preserve o acesso administrativo de `internal.treinopp.com`. Confira que a API, o painel e o Keycloak não estão publicados diretamente.
+6. Confira as migrações, execute `node --env-file=/srv/treinopp-privado/dominios.env operacao/verificar.mjs`, teste entrega e recuperação de senha e siga o roteiro de homologação. O operador pode executar `liberacao liberar NUMERO academia` ou `liberacao liberar NUMERO personal` no contêiner da API após conferir o titular. A cobrança da plataforma permanece manual.
+
+## Instalar em um servidor novo
+
+Este roteiro é uma opção para Linux com Docker Compose, Node 22 e três nomes DNS. O Caddy atende às portas públicas 80 e 443. A API e a mensageria compartilham a rede do proxy por loopback. PostgreSQL usa bases separadas para o TreinOPP e o Keycloak. A administração do Keycloak fica fora do proxy público.
+
+1. Em uma cópia revisada do projeto, aponte os três nomes para o servidor e confira a resolução DNS. Reserve o diretório privado do serviço fora de qualquer repositório. O exemplo pressupõe que `/srv` já exista e pertença ao operador ou que ele possa criar a pasta.
+2. Na raiz do painel, informe no ambiente do processo `PAINEL_HOST`, `API_HOST` e `LOGIN_HOST`. Use só nomes DNS em minúsculas. Configure os dados do remetente em `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USER` e `SMTP_PASSWORD` pelo gerenciador de segredos. O gerador aceita 587 com STARTTLS ou 465 com TLS. O cadastro usa confirmação de e-mail e a recuperação depende do SMTP.
+3. Gere a configuração **uma vez**. A pasta precisa ser nova. Guarde uma cópia protegida e separada das cópias do banco.
+
+```sh
+export TREINOPP_CONFIG=/srv/treinopp-privado
+node operacao/preparar.mjs "$TREINOPP_CONFIG"
+```
+
+A pasta contém senhas, a configuração do login, a chave da sessão e as chaves de IA e de certificado fiscal. A importação do realm só se aplica à primeira criação. Em instalações existentes, preserve as credenciais e atualize os parâmetros pelo administrador do Keycloak. O arquivo de importação contém a configuração SMTP. Restrinja a pasta ao operador e permita ao processo do Keycloak ler o arquivo montado. Não envie a pasta ao Git, ao aplicativo ou ao suporte.
+
+O tema de login `treinopp` usa os formulários do Keycloak, o símbolo do painel e uma cópia local da fonte Inter com sua licença. Para aplicar a marca em uma instalação existente, mantenha a montagem de `operacao/tema` e selecione esse tema de login nas configurações do realm. Preserve os clientes e cadastros.
+
+A [foto de Shan A. Rajpoot](https://unsplash.com/photos/man-working-out-at-a-gym-back-turned-QkK7NtsPrJM) segue a [licença do Unsplash](https://unsplash.com/license). Os quatro ícones [Solar de 480 Design](https://www.figma.com/community/file/1166831539721848736) vêm do catálogo local do painel sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com cores aplicadas pelo CSS.
+
+Ao atualizar o Keycloak, compare [register.ftl](tema/login/register.ftl) com `keycloak.v2/login/register.ftl` da nova imagem. A adaptação do [modelo 26.8.4](tema/Keycloak-LICENSE.txt) condiciona o validador à presença da senha. Teste o cadastro que solicita a senha após a confirmação do e-mail e retire a cópia quando o tema original tratar esse caso.
+
+4. Escolha um identificador de versão para imagens do código revisado. Em um checkout limpo, use o identificador do commit. Em cada sessão de operação, reponha as duas variáveis de implantação e a função abaixo. Ela carrega só os nomes públicos para interpolar o Compose.
+
+```sh
+export TREINOPP_CONFIG=/srv/treinopp-privado
+export VERSAO="$(git rev-parse --short=12 HEAD)"
+treinopp() {
+  docker compose --env-file "$TREINOPP_CONFIG/dominios.env" -f operacao/compose.yaml "$@"
+}
+treinopp config --quiet
+treinopp build migrar painel
+treinopp up -d --wait --wait-timeout 240
+treinopp ps -a
+node --env-file="$TREINOPP_CONFIG/dominios.env" operacao/verificar.mjs
+```
+
+O processo `migrar` deve encerrar com código zero. A verificação consulta prontidão, autenticação, descoberta OIDC, retornos do login e cadastro e as duas páginas públicas de privacidade. Repita depois da emissão dos certificados HTTPS. Caso falhe, identifique o serviço indisponível antes de abrir o acesso. Não publique logs com URLs de autenticação, conteúdo de requisições ou informações dos alunos.
+
+5. Crie uma conta de teste pelo painel. Confirme a entrega do e-mail, a nova senha e o acesso nas duas plataformas. Libere uma criação como descrito abaixo. Valide aluno, convite, plano, treino, triagem e reserva, incluindo uma segunda conta sem acesso ao espaço. Confira o relógio e o fuso da unidade.
+6. No Expo, use apenas os dois valores de `aluno.env` no ambiente correspondente. Confira `com.treinopp.app`, `treinopp://auth/callback`, a assinatura e os retornos nos dois sistemas. Teste em aparelhos físicos antes de submeter às lojas.
+
+## Liberar uma academia ou personal
+
+Peça à pessoa que confirme o e-mail e envie o número exibido pelo painel. Confira o titular pelo canal de atendimento. Não peça a senha. Substitua `NUMERO` pelo número da conta. Execute **um** comando conforme o tipo solicitado.
+
+```sh
+treinopp run --rm operador liberar NUMERO academia
+treinopp run --rm operador liberar NUMERO personal
+```
+
+A pessoa toca em **Verificar liberação** e depois em **Criar espaço**. Uma nova unidade exige outra liberação. Para cancelar apenas uma permissão ainda disponível, use `treinopp run --rm operador revogar NUMERO academia` ou troque o tipo por `personal`. Isso preserva os espaços criados, convites e membros ativos.
+
+## Atender pedidos de exclusão
+
+O pedido pertence à conta inteira. O aluno vê um protocolo e pode cancelar enquanto aguarda. A fila exige acompanhamento do operador, inclusive para pessoas sem vínculo. Em terminal privado, consulte os pedidos abertos.
+
+```sh
+treinopp exec -T db psql -U treinopp_api -d treinopp -c 'SELECT id, usuario_id, solicitado_em FROM pedidos_exclusao_conta WHERE cancelado_em IS NULL AND concluido_em IS NULL ORDER BY solicitado_em'
+```
+
+Confira o protocolo e a identidade no ambiente restrito. Antes de qualquer exclusão, verifique se houve cancelamento, se há outros espaços, se o solicitante é o único gestor e quais registros estão sujeitos a retenção. As ações sobre a identidade, as mídias e os dados de cada espaço são manuais. Registre a conclusão em `concluido_em` apenas após tratar o pedido e confirmar o resultado. A criação do protocolo não elimina a conta, não encerra a sessão nem cancela mensalidades.
+
+## Ativar integrações e atualizar a versão
+
+- Por padrão não há credenciais externas de pagamento, emissão fiscal, mensageria ou IA. Use as orientações de [integrações](../backend/INTEGRACOES.md) e [pagamentos](../backend/internal/mercadopago/README.md). Separe as variáveis de cada processo em `api.env` e `mensagens.env`. Faça a homologação de cada provedor antes de ativá-lo.
+- A API atualiza os avisos internos a cada minuto mesmo com o perfil `push` desligado. A entrega por Expo exige a configuração nos aplicativos, a aprovação do envio, o perfil e `AVISOS_EXPO_HABILITADO=true`. Confira os recebimentos e a fila de destinatários de teste antes de abrir a distribuição.
+- Antes de atualizar, faça e restaure uma cópia das duas bases em ambiente separado. Siga o [roteiro de homologação e recuperação](../HOMOLOGACAO.md). Registre as versões dos dois projetos e das imagens, a versão da migração e a data do ensaio. Preserve volumes e chaves. Mantenha as imagens anteriores. Reverta o código apenas quando compatível com o banco atual. Se precisar restaurar dados, use uma base separada e reconcilie o que ocorreu após a cópia.

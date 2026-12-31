@@ -67,6 +67,17 @@ func Disponivel(ctx context.Context, db *sql.DB, academia, aluno, autor int64) (
 	return id != 0, err
 }
 
+func AplicativoDisponivel(ctx context.Context, db *sql.DB, academia, aluno int64) (bool, error) {
+	var ativo bool
+	err := db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT 1 FROM alunos a
+		JOIN vinculos v ON v.academia_id=a.academia_id AND v.usuario_id=a.usuario_id AND v.ativo
+		JOIN papeis_do_vinculo p ON p.academia_id=v.academia_id AND p.usuario_id=v.usuario_id
+		WHERE a.academia_id=$1 AND a.id=$2 AND a.status='ativo' AND p.papel='aluno'
+	)`, academia, aluno).Scan(&ativo)
+	return ativo, err
+}
+
 func Iniciar(ctx context.Context, db *sql.DB, academia, aluno, autor, versao int64, modo string, personalizar bool) (string, error) {
 	idade, err := Idade(ctx, db, academia, aluno)
 	if err != nil {
@@ -79,6 +90,14 @@ func Iniciar(ctx context.Context, db *sql.DB, academia, aluno, autor, versao int
 		return "", ErrEntrada
 	}
 	switch modo {
+	case "app":
+		ativo, err := AplicativoDisponivel(ctx, db, academia, aluno)
+		if err != nil {
+			return "", err
+		}
+		if !ativo {
+			return "", ErrEntrada
+		}
 	case "link":
 		var chave [32]byte
 		rand.Read(chave[:])

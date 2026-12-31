@@ -2,122 +2,42 @@
 
 import type { Api } from 'src/lib/treinopp';
 
-import { Box, Stack, Button, Typography } from '@mui/material';
+import { useState } from 'react';
+
+import {
+  Box,
+  Card,
+  Menu,
+  Stack,
+  Button,
+  Divider,
+  Tooltip,
+  MenuItem,
+  Typography,
+  IconButton,
+} from '@mui/material';
+
+import { moeda } from 'src/features/caixa/caixa-regras';
 
 import { Label } from 'src/components/label';
+import { Iconify } from 'src/components/iconify';
 
 import { HistoricoPagamentos } from './historico-pagamentos';
-import { RecorrenciaAssinatura } from './recorrencia-assinatura';
-import {
-  podeBaixar,
-  duracaoEmMeses,
-  dataCivilNoFuso,
-  formatarDataCivil,
-  formatarCompetencia,
-} from '../gym-plans/financeiro-regras';
+import { podeBaixar, formatarDataCivil } from '../gym-plans/financeiro-regras';
 
 import type { AcaoFinanceira } from './acoes';
 
-const moeda = (centavos: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
-
-export function ListaAssinaturas({
-  assinaturas,
-  fuso,
-  academia,
-  conta,
-  papel,
-  abrir,
-}: {
-  assinaturas: Api['Assinatura'][];
-  fuso: string;
-  academia: string;
-  conta: string;
-  papel: string;
-  abrir: (acao: AcaoFinanceira) => void;
-}) {
-  const hoje = dataCivilNoFuso(new Date(), fuso);
-  return (
-    <Stack spacing={2} sx={{ minWidth: 0 }}>
-      <Stack
-        direction="row"
-        sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
-      >
-        <Typography variant="h6">Histórico de assinaturas</Typography>
-        <Button variant="contained" onClick={() => abrir({ tipo: 'assinatura' })}>
-          Nova assinatura
-        </Button>
-      </Stack>
-      {!assinaturas.length && <Typography color="text.secondary">Nenhuma assinatura.</Typography>}
-      {assinaturas.map((a) => (
-        <Box
-          key={a.id}
-          sx={{
-            p: { xs: 2, md: 3 },
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 2,
-            overflowWrap: 'anywhere',
-          }}
-        >
-          <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-            <Typography variant="subtitle1">{a.nome}</Typography>
-            <Label
-              color={a.ativa ? 'success' : !a.canceladaEm && a.inicio > hoje ? 'info' : 'default'}
-            >
-              {a.ativa ? 'Ativa' : !a.canceladaEm && a.inicio > hoje ? 'Agendada' : 'Encerrada'}
-            </Label>
-          </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: { xs: 1, sm: 3 }, mb: 1 }}>
-            <Box>
-              <Typography variant="caption" color="text.secondary">
-                Valor mensal
-              </Typography>
-              <Typography variant="body2">{moeda(a.valorCentavos)}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="caption" color="text.secondary">
-                Período
-              </Typography>
-              <Typography variant="body2">
-                {formatarDataCivil(a.inicio)} a {formatarDataCivil(a.fim)}
-              </Typography>
-            </Box>
-            <Box>
-              <Typography variant="caption" color="text.secondary">
-                Duração
-              </Typography>
-              <Typography variant="body2">{duracaoEmMeses(a.duracaoMeses)}</Typography>
-            </Box>
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            {a.condicoes || 'Sem condições adicionais'}
-          </Typography>
-          {!a.canceladaEm && a.fim >= hoje && (
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, my: 1 }}>
-              <Button onClick={() => abrir({ tipo: 'gerar', id: a.id })}>
-                Gerar por competência
-              </Button>
-              <Button color="error" onClick={() => abrir({ tipo: 'cancelar', id: a.id })}>
-                Encerrar
-              </Button>
-            </Stack>
-          )}
-          <RecorrenciaAssinatura
-            academia={academia}
-            conta={conta}
-            assinatura={a.id}
-            papel={papel}
-            permiteIniciar={!a.canceladaEm && a.fim >= hoje}
-          />
-        </Box>
-      ))}
-    </Stack>
-  );
-}
+const mes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const status = {
+  pendente: ['warning', 'Pendente'],
+  atrasado: ['error', 'Em atraso'],
+  pago: ['success', 'Paga'],
+} as const;
 
 export function ListaMensalidades({
   mensalidades,
+  atual,
+  atualizar,
   academia,
   fuso,
   papel,
@@ -126,6 +46,8 @@ export function ListaMensalidades({
   ocupado,
 }: {
   mensalidades: Api['Mensalidade'][];
+  atual?: number;
+  atualizar: () => Promise<void>;
   academia: string;
   fuso: string;
   papel: string;
@@ -133,62 +55,162 @@ export function ListaMensalidades({
   checkout: (id: number) => void;
   ocupado: boolean;
 }) {
+  const [menu, mostrar] = useState<{ id: number; alvo: HTMLElement }>();
   return (
-    <Stack spacing={2} sx={{ minWidth: 0 }}>
-      <Typography variant="h6">Mensalidades</Typography>
-      {!mensalidades.length && <Typography color="text.secondary">Nenhuma mensalidade.</Typography>}
-      {mensalidades.map((m) => (
-        <Box
-          key={m.id}
-          sx={{
-            p: { xs: 2, md: 3 },
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 2,
-            overflowWrap: 'anywhere',
-          }}
-        >
-          <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-            <Typography variant="subtitle2">{formatarCompetencia(m.competencia)}</Typography>
-            <Label
-              color={
-                m.status === 'pago' ? 'success' : m.status === 'atrasado' ? 'error' : 'warning'
-              }
-            >
-              {m.status}
-            </Label>
-          </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: { xs: 1, sm: 3 } }}>
-            <Box>
-              <Typography variant="caption" color="text.secondary">
-                Valor
-              </Typography>
-              <Typography variant="body2">{moeda(m.valorCentavos)}</Typography>
+    <Card sx={{ minWidth: 0 }}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          p: { xs: 2, sm: 2.5 },
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5 }}>
+          <Typography component="h2" variant="h6">
+            Mensalidades
+          </Typography>
+          <Tooltip title="Atualizar">
+            <IconButton size="small" aria-label="Atualizar" onClick={() => void atualizar()}>
+              <Iconify icon="solar:restart-bold" width={17} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+        {atual && (
+          <Button
+            variant="soft"
+            color="primary"
+            onClick={() => abrir({ tipo: 'gerar', id: atual })}
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            aria-label="Gerar mensalidade"
+          >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Gerar mensalidade
             </Box>
-            <Box>
-              <Typography variant="caption" color="text.secondary">
-                Vencimento
-              </Typography>
-              <Typography variant="body2">{formatarDataCivil(m.vencimento)}</Typography>
+            <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+              Gerar
             </Box>
-          </Stack>
-          {podeBaixar(m.status) && (
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1 }}>
-              <Button onClick={() => abrir({ tipo: 'baixar', id: m.id })}>Baixa manual</Button>
-              <Button disabled={ocupado} onClick={() => checkout(m.id)}>
-                Checkout Pro
-              </Button>
-            </Stack>
-          )}
-          <HistoricoPagamentos
-            academia={academia}
-            mensalidade={m.id}
-            papel={papel}
-            fuso={fuso}
-            estornar={(id) => abrir({ tipo: 'estornar', id })}
+          </Button>
+        )}
+      </Stack>
+      <Divider />
+      {!mensalidades.length && (
+        <Stack sx={{ p: 3, alignItems: 'center', gap: 1, color: 'text.secondary' }}>
+          <Iconify
+            icon="solar:document-text-bold-duotone"
+            width={36}
+            sx={{ color: 'text.disabled' }}
           />
-        </Box>
-      ))}
-    </Stack>
+          <Typography variant="body2">Nenhuma mensalidade emitida.</Typography>
+        </Stack>
+      )}
+      <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
+        {mensalidades.map((m) => {
+          const [cor, rotulo] = status[m.status];
+          const receber = podeBaixar(m.status);
+          return (
+            <Box
+              key={m.id}
+              sx={{
+                display: 'grid',
+                alignItems: 'center',
+                gap: { xs: 1, sm: 1.5 },
+                px: { xs: 2, sm: 2.5 },
+                py: 1.75,
+                gridTemplateColumns: {
+                  xs: 'minmax(0,1fr) auto 36px',
+                  sm: 'minmax(0,1fr) 96px minmax(92px,0.5fr) 113px 40px',
+                },
+                gridTemplateAreas: {
+                  xs: '"mes valor historico" "status receber receber"',
+                  sm: '"mes status valor receber historico"',
+                },
+              }}
+            >
+              <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, gridArea: 'mes' }}>
+                <Box
+                  sx={{
+                    display: { xs: 'none', md: 'grid' },
+                    placeItems: 'center',
+                    width: 40,
+                    height: 40,
+                    borderRadius: 1.25,
+                    bgcolor: 'background.neutral',
+                    color: 'text.secondary',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Iconify icon="solar:document-text-bold-duotone" width={24} />
+                </Box>
+                <Box>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ '&:first-letter': { textTransform: 'uppercase' } }}
+                  >
+                    {mes.format(new Date(m.competencia + '-01T00:00:00Z'))}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Venc. {formatarDataCivil(m.vencimento)}
+                  </Typography>
+                </Box>
+              </Stack>
+              <Label color={cor} sx={{ gridArea: 'status', justifySelf: 'start' }}>
+                {rotulo}
+              </Label>
+              <Typography
+                variant="subtitle2"
+                sx={{ gridArea: 'valor', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}
+              >
+                {moeda(m.valorCentavos)}
+              </Typography>
+              {receber && (
+                <Button
+                  variant="outlined"
+                  size="small"
+                  aria-haspopup="menu"
+                  aria-expanded={menu?.id === m.id}
+                  disabled={ocupado}
+                  endIcon={<Iconify icon="solar:alt-arrow-down-linear" />}
+                  sx={{ gridArea: 'receber', justifySelf: 'end', minHeight: 36 }}
+                  onClick={(e) => mostrar({ id: m.id, alvo: e.currentTarget })}
+                >
+                  Receber
+                </Button>
+              )}
+              <HistoricoPagamentos
+                academia={academia}
+                mensalidade={m.id}
+                papel={papel}
+                fuso={fuso}
+                estornar={(id) => abrir({ tipo: 'estornar', id })}
+              />
+            </Box>
+          );
+        })}
+      </Stack>
+      {menu && (
+        <Menu open anchorEl={menu.alvo} onClose={() => mostrar(undefined)}>
+          <MenuItem
+            onClick={() => {
+              mostrar(undefined);
+              abrir({ tipo: 'baixar', id: menu.id });
+            }}
+          >
+            Baixa manual
+          </MenuItem>
+          <MenuItem
+            disabled={ocupado}
+            onClick={() => {
+              mostrar(undefined);
+              checkout(menu.id);
+            }}
+          >
+            Checkout Pro
+          </MenuItem>
+        </Menu>
+      )}
+    </Card>
   );
 }
