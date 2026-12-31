@@ -8,10 +8,20 @@
 }
 
 {$API_HOST} {
+	@inicio {
+		path /
+		method GET HEAD
+	}
+	rewrite @inicio /readyz
 	reverse_proxy 127.0.0.1:8080
 }
 
 {$LOGIN_HOST} {
+	@entrar {
+		path /
+		method GET HEAD
+	}
+	redir @entrar https://{$PAINEL_HOST}/api/auth/login/ 302
 	@publico path /realms/treinopp /realms/treinopp/* /resources/*
 	handle @publico {
 		reverse_proxy identidade:8080

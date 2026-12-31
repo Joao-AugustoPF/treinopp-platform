@@ -15,9 +15,9 @@ import { useAuthContext } from '../../hooks';
 import { authUrl, safeReturnTo } from '../../session';
 import { FormHead } from '../../components/form-head';
 
-type Action = 'login' | 'register' | 'reset';
+export type ProviderAction = 'login' | 'register' | 'reset';
 
-function ProviderView({ action }: { action: Action }) {
+export function ProviderView({ action, closed }: { action: ProviderAction; closed: boolean }) {
   const { error, checkUserSession } = useAuthContext();
   const [query, setQuery] = useState('');
 
@@ -34,8 +34,9 @@ function ProviderView({ action }: { action: Action }) {
       : action === 'register'
         ? 'Criar conta'
         : 'Recuperar senha';
-  const description =
-    action === 'login'
+  const description = closed
+    ? 'Piloto fechado. Apenas contas já cadastradas podem entrar.'
+    : action === 'login'
       ? 'Acesse sua conta para continuar no TreinOPP.'
       : action === 'register'
         ? 'Crie sua conta no provedor de acesso para começar.'
@@ -77,49 +78,35 @@ function ProviderView({ action }: { action: Action }) {
       >
         {label}
       </Button>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: { xs: 'center', md: 'flex-start' },
-          '& a': { display: 'inline-flex', alignItems: 'center', minHeight: 44 },
-        }}
-      >
-        {action === 'login' ? (
-          <>
-            <Link component={RouterLink} href={paths.auth.jwt.signUp + suffix} variant="body2">
-              Criar uma conta
+      {!closed && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: { xs: 'center', md: 'flex-start' },
+            '& a': { display: 'inline-flex', alignItems: 'center', minHeight: 44 },
+          }}
+        >
+          {action === 'login' ? (
+            <>
+              <Link component={RouterLink} href={paths.auth.jwt.signUp + suffix} variant="body2">
+                Criar uma conta
+              </Link>
+              <Link
+                component={RouterLink}
+                href={paths.auth.jwt.resetPassword + suffix}
+                variant="body2"
+              >
+                Esqueceu sua senha?
+              </Link>
+            </>
+          ) : (
+            <Link component={RouterLink} href={paths.auth.jwt.signIn + suffix} variant="body2">
+              Voltar para entrar
             </Link>
-            <Link
-              component={RouterLink}
-              href={paths.auth.jwt.resetPassword + suffix}
-              variant="body2"
-            >
-              Esqueceu sua senha?
-            </Link>
-          </>
-        ) : (
-          <Link component={RouterLink} href={paths.auth.jwt.signIn + suffix} variant="body2">
-            Voltar para entrar
-          </Link>
-        )}
-      </Box>
+          )}
+        </Box>
+      )}
     </Stack>
   );
-}
-
-export function JwtSignInView() {
-  return <ProviderView action="login" />;
-}
-export function JwtSignUpView() {
-  return <ProviderView action="register" />;
-}
-export function JwtResetPasswordView() {
-  return <ProviderView action="reset" />;
-}
-export function JwtUpdatePasswordView() {
-  return <ProviderView action="reset" />;
-}
-export function JwtVerifyView() {
-  return <ProviderView action="register" />;
 }

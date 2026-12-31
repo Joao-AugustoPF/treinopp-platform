@@ -15,6 +15,7 @@ import {
   configuracao,
   redirecionar,
   retornoSeguro,
+  cadastroFechado,
   origemPermitida,
 } from './base';
 
@@ -201,6 +202,7 @@ export function login(req: Request) {
     const action = url.searchParams.get('action');
     if (action && !['register', 'reset'].includes(action))
       return json(400, 'acao_invalida', 'Ação inválida.');
+    if (action && cadastroFechado()) return redirecionar(cfg.painel + '/auth/jwt/sign-in/');
     const fluxo: Fluxo = {
       state: aleatorio(),
       nonce: aleatorio(),

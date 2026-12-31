@@ -1,1 +1,1 @@
-export * from './provider-views';
+export * from './provider-page';

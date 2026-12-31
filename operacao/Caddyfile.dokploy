@@ -19,9 +19,23 @@
 
 	@api host {$API_HOST}
 	handle @api {
+		@inicio {
+			path /
+			method GET HEAD
+		}
+		rewrite @inicio /readyz
 		reverse_proxy 127.0.0.1:8080 {
 			import origem_https
 		}
+	}
+
+	@entrar {
+		host {$LOGIN_HOST}
+		path /
+		method GET HEAD
+	}
+	handle @entrar {
+		redir https://{$PAINEL_HOST}/api/auth/login/ 302
 	}
 
 	@identidade {

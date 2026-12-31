@@ -2,23 +2,19 @@
 # Somente essa entrada participa da rede compartilhada. Não vincule portas ao host.
 x-servidor: &servidor
   image: treinopp-servidor:${VERSAO:-piloto}
-  build:
-    context: ..
-    dockerfile: operacao/Dockerfile
-    target: servidor
+  pull_policy: never
   read_only: true
   security_opt: [no-new-privileges:true]
   tmpfs: ["/tmp:noexec,nosuid,size=100m"]
 
 x-banco: &banco
-  DATABASE_URL: postgres://treinopp_api:${API_DB_PASSWORD:?}@treinopp-piloto-db:5432/treinopp?sslmode=disable
+  - ./iniciar.sh:/iniciar.sh:ro
+  - chave-banco:/credenciais/banco:ro
 
 x-api: &api
-  <<: *banco
   OIDC_ISSUER: https://${LOGIN_HOST:?}/realms/treinopp
   OIDC_AUDIENCE: treinopp-api
   OIDC_JWKS_URL: https://${LOGIN_HOST:?}/realms/treinopp/protocol/openid-connect/certs
-  IA_CHAVE: ${IA_CHAVE:?}
 
 x-dependencias: &dependencias
   migrar: { condition: service_completed_successfully }
@@ -26,16 +22,48 @@ x-dependencias: &dependencias
   identidade: { condition: service_healthy }
 
 services:
+  preparar:
+    image: node:22-alpine
+    network_mode: none
+    security_opt: [no-new-privileges:true]
+    command: [node, /codigo/operacao/credenciais.mjs]
+    environment:
+      PAINEL_HOST: ${PAINEL_HOST:?}
+      LOGIN_HOST: ${LOGIN_HOST:?}
+      API_HOST: ${API_HOST:?}
+      TREINOPP_CADASTRO: ${TREINOPP_CADASTRO:-fechado}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:-}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-}
+      IA_CHAVE: ${IA_CHAVE:-}
+      NFSE_CHAVE: ${NFSE_CHAVE:-}
+      TREINOPP_SESSION_KEY: ${TREINOPP_SESSION_KEY:-}
+    configs:
+      - source: realm
+        target: /modelo
+    volumes:
+      - ./credenciais.mjs:/codigo/operacao/credenciais.mjs:ro
+      - ./preparar.mjs:/codigo/operacao/preparar.mjs:ro
+      - ../backend/dev/keycloak/treinopp-realm.json:/codigo/backend/dev/keycloak/treinopp-realm.json:ro
+      - chave-db:/credenciais/db
+      - chave-identidade:/credenciais/identidade
+      - chave-banco:/credenciais/banco
+      - chave-ia:/credenciais/ia
+      - chave-fiscal:/credenciais/fiscal
+      - chave-painel:/credenciais/painel
   db:
     image: postgres:17.10-alpine
     restart: unless-stopped
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+    entrypoint: [sh, /iniciar.sh, /credenciais/db, --, docker-entrypoint.sh, postgres]
     environment:
       POSTGRES_USER: treinopp_admin
       POSTGRES_DB: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
-      API_DB_PASSWORD: ${API_DB_PASSWORD:?}
-      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
     volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-db:/credenciais/db:ro
       - dados:/var/lib/postgresql/data
       - ../backend/dev/postgres/01-bancos.sql:/docker-entrypoint-initdb.d/01-bancos.sql:ro
     healthcheck:
@@ -48,8 +76,15 @@ services:
         aliases: [treinopp-piloto-db]
   migrar:
     <<: *servidor
+    # Uma única construção para todos os processos Go desta revisão.
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: operacao/Dockerfile
+      target: servidor
+    entrypoint: [sh, /iniciar.sh, /credenciais/banco, --]
     command: [migrate, up]
-    environment: *banco
+    volumes: *banco
     depends_on:
       db: { condition: service_healthy }
     networks: [privada]
@@ -57,6 +92,7 @@ services:
     image: quay.io/keycloak/keycloak:26.8.4
     restart: unless-stopped
     mem_limit: 1g
+    entrypoint: [bash, /iniciar.sh, /opt/keycloak/data/import, --, /opt/keycloak/bin/kc.sh]
     command: [start, --import-realm]
     environment:
       KC_HOSTNAME: https://${LOGIN_HOST:?}
@@ -65,13 +101,10 @@ services:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://db:5432/treinopp_keycloak
       KC_DB_USERNAME: treinopp_keycloak
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
       KC_BOOTSTRAP_ADMIN_USERNAME: operador
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?}
-    configs:
-      - source: realm
-        target: /opt/keycloak/data/import/treinopp-realm.json
     volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-identidade:/opt/keycloak/data/import:ro
       - ./tema:/opt/keycloak/themes/treinopp:ro
     healthcheck:
       test:
@@ -105,15 +138,25 @@ services:
     <<: *servidor
     restart: unless-stopped
     network_mode: service:entrada-treinopp
+    entrypoint: [sh, /iniciar.sh, /credenciais/banco, /credenciais/ia, /credenciais/fiscal, --, api]
+    volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-banco:/credenciais/banco:ro
+      - chave-ia:/credenciais/ia:ro
+      - chave-fiscal:/credenciais/fiscal:ro
     environment:
       <<: *api
       PORT: "8080"
       MENSAGENS_ORIGEM: http://127.0.0.1:8081
-      NFSE_CHAVE: ${NFSE_CHAVE:?}
     depends_on: *dependencias
   mensagens:
     <<: *servidor
     restart: unless-stopped
+    entrypoint: [sh, /iniciar.sh, /credenciais/banco, /credenciais/ia, --]
+    volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-banco:/credenciais/banco:ro
+      - chave-ia:/credenciais/ia:ro
     command: [mensagens]
     network_mode: service:entrada-treinopp
     environment:
@@ -126,11 +169,16 @@ services:
       context: ..
       dockerfile: operacao/Dockerfile
       target: painel
+    entrypoint: [sh, /iniciar.sh, /credenciais/painel, --, node, server.js]
+    volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-painel:/credenciais/painel:ro
     environment:
+      HOSTNAME: 0.0.0.0
+      TREINOPP_CADASTRO: ${TREINOPP_CADASTRO:-fechado}
       TREINOPP_PANEL_URL: https://${PAINEL_HOST:?}
       TREINOPP_API_URL: https://${API_HOST:?}
       TREINOPP_ISSUER: https://${LOGIN_HOST:?}/realms/treinopp
-      TREINOPP_SESSION_KEY: ${TREINOPP_SESSION_KEY:?}
     restart: unless-stopped
     depends_on:
       api: { condition: service_started }
@@ -140,14 +188,15 @@ services:
   operador:
     <<: *servidor
     profiles: [operacao]
-    environment: *banco
-    entrypoint: [liberacao]
+    volumes: *banco
+    entrypoint: [sh, /iniciar.sh, /credenciais/banco, --, liberacao]
     networks: [privada]
   avisos:
     <<: *servidor
     profiles: [push]
+    volumes: *banco
+    entrypoint: [sh, /iniciar.sh, /credenciais/banco, --]
     environment:
-      <<: *banco
       AVISOS_EXPO_HABILITADO: ${AVISOS_EXPO_HABILITADO:-false}
     command: [avisos, -repetir, -habilitar-expo]
     depends_on:
@@ -156,10 +205,16 @@ services:
 
 configs:
   realm:
-    content: ${TREINOPP_REALM:?gere o ambiente com --dokploy}
+    content: ${TREINOPP_REALM:-automatico}
 
 volumes:
   dados:
+  chave-db:
+  chave-identidade:
+  chave-banco:
+  chave-ia:
+  chave-fiscal:
+  chave-painel:
 
 networks:
   privada: { internal: true }

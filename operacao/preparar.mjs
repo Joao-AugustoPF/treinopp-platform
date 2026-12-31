@@ -25,8 +25,18 @@ export function dominios(env) {
   return { PAINEL_HOST, LOGIN_HOST, API_HOST };
 }
 
+export function modoCadastro(env) {
+  const modo = env.TREINOPP_CADASTRO ?? 'aberto';
+  if (!['aberto', 'fechado'].includes(modo)) {
+    throw Error('TREINOPP_CADASTRO deve ser aberto ou fechado.');
+  }
+  return modo;
+}
+
 export function configurar(env) {
   const { PAINEL_HOST, LOGIN_HOST, API_HOST } = dominios(env);
+  const TREINOPP_CADASTRO = modoCadastro(env);
+  const aberto = TREINOPP_CADASTRO === 'aberto';
   const painel = 'https://' + PAINEL_HOST;
   const api = 'https://' + API_HOST;
   const emissor = 'https://' + LOGIN_HOST + '/realms/treinopp';
@@ -39,26 +49,9 @@ export function configurar(env) {
   web.attributes['post.logout.redirect.uris'] = painel + '/auth/jwt/sign-in/';
   realm.sslRequired = 'all';
   realm.bruteForceProtected = true;
-  if (
-    !env.SMTP_USER ||
-    !env.SMTP_PASSWORD ||
-    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.SMTP_FROM ?? '') ||
-    !['465', '587'].includes(env.SMTP_PORT ?? '587')
-  ) {
-    throw Error('Informe SMTP_FROM, SMTP_USER e SMTP_PASSWORD e use SMTP_PORT 587 ou 465.');
-  }
-  const ssl = env.SMTP_PORT === '465';
-  realm.smtpServer = {
-    host: host(env.SMTP_HOST),
-    port: env.SMTP_PORT || '587',
-    from: env.SMTP_FROM,
-    fromDisplayName: 'TreinOPP',
-    auth: 'true',
-    ssl: String(ssl),
-    starttls: String(!ssl),
-    user: env.SMTP_USER,
-    password: env.SMTP_PASSWORD,
-  };
+  realm.registrationAllowed = aberto;
+  realm.resetPasswordAllowed = aberto;
+  realm.smtpServer = aberto ? smtp(env) : {};
   const segredo = () => randomBytes(32).toString('hex');
   const chaveIA = randomBytes(32).toString('base64');
   const banco = {
@@ -69,7 +62,7 @@ export function configurar(env) {
     KEYCLOAK_DB_PASSWORD: segredo(),
   };
   return {
-    'dominios.env': { PAINEL_HOST, LOGIN_HOST, API_HOST },
+    'dominios.env': { PAINEL_HOST, LOGIN_HOST, API_HOST, TREINOPP_CADASTRO },
     'db.env': banco,
     'identidade.env': {
       KC_HOSTNAME: 'https://' + LOGIN_HOST,
@@ -99,6 +92,7 @@ export function configurar(env) {
     },
     'mensagens.env': { PORT: '8081', IA_CHAVE: chaveIA },
     'painel.env': {
+      TREINOPP_CADASTRO,
       TREINOPP_PANEL_URL: painel,
       TREINOPP_API_URL: api,
       TREINOPP_ISSUER: emissor,
@@ -106,6 +100,29 @@ export function configurar(env) {
     },
     'aluno.env': { EXPO_PUBLIC_TREINOPP_API: api, EXPO_PUBLIC_TREINOPP_ISSUER: emissor },
     'treinopp-realm.json': realm,
+  };
+}
+
+function smtp(env) {
+  if (
+    !env.SMTP_USER ||
+    !env.SMTP_PASSWORD ||
+    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.SMTP_FROM ?? '') ||
+    !['465', '587'].includes(env.SMTP_PORT ?? '587')
+  ) {
+    throw Error('Informe SMTP_FROM, SMTP_USER e SMTP_PASSWORD e use SMTP_PORT 587 ou 465.');
+  }
+  const ssl = env.SMTP_PORT === '465';
+  return {
+    host: host(env.SMTP_HOST),
+    port: env.SMTP_PORT || '587',
+    from: env.SMTP_FROM,
+    fromDisplayName: 'TreinOPP',
+    auth: 'true',
+    ssl: String(ssl),
+    starttls: String(!ssl),
+    user: env.SMTP_USER,
+    password: env.SMTP_PASSWORD,
   };
 }
 

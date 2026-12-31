@@ -10,6 +10,10 @@ export type Config = {
   seguro: boolean;
 };
 
+export function cadastroFechado() {
+  return (process.env.TREINOPP_CADASTRO ?? 'aberto') !== 'aberto';
+}
+
 function endereco(valor: string | undefined) {
   if (!valor) throw new Error('Configuração ausente.');
   const url = new URL(valor);

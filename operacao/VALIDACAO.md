@@ -1,5 +1,24 @@
 # Validação do piloto · 31 de dezembro de 2026
 
+## Homologação fechada em Docker
+
+O teste parte de uma instalação nova, com uma base por execução. As imagens dos alvos `servidor` e `painel` usam a etiqueta local `piloto-fechado-3101`. Os testes em Chromium foram executados em 390 e 1440 px.
+
+| Comando na raiz | Resultado local |
+| --- | --- |
+| `node operacao/ensaio.mjs piloto-fechado-3101 --dokploy --fechado --reimplantar` | 19 verificações HTTPS antes e depois. Login disponível. Links antigos de cadastro e recuperação voltaram à entrada. O Keycloak recusou ambos os fluxos para os clientes web e móvel. Nenhum usuário criado ou e-mail enviado. |
+| `node operacao/ensaio.mjs piloto-fechado-3101 --dokploy --reimplantar` | 17 verificações HTTPS antes e depois. Cadastro, confirmação via Mailpit, liberação manual, revogação e nova liberação passaram. As duas sessões de teste retomaram o painel depois da recriação dos contêineres. |
+
+O ensaio fechado gerou as chaves e senhas em um contêiner sem rede. Nos dois ensaios, valores inválidos de teste em `API_DB_PASSWORD`, `TREINOPP_REALM` e `TREINOPP_SESSION_KEY` no processo local não substituíram a configuração da instalação. A recriação usou as mesmas versões das imagens. O PostgreSQL manteve o identificador do banco, as migrações e os vínculos. O Keycloak manteve o identificador do realm e a quantidade esperada de usuários verificados.
+
+### Painel e app do aluno
+
+- Na raiz do painel, passaram os 225 testes de `node --experimental-transform-types --test --test-concurrency=2 qa/painel/*.test.mjs operacao/*.test.mjs`, os tipos, o lint, o formato e a verificação de ícones.
+- Em `treinup-app`, passaram os 41 testes de `node --experimental-strip-types --test --test-concurrency=2 tests/*.test.mjs`, `npm run typecheck`, `npm run lint`, `npm run test:contract` e a formatação dos arquivos alterados.
+- Executei `node node_modules/expo/bin/cli export --platform all --max-workers 1` com as variáveis dos perfis `piloto` e `production`, em diretórios distintos. Os pacotes JavaScript de Android e iOS contêm as origens da API e do login. A exportação web foi conferida no Chromium em 320, 390 e 844 px, sem acesso à rede externa. No perfil interno, tanto `/login` como `/register` apresentam a entrada com conta existente. Entrar e usar convite iniciam o login. No perfil das lojas, os botões de cadastro e recuperação iniciam os respectivos fluxos. A navegação ao provedor foi interceptada localmente. Falta validar o retorno nos aparelhos com os pacotes assinados.
+
+Os ensaios locais incluem o acesso direto ao domínio do login pela entrada do painel e o estado da API na raiz. Depois de cada implantação, valide novamente o HTTPS e a política efetiva do Keycloak no servidor.
+
 ## Candidata `release/piloto-v1`
 
 - **Painel** · Na raiz, `node --experimental-transform-types --test --test-concurrency=2 qa/painel/*.test.mjs` passou nos 216 testes. `npm run fm:check` e `npm run icones:check` passaram com 95 ícones locais.
@@ -38,7 +57,7 @@ Após os ajustes, repeti os 35 testes do app, a análise de tipos, o lint, a ver
 
 ## O que continua pendente
 
-- Confirmar DNS e TLS de `painel.treinopp.com`, `api.treinopp.com` e `login.treinopp.com`. Configurar SMTP e as credenciais de produção no Dokploy. Validar as nove verificações contra os serviços publicados.
+- A cada atualização, confirmar HTTPS e o roteamento de `painel.treinopp.com`, `api.treinopp.com` e `login.treinopp.com` com o serviço ativo. Executar as 19 verificações do piloto fechado. Antes de abrir o cadastro, configurar SMTP, validar a entrega e repetir as 17 verificações da instalação aberta.
 - Confirmar login, recuperação e retorno ao app nos domínios reais. Conferir as origens do perfil de produção nos pacotes assinados, instalar em Android e iOS e homologar antes de enviar às lojas. Validar entrega de push depois de configurar Firebase e Apple.
 - Designar quem atende os protocolos de exclusão. Revisar responsável, contato, tratamento de dados de saúde, retenção, declarações de privacidade e textos das lojas antes de expor as páginas aos clientes. O protocolo registra um pedido para análise manual.
 - Homologar separadamente Mercado Pago por vendedor, NFS-e, WhatsApp, provedores de IA e notificações externas antes de oferecer esses recursos. Os ensaios locais não processaram transações nem dispararam mensagens para clientes.

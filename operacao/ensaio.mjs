@@ -18,7 +18,10 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import { preparar } from './preparar.mjs';
 
 const versao = process.argv[2];
-const dokploy = process.argv[3] === '--dokploy';
+const dokploy = process.argv.includes('--dokploy');
+const fechado = process.argv.includes('--fechado');
+const reimplantar = process.argv.includes('--reimplantar');
+if (reimplantar && !dokploy) throw Error('O ensaio de atualização exige --dokploy.');
 if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(versao ?? '')) {
   throw Error('Informe a etiqueta das duas imagens locais para o ensaio.');
 }
@@ -31,6 +34,7 @@ const env = {
   ...process.env,
   TREINOPP_CONFIG: pasta.replaceAll('\\', '/'),
   VERSAO: versao,
+  TREINOPP_CADASTRO: fechado ? 'fechado' : 'aberto',
   PAINEL_HOST: 'painel.example.org',
   API_HOST: 'api.example.org',
   LOGIN_HOST: 'login.example.org',
@@ -38,11 +42,13 @@ const env = {
   QA_PUBLICA: '10.216.' + (bloco + 1) + '.0/24',
   QA_ENTRADA: '10.217.' + bloco + '.0/24',
   COMPOSE_PROFILES: '',
+  AVISOS_EXPO_HABILITADO: 'false',
 };
+delete env.COMPOSE_ENV_FILES;
 const base = [
   'compose',
   '--env-file',
-  join(pasta, dokploy ? '.env.dokploy' : 'dominios.env'),
+  join(pasta, dokploy && !fechado ? '.env.dokploy' : 'dominios.env'),
   '-p',
   projeto,
   '-f',
@@ -61,38 +67,95 @@ function compose(...args) {
   });
 }
 
-function prepararEnsaio() {
-  preparar(
-    pasta,
-    {
-      ...env,
-      SMTP_HOST: 'smtp.example.org',
-      SMTP_FROM: 'qa@example.org',
-      SMTP_USER: 'qa',
-      SMTP_PORT: '587',
-      SMTP_PASSWORD: randomBytes(16).toString('hex'),
-    },
-    { dokploy }
+function prepararPilotoFechado() {
+  const montar = (origem, destino) => [
+    '--mount',
+    'type=bind,source=' + join(import.meta.dirname, origem) + ',target=' + destino + ',readonly',
+  ];
+  execFileSync(
+    'docker',
+    [
+      'run',
+      '--rm',
+      '--pull',
+      'never',
+      '--network',
+      'none',
+      '--read-only',
+      ...(process.getuid ? ['--user', process.getuid() + ':' + process.getgid()] : []),
+      ...montar('preparar.mjs', '/codigo/operacao/preparar.mjs'),
+      ...montar(
+        '../backend/dev/keycloak/treinopp-realm.json',
+        '/codigo/backend/dev/keycloak/treinopp-realm.json'
+      ),
+      '--mount',
+      'type=bind,source=' + tmp + ',target=/privado',
+      '-e',
+      'TREINOPP_CADASTRO',
+      '-e',
+      'PAINEL_HOST',
+      '-e',
+      'API_HOST',
+      '-e',
+      'LOGIN_HOST',
+      'node:22-alpine',
+      'node',
+      '/codigo/operacao/preparar.mjs',
+      '/privado/config',
+      '--dokploy',
+    ],
+    opcoes
   );
+}
+
+function prepararEnsaio() {
+  if (fechado && dokploy) {
+    prepararPilotoFechado();
+  } else {
+    preparar(
+      pasta,
+      {
+        ...env,
+        SMTP_HOST: 'smtp.example.org',
+        SMTP_FROM: 'qa@example.org',
+        SMTP_USER: 'qa',
+        SMTP_PORT: '587',
+        SMTP_PASSWORD: randomBytes(16).toString('hex'),
+      },
+      { dokploy }
+    );
+  }
+  if (dokploy) {
+    // Na interpolação do Compose, o shell tem preferência sobre o arquivo de QA.
+    for (const linha of readFileSync(join(pasta, '.env.dokploy'), 'utf8').trim().split('\n')) {
+      delete env[linha.split('=', 1)[0]];
+    }
+  }
   mkdirSync(join(pasta, 'ca'));
   mkdirSync(join(pasta, 'amostras'));
   const caddy = dokploy
     ? '{\n  admin off\n}\npainel.example.org, login.example.org, api.example.org {\n  reverse_proxy entrada-treinopp:8085\n}\n'
     : readFileSync(new URL('Caddyfile', import.meta.url), 'utf8');
   writeFileSync(join(pasta, 'Caddyfile'), caddy.replace('admin off', 'admin off\n  local_certs'));
-  const arquivo = join(pasta, 'treinopp-realm.json');
-  const realm = JSON.parse(readFileSync(arquivo, 'utf8'));
-  realm.smtpServer = {
-    host: 'mailpit',
-    port: '1025',
-    from: 'qa@example.org',
-    auth: 'false',
-    ssl: 'false',
-    starttls: 'false',
-  };
-  writeFileSync(arquivo, JSON.stringify(realm));
-  if (dokploy) env.TREINOPP_REALM = JSON.stringify(realm);
+  if (!fechado) {
+    const arquivo = join(pasta, 'treinopp-realm.json');
+    const realm = JSON.parse(readFileSync(arquivo, 'utf8'));
+    realm.smtpServer = {
+      host: 'mailpit',
+      port: '1025',
+      from: 'qa@example.org',
+      auth: 'false',
+      ssl: 'false',
+      starttls: 'false',
+    };
+    writeFileSync(arquivo, JSON.stringify(realm));
+    if (dokploy) env.TREINOPP_REALM = JSON.stringify(realm);
+  }
   const conf = JSON.parse(compose('--profile', 'ensaio', 'config', '--format', 'json'));
+  if (dokploy && fechado) {
+    assert.equal(conf.configs.realm.content, 'automatico');
+    assert.ok(!conf.services.preparar.environment.POSTGRES_PASSWORD);
+  }
   assert.equal(conf.name, projeto);
   assert.ok(Object.values(conf.networks).every((n) => n.internal && !n.external));
   assert.ok(
@@ -101,17 +164,116 @@ function prepararEnsaio() {
   assert.ok(Object.values(conf.services).every((s) => !s.ports?.length));
 }
 
+function subir(...servicos) {
+  compose('up', '-d', '--no-build', '--pull', 'never', ...servicos);
+}
+
+function conferirHttps() {
+  console.log(compose('exec', '-T', 'painel', 'node', '/operacao/verificar.mjs').trim());
+}
+
+function estadoPersistido() {
+  const consultar = (base, sql) =>
+    compose(
+      'exec',
+      '-T',
+      'db',
+      'psql',
+      '-XAtq',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-U',
+      'treinopp_admin',
+      '-d',
+      base,
+      '-c',
+      sql
+    ).trim();
+  const quantidade = fechado ? 0 : 2;
+  const dados = consultar(
+    'treinopp',
+    `
+    SELECT system_identifier FROM pg_control_system();
+    SELECT versao, checksum, aplicada_em FROM migracoes_aplicadas ORDER BY versao;
+    SELECT academia_id, usuario_id FROM vinculos WHERE ativo ORDER BY academia_id, usuario_id;`
+  );
+  assert.equal(
+    consultar(
+      'treinopp',
+      'SELECT (SELECT count(*) FROM academias), (SELECT count(*) FROM usuarios)'
+    ),
+    quantidade + '|' + quantidade
+  );
+  const realm = consultar('treinopp_keycloak', "SELECT id FROM realm WHERE name = 'treinopp'");
+  assert.ok(realm);
+  assert.equal(
+    consultar(
+      'treinopp_keycloak',
+      `
+    SELECT count(*) FROM user_entity u JOIN realm r ON r.id = u.realm_id
+    WHERE r.name = 'treinopp' AND u.email_verified`
+    ),
+    String(quantidade)
+  );
+  return { dados, realm };
+}
+
+function testarAtualizacao() {
+  const antes = estadoPersistido();
+  const anterior = compose('ps', '-q', 'db').trim();
+  assert.ok(anterior);
+  subir(
+    '--force-recreate',
+    '--wait',
+    '--wait-timeout',
+    '240',
+    'preparar',
+    'db',
+    'migrar',
+    'identidade',
+    'entrada-treinopp',
+    'api',
+    'mensagens',
+    'painel'
+  );
+  assert.notEqual(compose('ps', '-q', 'db').trim(), anterior);
+  const depois = estadoPersistido();
+  assert.ok(antes.dados === depois.dados, 'Banco, migrações ou vínculos mudaram na atualização.');
+  assert.ok(antes.realm === depois.realm, 'A atualização recriou o realm.');
+  conferirHttps();
+  console.log('Atualização verificada com o banco e o realm originais.');
+}
+
 async function cadastro() {
   // Só o controlador tem acesso ao Docker. O navegador pede a liberação pelo terminal.
   const filho = spawn(
     'docker',
-    [...base, 'run', '--no-deps', '--pull', 'never', '--rm', '-T', 'navegador'],
-    { ...opcoes, stdio: ['pipe', 'pipe', 'inherit'], timeout: 180000 }
+    [
+      ...base,
+      'run',
+      '--no-deps',
+      '--pull',
+      'never',
+      '--rm',
+      '-T',
+      '-e',
+      'QA_REIMPLANTAR=' + Number(reimplantar),
+      'navegador',
+    ],
+    { ...opcoes, stdio: ['pipe', 'pipe', 'inherit'], timeout: reimplantar ? 480000 : 180000 }
   );
   const encerrado = once(filho, 'close');
-  const tipos = new Set(['academia', 'personal']);
+  const tipos = new Set(fechado ? [] : ['academia', 'personal']);
+  let atualizou = false;
   try {
     for await (const linha of createInterface({ input: filho.stdout })) {
+      if (linha === 'reimplantar') {
+        assert.ok(reimplantar && !atualizou && tipos.size === 0);
+        testarAtualizacao();
+        atualizou = true;
+        filho.stdin.write('ok\n');
+        continue;
+      }
       const pedido = /^liberar ([1-9]\d*) (academia|personal)$/.exec(linha);
       if (!pedido) continue;
       const [, id, tipo] = pedido;
@@ -126,6 +288,7 @@ async function cadastro() {
     const [codigo] = await encerrado;
     assert.equal(codigo, 0, 'Falha no navegador isolado');
     assert.equal(tipos.size, 0);
+    assert.equal(atualizou, reimplantar);
   } finally {
     filho.stdin.end();
   }
@@ -135,7 +298,6 @@ let iniciou = false;
 try {
   prepararEnsaio();
   iniciou = true;
-  const subir = (...servicos) => compose('up', '-d', '--no-build', '--pull', 'never', ...servicos);
   subir('entrada', 'mailpit', 'db');
   const raiz = '/data/caddy/pki/authorities/local/root.crt';
   for (let tentativa = 1; tentativa <= 30; tentativa++) {
@@ -152,12 +314,12 @@ try {
   }
   compose('cp', 'entrada:' + raiz, join(pasta, 'ca', 'root.crt'));
   subir('--wait', '--wait-timeout', '200');
-  console.log(compose('exec', '-T', 'painel', 'node', '/operacao/verificar.mjs').trim());
+  conferirHttps();
   await cadastro();
   if (process.env.TREINOPP_CAPTURAS) {
     mkdirSync(process.env.TREINOPP_CAPTURAS, { recursive: true });
     for (const tipo of ['academia', 'personal']) {
-      for (const tela of ['entrar', 'cadastro']) {
+      for (const tela of fechado ? ['entrar', 'fechado'] : ['entrar', 'cadastro']) {
         const nome = tela + '-' + tipo + '.png';
         copyFileSync(
           join(pasta, 'amostras', nome),
@@ -167,7 +329,11 @@ try {
       }
     }
   }
-  console.log('Cadastro, confirmação, liberação manual e acesso de academia e personal aprovados.');
+  console.log(
+    fechado
+      ? 'Piloto fechado verificado no painel e no Keycloak. Sem envio de e-mail.'
+      : 'Cadastro, confirmação, liberação manual e acesso de academia e personal aprovados.'
+  );
 } finally {
   if (iniciou) compose('down', '--volumes', '--timeout', '12');
   rmSync(tmp, { recursive: true });

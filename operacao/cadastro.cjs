@@ -25,6 +25,15 @@ async function confirmar(email) {
   throw Error('E-mail de verificação ausente.');
 }
 
+async function pedirAoControlador(...pedido) {
+  const resposta = once(process.stdin, 'data');
+  process.stdin.resume();
+  console.log(...pedido);
+  const [sinal] = await resposta;
+  process.stdin.pause();
+  assert.equal(sinal.toString().trim(), 'ok');
+}
+
 async function cadastrar(browser, tipo) {
   const personal = tipo === 'personal';
   const page = await browser.newPage({
@@ -59,6 +68,45 @@ async function cadastrar(browser, tipo) {
     const caixa = await page.getByRole('main').boundingBox();
     assert.ok(caixa && Math.abs(caixa.x * 2 + caixa.width - page.viewportSize().width) <= 2);
     await page.screenshot({ path: '/amostras/' + tela + '-' + tipo + '.png', fullPage: true });
+  }
+  if (process.env.TREINOPP_CADASTRO === 'fechado') {
+    const acesso = host + '/auth/jwt/sign-in/';
+    for (const rota of ['sign-in', 'sign-up', 'reset-password', 'update-password']) {
+      etapa = tipo + ' · piloto fechado · ' + rota;
+      await page.goto(host + '/auth/jwt/' + rota + '/');
+      await page.waitForURL(acesso);
+      await page.getByText(/Piloto fechado/).waitFor();
+      assert.equal(await page.getByRole('link', { name: /Criar uma conta|Esqueceu/ }).count(), 0);
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+      );
+    }
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: '/amostras/fechado-' + tipo + '.png', fullPage: true });
+    etapa = tipo + ' · login do piloto';
+    await page.getByRole('link', { name: 'Entrar', exact: true }).click();
+    await conferirTela('entrar');
+    await page.locator('input[name="username"]').waitFor();
+    assert.equal(
+      await page.locator('a[href*="registration"],a[href*="reset-credentials"]').count(),
+      0
+    );
+    const oidc = new URL(page.url());
+    assert.equal(oidc.origin, 'https://login.example.org');
+    for (const op of ['registrations', 'forgot-credentials']) {
+      etapa = tipo + ' · Keycloak fechado · ' + op;
+      oidc.pathname = '/realms/treinopp/protocol/openid-connect/' + op;
+      if (personal) {
+        oidc.searchParams.set('client_id', 'treinopp-app');
+        oidc.searchParams.set('redirect_uri', 'treinopp://auth/callback');
+      }
+      const r = await page.request.get(oidc.href, { maxRedirects: 0 });
+      respostas.push(op + ' HTTP ' + r.status());
+      assert.ok([400, 403].includes(r.status()));
+    }
+    const caixa = await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json());
+    assert.equal(caixa.total, 0);
+    return page;
   }
   etapa = tipo + ' · visualizar o login';
   await page.goto(host + '/api/auth/login/');
@@ -107,12 +155,7 @@ async function cadastrar(browser, tipo) {
   assert.equal(await botao('Criar espaço').count(), 0);
   const conta = await page.getByText(/^Conta #\d+$/).textContent();
   etapa = tipo + ' · liberar e recarregar permissões';
-  const liberado = once(process.stdin, 'data');
-  process.stdin.resume();
-  console.log('liberar', conta.split('#')[1], tipo);
-  const [sinal] = await liberado;
-  process.stdin.pause();
-  assert.equal(sinal.toString().trim(), 'ok');
+  await pedirAoControlador('liberar', conta.split('#')[1], tipo);
   await botao('Verificar liberação').click();
   await botao('Criar espaço').click();
   etapa = tipo + ' · cadastrar o espaço';
@@ -126,7 +169,7 @@ async function cadastrar(browser, tipo) {
   await page.getByText('Atalhos', { exact: true }).first().waitFor();
   await page.reload();
   await page.getByText('Atalhos', { exact: true }).first().waitFor();
-  await page.close();
+  return page;
 }
 
 async function executar() {
@@ -135,8 +178,24 @@ async function executar() {
     executablePath: '/ms-playwright/chromium-1208/chrome-linux64/chrome',
   });
   try {
-    await cadastrar(browser, 'academia');
-    await cadastrar(browser, 'personal');
+    const paginas = [];
+    for (const tipo of ['academia', 'personal']) {
+      paginas.push(await cadastrar(browser, tipo));
+    }
+    if (process.env.QA_REIMPLANTAR === '1') {
+      etapa = 'reimplantar preservando os volumes';
+      await pedirAoControlador('reimplantar');
+      for (const page of paginas) {
+        etapa = 'conferir acesso após a atualização';
+        if (process.env.TREINOPP_CADASTRO === 'fechado') {
+          await page.goto('https://painel.example.org/auth/jwt/sign-in/');
+          await page.getByText(/Piloto fechado/).waitFor();
+        } else {
+          await page.reload();
+          await page.getByText('Atalhos', { exact: true }).first().waitFor();
+        }
+      }
+    }
   } finally {
     await browser.close();
   }

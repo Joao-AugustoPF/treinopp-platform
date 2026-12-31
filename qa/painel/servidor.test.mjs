@@ -17,9 +17,8 @@ register(
   }
 `)
 );
-const { caminhoValido, configuracao, retornoSeguro } = await import(
-  '../../src/lib/server/oidc/base.ts'
-);
+const { caminhoValido, configuracao, retornoSeguro } =
+  await import('../../src/lib/server/oidc/base.ts');
 const { callback, login, logout } = await import('../../src/lib/server/oidc/sessao.ts');
 const { midia, ponte, retornoMercadoPago } = await import('../../src/lib/server/oidc/ponte.ts');
 
@@ -38,6 +37,29 @@ test('aceita somente retornos internos e segmentos de recurso', () => {
   assert.equal(caminhoValido(['academias', '12', 'alunos']), true);
   for (const partes of [['..'], ['a/b'], ['%2e%2e'], ['https://evil.test'], []]) {
     assert.equal(caminhoValido(partes), false);
+  }
+});
+
+test('sem cadastro, login funciona e a ponte não inicia registro ou troca de senha', (t) => {
+  const original = process.env;
+  t.after(() => {
+    process.env = original;
+  });
+  process.env = {
+    ...original,
+    TREINOPP_CADASTRO: 'fechado',
+    TREINOPP_ISSUER: 'https://login.example.org/realms/treinopp',
+    TREINOPP_API_URL: 'https://api.example.org',
+    TREINOPP_PANEL_URL: 'https://painel.example.org',
+    TREINOPP_SESSION_KEY: randomBytes(32).toString('base64'),
+  };
+  const inicio = 'https://painel.example.org/api/auth/login/';
+  assert.match(login(new Request(inicio)).headers.get('location'), /openid-connect\/auth\?/);
+  for (const acao of ['register', 'reset']) {
+    const res = login(new Request(inicio + '?action=' + acao));
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), 'https://painel.example.org/auth/jwt/sign-in/');
+    assert.equal(res.headers.has('set-cookie'), false);
   }
 });
 

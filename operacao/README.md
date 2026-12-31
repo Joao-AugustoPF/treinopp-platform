@@ -15,6 +15,7 @@ docker build -f operacao/Dockerfile --target painel -t treinopp-painel:ensaio .
 docker pull postgres:17.10-alpine
 docker pull quay.io/keycloak/keycloak:26.8.4
 docker pull caddy:2.10-alpine
+docker pull node:22-alpine
 docker pull axllent/mailpit:v1.27.8
 docker pull mcr.microsoft.com/playwright:v1.58.2-noble
 node operacao/ensaio.mjs ensaio
@@ -28,12 +29,24 @@ Para guardar uma prévia das telas vazias de login e cadastro, defina `TREINOPP_
 
 Use o projeto TreinOPP, ambiente production, repositório `Joao-AugustoPF/treinopp-platform`, branch `release/piloto-v1`. O painel, a API e o login usam a mesma revisão. O app do aluno fica em `Joao-AugustoPF/treinup-app` e só vai às lojas após homologação.
 
-1. Depois de construir as duas imagens, rode `node operacao/ensaio.mjs ensaio --dokploy`. Ele simula a terminação TLS do Traefik, testa os três endereços e exige que o acesso público à administração do Keycloak responda 404. Não usa a rede externa do servidor.
-2. Defina `PAINEL_HOST=painel.treinopp.com`, `API_HOST=api.treinopp.com` e `LOGIN_HOST=login.treinopp.com`. Configure `SMTP_HOST`, `SMTP_PORT` (587 ou 465), `SMTP_FROM`, `SMTP_USER` e `SMTP_PASSWORD` em um ambiente privado. Sem SMTP, mantenha o cadastro público fechado.
-3. Na primeira instalação, gere uma única pasta privada fora do Git com `node operacao/preparar.mjs /srv/treinopp-privado --dokploy`. Guarde uma cópia protegida. O arquivo `.env.dokploy` contém as senhas e a importação do realm. Use-o somente no ambiente restrito do Compose. Nunca imprima a configuração expandida nos logs. Preserve chaves e volume nas atualizações. O Keycloak importa o realm na primeira inicialização. A troca posterior de SMTP é feita no administrador privado.
-4. No serviço Docker Compose, selecione o GitHub acima e o caminho `./operacao/dokploy.yaml`. Use Compose com suporte a `configs.content`. Configure `VERSAO` com a revisão do código. Deixe a implantação automática desligada durante a homologação. Valide com `docker compose --env-file /srv/treinopp-privado/.env.dokploy -f operacao/dokploy.yaml config --quiet`.
+1. Depois de construir as duas imagens, rode `node operacao/ensaio.mjs ensaio --dokploy --fechado --reimplantar`. Repita sem `--fechado` para testar o cadastro com e-mail local. O ensaio simula a terminação TLS do Traefik, testa os três endereços e exige que o acesso público à administração do Keycloak responda 404. Não usa a rede externa do servidor.
+2. Defina `PAINEL_HOST=painel.treinopp.com`, `API_HOST=api.treinopp.com` e `LOGIN_HOST=login.treinopp.com`. Para a primeira instalação sem SMTP, defina **`TREINOPP_CADASTRO=fechado`** antes de gerar a configuração. O Keycloak mantém a verificação de e-mail, sem permitir novos cadastros ou recuperação de senha. Não há contas de teste. A primeira instalação aberta exige os cinco parâmetros SMTP descritos abaixo.
+3. Para uma instalação fechada nova, informe apenas essas quatro variáveis no ambiente do Compose. O serviço `preparar` gera as credenciais uma vez no servidor, sem rede. Cada processo lê apenas os volumes privados que usa. Guarde uma cópia protegida do banco e dos seis volumes `chave-*` juntos. Nos próximos deploys preserve o projeto, os volumes e os nomes dos serviços. Se houver um conjunto incompleto, restaure-o antes de prosseguir.
+4. No serviço Docker Compose, selecione o GitHub acima e o caminho `./operacao/dokploy.yaml`. Use Compose com suporte a `configs.content`. Configure `VERSAO` com a revisão do código. Deixe a implantação automática desligada durante a homologação. Se já houver um ambiente gerado com `node operacao/preparar.mjs /srv/treinopp-privado --dokploy`, mantenha o `.env.dokploy` inteiro sob acesso restrito. Essa modalidade permite instalar com SMTP. Nunca imprima a configuração expandida nos logs.
 5. No Dokploy, associe os três domínios HTTPS ao serviço **entrada-treinopp**, porta interna **8085**, caminho `/`, mantendo o Host original. Restrinja a rede `dokploy-network` a essa entrada. O Traefik termina TLS. Mantenha o certificado de origem válido e a verificação estrita do Cloudflare. Preserve o acesso administrativo de `internal.treinopp.com`. Confira que a API, o painel e o Keycloak não estão publicados diretamente.
-6. Confira as migrações, execute `node --env-file=/srv/treinopp-privado/dominios.env operacao/verificar.mjs`, teste entrega e recuperação de senha e siga o roteiro de homologação. O operador pode executar `liberacao liberar NUMERO academia` ou `liberacao liberar NUMERO personal` no contêiner da API após conferir o titular. A cobrança da plataforma permanece manual.
+6. Confira as migrações e execute `node operacao/verificar.mjs` com os três hosts e o modo de cadastro no ambiente. O teste consulta os dois clientes diretamente no Keycloak, sem preencher dados nem enviar e-mails. A configuração de cadastro do painel precisa coincidir com a do realm.
+
+### Conferir uma atualização local
+
+O ensaio fechado usa apenas as variáveis públicas do arquivo de domínios e testa a geração automática de credenciais no servidor. O ensaio aberto usa o arquivo privado gerado para QA e o Mailpit. Ambos descartam as variáveis homônimas da máquina.
+
+Com `--reimplantar`, o navegador fica aberto durante a recriação dos serviços do piloto com as mesmas imagens e os volumes de teste. A verificação compara a identidade do banco, as migrações aplicadas, as contas, os vínculos e o realm. Depois repete os testes HTTPS e recarrega as telas. No modo aberto, a academia e o personal precisam retomar o painel sem refazer o login. Esse ensaio não substitui o teste de uma migração entre duas versões nem a restauração de um backup.
+
+### Abrir o cadastro depois da homologação fechada
+
+No administrador privado do Keycloak, configure e valide a entrega SMTP no realm `treinopp`. Somente quando a abertura for autorizada habilite registro e recuperação de senha, mantendo confirmação de e-mail. Atualize `TREINOPP_CADASTRO=aberto` nas variáveis do painel e em `dominios.env`. Reimplante e repita a verificação. O importador ignora realms existentes. Não recrie o banco, as chaves ou o realm para mudar essa opção.
+
+Com uma conta de teste, valide entrega, recuperação de senha e a liberação manual. Após conferir o titular, use `docker compose run --rm operador liberar NUMERO academia` ou troque o último argumento por `personal` no projeto Compose do piloto. A cobrança da plataforma permanece manual.
 
 ## Instalar em um servidor novo
 

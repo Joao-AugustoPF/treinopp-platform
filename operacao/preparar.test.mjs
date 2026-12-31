@@ -77,8 +77,26 @@ test('recusa configuração incompleta, domínios conflitantes e credenciais na 
     { API_HOST: 'http://localhost' },
     { API_HOST: 'pessoa@api.example.org' },
     { SMTP_PORT: '25' },
+    { TREINOPP_CADASTRO: 'fehchado' },
   ]) {
     assert.throws(() => configurar({ ...env, ...entrada }));
+  }
+});
+
+test('o piloto fechado dispensa SMTP sem liberar cadastro ou recuperação no Keycloak', () => {
+  const { PAINEL_HOST, API_HOST, LOGIN_HOST } = env;
+  const semEmail = { PAINEL_HOST, API_HOST, LOGIN_HOST };
+  assert.throws(() => configurar(semEmail), /SMTP/);
+  for (const origem of [semEmail, env]) {
+    const arquivos = configurar({ ...origem, TREINOPP_CADASTRO: 'fechado' });
+    const realm = arquivos['treinopp-realm.json'];
+    assert.equal(realm.registrationAllowed, false);
+    assert.equal(realm.resetPasswordAllowed, false);
+    assert.equal(realm.verifyEmail, true);
+    assert.deepEqual(realm.smtpServer, {});
+    assert.equal(arquivos['painel.env'].TREINOPP_CADASTRO, 'fechado');
+    assert.equal(arquivos['dominios.env'].TREINOPP_CADASTRO, 'fechado');
+    assert.ok(!JSON.stringify(arquivos).includes(env.SMTP_PASSWORD));
   }
 });
 
@@ -96,11 +114,19 @@ test('o preparo nunca substitui as configurações de uma instalação anterior'
 test('a conferência verifica o retorno do login e falha com troca de origem ou banco indisponível', async () => {
   const issuer = 'https://login.example.org/realms/treinopp';
   const oidc = issuer + '/protocol/openid-connect/';
+  const login = (bloqueado) =>
+    new Response('<div id="kc-header-wrapper"></div>' + (bloqueado ? '' : '<form></form>'), {
+      status: bloqueado ? 400 : 200,
+      headers: { 'content-type': 'text/html' },
+    });
   let retorno = 'https://painel.example.org/api/auth/callback/';
   const testar = async (url, opcoes) => {
     assert.equal(opcoes.redirect, 'manual');
     const { pathname } = new URL(url);
-    if (pathname === '/readyz') return Response.json({ status: 'ok' });
+    if (url.startsWith('https://login.example.org/?'))
+      return Response.redirect('https://painel.example.org/api/auth/login/', 302);
+    if (pathname === '/readyz' || url === 'https://api.example.org/')
+      return Response.json({ status: 'ok' });
     if (pathname === '/v1/me') return Response.json({ code: 'nao_autenticado' }, { status: 401 });
     if (pathname === '/admin/' || pathname.startsWith('/realms/master/')) {
       return new Response(null, { status: 404 });
@@ -113,6 +139,7 @@ test('a conferência verifica o retorno do login e falha com troca de origem ou 
         token_endpoint: oidc + 'token',
       });
     }
+    if (url.startsWith(oidc)) return login(false);
     if (pathname.startsWith('/api/auth/')) {
       const endereco = new URL(oidc + (pathname.endsWith('/login/') ? 'auth' : 'registrations'));
       endereco.search = new URLSearchParams({
@@ -128,7 +155,28 @@ test('a conferência verifica o retorno do login e falha com troca de origem ou 
     }
     return new Response('TreinOPP', { headers: { 'content-type': 'text/html' } });
   };
-  assert.equal((await conferir(env, testar)).length, 9);
+  assert.equal((await conferir(env, testar)).length, 17);
+  const fechado = { ...env, TREINOPP_CADASTRO: 'fechado' };
+  await assert.rejects(conferir(fechado, testar), /sign-up/);
+  const testarFechado = (url, opcoes) => {
+    if (url.endsWith('/sign-up/') || url.includes('?action='))
+      return Response.redirect('https://painel.example.org/auth/jwt/sign-in/', 303);
+    if (url.startsWith(oidc) && !url.startsWith(oidc + 'auth?')) return login(true);
+    return testar(url, opcoes);
+  };
+  const urls = await conferir(fechado, testarFechado);
+  assert.equal(urls.length, 19);
+  assert.ok(urls.every((endereco) => !endereco.includes('?')));
+  // A interface pode esconder o link e o realm antigo ainda permitir cadastro pelo aplicativo.
+  await assert.rejects(
+    conferir(fechado, (url, opcoes) =>
+      url.startsWith(oidc + 'registrations?') && url.includes('client_id=treinopp-app')
+        ? login(false)
+        : testarFechado(url, opcoes)
+    ),
+    /registrations/
+  );
+  await assert.rejects(conferir(env, testarFechado), /sign-up/);
   for (const publico of ['/admin/', '/realms/master/']) {
     await assert.rejects(
       conferir(env, (url, opcoes) =>
