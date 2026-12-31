@@ -239,9 +239,11 @@ func acessoEquipe(w http.ResponseWriter, r *http.Request, db *sql.DB, admin bool
 	return acesso.Require(w, r, db, "admin", "treinador", "recepcao")
 }
 
+const limiteEntradaIA = 16384
+
 func entradaValida(finalidade, instrucao, entrada string) bool {
 	return (finalidade == "resposta" || finalidade == "treino" || finalidade == "chat") && utf8.ValidString(instrucao) && utf8.ValidString(entrada) &&
-		len(instrucao) <= 8192 && len(entrada) <= 16384 && strings.TrimSpace(instrucao) != "" && strings.TrimSpace(entrada) != ""
+		len(instrucao) <= 8192 && len(entrada) <= limiteEntradaIA && strings.TrimSpace(instrucao) != "" && strings.TrimSpace(entrada) != ""
 }
 
 // Gerar reserva uma chamada antes de acessar o provedor. Falhas também consomem cota.

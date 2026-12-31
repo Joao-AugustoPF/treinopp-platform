@@ -109,6 +109,26 @@ await comPainel(async (ctx) => {
   await botao('Próximas aulas').click();
   assert.equal(await botao('Próximas aulas').first().getAttribute('aria-pressed'), 'true');
   assert.equal(api.ia.chamadas.openai, 2);
+  await botao('Escolher agente no chat').click();
+  await page.getByRole('menuitem', { name: 'Personal', exact: true }).click();
+  await botao('Remover Treinos dos alunos').waitFor();
+  await botao('Todas as fontes').click();
+  await botao('Especialidades', dialog).click();
+  await botao('Pronto', dialog).click();
+  await campo.fill('Quais exercícios de supino reto com barra temos?');
+  api.ia.enfileirar('openai', 'Confira a seleção do catálogo.');
+  await botao('Enviar pedido').click();
+  await page.getByText('Confira a seleção do catálogo.', { exact: true }).waitFor();
+  const contexto = JSON.parse(api.ia.entradas.at(-1).split('\nSolicitação e contexto: ')[1]);
+  assert.equal(contexto.papel, 'Personal');
+  assert.ok(contexto.fontes.some((f) => f.fonte === 'especialidades'));
+  assert.ok(!contexto.fontes.some((f) => f.fonte === 'aulas'));
+  assert.match(
+    contexto.fontes.find((f) => f.fonte === 'exercicios').itens[0],
+    /supino reto com barra/i
+  );
+  await botao('Remover Treinos dos alunos').waitFor();
+  assert.equal(api.ia.chamadas.openai, 3);
   console.log(
     'Assistente, chave local, arrastar, tocar, contexto, histórico e comunicado interno com confirmação no banco isolado verificados.'
   );

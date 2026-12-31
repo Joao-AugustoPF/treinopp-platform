@@ -21,8 +21,7 @@ import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
 
-import { titulos } from './conversa';
-import { ocupada, identidade } from './agentes';
+import { titulos, ocupada, identidade } from './agentes';
 
 import type { Tarefa, Mudanca } from './agentes';
 
@@ -133,9 +132,16 @@ export function RevisaoTarefa({
                   {trabalho.pedido}
                 </Typography>
                 {trabalho.agente.instrucoes}
+                {trabalho.agente.conhecimento && (
+                  <Typography sx={{ mt: 1, whiteSpace: 'pre-wrap' }} variant="body2">
+                    <strong>Meu conhecimento</strong>
+                    <br />
+                    {trabalho.agente.conhecimento}
+                  </Typography>
+                )}
                 {!!trabalho.agente.fontes.length && (
                   <Typography variant="body2" sx={{ mt: 1 }}>
-                    Fontes · {trabalho.agente.fontes.map((f) => titulos[f]).join(' e ')}
+                    Fontes · {trabalho.agente.fontes.map((f) => titulos[f]).join(', ')}
                   </Typography>
                 )}
               </Box>
@@ -182,6 +188,11 @@ export function RevisaoTarefa({
                       <summary>
                         {titulos[f.fonte]} · {f.itens.length}
                       </summary>
+                      {!f.itens.length && (
+                        <Typography variant="body2" color="text.secondary">
+                          Nenhum item disponível.
+                        </Typography>
+                      )}
                       {f.itens.map((x, i) => (
                         <Box key={i} sx={{ mt: 1 }}>
                           {x}

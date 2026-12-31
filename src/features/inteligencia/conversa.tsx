@@ -7,8 +7,9 @@ import { Box, Chip, Stack, Button, Tooltip, IconButton, Typography } from '@mui/
 import { Iconify } from 'src/components/iconify';
 import { MenuAcoes } from 'src/components/menu-acoes';
 
-export type Turno = Api['RespostaChatIA'] & { pedido: string; modelo: string };
-export const titulos = { aulas: 'Próximas aulas', planos: 'Planos ativos' };
+import { titulos } from './agentes';
+
+export type Turno = Api['RespostaChatIA'] & { pedido: string; modelo: string; agente?: string };
 
 function Resposta({
   turno,
@@ -55,7 +56,7 @@ function Resposta({
       <Stack spacing={1.25}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
           <Iconify icon="solar:stars-bold-duotone" width={24} sx={{ color: 'info.main' }} />
-          <Typography variant="subtitle2">TreinOPP</Typography>
+          <Typography variant="subtitle2">{turno.agente ?? 'TreinOPP'}</Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {turno.modelo}
           </Typography>

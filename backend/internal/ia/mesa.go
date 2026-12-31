@@ -67,6 +67,9 @@ func salvarAgente(ctx context.Context, db *sql.DB, a, u int64, p perfilAgente) (
 	if p.Versao < 0 || !p.Perfil.valido() {
 		return perfilAgente{}, ErrEntrada
 	}
+	if _, err := autorizarFontes(ctx, db, a, u, p.Perfil.Fontes); err != nil {
+		return perfilAgente{}, err
+	}
 	raw, err := json.Marshal(p.Perfil)
 	if err != nil {
 		return perfilAgente{}, err
@@ -89,6 +92,9 @@ func salvarAgente(ctx context.Context, db *sql.DB, a, u int64, p perfilAgente) (
 func criarTarefa(ctx context.Context, db *sql.DB, a, u int64, id string, o ordem, executar bool) (tarefa, error) {
 	if !o.valida() {
 		return tarefa{}, ErrEntrada
+	}
+	if _, err := autorizarFontes(ctx, db, a, u, o.Agente.Fontes); err != nil {
+		return tarefa{}, err
 	}
 	tr := trabalho{ordem: o, Entregas: []entrega{}}
 	raw, err := json.Marshal(tr)
@@ -210,6 +216,9 @@ func (s *Servico) registrarMesa(mux *http.ServeMux, db *sql.DB) {
 		t, err := lerTarefa(db.QueryRowContext(r.Context(), "SELECT "+camposTarefa+" FROM ia_tarefas WHERE academia_id=$1 AND usuario_id=$2 AND id=$3", a, u, r.PathValue("codigo")))
 		if err == nil {
 			err = t.mudar(b)
+		}
+		if err == nil && (b.Acao == "editar" || t.Estado == "fila") {
+			_, err = autorizarFontes(r.Context(), db, a, u, t.Trabalho.Agente.Fontes)
 		}
 		if err == nil && t.Estado == "fila" {
 			err = s.validarFila(r.Context(), db, a)

@@ -13,11 +13,28 @@ export default async function agentes({ owner, second, post, request, get, ia, r
   const perfil = {
     nome: 'Relacionamento',
     instrucoes: 'Convide a turma para conhecer o espaço.',
-    fontes: ['planos'],
+    fontes: ['planos', 'exercicios', 'equipamentos', 'modelos'],
+    conhecimento: 'A aula de apresentação começa com a visita ao espaço.',
   };
   const ordem = { agente: perfil, titulo: 'Boas-vindas', pedido: 'Escreva um convite curto.' };
   const mesa = (quem = owner) => get(quem, root + '/mesa');
   await get(second, root + '/mesa', 403);
+  await request(membro, 'PUT', a, { perfil, versao: 0 }, 403);
+  await request(membro, 'PUT', t, { ordem, executar: false }, 403);
+  await request(
+    owner,
+    'PUT',
+    a,
+    { perfil: { ...perfil, conhecimento: 'aluno@example.org' }, versao: 0 },
+    400
+  );
+  await request(
+    owner,
+    'PUT',
+    a,
+    { perfil: { ...perfil, fontes: [...perfil.fontes, 'exercicios'] }, versao: 0 },
+    400
+  );
   await request(owner, 'PUT', a, { perfil, versao: 0 }, 200);
   await request(owner, 'PUT', a, { perfil, versao: 0 }, 409);
   await request(owner, 'PUT', a, { perfil: { ...perfil, nome: 'Recepção' }, versao: 1 }, 200);
@@ -62,12 +79,22 @@ export default async function agentes({ owner, second, post, request, get, ia, r
   assert.equal(primeira.estado, 'revisar');
   assert.equal(ia.chamadas.openai, antes + 1);
   assert.ok(ia.entradas.at(-1).includes(perfil.instrucoes));
+  const enviado = JSON.parse(ia.entradas.at(-1).split('\nSolicitação e contexto: ')[1]);
+  assert.equal(enviado.conhecimento, perfil.conhecimento);
+  assert.deepEqual(enviado.fontes, primeira.trabalho.entregas[0].fontes);
+  assert.deepEqual(
+    enviado.fontes.map((f) => f.fonte),
+    perfil.fontes
+  );
+  sql('INSERT INTO equipamentos_treino(academia_id,nome) VALUES (' + id + ",'Barra QA ajuste')");
   await mudar(primeira.versao, 'ajustar', { texto: 'Inclua uma saudação.' });
   ia.enfileirar('openai', 'Olá! Quer fazer uma visita?');
   await rodada();
   const segunda = await item();
   assert.equal(segunda.trabalho.entregas.length, 2);
   assert.ok(ia.entradas.at(-1).includes('Quer fazer uma visita?'));
+  assert.ok(ia.entradas.at(-1).includes('Barra QA ajuste'));
+  assert.ok(!JSON.stringify(enviado).includes('Barra QA ajuste'));
   await mudar(segunda.versao, 'concluir', { texto: 'Oi! Vamos agendar sua visita?' });
   const pronta = await item();
   assert.equal(pronta.estado, 'concluida');

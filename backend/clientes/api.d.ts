@@ -683,6 +683,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/academias/{id}/ia/fontes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conferir as fontes permitidas sem chamar a IA nem consumir cota */
+        post: operations["consultarFontesIA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/academias/{id}/whatsapp/conversas": {
         parameters: {
             query?: never;
@@ -3217,7 +3237,8 @@ export interface components {
         PerfilAgenteIA: {
             nome: string;
             instrucoes: string;
-            fontes: ("planos" | "aulas")[];
+            fontes: components["schemas"]["SelecaoFontesIA"];
+            conhecimento?: string;
         };
         AgenteIA: {
             /** Format: uuid */
@@ -3239,11 +3260,7 @@ export interface components {
             ajuste: string;
             /** Format: date-time */
             criadaEm: string;
-            fontes: {
-                /** @enum {string} */
-                fonte: "planos" | "aulas";
-                itens: string[];
-            }[];
+            fontes: components["schemas"]["ItensFontesIA"];
         };
         TarefaIA: {
             /** Format: uuid */
@@ -3324,19 +3341,31 @@ export interface components {
         };
         EntradaChatIA: {
             pedido: string;
-            fontes?: ("planos" | "aulas")[];
+            fontes?: components["schemas"]["SelecaoFontesIA"];
             historico?: {
                 pedido: string;
                 resposta: string;
             }[];
+            /** @description Perfil escolhido para este pedido. Informe as fontes no perfil ou no chat, nunca nos dois. */
+            agente?: components["schemas"]["PerfilAgenteIA"];
         };
         RespostaChatIA: {
             resposta: string;
-            fontes: {
-                /** @enum {string} */
-                fonte: "planos" | "aulas";
-                itens: string[];
-            }[];
+            fontes: components["schemas"]["ItensFontesIA"];
+        };
+        /** @enum {string} */
+        FonteIA: "planos" | "aulas" | "exercicios" | "modelos" | "equipamentos" | "especialidades" | "espacos" | "frequencia" | "treinos" | "produtos";
+        SelecaoFontesIA: components["schemas"]["FonteIA"][];
+        ItensFontesIA: {
+            fonte: components["schemas"]["FonteIA"];
+            itens: string[];
+        }[];
+        ConsultaFontesIA: {
+            fontes: components["schemas"]["SelecaoFontesIA"];
+            pedido?: string;
+        };
+        PreviaFontesIA: {
+            fontes: components["schemas"]["ItensFontesIA"];
         };
         ConversaAtendimentoWhatsApp: {
             id: number;
@@ -6843,6 +6872,37 @@ export interface operations {
                     "application/json": components["schemas"]["Erro"];
                 };
             };
+        };
+    };
+    consultarFontesIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultaFontesIA"];
+            };
+        };
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviaFontesIA"];
+                };
+            };
+            400: components["responses"]["Erro400"];
+            401: components["responses"]["Erro401"];
+            403: components["responses"]["Erro403"];
+            500: components["responses"]["Erro500"];
         };
     };
     listarConversasWhatsApp: {

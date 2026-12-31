@@ -14,21 +14,15 @@ import (
 )
 
 type agente struct {
-	Nome       string   `json:"nome"`
-	Instrucoes string   `json:"instrucoes"`
-	Fontes     []string `json:"fontes"`
+	Nome         string   `json:"nome"`
+	Instrucoes   string   `json:"instrucoes"`
+	Fontes       []string `json:"fontes"`
+	Conhecimento string   `json:"conhecimento,omitempty"`
 }
 
 func (a agente) valido() bool {
-	if !textoChat(a.Nome, 48) || !textoChat(a.Instrucoes, 800) || a.Fontes == nil || len(a.Fontes) > 2 {
-		return false
-	}
-	for i, f := range a.Fontes {
-		if (f != "aulas" && f != "planos") || (i == 1 && f == a.Fontes[0]) {
-			return false
-		}
-	}
-	return true
+	_, err := validarFontes(a.Fontes)
+	return err == nil && a.Fontes != nil && textoChat(a.Nome, 48) && textoChat(a.Instrucoes, 800) && (a.Conhecimento == "" || textoChat(a.Conhecimento, 2000))
 }
 
 type perfilAgente struct {

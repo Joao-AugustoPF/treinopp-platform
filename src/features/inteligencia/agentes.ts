@@ -1,4 +1,5 @@
 import type { Api } from 'src/lib/treinopp';
+import type { UserRole, Selection } from 'src/auth/session';
 
 export type Perfil = Api['PerfilAgenteIA'];
 export type Agente = Api['AgenteIA'];
@@ -7,6 +8,41 @@ export type Ordem = Api['OrdemIA'];
 export type Mudanca = Api['MudancaTarefaIA'];
 export type Mesa = Api['MesaIA'];
 
+export type Fonte = Api['FonteIA'];
+export const titulos: Record<Fonte, string> = {
+  exercicios: 'Exercícios',
+  modelos: 'Modelos de treino',
+  equipamentos: 'Equipamentos',
+  especialidades: 'Especialidades',
+  frequencia: 'Presenças',
+  treinos: 'Treinos dos alunos',
+  aulas: 'Próximas aulas',
+  espacos: 'Espaços de aula',
+  planos: 'Planos ativos',
+  produtos: 'Loja',
+};
+const fontesDeTreino: Fonte[] = ['exercicios', 'modelos', 'equipamentos', 'frequencia', 'treinos'];
+export const chaveMesa = (s?: Selection | null) =>
+  s ? ['mesa-ia', s.academyId, s.accountId, s.role] : null;
+export const personal: Perfil = {
+  nome: 'Personal',
+  instrucoes:
+    'Ajude o treinador a planejar a semana. Compare os indicadores disponíveis e sugira ações de acompanhamento. Use os modelos e materiais cadastrados. Não prescreva exercícios individuais.',
+  fontes: fontesDeTreino,
+};
+export const podeUsarTreinos = (papel?: UserRole) => papel === 'OWNER' || papel === 'TRAINER';
+export const podeUsarFonte = (fonte: Fonte, papel?: UserRole) => {
+  if (fonte === 'produtos') return papel === 'OWNER';
+  if (fontesDeTreino.includes(fonte)) return podeUsarTreinos(papel);
+  return podeUsarTreinos(papel) || papel === 'SUPPORT';
+};
+
+export function resumoFontes(perfil: Perfil) {
+  const fontes = perfil.fontes.map((f) => titulos[f]);
+  if (perfil.conhecimento) fontes.push('Conhecimento próprio');
+  if (!fontes.length) return 'Só instruções';
+  return fontes.length === 1 ? fontes[0] : fontes.length + ' fontes';
+}
 export const agentesBase: Perfil[] = [
   {
     nome: 'Recepção',
@@ -30,6 +66,8 @@ export const agentesBase: Perfil[] = [
 
 export const identidade = (nome: string) => {
   switch (nome) {
+    case 'Personal':
+      return { icone: 'solar:dumbbell-large-linear', cor: 'info' } as const;
     case 'Recepção':
       return { icone: 'solar:user-speak-bold-duotone', cor: 'primary' } as const;
     case 'Agenda':
@@ -41,8 +79,8 @@ export const identidade = (nome: string) => {
   }
 };
 
-export function sugestoes(mesa: Mesa): Ordem[] {
-  return [
+export function sugestoes(mesa: Mesa, papel?: UserRole): Ordem[] {
+  const lista: Ordem[] = [
     {
       agente: agentesBase[0],
       titulo: mesa.planosAtivos ? 'Apresentar os planos' : 'Receber um novo aluno',
@@ -63,6 +101,14 @@ export function sugestoes(mesa: Mesa): Ordem[] {
       pedido: 'Convide quem parou de treinar a voltar. Ofereça ajuda sem pressionar.',
     },
   ];
+  if (podeUsarTreinos(papel))
+    lista.push({
+      agente: personal,
+      titulo: 'Revisar o mês de treinos',
+      pedido:
+        'Resuma as presenças e os treinos dos últimos 30 dias. Sugira três ações para a próxima semana com os recursos disponíveis.',
+    });
+  return lista;
 }
 export const colunas = [
   {

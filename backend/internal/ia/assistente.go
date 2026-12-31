@@ -222,4 +222,5 @@ func (s *Servico) registrarAssistente(mux *http.ServeMux, db *sql.DB) {
 	mux.HandleFunc("GET "+base+"/assistente", exibir)
 	mux.HandleFunc("PUT "+base+"/assistente", exibir)
 	mux.HandleFunc("POST "+base+"/chat", s.chat(db))
+	mux.HandleFunc("POST "+base+"/fontes", previaFontes(db))
 }

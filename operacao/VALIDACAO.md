@@ -1,5 +1,12 @@
 # Validação do piloto · 31 de dezembro de 2026
 
+## Conhecimento e fontes dos agentes
+
+- Na raiz, `node --experimental-transform-types --test --test-concurrency=2 qa/painel/*.test.mjs operacao/*.test.mjs` passou nos 238 testes. O painel passou em ESLint sem avisos nos arquivos alterados, `node_modules/.bin/tsc.cmd --noEmit` e `npm run build`.
+- Em `backend/`, passaram `gofmt -l cmd internal`, `go mod verify`, `go mod tidy -diff`, `go vet ./...`, `go test -count=1 ./...`, `go build ./...` e os 13 testes de `node --test api/verificar.test.mjs api/contrato.test.mjs`. Em PostgreSQL isolado, `node qa/testar.mjs` conferiu 203 operações, inclusive a prévia sem cota, os limites de acesso, as fontes enviadas e a atualização de dados no ajuste de tarefas.
+- Também em `backend/`, `node --experimental-strip-types qa/navegador/agentes.mjs` e `node --experimental-strip-types qa/navegador/assistente.mjs` passaram com Chromium local via `CHROMIUM_PATH`. O chat e a fila foram testados com provedores simulados. Não houve envio ao WhatsApp nem consumo de uma chave real.
+- Na raiz, `node operacao/ensaio.mjs agentes-31 --dokploy --fechado --primeira-academia --demonstracao` validou a gravação e reabertura do perfil, o atalho do personal, a seleção por teclado, o uso de fontes no chat e a prévia para um pedido de supino. As telas do ensaio usam a academia descartável em 1440 e 390 px.
+
 ## Treinos e modelos
 
 - Na raiz, `node --experimental-transform-types --test --test-concurrency=2 qa/painel/*.test.mjs operacao/*.test.mjs` passou nos 235 testes. A ordenação mantém as cargas e os equipamentos vinculados. A validação identifica o exercício incorreto e conserva o limite de 100 itens.

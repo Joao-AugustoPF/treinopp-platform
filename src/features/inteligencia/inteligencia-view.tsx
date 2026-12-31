@@ -37,13 +37,14 @@ import { useAuthContext } from 'src/auth/hooks';
 import { SalvarResposta } from './rascunho';
 import { provedores, useAssistente } from './dados';
 import { ConfigurarAssistente } from './configurar';
+import { ConversaIA, type Turno } from './conversa';
+import { FontesDoChat, AgenteDoChat } from './fontes';
 import { MesaAgentes, type Delegar } from './mesa-agentes';
-import { titulos, ConversaIA, type Turno } from './conversa';
+import { titulos, type Fonte, type Perfil } from './agentes';
 import { podeEnviarComunicado } from '../notificacoes/regras';
 import { EnviarComunicado } from '../notificacoes/enviar-comunicado';
 
-type Fonte = keyof typeof titulos;
-const fontes: Fonte[] = ['aulas', 'planos'];
+const atalhos: Fonte[] = ['aulas', 'planos'];
 const ideias: { titulo: string; texto: string; icone: string; fonte?: Fonte }[] = [
   {
     titulo: 'Receber um aluno',
@@ -105,6 +106,7 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
   const [erro, setErro] = useState('');
   const [rascunho, setRascunho] = useState('');
   const [pedido, setPedido] = useState('');
+  const [agente, escolher] = useState<Perfil>();
   const [anexos, setAnexos] = useState<Fonte[]>([]);
   const [arrastando, setArrastando] = useState(false);
   const [sessoes, setSessoes] = useState<Turno[][]>([[]]);
@@ -136,6 +138,7 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
     const lista = i === -1 ? [[], ...sessoes].slice(0, 12) : sessoes;
     if (i === -1) setSessoes(lista);
     setAtual(Math.max(0, i));
+    escolher(undefined);
     setAnexos([]);
     editar('');
   }
@@ -151,7 +154,7 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
     try {
       const body: Api['EntradaChatIA'] = {
         pedido: texto,
-        fontes: anexos,
+        ...(agente ? { agente: { ...agente, fontes: anexos } } : { fontes: anexos }),
         historico: turnos.slice(-6).map((t) => ({ pedido: t.pedido, resposta: t.resposta })),
       };
       const retorno = await request<Api['RespostaChatIA']>(academyPath(academia, '/ia/chat'), {
@@ -160,9 +163,14 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
-      const novo = { ...retorno, pedido: texto, modelo: provedores[dados.provedor] };
+      const novo = {
+        ...retorno,
+        agente: agente?.nome,
+        pedido: texto,
+        modelo: provedores[dados.provedor],
+      };
       setSessoes((lista) => lista.map((itens, i) => (i === atual ? [...itens, novo] : itens)));
-      setAnexos([]);
+      if (!agente) setAnexos([]);
     } catch (e) {
       setRascunho(texto);
       setErro(
@@ -327,6 +335,14 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
             }}
           >
             <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+              <AgenteDoChat
+                perfil={agente}
+                ocupado={ocupado}
+                selecionar={(p) => {
+                  escolher(p);
+                  setAnexos(p?.fontes ?? []);
+                }}
+              />
               <Label color={pronto ? 'success' : 'default'}>
                 {pronto ? provedores[dados.provedor] : 'Chat desativado'}
               </Label>
@@ -398,7 +414,9 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
                       }}
                       onClick={() => {
                         editar(ideia.texto);
-                        setAnexos(ideia.fonte ? [ideia.fonte] : []);
+                        if (agente) {
+                          if (ideia.fonte) fonte(ideia.fonte);
+                        } else setAnexos(ideia.fonte ? [ideia.fonte] : []);
                       }}
                     >
                       {ideia.titulo}
@@ -444,7 +462,7 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
                 >
                   Fontes
                 </Typography>
-                {fontes.map((f) => (
+                {atalhos.map((f) => (
                   <Chip
                     key={f}
                     label={titulos[f]}
@@ -471,6 +489,7 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
                     }
                   />
                 ))}
+                {!ocupado && <FontesDoChat fontes={anexos} mudar={setAnexos} pedido={rascunho} />}
               </Stack>
               <Box
                 onDragOver={(e) => {
@@ -483,7 +502,7 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
                 onDrop={(e) => {
                   e.preventDefault();
                   setArrastando(false);
-                  const valor = fontes.find((f) => f === e.dataTransfer.getData(dragTipo));
+                  const valor = atalhos.find((f) => f === e.dataTransfer.getData(dragTipo));
                   if (valor && !ocupado) {
                     fonte(valor);
                     campo.current?.focus();
@@ -577,8 +596,8 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
                 }}
               >
                 <summary>Evite dados pessoais. O que a IA recebe?</summary>O pedido, as últimas 6
-                trocas, as instruções da equipe e até 8 itens por fonte. Revise a resposta antes de
-                usar.
+                trocas, as instruções da equipe, o perfil e o conhecimento do agente escolhido e até
+                8 itens por fonte. Revise a resposta antes de usar.
               </Box>
             </Stack>
           </Stack>

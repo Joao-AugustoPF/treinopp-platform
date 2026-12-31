@@ -2460,6 +2460,54 @@
         }
       }
     },
+    "/v1/academias/{id}/ia/fontes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "consultarFontesIA",
+        "summary": "Conferir as fontes permitidas sem chamar a IA nem consumir cota",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaFontesIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviaFontesIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
     "/v1/academias/{id}/whatsapp/conversas": {
       "parameters": [
         {
@@ -12414,15 +12462,11 @@
             "maxLength": 800
           },
           "fontes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "planos",
-                "aulas"
-              ]
-            },
-            "maxItems": 2
+            "$ref": "#/components/schemas/SelecaoFontesIA"
+          },
+          "conhecimento": {
+            "type": "string",
+            "maxLength": 2000
           }
         },
         "required": [
@@ -12509,32 +12553,7 @@
             "format": "date-time"
           },
           "fontes": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fonte": {
-                  "type": "string",
-                  "enum": [
-                    "planos",
-                    "aulas"
-                  ]
-                },
-                "itens": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "maxItems": 8
-                }
-              },
-              "required": [
-                "fonte",
-                "itens"
-              ],
-              "additionalProperties": false
-            },
-            "maxItems": 2
+            "$ref": "#/components/schemas/ItensFontesIA"
           }
         },
         "required": [
@@ -12900,15 +12919,7 @@
             "maxLength": 1800
           },
           "fontes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "planos",
-                "aulas"
-              ]
-            },
-            "maxItems": 2
+            "$ref": "#/components/schemas/SelecaoFontesIA"
           },
           "historico": {
             "type": "array",
@@ -12931,6 +12942,10 @@
               "additionalProperties": false
             },
             "maxItems": 6
+          },
+          "agente": {
+            "$ref": "#/components/schemas/PerfilAgenteIA",
+            "description": "Perfil escolhido para este pedido. Informe as fontes no perfil ou no chat, nunca nos dois."
           }
         },
         "required": [
@@ -12946,36 +12961,86 @@
             "maxLength": 4000
           },
           "fontes": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fonte": {
-                  "type": "string",
-                  "enum": [
-                    "planos",
-                    "aulas"
-                  ]
-                },
-                "itens": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "maxItems": 8
-                }
-              },
-              "required": [
-                "fonte",
-                "itens"
-              ],
-              "additionalProperties": false
-            },
-            "maxItems": 2
+            "$ref": "#/components/schemas/ItensFontesIA"
           }
         },
         "required": [
           "resposta",
+          "fontes"
+        ],
+        "additionalProperties": false
+      },
+      "FonteIA": {
+        "type": "string",
+        "enum": [
+          "planos",
+          "aulas",
+          "exercicios",
+          "modelos",
+          "equipamentos",
+          "especialidades",
+          "espacos",
+          "frequencia",
+          "treinos",
+          "produtos"
+        ]
+      },
+      "SelecaoFontesIA": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/FonteIA"
+        },
+        "maxItems": 10,
+        "uniqueItems": true
+      },
+      "ItensFontesIA": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "fonte": {
+              "$ref": "#/components/schemas/FonteIA"
+            },
+            "itens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "fonte",
+            "itens"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 10
+      },
+      "ConsultaFontesIA": {
+        "type": "object",
+        "properties": {
+          "fontes": {
+            "$ref": "#/components/schemas/SelecaoFontesIA"
+          },
+          "pedido": {
+            "type": "string",
+            "maxLength": 1800
+          }
+        },
+        "required": [
+          "fontes"
+        ],
+        "additionalProperties": false
+      },
+      "PreviaFontesIA": {
+        "type": "object",
+        "properties": {
+          "fontes": {
+            "$ref": "#/components/schemas/ItensFontesIA"
+          }
+        },
+        "required": [
           "fontes"
         ],
         "additionalProperties": false

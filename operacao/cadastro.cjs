@@ -249,6 +249,92 @@ async function fotosDoCatalogo(page) {
   return true;
 }
 
+async function testarAgentes(page) {
+  const url = 'https://painel.example.org/inteligencia/';
+  const botao = (nome) => page.getByRole('button', { name: nome, exact: true });
+  const agente = 'Acompanhamento de treinos';
+  const conhecimento =
+    'Na primeira semana, oferecemos uma visita guiada e uma revisão do treino no sábado.';
+  const campo = (nome) => page.getByRole('textbox', { name: nome });
+  const dialogo = page.getByRole('dialog').last();
+  const captura = async (nome, largura) => {
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.ok(
+      await dialogo
+        .locator('.MuiDialogContent-root')
+        .first()
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
+    );
+    await page.screenshot({
+      path: '/amostras/' + nome + '-' + largura + '.png',
+      animations: 'disabled',
+    });
+  };
+  const semDialogo = () => page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 6000 });
+  for (const largura of [1440, 390]) {
+    etapa = 'cadastrar e reabrir perfil do agente em ' + largura;
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto(url);
+    if (largura === 1440) {
+      await botao('Novo agente').click();
+      await campo(/Nome do agente/).fill(agente);
+      await campo(/Como o agente deve trabalhar/).fill(
+        'Resuma as atividades do mês e sugira ações para a próxima semana.'
+      );
+      await campo(/Meu conhecimento/).fill(conhecimento);
+      assert.equal(await botao('Ver prévia').isDisabled(), true);
+      await botao('Para personal').click();
+      await botao('Próximas aulas').focus();
+      await page.keyboard.press('Space');
+    } else {
+      await botao('Editar agente ' + agente).click();
+      assert.equal(await campo(/Meu conhecimento/).inputValue(), conhecimento);
+    }
+    assert.equal(await botao('Equipamentos').getAttribute('aria-pressed'), 'true');
+    assert.equal(await botao('Próximas aulas').getAttribute('aria-pressed'), 'true');
+    assert.equal(await botao('Loja').getAttribute('aria-pressed'), 'false');
+    await captura('agente', largura);
+    await botao('Ver prévia').scrollIntoViewIfNeeded();
+    await captura('fontes', largura);
+    etapa = 'prévia das fontes sem IA em ' + largura;
+    await botao('Ver prévia').click();
+    await dialogo.locator('details[open]').first().waitFor({ timeout: 6000 });
+    assert.equal(await dialogo.locator('details').count(), 6);
+    assert.ok((await dialogo.innerText()).includes('Exercícios'));
+    await captura('previa', largura);
+    await botao('Voltar').click();
+    if (largura === 1440) await botao('Salvar agente').click();
+    else await botao('Cancelar').click();
+    await semDialogo();
+    etapa = 'montar tarefa e buscar no catálogo em ' + largura;
+    await botao('Nova tarefa com ' + agente).click();
+    await campo(/Título da tarefa/).fill('Revisão da semana');
+    await campo(/O que você precisa/).fill('Quais exercícios de supino reto com barra temos?');
+    await botao('Ver prévia').click();
+    await dialogo
+      .getByText(/Supino reto com barra/i)
+      .first()
+      .waitFor({ timeout: 7000 });
+    await botao('Voltar').click();
+    await botao('Cancelar').click();
+    await semDialogo();
+    etapa = 'usar agente e selecionar fontes no chat em ' + largura;
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click();
+    await botao('Escolher agente no chat').click();
+    await page.getByRole('menuitem', { name: agente, exact: true }).click();
+    await botao('Remover Modelos de treino').waitFor();
+    await botao('Todas as fontes').click();
+    assert.equal(await botao('Treinos dos alunos').getAttribute('aria-pressed'), 'true');
+    await botao('Especialidades').click();
+    await botao('Pronto').click();
+    await botao('Remover Especialidades').click();
+    assert.equal(await botao('Remover Especialidades').count(), 0);
+  }
+  assert.deepEqual(respostas, []);
+  console.log('Agente, conhecimento, prévia, tarefa e chat em 1440 e 390 px conferidos.');
+}
+
 async function testarTreinos(page) {
   const url = 'https://painel.example.org/treino/list/';
   const botao = (nome) => page.getByRole('button', { name: nome, exact: typeof nome === 'string' });
@@ -919,6 +1005,7 @@ async function primeiraAcademia(browser) {
       }
     }
     const comFotos = await fotosDoCatalogo(page);
+    await testarAgentes(page);
     await testarTreinos(page);
     await testarCentral(page);
     await testarEquipamentos(page, comFotos);

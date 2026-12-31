@@ -23,7 +23,7 @@ import { useAuthContext } from 'src/auth/hooks';
 import { Quadro } from './quadro';
 import { RevisaoTarefa } from './revisao-tarefa';
 import { EditorAgente, EditorTarefa } from './editor-agente';
-import { ocupada, agentesBase, descreverFalha } from './agentes';
+import { ocupada, chaveMesa, agentesBase, descreverFalha } from './agentes';
 
 import type { Mesa, Ordem, Perfil, Agente, Tarefa, Mudanca } from './agentes';
 
@@ -55,20 +55,16 @@ export function MesaAgentes({
   const { selection } = useAuthContext();
   const base = selection ? academyPath(selection.academyId, '/ia') : '';
   const acessando = useRef(false);
-  const consulta = useSWR<Mesa>(
-    selection ? ['mesa-ia', selection.academyId, selection.accountId, selection.role] : null,
-    () => request<Mesa>(base + '/mesa'),
-    {
-      refreshInterval: (dados) => (dados?.tarefas.some(ocupada) ? 2500 : 60000),
-      dedupingInterval: 1500,
-      shouldRetryOnError: false,
-      onSuccess: (dados) => {
-        const fila = dados.tarefas.some(ocupada);
-        if (acessando.current && !fila) atualizar();
-        acessando.current = fila;
-      },
-    }
-  );
+  const consulta = useSWR<Mesa>(chaveMesa(selection), () => request<Mesa>(base + '/mesa'), {
+    refreshInterval: (dados) => (dados?.tarefas.some(ocupada) ? 2500 : 60000),
+    dedupingInterval: 1500,
+    shouldRetryOnError: false,
+    onSuccess: (dados) => {
+      const fila = dados.tarefas.some(ocupada);
+      if (acessando.current && !fila) atualizar();
+      acessando.current = fila;
+    },
+  });
   const dados = consulta.data;
   const pendentes = dados?.tarefas.filter((t) => t.estado === 'revisar').length ?? 0;
   useEffect(() => {

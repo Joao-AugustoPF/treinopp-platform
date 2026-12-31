@@ -462,15 +462,11 @@
             "maxLength": 800
           },
           "fontes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "planos",
-                "aulas"
-              ]
-            },
-            "maxItems": 2
+            "$ref": "#/components/schemas/SelecaoFontesIA"
+          },
+          "conhecimento": {
+            "type": "string",
+            "maxLength": 2000
           }
         },
         "required": [
@@ -557,32 +553,7 @@
             "format": "date-time"
           },
           "fontes": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fonte": {
-                  "type": "string",
-                  "enum": [
-                    "planos",
-                    "aulas"
-                  ]
-                },
-                "itens": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "maxItems": 8
-                }
-              },
-              "required": [
-                "fonte",
-                "itens"
-              ],
-              "additionalProperties": false
-            },
-            "maxItems": 2
+            "$ref": "#/components/schemas/ItensFontesIA"
           }
         },
         "required": [

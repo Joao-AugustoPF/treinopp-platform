@@ -39,7 +39,10 @@ await comPainel(async (ctx) => {
   const estilo =
     'Converta os preços em uma explicação curta. Sugira uma visita como próximo passo.';
   await modal.getByLabel(/Como o agente deve trabalhar/).fill(estilo);
+  const conhecimento = 'Organizamos a primeira visita após a aula de apresentação.';
+  await modal.getByLabel('Meu conhecimento').fill(conhecimento);
   await botao('Planos ativos', modal).click();
+  await botao('Para personal', modal).click();
   await ver('criar-agente');
   await botao('Salvar agente').click();
   await fechar();
@@ -73,6 +76,8 @@ await comPainel(async (ctx) => {
     await new Promise((r) => setTimeout(r, 250));
   assert.equal(api.ia.chamadas.openai, 1);
   assert.ok(api.ia.entradas.at(-1).includes(estilo));
+  assert.ok(api.ia.entradas.at(-1).includes(conhecimento));
+  assert.ok(api.ia.entradas.at(-1).includes('equipamentos'));
   assert.ok(api.ia.entradas.at(-1).includes('Acompanhamento individual'));
   await abrir();
   await item('Para revisar', nome).click();

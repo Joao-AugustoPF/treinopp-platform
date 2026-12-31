@@ -25,7 +25,7 @@ import { Iconify } from 'src/components/iconify';
 
 import { useAuthContext } from 'src/auth/hooks';
 
-import { etapa, colunas, sugestoes, movimento, identidade } from './agentes';
+import { etapa, colunas, sugestoes, movimento, identidade, resumoFontes } from './agentes';
 
 import type { Mesa, Ordem, Agente, Tarefa, Perfil } from './agentes';
 
@@ -130,22 +130,21 @@ function ItemTarefa({
 
 export function Quadro({ dados, abrir, nova, agente }: Props) {
   const { selection } = useAuthContext();
-  const ideias = sugestoes(dados);
+  const ideias = sugestoes(dados, selection?.role);
   const atalho = (perfil: Perfil, ordem?: Ordem, item?: Agente) => {
     const nome = perfil.nome;
-    const resumo = item
-      ? perfil.fontes.length
-        ? perfil.fontes.map((f) => (f === 'aulas' ? 'Aulas' : 'Planos')).join(' + ')
-        : 'Pessoal'
-      : nome === 'Recepção'
-        ? dados.planosAtivos === 1
-          ? '1 plano ativo'
-          : dados.planosAtivos + ' planos ativos'
-        : nome === 'Agenda'
-          ? dados.aulasHoje === 1
-            ? '1 aula hoje'
-            : dados.aulasHoje + ' aulas hoje'
-          : 'Avisos';
+    const resumo =
+      item || nome === 'Personal'
+        ? resumoFontes(perfil)
+        : nome === 'Recepção'
+          ? dados.planosAtivos === 1
+            ? '1 plano ativo'
+            : dados.planosAtivos + ' planos ativos'
+          : nome === 'Agenda'
+            ? dados.aulasHoje === 1
+              ? '1 aula hoje'
+              : dados.aulasHoje + ' aulas hoje'
+            : 'Avisos';
     return (
       <Card
         key={item?.id ?? nome}
@@ -222,7 +221,7 @@ export function Quadro({ dados, abrir, nova, agente }: Props) {
             scrollSnapType: 'x mandatory',
             scrollbarWidth: 'thin',
             pb: { xs: 1, sm: 0 },
-            gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(auto-fit,minmax(225px,1fr))' },
+            gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(auto-fit,minmax(194px,1fr))' },
             gap: { xs: 1, sm: 2 },
           }}
         >

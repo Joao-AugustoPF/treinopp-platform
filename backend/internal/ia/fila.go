@@ -70,7 +70,7 @@ func motivoFalha(err error) string {
 }
 
 func (s *Servico) produzir(ctx context.Context, db *sql.DB, a, u int64, tr trabalho) (entrega, error) {
-	fontes, err := contextoChat(ctx, db, a, tr.Agente.Fontes)
+	fontes, err := contextoChat(ctx, db, a, u, tr.Agente.Fontes, tr.Ajuste+" "+tr.Pedido)
 	if err != nil {
 		return entrega{}, err
 	}
@@ -82,18 +82,13 @@ func (s *Servico) produzir(ctx context.Context, db *sql.DB, a, u int64, tr traba
 	if tr.Ajuste != "" && len(tr.Entregas) > 0 {
 		anterior = tr.Entregas[len(tr.Entregas)-1].Texto
 	}
-	dados, err := json.Marshal(struct {
-		Papel       string      `json:"papel"`
-		Orientacoes string      `json:"orientacoes"`
-		Pedido      string      `json:"pedido"`
-		Fontes      []fonteChat `json:"fontes"`
-		Anterior    string      `json:"versaoAnterior,omitempty"`
-		Ajuste      string      `json:"ajuste,omitempty"`
-	}{tr.Agente.Nome, tr.Agente.Instrucoes, tr.Pedido, fontes, anterior, tr.Ajuste})
+	entrada := pedidoIA{Pedido: tr.Pedido, Fontes: fontes, Anterior: anterior, Ajuste: tr.Ajuste}
+	entrada.usarAgente(tr.Agente)
+	dados, err := entrada.serializar()
 	if err != nil {
-		return entrega{}, ErrInterno
+		return entrega{}, err
 	}
-	const instrucao = instrucaoChat + " Execute o pedido no papel descrito pelas orientações do agente. Entregue o texto pronto para revisão humana. Havendo uma versão anterior, aplique o ajuste solicitado e preserve os demais pontos."
+	const instrucao = instrucaoChat + " Entregue o texto pronto para revisão humana. Havendo uma versão anterior, aplique o ajuste solicitado e preserve os demais pontos."
 	texto, err := s.Gerar(ctx, db, a, u, "chat", instrucao+" Data e hora locais da academia: "+hoje+".", string(dados))
 	if err != nil {
 		return entrega{}, err
