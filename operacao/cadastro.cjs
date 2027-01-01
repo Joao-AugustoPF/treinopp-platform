@@ -1045,12 +1045,59 @@ async function primeiraAcademia(browser) {
   assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
 }
 
+async function revisaoAluno(browser) {
+  const page = await browser.newPage({ locale: 'pt-BR', ignoreHTTPSErrors: true });
+  const host = 'https://painel.example.org';
+  const partes = [];
+  for await (const parte of process.stdin) partes.push(parte);
+  etapa = 'página pública de suporte ao aluno';
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(host + '/suporte/');
+    await page.getByRole('heading', { name: 'Suporte ao aluno' }).waitFor();
+    const contato = page.getByRole('link', { name: 'Enviar e-mail' });
+    assert.match(await contato.getAttribute('href'), /^mailto:[^?]+@/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  etapa = 'revisão · entrar no Keycloak com conta de aluno';
+  await page.goto(host + '/api/auth/login/');
+  await page.locator('input[name="username"]').fill('revisao.ios@demo.treinopp.invalid');
+  await page.locator('input[name="password"]').fill(Buffer.concat(partes).toString());
+  await page.locator('form [type="submit"]').first().click();
+  await page.waitForURL(url => url.origin === host && !url.pathname.startsWith('/api/'));
+  etapa = 'revisão · verificar vínculo e dados do aluno';
+  const api = async (path) => {
+    const res = await page.request.get(host + '/api/v1' + path + '/');
+    assert.equal(res.status(), 200);
+    return res.json();
+  };
+  const { vinculos } = await api('/me');
+  assert.equal(vinculos.length, 1);
+  const [vinculo] = vinculos;
+  assert.deepEqual(vinculo.papeis, ['aluno']);
+  assert.equal(vinculo.nome, 'TreinOPP Demo');
+  const base = '/academias/' + vinculo.academiaId;
+  const aluno = base + '/alunos/' + vinculo.alunoId;
+  assert.equal((await api(aluno + '/mensalidades')).total, 0);
+  assert.equal((await api(aluno + '/assinaturas')).total, 0);
+  const treinos = await api(aluno + '/treinos');
+  assert.equal(treinos.total, 1);
+  const ficha = await api(base + '/treinos/' + treinos.items[0].id);
+  assert.ok(ficha.exercicios.length >= 2);
+  const lista = await page.request.get(host + '/api/v1' + base + '/alunos/');
+  assert.equal(lista.status(), 403);
+}
+
 async function executar() {
   const browser = await chromium.launch({
     headless: true,
     executablePath: '/ms-playwright/chromium-1208/chrome-linux64/chrome',
   });
   try {
+    if (process.env.QA_REVISAO === '1') {
+      await revisaoAluno(browser);
+      return;
+    }
     if (process.env.QA_PRIMEIRA === '1') {
       await primeiraAcademia(browser);
       return;

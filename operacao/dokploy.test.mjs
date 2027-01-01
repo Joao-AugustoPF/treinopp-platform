@@ -17,6 +17,7 @@ const destinos = {
   operador: ['banco'],
   'primeira-academia': ['banco', 'identidade'],
   demonstracao: ['banco'],
+  'revisao-apple': ['banco', 'identidade'],
   avisos: ['banco'],
   api: ['banco', 'fiscal', 'ia'],
   mensagens: ['banco', 'ia'],
@@ -105,6 +106,7 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
     !services.avisos &&
       !services.operador &&
       !services['primeira-academia'] &&
+      !services['revisao-apple'] &&
       !services.demonstracao
   );
   assert.deepEqual(
@@ -174,6 +176,8 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
     '--profile',
     'primeira-academia',
     '--profile',
+    'revisao-apple',
+    '--profile',
     'demonstracao'
   ).services;
   const primeira = perfis['primeira-academia'];
@@ -182,6 +186,13 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
   assert.equal(primeira.restart, 'no');
   assert.equal(primeira.build.target, 'primeira');
   assert.deepEqual(primeira.profiles, ['primeira-academia']);
+  const revisao = perfis['revisao-apple'];
+  assert.deepEqual(revisao.command, ['revisao-apple']);
+  assert.deepEqual(revisao.profiles, ['revisao-apple']);
+  assert.deepEqual(Object.keys(revisao.networks), ['privada']);
+  assert.ok(revisao.read_only && !revisao.ports?.length);
+  assert.equal(revisao.restart, 'no');
+  assert.ok(!('GESTOR_EMAIL' in revisao.environment));
   const demo = perfis.demonstracao;
   assert.deepEqual(demo.profiles, ['demonstracao']);
   assert.deepEqual(Object.keys(demo.networks), ['privada']);

@@ -24,7 +24,15 @@ import (
 func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	if err := instalar(ctx); err != nil {
+	executar := instalar
+	if len(os.Args) > 1 {
+		if len(os.Args) != 2 || os.Args[1] != "revisao-apple" {
+			fmt.Fprintln(os.Stderr, "Modo de instalação desconhecido.")
+			os.Exit(1)
+		}
+		executar = revisar
+	}
+	if err := executar(ctx); err != nil {
 		// Respostas do provedor e erros do banco podem conter dados pessoais.
 		var falha etapa
 		if errors.As(err, &falha) {

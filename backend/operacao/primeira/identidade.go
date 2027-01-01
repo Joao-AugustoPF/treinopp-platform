@@ -63,7 +63,7 @@ func (k *identidade) chamar(ctx context.Context, rota string, corpo io.Reader, e
 	return r.Header.Get("Location"), nil
 }
 
-func (k *identidade) criar(ctx context.Context, email, nome, sobrenome, senha string) (string, error) {
+func (k *identidade) autenticar(ctx context.Context) error {
 	form := url.Values{"client_id": {"admin-cli"}, "grant_type": {"password"},
 		"username": {"operador"}, "password": {os.Getenv("KC_BOOTSTRAP_ADMIN_PASSWORD")}}
 	var sessao struct {
@@ -71,10 +71,10 @@ func (k *identidade) criar(ctx context.Context, email, nome, sobrenome, senha st
 	}
 	_, err := k.chamar(ctx, "/realms/master/protocol/openid-connect/token", strings.NewReader(form.Encode()), 200, &sessao)
 	if err != nil {
-		return "", err
+		return err
 	}
 	if sessao.Token == "" {
-		return "", etapa("Autenticação do operador indisponível.")
+		return etapa("Autenticação do operador indisponível.")
 	}
 	k.token = sessao.Token
 	var realm struct {
@@ -82,10 +82,17 @@ func (k *identidade) criar(ctx context.Context, email, nome, sobrenome, senha st
 		RegistrationAllowed, ResetPasswordAllowed, VerifyEmail bool
 	}
 	if _, err := k.chamar(ctx, adminRealm, nil, 200, &realm); err != nil {
-		return "", err
+		return err
 	}
 	if realm.Realm != "treinopp" || realm.RegistrationAllowed || realm.ResetPasswordAllowed || !realm.VerifyEmail {
-		return "", etapa("O piloto precisa estar fechado.")
+		return etapa("O piloto precisa estar fechado.")
+	}
+	return nil
+}
+
+func (k *identidade) criar(ctx context.Context, email, nome, sobrenome, senha string) (string, error) {
+	if err := k.autenticar(ctx); err != nil {
+		return "", err
 	}
 	var total int
 	if _, err := k.chamar(ctx, adminRealm+"/users/count", nil, 200, &total); err != nil {
@@ -94,11 +101,19 @@ func (k *identidade) criar(ctx context.Context, email, nome, sobrenome, senha st
 	if total != 0 {
 		return "", etapa("Já existem contas. Nenhuma conta será alterada.")
 	}
+	return k.novaConta(ctx, email, nome, sobrenome, senha, true)
+}
+
+func (k *identidade) novaConta(ctx context.Context, email, nome, sobrenome, senha string, temporaria bool) (string, error) {
+	acoes := []string{}
+	if temporaria {
+		acoes = append(acoes, "UPDATE_PASSWORD")
+	}
 	dados, err := json.Marshal(map[string]any{
 		"enabled": true, "emailVerified": true, "email": email, "username": email,
 		"firstName": nome, "lastName": sobrenome,
-		"requiredActions": []string{"UPDATE_PASSWORD"},
-		"credentials":     []any{map[string]any{"type": "password", "temporary": true, "value": senha}},
+		"requiredActions": acoes,
+		"credentials":     []any{map[string]any{"type": "password", "temporary": temporaria, "value": senha}},
 	})
 	if err != nil {
 		return "", err

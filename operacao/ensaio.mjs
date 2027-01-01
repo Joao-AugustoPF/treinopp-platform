@@ -258,7 +258,7 @@ function testarAtualizacao() {
   console.log('Atualização verificada com o banco e o realm originais.');
 }
 
-function ensaiarDemonstracao(executar) {
+function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   const sql = (consulta) =>
     compose(
       'exec',
@@ -277,6 +277,15 @@ function ensaiarDemonstracao(executar) {
     ).trim();
   const carregar = (...extra) => executar('demonstracao', extra);
   const midias = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - midias');
+  const revisar = (...extra) =>
+    executar('revisao-apple', [
+      '-e',
+      'DEMO_CONFIRMAR=TreinOPP Demo - revisao Apple',
+      '-e',
+      'REVISAO_CHAVE_PUBLICA=' + chavePublica,
+      ...extra,
+    ]);
+  assert.throws(() => revisar(), /Academia de demonstração indisponível/);
   assert.throws(midias, /não é a demonstração privada/);
   assert.throws(carregar, /Demonstração não confirmada/);
   env.DEMO_CONFIRMAR = 'TreinOPP Demo';
@@ -369,6 +378,27 @@ function ensaiarDemonstracao(executar) {
     '3'
   );
   console.log('Demonstração isolada, edição preservada, agenda e parcelas aprovadas.');
+  const pagamentos = sql('SELECT count(*) FROM pagamentos');
+  assert.throws(() => revisar('-e', 'TREINOPP_CADASTRO=aberto'), /demonstração fechada/);
+  assert.throws(() => revisar('-e', 'REVISAO_CHAVE_PUBLICA='), /Chave pública/);
+  const acesso = revisar();
+  assert.match(acesso, /REVISAO_OK/);
+  assert.throws(() => revisar(), /Demonstração já utilizada/);
+  assert.equal(sql('SELECT count(*) FROM pagamentos'), pagamentos);
+  assert.equal(
+    sql(`SELECT count(*) FROM alunos a JOIN papeis_do_vinculo p USING (academia_id, usuario_id)
+         WHERE a.email='revisao.ios@demo.treinopp.invalid' AND p.papel='aluno'
+           AND a.academia_id<>${outra} AND NOT EXISTS (
+             SELECT FROM liberacoes_espacos l WHERE l.usuario_id=a.usuario_id)`),
+    '1'
+  );
+  const senha = privateDecrypt(
+    { key: chavePrivada, oaepHash: 'sha256' },
+    Buffer.from(acesso.match(/Entrega cifrada: (\S+)/)[1], 'base64')
+  );
+  assert.ok(!acesso.includes(senha.toString()));
+  executar('navegador', ['-e', 'QA_REVISAO=1'], senha);
+  console.log('Revisão do aluno sem acesso administrativo nem cobrança aprovada.');
 }
 
 function primeiroAcesso() {
@@ -390,7 +420,7 @@ function primeiroAcesso() {
   );
   assert.ok(!saida.includes(senha.toString()) && !saida.includes(env.GESTOR_EMAIL));
   assert.throws(() => executar('primeira-academia'), /base já utilizada/);
-  if (demo) ensaiarDemonstracao(executar);
+  if (demo) ensaiarDemonstracao(executar, env.GESTOR_CHAVE_PUBLICA, privateKey);
   executar('navegador', ['-e', 'QA_PRIMEIRA=1', '-e', 'QA_DEMO=' + Number(demo)], senha);
   console.log('Primeira academia, repetição bloqueada, troca de senha e painel aprovados.');
 }

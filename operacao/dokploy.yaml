@@ -197,7 +197,7 @@ services:
     volumes: *banco
     entrypoint: [sh, /iniciar.sh, /credenciais/banco, --, liberacao]
     networks: [privada]
-  primeira-academia:
+  primeira-academia: &primeira
     profiles: [primeira-academia]
     image: treinopp-primeira:${VERSAO:-piloto}
     build:
@@ -224,6 +224,15 @@ services:
       migrar: { condition: service_completed_successfully }
       identidade: { condition: service_healthy }
     networks: [privada]
+  revisao-apple:
+    <<: *primeira
+    profiles: [revisao-apple]
+    command: [revisao-apple]
+    environment:
+      LOGIN_HOST: ${LOGIN_HOST:?}
+      TREINOPP_CADASTRO: ${TREINOPP_CADASTRO:-fechado}
+      DEMO_CONFIRMAR: ${DEMO_CONFIRMAR:-}
+      REVISAO_CHAVE_PUBLICA: ${REVISAO_CHAVE_PUBLICA:-}
   demonstracao:
     profiles: [demonstracao]
     image: postgres:17.10-alpine
