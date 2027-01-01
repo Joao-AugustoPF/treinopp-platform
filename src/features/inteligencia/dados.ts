@@ -16,3 +16,13 @@ export function useAssistente() {
     { shouldRetryOnError: false }
   );
 }
+export function useRecursoIA<T>(rota: string, intervalo = 0) {
+  const { selection } = useAuthContext();
+  const base = selection ? academyPath(selection.academyId, rota) : '';
+  const consulta = useSWR<T>(
+    selection ? ['agentes', selection.accountId, selection.academyId, selection.role, rota] : null,
+    () => request<T>(base),
+    { refreshInterval: intervalo, shouldRetryOnError: false }
+  );
+  return { ...consulta, base };
+}

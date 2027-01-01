@@ -54,6 +54,7 @@ const icones: Record<Fonte, string> = {
   espacos: 'solar:map-point-bold-duotone',
   planos: 'solar:tag-price-bold-duotone',
   produtos: 'solar:widget-linear',
+  biblioteca: 'solar:document-text-bold-duotone',
 };
 
 const detalhes: Record<Fonte, string> = {
@@ -67,12 +68,13 @@ const detalhes: Record<Fonte, string> = {
   espacos: 'Locais das próximas aulas',
   planos: 'Preços e duração',
   produtos: 'Produtos disponíveis, preço e estoque',
+  biblioteca: 'Métodos, arquivos e respostas',
 };
 
 const grupos: { titulo: string; fontes: Fonte[] }[] = [
   { titulo: 'Treinamento', fontes: ['exercicios', 'modelos', 'equipamentos', 'especialidades'] },
   { titulo: 'Últimos 30 dias', fontes: ['frequencia', 'treinos'] },
-  { titulo: 'Atendimento', fontes: ['aulas', 'espacos', 'planos', 'produtos'] },
+  { titulo: 'Atendimento', fontes: ['aulas', 'espacos', 'planos', 'produtos', 'biblioteca'] },
 ];
 
 type Selecao = { fontes: Fonte[]; mudar: (fontes: Fonte[]) => void; pedido?: string };

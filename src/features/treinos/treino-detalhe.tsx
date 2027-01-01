@@ -31,6 +31,7 @@ import { IconeTreino } from './visual/icone';
 import { EstadoConsulta } from './componentes';
 import { PrescricaoForm } from './prescricao-form';
 import { botaoPrincipal } from './visual/controles';
+import { DuracaoAssistente } from './duracao-assistente';
 import { Sequencia, ResumoTreino } from './prescricao/sequencia';
 import { cargaEmKg, dataTreino, podeConcluir, cargaEmGramas } from './regras';
 import { useAcaoTreino, useFusoTreino, useDadosTreino, useRecursoTreino } from './dados';
@@ -117,6 +118,7 @@ function Detalhe({ id }: { id: string }) {
                   <Typography variant="caption" color="text.secondary">
                     Criado em {dataTreino(treino.criadoEm, fuso)}
                   </Typography>
+                  {podeEditar && treino.status !== 'concluido' && <DuracaoAssistente id={id} />}
                   {podeEditar && treino.status !== 'concluido' && (
                     <Button
                       variant="outlined"

@@ -347,7 +347,8 @@ func limpar(ctx context.Context, tx *sql.Tx, academia int64) error {
 		AND NOT EXISTS (SELECT 1 FROM publicacoes_sociais p WHERE p.academia_id=f.academia_id AND p.midia_id=f.id)
 		AND NOT EXISTS (SELECT 1 FROM exercicios e WHERE e.academia_id=f.academia_id AND e.video_id=f.id)
 		AND NOT EXISTS (SELECT 1 FROM treino_exercicios e WHERE e.academia_id=f.academia_id AND e.video_id=f.id)
-		AND NOT EXISTS (SELECT 1 FROM links_arquivos l WHERE l.academia_id=f.academia_id AND l.arquivo_id=f.id)
+		AND NOT EXISTS (SELECT 1 FROM ia_materiais m WHERE m.academia_id=f.academia_id AND m.video_id=f.id)
+        AND NOT EXISTS (SELECT 1 FROM links_arquivos l WHERE l.academia_id=f.academia_id AND l.arquivo_id=f.id)
 		FOR UPDATE OF f SKIP LOCKED LIMIT 100)
 		DELETE FROM arquivos_privados f USING candidatos c WHERE f.id=c.id`, academia)
 	return err
@@ -412,19 +413,26 @@ func (h handler) link(w http.ResponseWriter, r *http.Request) {
 		erroInterno(w)
 		return
 	}
-	token, err := aleatorio()
-	if err != nil {
-		erroInterno(w)
-		return
-	}
-	_, err = tx.ExecContext(r.Context(), `INSERT INTO links_arquivos (token_hash,academia_id,arquivo_id,expira_em)
-		VALUES ($1,$2,$3,clock_timestamp()+interval '5 minutes')`, hashToken(token), academia, id)
+	url, err := LinkTemporario(r.Context(), tx, academia, id)
 	if err != nil || tx.Commit() != nil {
 		erroInterno(w)
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	web.JSON(w, 200, map[string]string{"url": "/midia/" + strconv.FormatInt(id, 10) + "?t=" + token})
+	web.JSON(w, 200, map[string]string{"url": url})
+}
+
+// LinkTemporario exige que o chamador valide e bloqueie a referência autorizada na mesma transação.
+func LinkTemporario(ctx context.Context, tx *sql.Tx, academia, id int64) (string, error) {
+	token, err := aleatorio()
+	if err != nil {
+		return "", err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO links_arquivos (token_hash,academia_id,arquivo_id,expira_em) VALUES ($1,$2,$3,clock_timestamp()+interval '5 minutes')`, hashToken(token), academia, id)
+	if err != nil {
+		return "", err
+	}
+	return "/midia/" + strconv.FormatInt(id, 10) + "?t=" + token, nil
 }
 
 func (h handler) ler(w http.ResponseWriter, r *http.Request) {

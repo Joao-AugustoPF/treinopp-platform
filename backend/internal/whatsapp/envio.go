@@ -174,7 +174,7 @@ func lerSaida(row *sql.Row) (mensagemSaida, error) {
 }
 
 func (s *Servico) enviarTexto(ctx context.Context, db *sql.DB, academia, conversa, usuario int64, chave, conteudo string) (mensagemSaida, error) {
-	if strings.HasPrefix(chave, "triagem:") {
+	if strings.HasPrefix(chave, "triagem:") || strings.HasPrefix(chave, "agente:") {
 		return mensagemSaida{}, errDados
 	}
 	return s.enviarTextoReservado(ctx, db, academia, conversa, usuario, chave, conteudo, nil)
@@ -182,6 +182,10 @@ func (s *Servico) enviarTexto(ctx context.Context, db *sql.DB, academia, convers
 
 func (s *Servico) enviarTextoReservado(ctx context.Context, db *sql.DB, academia, conversa, usuario int64, chave, conteudo string, ficha *triagem.Ficha) (mensagemSaida, error) {
 	registro := conteudo
+	ehAgente := strings.HasPrefix(chave, "agente:")
+	if ehAgente {
+		registro, _, _ = strings.Cut(conteudo, separadorVideo)
+	}
 	if ficha != nil {
 		registro = "Triagem de treino · mensagem privada"
 	}
@@ -270,6 +274,11 @@ func (s *Servico) enviarTextoReservado(ctx context.Context, db *sql.DB, academia
 	if err = verificarOptOut(ctx, tx, academia, telefone); err != nil {
 		return mensagemSaida{}, err
 	}
+	if ehAgente {
+		if err = validarEnvioAssistente(ctx, tx, academia, usuario, conversa, chave, telefone); err != nil {
+			return mensagemSaida{}, err
+		}
+	}
 	if ficha != nil {
 		if err = validarEnvioTriagem(ctx, tx, ficha); err != nil {
 			return mensagemSaida{}, err
@@ -319,6 +328,11 @@ func (s *Servico) enviarTextoReservado(ctx context.Context, db *sql.DB, academia
             WHERE c.academia_id=$1 AND c.id=$2 FOR SHARE OF c`, academia, conversa, usuario).Scan(&permitido)
 		if err != nil {
 			return mensagemSaida{}, err
+		}
+		if ehAgente && permitido {
+			if err = validarEnvioAssistente(persistir, envio, academia, usuario, conversa, chave, telefone); err != nil {
+				permitido = false
+			}
 		}
 		if ficha != nil && permitido {
 			if err = validarEnvioTriagem(persistir, envio, ficha); err != nil {

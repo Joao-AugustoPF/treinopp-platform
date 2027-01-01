@@ -3,7 +3,6 @@ package whatsapp
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"regexp"
@@ -66,7 +65,7 @@ func verificarSugestao(ctx context.Context, db *sql.DB, academia, usuario, conve
 
 // Mensagens com indícios de dados sensíveis são descartadas por inteiro.
 func limparContextoResposta(texto string, nomes map[string]bool) string {
-	if sensivelResposta.MatchString(texto) {
+	if sensivelResposta.MatchString(texto) || alertaClinico.MatchString(normalizarPedido(texto)) {
 		return ""
 	}
 	texto = identificadorResposta.ReplaceAllString(texto, " ")
@@ -139,8 +138,8 @@ func contextoConversaResposta(ctx context.Context, db *sql.DB, academia, convers
 		return nil, 0, err
 	}
 	rows, err := db.QueryContext(ctx, `SELECT id,direcao,conteudo FROM wa_mensagens
-        WHERE academia_id=$1 AND conversa_id=$2 AND tipo='texto' AND coalesce(chave,'') NOT LIKE 'triagem:%' AND estado IN ('recebida','enviada','entregue','lida')
-        ORDER BY ocorrida_em DESC,id DESC LIMIT 6`, academia, conversa)
+        WHERE academia_id=$1 AND conversa_id=$2 AND tipo='texto' AND id <= $3 AND coalesce(chave,'') NOT LIKE 'triagem:%' AND coalesce(chave,'') NOT LIKE 'agente:%' AND estado IN ('recebida','enviada','entregue','lida')
+        ORDER BY ocorrida_em DESC,id DESC LIMIT 6`, academia, conversa, motivadora)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -207,23 +206,9 @@ func registrarSugestaoResposta(mux *http.ServeMux, db *sql.DB, inteligencia *ia.
 			responder(w, err)
 			return
 		}
-		dados, err := json.Marshal(mensagens)
-		if err != nil {
-			ia.ErroHTTP(w, ia.ErrInterno)
-			return
-		}
-		if inteligencia == nil {
-			ia.ErroHTTP(w, ia.ErrIndisponivel)
-			return
-		}
-		texto, err := inteligencia.Gerar(r.Context(), db, a, u, "resposta", instrucaoResposta, string(dados))
+		texto, err := rascunhoDaConversa(r.Context(), db, inteligencia, a, u, conversa, mensagens)
 		if err != nil {
 			ia.ErroHTTP(w, err)
-			return
-		}
-		texto = strings.TrimSpace(texto)
-		if !rascunhoValido(texto) {
-			ia.ErroHTTP(w, ia.ErrProvedor)
 			return
 		}
 		depois, err := verificarSugestao(r.Context(), db, a, u, conversa)

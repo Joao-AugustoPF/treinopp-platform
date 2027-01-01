@@ -479,7 +479,8 @@
           "espacos",
           "frequencia",
           "treinos",
-          "produtos"
+          "produtos",
+          "biblioteca"
         ]
       },
       "SelecaoFontesIA": {
@@ -487,7 +488,7 @@
         "items": {
           "$ref": "#/components/schemas/FonteIA"
         },
-        "maxItems": 10,
+        "maxItems": 11,
         "uniqueItems": true
       },
       "ItensFontesIA": {
@@ -512,7 +513,7 @@
           ],
           "additionalProperties": false
         },
-        "maxItems": 10
+        "maxItems": 11
       },
       "ConsultaFontesIA": {
         "type": "object",

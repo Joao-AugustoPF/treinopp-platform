@@ -12,6 +12,8 @@ x-banco: &banco
   - chave-banco:/credenciais/banco:ro
 
 x-api: &api
+  IA_RESPOSTAS_PILOTO: ${IA_RESPOSTAS_PILOTO:-}
+  IA_RESPOSTAS_PERCENTUAL: ${IA_RESPOSTAS_PERCENTUAL:-0}
   OIDC_ISSUER: https://${LOGIN_HOST:?}/realms/treinopp
   OIDC_AUDIENCE: treinopp-api
   OIDC_JWKS_URL: https://${LOGIN_HOST:?}/realms/treinopp/protocol/openid-connect/certs
@@ -165,6 +167,7 @@ services:
     environment:
       <<: *api
       PORT: "8081"
+      TREINOPP_API_URL: https://${API_HOST:?}
     depends_on: *dependencias
   painel:
     image: treinopp-painel:${VERSAO:-piloto}

@@ -143,7 +143,7 @@ export async function withServer(connection, test) {
       ? { ...ia.env, OPENAI_API_KEY: '', OPENAI_MODEL: '', ANTHROPIC_API_KEY: '', ANTHROPIC_MODEL: '' }
       : ia.env;
     const envMensagens = {
-      ...process.env, ...identidade, PORT: String(portaMensagens), ...wa.env, ...evolution.env, ...iaEnv,
+      ...process.env, ...identidade, PORT: String(portaMensagens), TREINOPP_API_URL: 'https://api.example.invalid', ...wa.env, ...evolution.env, ...iaEnv,
     };
     mensagens = spawn(exeMensagens, [], {
       windowsHide: true, stdio: 'inherit', env: envMensagens,

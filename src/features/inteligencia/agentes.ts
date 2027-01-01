@@ -20,6 +20,7 @@ export const titulos: Record<Fonte, string> = {
   espacos: 'Espaços de aula',
   planos: 'Planos ativos',
   produtos: 'Loja',
+  biblioteca: 'Minha biblioteca',
 };
 const fontesDeTreino: Fonte[] = ['exercicios', 'modelos', 'equipamentos', 'frequencia', 'treinos'];
 export const chaveMesa = (s?: Selection | null) =>

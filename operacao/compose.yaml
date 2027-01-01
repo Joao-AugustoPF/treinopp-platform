@@ -85,6 +85,8 @@ services:
     restart: unless-stopped
     network_mode: service:entrada
     command: [mensagens]
+    environment:
+      TREINOPP_API_URL: https://${API_HOST:?}
     env_file:
       - ${TREINOPP_CONFIG}/banco.env
       - ${TREINOPP_CONFIG}/oidc.env

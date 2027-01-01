@@ -92,6 +92,8 @@ func gravarConsentimentoAutomacao(ctx context.Context, db *sql.DB, academia, alu
 		if err != nil {
 			return consentimentoAutomacao{}, err
 		}
+	} else if _, err = tx.ExecContext(ctx, "DELETE FROM wa_memorias WHERE academia_id=$1 AND aluno_id=$2", academia, aluno); err != nil {
+		return consentimentoAutomacao{}, err
 	}
 	c, err := lerConsentimentoAutomacao(ctx, tx, academia, aluno)
 	if err != nil {

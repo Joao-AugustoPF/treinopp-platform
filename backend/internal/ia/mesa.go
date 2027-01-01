@@ -155,6 +155,9 @@ func (s *Servico) registrarMesa(mux *http.ServeMux, db *sql.DB) {
 			fn(w, r, a, u)
 		})
 	}
+	registrar("GET "+base+"/materiais", listarMateriais(db))
+	registrar("PUT "+base+"/materiais/{codigo}", gravarMaterial(db))
+	registrar("POST "+base+"/materiais/{codigo}/remover", removerMaterial(db))
 	registrar("GET "+base+"/mesa", func(w http.ResponseWriter, r *http.Request, a, u int64) {
 		m, err := consultarMesa(r.Context(), db, a, u)
 		respostaMesa(w, m, err)

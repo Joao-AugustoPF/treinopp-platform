@@ -380,9 +380,10 @@ func (h handlers) agendaTreinador(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows, err := tx.QueryContext(r.Context(), `SELECT origem,origem_id,lower(periodo),upper(periodo),
-        CASE WHEN origem='aula' THEN (SELECT local FROM aulas WHERE id=f.origem_id AND academia_id=f.academia_id)
+        CASE WHEN origem='visita' THEN (SELECT local FROM wa_visitas WHERE id=f.origem_id AND academia_id=f.academia_id)
+        WHEN origem='aula' THEN (SELECT local FROM aulas WHERE id=f.origem_id AND academia_id=f.academia_id)
         ELSE (SELECT local FROM avaliacoes WHERE id=f.origem_id AND academia_id=f.academia_id) END,
-        CASE WHEN origem='aula' THEN (SELECT nome FROM aulas WHERE id=f.origem_id AND academia_id=f.academia_id) ELSE '' END`+
+        CASE WHEN origem='visita' THEN 'Visita inicial' WHEN origem='aula' THEN (SELECT nome FROM aulas WHERE id=f.origem_id AND academia_id=f.academia_id) ELSE '' END`+
 		filtro+` ORDER BY lower(periodo),origem,origem_id LIMIT $5 OFFSET $6`, academia, treinador, inicio, fim, size, int64(page)*int64(size))
 	if responderErro(w, err) {
 		return

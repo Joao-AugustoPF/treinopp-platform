@@ -1,6 +1,7 @@
 package treinos
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"net/http"
@@ -134,7 +135,7 @@ func (a *api) agendarAvaliacao(r *http.Request, academia int64, entrada avaliaca
 		return 0, err
 	}
 	defer tx.Rollback()
-	if err = bloquearAlunoAvaliacao(r, tx, academia, entrada.AlunoID, 0, inicio); err != nil {
+	if err = BloquearAlunoAvaliacao(r.Context(), tx, academia, entrada.AlunoID, 0, inicio); err != nil {
 		return 0, err
 	}
 	var status string
@@ -168,11 +169,11 @@ func (a *api) agendarAvaliacao(r *http.Request, academia int64, entrada avaliaca
 }
 
 // O limite de avaliações futuras é independente do limite de reservas de aulas.
-func bloquearAlunoAvaliacao(r *http.Request, tx *sql.Tx, academia, aluno, ignorar int64, inicio time.Time) error {
+func BloquearAlunoAvaliacao(ctx context.Context, tx *sql.Tx, academia, aluno, ignorar int64, inicio time.Time) error {
 	var status string
 	var ativo bool
 	var limite int64
-	err := tx.QueryRowContext(r.Context(), `SELECT a.status,COALESCE(v.ativo,true),a.max_reservas FROM alunos a
+	err := tx.QueryRowContext(ctx, `SELECT a.status,COALESCE(v.ativo,true),a.max_reservas FROM alunos a
 		LEFT JOIN vinculos v ON v.academia_id=a.academia_id AND v.usuario_id=a.usuario_id
 		WHERE a.academia_id=$1 AND a.id=$2 FOR NO KEY UPDATE OF a`, academia, aluno).Scan(&status, &ativo, &limite)
 	if err != nil {
@@ -185,7 +186,7 @@ func bloquearAlunoAvaliacao(r *http.Request, tx *sql.Tx, academia, aluno, ignora
 		return nil
 	}
 	var futuras int64
-	err = tx.QueryRowContext(r.Context(), `SELECT count(*) FROM avaliacoes WHERE academia_id=$1 AND aluno_id=$2
+	err = tx.QueryRowContext(ctx, `SELECT count(*) FROM avaliacoes WHERE academia_id=$1 AND aluno_id=$2
 		AND id<>$3 AND cancelada_em IS NULL AND inicio>now()`, academia, aluno, ignorar).Scan(&futuras)
 	if err != nil {
 		return err
@@ -236,7 +237,7 @@ func (a *api) reagendarAvaliacao(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	if err = bloquearAlunoAvaliacao(r, tx, academia, aluno, id, inicio); err != nil {
+	if err = BloquearAlunoAvaliacao(r.Context(), tx, academia, aluno, id, inicio); err != nil {
 		responderErro(w, err)
 		return
 	}

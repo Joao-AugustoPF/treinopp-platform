@@ -3,6 +3,7 @@
 import type { Api } from 'src/lib/treinopp';
 import type { UserRole } from 'src/auth/session';
 
+import dynamic from 'next/dynamic';
 import { useRef, useState, useEffect } from 'react';
 
 import {
@@ -44,6 +45,15 @@ import { titulos, type Fonte, type Perfil } from './agentes';
 import { podeEnviarComunicado } from '../notificacoes/regras';
 import { EnviarComunicado } from '../notificacoes/enviar-comunicado';
 
+const Referencias = dynamic(() => import('./biblioteca').then((m) => m.Biblioteca), {
+  loading: () => <LinearProgress />,
+});
+const AtendimentoIA = dynamic(() => import('./atendimento-ia').then((m) => m.AtendimentoIA), {
+  loading: () => <LinearProgress />,
+});
+const Hoje = dynamic(() => import('./hoje').then((m) => m.Hoje), {
+  loading: () => <LinearProgress />,
+});
 const atalhos: Fonte[] = ['aulas', 'planos'];
 const ideias: { titulo: string; texto: string; icone: string; fonte?: Fonte }[] = [
   {
@@ -98,7 +108,9 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
   const admin = papel === 'OWNER';
   const consulta = useAssistente();
   const dados = consulta.data;
-  const [aba, mostrarAba] = useState<'quadro' | 'chat'>('quadro');
+  const [aba, mostrarAba] = useState<'quadro' | 'chat' | 'hoje' | 'whatsapp' | 'biblioteca'>(
+    'quadro'
+  );
   const [config, setConfig] = useState(false);
   const [aviso, setAviso] = useState('');
   const [resposta, setResposta] = useState('');
@@ -241,6 +253,8 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
       <Tabs
         value={aba}
         aria-label="Área de inteligência artificial"
+        variant="scrollable"
+        allowScrollButtonsMobile
         onChange={(_, v) => {
           mostrarAba(v);
           setMensagem('');
@@ -273,7 +287,55 @@ function Estudio({ academia, papel }: { academia: number; papel: UserRole }) {
           iconPosition="start"
           label="Chat"
         />
+        <Tab
+          value="hoje"
+          id="aba-hoje"
+          aria-controls="resumo-dia"
+          icon={<Iconify icon="solar:calendar-bold-duotone" width={20} />}
+          iconPosition="start"
+          label="Hoje"
+        />
+        <Tab
+          value="whatsapp"
+          id="aba-whatsapp"
+          aria-controls="painel-whatsapp"
+          icon={<Iconify icon="solar:user-speak-bold-duotone" width={20} />}
+          iconPosition="start"
+          label="WhatsApp"
+        />
+        <Tab
+          value="biblioteca"
+          id="aba-biblioteca"
+          aria-controls="painel-biblioteca"
+          icon={<Iconify icon="solar:document-text-bold-duotone" width={20} />}
+          iconPosition="start"
+          label="Biblioteca"
+        />
       </Tabs>
+      {aba === 'hoje' && (
+        <Box id="resumo-dia" role="tabpanel" aria-labelledby="aba-hoje">
+          <Hoje
+            analisar={(texto) => {
+              mostrarAba('chat');
+              if (!rascunho && !ocupado) {
+                abrir(turnos.length ? -1 : atual);
+                editar(texto);
+              } else setMensagem('Finalize o pedido atual primeiro.');
+            }}
+            atendimento={() => mostrarAba('whatsapp')}
+          />
+        </Box>
+      )}
+      {aba === 'whatsapp' && (
+        <Box id="painel-whatsapp" role="tabpanel" aria-labelledby="aba-whatsapp">
+          <AtendimentoIA materiais={() => mostrarAba('biblioteca')} assistente={dados} />
+        </Box>
+      )}
+      {aba === 'biblioteca' && (
+        <Box id="painel-biblioteca" role="tabpanel" aria-labelledby="aba-biblioteca">
+          <Referencias />
+        </Box>
+      )}
       {mensagem && (
         <Alert severity="success" onClose={() => setMensagem('')}>
           {mensagem}

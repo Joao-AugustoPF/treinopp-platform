@@ -50,7 +50,13 @@ import {
 
 let proximaAbertura = 0;
 
-export function AtendimentoView({ alunoInicial }: { alunoInicial: string }) {
+export function AtendimentoView({
+  alunoInicial,
+  conversaInicial,
+}: {
+  alunoInicial: string;
+  conversaInicial?: string;
+}) {
   const { account, selection, membership } = useAuthContext();
   const academia = academiaDoVinculo(selection, account, membership);
   const permitido =
@@ -67,6 +73,7 @@ export function AtendimentoView({ alunoInicial }: { alunoInicial: string }) {
             usuario={account.id}
             papel={selection.role}
             alunoInicial={alunoInicial}
+            conversaInicial={conversaInicial}
           />
         ) : (
           <Alert severity="warning">
@@ -84,16 +91,20 @@ function Caixa({
   usuario,
   papel,
   alunoInicial,
+  conversaInicial,
 }: {
   escopo: string;
   academia: number;
   usuario: number;
   papel: string;
   alunoInicial: string;
+  conversaInicial?: string;
 }) {
   const [filtros, setFiltros] = useState(() => filtrosIniciais(alunoInicial));
   const [pagina, setPagina] = useState(0);
-  const [selecionada, setSelecionada] = useState<number | null>(null);
+  const [selecionada, setSelecionada] = useState<number | null>(
+    conversaInicial ? Number(conversaInicial) : null
+  );
   const [abertura, setAbertura] = useState('');
   const [edicoes, setEdicoes] = useState<Record<number, Edicao>>({});
   const [ocupado, setOcupado] = useState(false);

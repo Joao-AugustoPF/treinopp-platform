@@ -25,7 +25,13 @@ test('cada fonte do contrato tem um rótulo próprio e visibilidade por perfil',
     opcoes('TRAINER'),
     fontes.filter((f) => f !== 'produtos')
   );
-  assert.deepEqual(opcoes('SUPPORT').sort(), ['aulas', 'espacos', 'especialidades', 'planos']);
+  assert.deepEqual(opcoes('SUPPORT').sort(), [
+    'aulas',
+    'biblioteca',
+    'espacos',
+    'especialidades',
+    'planos',
+  ]);
   assert.deepEqual(opcoes('USER'), []);
   assert.deepEqual(opcoes(undefined), []);
 });

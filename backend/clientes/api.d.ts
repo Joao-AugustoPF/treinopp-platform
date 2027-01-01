@@ -703,6 +703,173 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/academias/{id}/ia/materiais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        /** Consultar referências privadas do operador */
+        get: operations["listarMateriaisIA"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/ia/materiais/{codigo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Salvar uma referência revisada por versão e nível de uso */
+        put: operations["salvarMaterialIA"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/ia/materiais/{codigo}/remover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remover a versão conferida da referência */
+        post: operations["removerMaterialIA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/ia/prioridades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        /** Resumir o dia e os próximos acompanhamentos no fuso da academia */
+        get: operations["prioridadesIA"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/whatsapp/assistentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        /** Consultar a fila privada e as visitas do canal */
+        get: operations["consultarAssistentesWhatsApp"];
+        /** Definir a autonomia do próprio atendimento */
+        put: operations["configurarAssistentesWhatsApp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/whatsapp/assistentes/acoes/{acaoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                acaoId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprovar, encerrar ou esquecer preferências da conversa */
+        post: operations["decidirAcaoWhatsApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/whatsapp/assistentes/visitas/{visitaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                visitaId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Liberar o horário de uma visita futura */
+        delete: operations["cancelarVisitaWhatsApp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/academias/{id}/whatsapp/assistentes/treinos/{treinoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                treinoId: number;
+            };
+            cookie?: never;
+        };
+        /** Consultar a duração aprovada de um treino pendente */
+        get: operations["consultarDuracaoTreinoIA"];
+        /** Autorizar a duração da versão atual ou retirar a autorização com zero */
+        put: operations["gravarDuracaoTreinoIA"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/academias/{id}/whatsapp/conversas": {
         parameters: {
             query?: never;
@@ -3222,7 +3389,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "aula" | "avaliacao";
+            tipo: "aula" | "avaliacao" | "visita";
             /** Format: date-time */
             inicio: string;
             /** Format: date-time */
@@ -3354,7 +3521,7 @@ export interface components {
             fontes: components["schemas"]["ItensFontesIA"];
         };
         /** @enum {string} */
-        FonteIA: "planos" | "aulas" | "exercicios" | "modelos" | "equipamentos" | "especialidades" | "espacos" | "frequencia" | "treinos" | "produtos";
+        FonteIA: "planos" | "aulas" | "exercicios" | "modelos" | "equipamentos" | "especialidades" | "espacos" | "frequencia" | "treinos" | "produtos" | "biblioteca";
         SelecaoFontesIA: components["schemas"]["FonteIA"][];
         ItensFontesIA: {
             fonte: components["schemas"]["FonteIA"];
@@ -3366,6 +3533,112 @@ export interface components {
         };
         PreviaFontesIA: {
             fontes: components["schemas"]["ItensFontesIA"];
+        };
+        EntradaMaterialIA: {
+            versao: number;
+            /** @enum {string} */
+            tipo: "metodo" | "duvida" | "exemplo" | "protocolo" | "pdf" | "video" | "documento";
+            titulo: string;
+            texto: string;
+            atendimento: boolean;
+            videoId?: number;
+        };
+        MaterialIA: {
+            /** Format: uuid */
+            id: string;
+            versao: number;
+            /** @enum {string} */
+            tipo: "metodo" | "duvida" | "exemplo" | "protocolo" | "pdf" | "video" | "documento";
+            titulo: string;
+            texto: string;
+            atendimento: boolean;
+            videoId?: number;
+        };
+        BibliotecaIA: {
+            materiais: components["schemas"]["MaterialIA"][];
+        };
+        VersaoMaterialIA: {
+            versao: number;
+        };
+        RegrasCanalIA: {
+            /** @enum {string} */
+            recepcao: "humano" | "revisar" | "automatico";
+            /** @enum {string} */
+            treino: "humano" | "revisar" | "automatico";
+            /** @enum {string} */
+            agenda: "humano" | "revisar" | "automatico";
+            /** @enum {string} */
+            acompanhamento: "humano" | "revisar" | "automatico";
+            /** @enum {string} */
+            retencao: "humano" | "revisar";
+            dias: number;
+            memoria: boolean;
+            rascunhos: boolean;
+        };
+        AssistenteCanalIA: {
+            ativo: boolean;
+            versao: number;
+            agente: string;
+            regras: components["schemas"]["RegrasCanalIA"];
+        };
+        AcaoCanalIA: {
+            id: number;
+            conversaId: number;
+            alunoId?: number;
+            nome: string;
+            /** @enum {string} */
+            estado: "revisar" | "humano" | "enviada" | "resolvida" | "falha";
+            categoria: string;
+            titulo: string;
+            resposta: string;
+            /** Format: date-time */
+            quando: string;
+            memoria: string;
+            podeEnviar: boolean;
+            confirmacao: boolean;
+        };
+        VisitaCanalIA: {
+            id: number;
+            conversaId: number;
+            /** Format: date-time */
+            inicio: string;
+            local: string;
+        };
+        PainelCanalIA: {
+            configuracao: components["schemas"]["AssistenteCanalIA"];
+            acoes: components["schemas"]["AcaoCanalIA"][];
+            visitas: components["schemas"]["VisitaCanalIA"][];
+            conectado: boolean;
+            pendentes: number;
+            enviadas: number;
+            contatos: number;
+        };
+        DecisaoCanalIA: {
+            /** @enum {string} */
+            acao: "resolver" | "aprovar" | "esquecer";
+            texto?: string;
+        };
+        DuracaoTreinoIA: {
+            minutos: number;
+            /** Format: date-time */
+            atualizadoEm: string;
+        };
+        PrioridadeIA: {
+            alunoId: number;
+            nome: string;
+            /** @enum {string} */
+            motivo: "avaliacao" | "conclusao" | "ausencia" | "triagem";
+            dias: number;
+            /** Format: date-time */
+            horario?: string;
+        };
+        ResumoDiaIA: {
+            aulas: number;
+            avaliacoes: number;
+            ausentes: number;
+            concluidos: number;
+            dias: number;
+            prioridades: components["schemas"]["PrioridadeIA"][];
         };
         ConversaAtendimentoWhatsApp: {
             id: number;
@@ -6903,6 +7176,888 @@ export interface operations {
             401: components["responses"]["Erro401"];
             403: components["responses"]["Erro403"];
             500: components["responses"]["Erro500"];
+        };
+    };
+    listarMateriaisIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BibliotecaIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    salvarMaterialIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaMaterialIA"];
+            };
+        };
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    removerMaterialIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersaoMaterialIA"];
+            };
+        };
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersaoMaterialIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    prioridadesIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDiaIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    consultarAssistentesWhatsApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelCanalIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    configurarAssistentesWhatsApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistenteCanalIA"];
+            };
+        };
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistenteCanalIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    decidirAcaoWhatsApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                acaoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisaoCanalIA"];
+            };
+        };
+        responses: {
+            /** @description Sucesso sem conteúdo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    cancelarVisitaWhatsApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                visitaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso sem conteúdo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    consultarDuracaoTreinoIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                treinoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuracaoTreinoIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    gravarDuracaoTreinoIA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da academia. */
+                id: components["parameters"]["id"];
+                treinoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DuracaoTreinoIA"];
+            };
+        };
+        responses: {
+            /** @description Sucesso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuracaoTreinoIA"];
+                };
+            };
+            /** @description Erro 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 401. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 403. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 404. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 500. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro 503. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
         };
     };
     listarConversasWhatsApp: {

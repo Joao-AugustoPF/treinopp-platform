@@ -31,6 +31,7 @@ const (
 	buscarTermos parametrosFonte = iota
 	semBusca
 	resumirAlunos
+	buscarBiblioteca
 )
 
 type fonteIA struct {
@@ -59,6 +60,7 @@ const alunosVisiveis = ` AND ($2::boolean OR EXISTS (
     WHERE al.academia_id=$1 AND al.id=reg.aluno_id AND tr.usuario_id=$3 AND tr.status='ativo'))`
 
 var fontesIA = map[string]fonteIA{
+	"biblioteca": {parametros: buscarBiblioteca, consulta: trechosBiblioteca},
 	"planos": {consulta: catalogo(`SELECT nome, duracao_meses||CASE WHEN duracao_meses=1 THEN ' mês' ELSE ' meses' END||' · R$ '|| (valor_centavos/100)||','||lpad((valor_centavos%100)::text,2,'0') AS detalhe, '' AS busca
         FROM planos WHERE academia_id=$1 AND ativo`)},
 	"aulas": {parametros: semBusca, consulta: `SELECT a.nome, to_char(a.inicio AT TIME ZONE e.fuso,'DD/MM/YYYY HH24:MI')||' ('||e.fuso||') · '||greatest(0,a.capacidade-(SELECT count(*) FROM reservas r WHERE r.academia_id=a.academia_id AND r.aula_id=a.id AND r.cancelada_em IS NULL))||' vaga(s) no momento da consulta'
@@ -164,6 +166,10 @@ func termosDoPedido(texto string) []string {
 var normalizarTermos = strings.NewReplacer("á", "a", "à", "a", "â", "a", "ã", "a", "é", "e", "ê", "e", "í", "i", "ó", "o", "ô", "o", "õ", "o", "ú", "u", "ç", "c")
 
 func contextoChat(ctx context.Context, db *sql.DB, a, u int64, fontes []string, pedido string) ([]fonteChat, error) {
+	return consultarFontes(ctx, db, a, u, fontes, pedido, false)
+}
+
+func consultarFontes(ctx context.Context, db *sql.DB, a, u int64, fontes []string, pedido string, atendimento bool) ([]fonteChat, error) {
 	admin, err := autorizarFontes(ctx, db, a, u, fontes)
 	if err != nil {
 		return nil, err
@@ -176,6 +182,8 @@ func contextoChat(ctx context.Context, db *sql.DB, a, u int64, fontes []string, 
 		switch f.parametros {
 		case resumirAlunos:
 			args = append(args, admin, u)
+		case buscarBiblioteca:
+			args = append(args, termos, u, atendimento)
 		case buscarTermos:
 			args = append(args, termos)
 		}
@@ -215,14 +223,16 @@ func lerItens(ctx context.Context, db *sql.DB, consulta string, args ...any) ([]
 }
 
 type pedidoIA struct {
-	Papel        string      `json:"papel,omitempty"`
-	Conhecimento string      `json:"conhecimento,omitempty"`
-	Orientacoes  string      `json:"orientacoes,omitempty"`
-	Pedido       string      `json:"pedido"`
-	Fontes       []fonteChat `json:"fontes"`
-	Historico    []turno     `json:"historico,omitempty"`
-	Anterior     string      `json:"versaoAnterior,omitempty"`
-	Ajuste       string      `json:"ajuste,omitempty"`
+	Conversa     json.RawMessage `json:"conversa,omitempty"`
+	Preferencias string          `json:"preferencias,omitempty"`
+	Papel        string          `json:"papel,omitempty"`
+	Conhecimento string          `json:"conhecimento,omitempty"`
+	Orientacoes  string          `json:"orientacoes,omitempty"`
+	Pedido       string          `json:"pedido"`
+	Fontes       []fonteChat     `json:"fontes"`
+	Historico    []turno         `json:"historico,omitempty"`
+	Anterior     string          `json:"versaoAnterior,omitempty"`
+	Ajuste       string          `json:"ajuste,omitempty"`
 }
 
 func (p *pedidoIA) usarAgente(a agente) {

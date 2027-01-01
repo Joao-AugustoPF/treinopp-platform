@@ -259,6 +259,11 @@ func registrarEntrada(ctx context.Context, tx *sql.Tx, academia, canalID int64, 
 		_, err = tx.ExecContext(ctx, `INSERT INTO wa_opt_out(academia_id,canal_id,telefone,ocorrido_em) VALUES ($1,$2,$3,$4)
             ON CONFLICT (academia_id,canal_id,telefone) DO UPDATE SET ocorrido_em=greatest(wa_opt_out.ocorrido_em,EXCLUDED.ocorrido_em)`,
 			academia, canalID, telefone, ocorrido)
+		if err == nil {
+			_, err = tx.ExecContext(ctx, `DELETE FROM wa_memorias mem USING wa_conversas c WHERE c.academia_id=$1 AND c.id=$2 AND mem.academia_id=c.academia_id AND mem.aluno_id=c.aluno_id`, academia, conversa)
+		}
+	} else if tipo == "texto" && ocorrido.After(time.Now().Add(-15*time.Minute)) {
+		return receberAgente(ctx, tx, academia, conversa, m.ID, conteudo)
 	}
 	return err
 }

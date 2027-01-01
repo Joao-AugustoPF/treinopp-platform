@@ -51,9 +51,11 @@ func executar(ctx context.Context) error {
 	whatsapp.RegistrarAtendimento(privado, db)
 	whatsapp.RegistrarRespostas(privado, db, inteligencia)
 	wa.RegistrarAutomacao(privado, db)
-	err = rotinas.Agendar(ctx, rotinas.Tarefa{Nome: "mensagens", Intervalo: time.Minute, Executar: func(ctx context.Context) (int, error) {
-		return wa.ProcessarAutomacao(ctx, db, 25)
-	}}, rotinas.Tarefa{Nome: "triagem", Intervalo: 3 * time.Second, Executar: func(ctx context.Context) (int, error) { return wa.ProcessarTriagens(ctx, db, inteligencia) }})
+	wa.RegistrarAssistentes(privado, db)
+	err = rotinas.Agendar(ctx, rotinas.Tarefa{Nome: "acompanhamento", Intervalo: 5 * time.Minute, Executar: func(ctx context.Context) (int, error) { return whatsapp.AcompanharAlunos(ctx, db) }},
+		rotinas.Tarefa{Nome: "assistentes", Intervalo: 3 * time.Second, Executar: func(ctx context.Context) (int, error) { return wa.ProcessarAssistentes(ctx, db, inteligencia) }}, rotinas.Tarefa{Nome: "mensagens", Intervalo: time.Minute, Executar: func(ctx context.Context) (int, error) {
+			return wa.ProcessarAutomacao(ctx, db, 25)
+		}}, rotinas.Tarefa{Nome: "triagem", Intervalo: 3 * time.Second, Executar: func(ctx context.Context) (int, error) { return wa.ProcessarTriagens(ctx, db, inteligencia) }})
 	if err != nil || rotinas.UmaVez() {
 		return err
 	}

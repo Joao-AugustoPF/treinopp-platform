@@ -1189,7 +1189,8 @@
             "type": "string",
             "enum": [
               "aula",
-              "avaliacao"
+              "avaliacao",
+              "visita"
             ]
           },
           "inicio": {

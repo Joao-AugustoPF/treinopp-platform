@@ -1,0 +1,1508 @@
+{
+  "paths": {
+    "/v1/academias/{id}/ia/materiais": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "listarMateriaisIA",
+        "summary": "Consultar referências privadas do operador",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BibliotecaIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/ia/materiais/{codigo}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "codigo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "salvarMaterialIA",
+        "summary": "Salvar uma referência revisada por versão e nível de uso",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaMaterialIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/ia/materiais/{codigo}/remover": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "codigo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "removerMaterialIA",
+        "summary": "Remover a versão conferida da referência",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersaoMaterialIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersaoMaterialIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/ia/prioridades": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "IA"
+        ],
+        "operationId": "prioridadesIA",
+        "summary": "Resumir o dia e os próximos acompanhamentos no fuso da academia",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDiaIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/assistentes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "consultarAssistentesWhatsApp",
+        "summary": "Consultar a fila privada e as visitas do canal",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelCanalIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "configurarAssistentesWhatsApp",
+        "summary": "Definir a autonomia do próprio atendimento",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistenteCanalIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistenteCanalIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/assistentes/acoes/{acaoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "acaoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "decidirAcaoWhatsApp",
+        "summary": "Aprovar, encerrar ou esquecer preferências da conversa",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisaoCanalIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Sucesso sem conteúdo."
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/assistentes/visitas/{visitaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "visitaId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "cancelarVisitaWhatsApp",
+        "summary": "Liberar o horário de uma visita futura",
+        "responses": {
+          "204": {
+            "description": "Sucesso sem conteúdo."
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/whatsapp/assistentes/treinos/{treinoId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "name": "treinoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "consultarDuracaoTreinoIA",
+        "summary": "Consultar a duração aprovada de um treino pendente",
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuracaoTreinoIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "gravarDuracaoTreinoIA",
+        "summary": "Autorizar a duração da versão atual ou retirar a autorização com zero",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuracaoTreinoIA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuracaoTreinoIA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erro 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Erro 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Erro 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erro 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erro 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Erro 503.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EntradaMaterialIA": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "metodo",
+              "duvida",
+              "exemplo",
+              "protocolo",
+              "pdf",
+              "video",
+              "documento"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32000
+          },
+          "atendimento": {
+            "type": "boolean"
+          },
+          "videoId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "versao",
+          "tipo",
+          "titulo",
+          "texto",
+          "atendimento"
+        ],
+        "additionalProperties": false
+      },
+      "MaterialIA": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "metodo",
+              "duvida",
+              "exemplo",
+              "protocolo",
+              "pdf",
+              "video",
+              "documento"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32000
+          },
+          "atendimento": {
+            "type": "boolean"
+          },
+          "videoId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "versao",
+          "tipo",
+          "titulo",
+          "texto",
+          "atendimento"
+        ],
+        "additionalProperties": false
+      },
+      "BibliotecaIA": {
+        "type": "object",
+        "properties": {
+          "materiais": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialIA"
+            },
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "materiais"
+        ],
+        "additionalProperties": false
+      },
+      "VersaoMaterialIA": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "versao"
+        ],
+        "additionalProperties": false
+      },
+      "RegrasCanalIA": {
+        "type": "object",
+        "properties": {
+          "recepcao": {
+            "type": "string",
+            "enum": [
+              "humano",
+              "revisar",
+              "automatico"
+            ]
+          },
+          "treino": {
+            "type": "string",
+            "enum": [
+              "humano",
+              "revisar",
+              "automatico"
+            ]
+          },
+          "agenda": {
+            "type": "string",
+            "enum": [
+              "humano",
+              "revisar",
+              "automatico"
+            ]
+          },
+          "acompanhamento": {
+            "type": "string",
+            "enum": [
+              "humano",
+              "revisar",
+              "automatico"
+            ]
+          },
+          "retencao": {
+            "type": "string",
+            "enum": [
+              "humano",
+              "revisar"
+            ]
+          },
+          "dias": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 90
+          },
+          "memoria": {
+            "type": "boolean"
+          },
+          "rascunhos": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recepcao",
+          "treino",
+          "agenda",
+          "acompanhamento",
+          "retencao",
+          "dias",
+          "memoria",
+          "rascunhos"
+        ],
+        "additionalProperties": false
+      },
+      "AssistenteCanalIA": {
+        "type": "object",
+        "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "agente": {
+            "type": "string"
+          },
+          "regras": {
+            "$ref": "#/components/schemas/RegrasCanalIA"
+          }
+        },
+        "required": [
+          "ativo",
+          "versao",
+          "agente",
+          "regras"
+        ],
+        "additionalProperties": false
+      },
+      "AcaoCanalIA": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "conversaId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "revisar",
+              "humano",
+              "enviada",
+              "resolvida",
+              "falha"
+            ]
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "resposta": {
+            "type": "string"
+          },
+          "quando": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "memoria": {
+            "type": "string"
+          },
+          "podeEnviar": {
+            "type": "boolean"
+          },
+          "confirmacao": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "conversaId",
+          "nome",
+          "estado",
+          "categoria",
+          "titulo",
+          "resposta",
+          "quando",
+          "memoria",
+          "podeEnviar",
+          "confirmacao"
+        ],
+        "additionalProperties": false
+      },
+      "VisitaCanalIA": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "conversaId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "conversaId",
+          "inicio",
+          "local"
+        ],
+        "additionalProperties": false
+      },
+      "PainelCanalIA": {
+        "type": "object",
+        "properties": {
+          "configuracao": {
+            "$ref": "#/components/schemas/AssistenteCanalIA"
+          },
+          "acoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcaoCanalIA"
+            },
+            "maxItems": 80
+          },
+          "visitas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitaCanalIA"
+            },
+            "maxItems": 80
+          },
+          "conectado": {
+            "type": "boolean"
+          },
+          "pendentes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "enviadas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contatos": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "configuracao",
+          "acoes",
+          "visitas",
+          "conectado",
+          "pendentes",
+          "enviadas",
+          "contatos"
+        ],
+        "additionalProperties": false
+      },
+      "DecisaoCanalIA": {
+        "type": "object",
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "resolver",
+              "aprovar",
+              "esquecer"
+            ]
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "acao"
+        ],
+        "additionalProperties": false
+      },
+      "DuracaoTreinoIA": {
+        "type": "object",
+        "properties": {
+          "minutos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "minutos",
+          "atualizadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "PrioridadeIA": {
+        "type": "object",
+        "properties": {
+          "alunoId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "avaliacao",
+              "conclusao",
+              "ausencia",
+              "triagem"
+            ]
+          },
+          "dias": {
+            "type": "integer"
+          },
+          "horario": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "alunoId",
+          "nome",
+          "motivo",
+          "dias"
+        ],
+        "additionalProperties": false
+      },
+      "ResumoDiaIA": {
+        "type": "object",
+        "properties": {
+          "aulas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "avaliacoes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ausentes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "concluidos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dias": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "prioridades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrioridadeIA"
+            },
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "aulas",
+          "avaliacoes",
+          "ausentes",
+          "concluidos",
+          "dias",
+          "prioridades"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

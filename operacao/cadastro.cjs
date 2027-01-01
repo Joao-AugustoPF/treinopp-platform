@@ -330,9 +330,41 @@ async function testarAgentes(page) {
     await botao('Pronto').click();
     await botao('Remover Especialidades').click();
     assert.equal(await botao('Remover Especialidades').count(), 0);
+
+    etapa = 'biblioteca pessoal e atendimento sem ativar envios em ' + largura;
+    const aba = (nome) => page.getByRole('tab', { name: nome, exact: true }).click();
+    await aba('Hoje');
+    await page.getByRole('heading', { name: 'Resumo do dia' }).waitFor();
+    await botao('Abrir WhatsApp').click();
+    await botao('Definir regras').click();
+    assert.equal(await dialogo.getByLabel('Atender pelo WhatsApp').isChecked(), false);
+    await dialogo.getByText('Recepcionista', { exact: true }).waitFor();
+    await dialogo.getByText('Assistente de treino', { exact: true }).waitFor();
+    await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+    await semDialogo();
+    await botao('Gerenciar biblioteca').click();
+    const titulo = 'Como funciona a primeira visita?';
+    if (largura === 1440) {
+      await botao('Novo material').click();
+      await dialogo.getByLabel(/Pergunta/).fill(titulo);
+      await dialogo.getByLabel(/Resposta aprovada/).fill('Agendamos uma visita guiada.');
+      assert.equal(await dialogo.getByLabel(/Liberar para atendimento/).isChecked(), false);
+      await botao('Salvar material').click();
+      await semDialogo();
+    }
+    await botao('Editar ' + titulo).click();
+    assert.equal(
+      await dialogo.getByLabel(/Resposta aprovada/).inputValue(),
+      'Agendamos uma visita guiada.'
+    );
+    await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+    await semDialogo();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
   assert.deepEqual(respostas, []);
-  console.log('Agente, conhecimento, prévia, tarefa e chat em 1440 e 390 px conferidos.');
+  console.log(
+    'Agente, prévia, tarefa, chat, resumo, biblioteca e atendimento desativado em 1440 e 390 px conferidos.'
+  );
 }
 
 async function testarTreinos(page) {
