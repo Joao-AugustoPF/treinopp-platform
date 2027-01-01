@@ -6,6 +6,7 @@ case "$TREINOPP_CADASTRO:$DEMO_CONFIRMAR" in
   "fechado:TreinOPP Demo - midias") arquivo=midias.sql ;;
   "fechado:TreinOPP Demo - aluno") arquivo=aluno.sql ;;
   "fechado:TreinOPP Demo - avisos") arquivo=avisos.sql ;;
+  "fechado:TreinOPP Demo - comunidade") arquivo=comunidade.sql ;;
   *) echo "Demonstração não confirmada ou cadastro aberto." >&2; exit 1 ;;
 esac
 case "$LOGIN_HOST" in

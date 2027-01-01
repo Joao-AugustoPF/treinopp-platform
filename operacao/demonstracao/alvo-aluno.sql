@@ -11,7 +11,14 @@ WHERE :'aplicada'::boolean AND a.academia_id=:academia AND a.status='ativo'
   AND a.email='revisao.ios@demo.treinopp.invalid' AND a.nome='Alex Revisão'
   AND t.email='equipe.2@demo.treinopp.invalid' AND t.status='ativo'
   AND (SELECT count(*) FROM vinculos WHERE usuario_id=u.id)=1
-  AND (SELECT count(*) FROM vinculos WHERE academia_id=:academia)=2
+  -- Só os perfis locais do mural, sem login e sem outro papel, ficam fora da contagem.
+  AND (SELECT count(*) FROM vinculos m JOIN usuarios x ON x.id=m.usuario_id
+    WHERE m.academia_id=:academia AND NOT (
+      x.issuer='https://perfis.demo.treinopp.invalid' AND x.subject ~ '^demo-comunidade-[1-6]$'
+      AND (SELECT array_agg(papel::text) FROM papeis_do_vinculo WHERE usuario_id=x.id) IS NOT DISTINCT FROM ARRAY['aluno']
+      AND NOT EXISTS (SELECT FROM vinculos WHERE usuario_id=x.id AND academia_id<>:academia)
+      AND NOT EXISTS (SELECT FROM liberacoes_espacos WHERE usuario_id=x.id)
+    ))=2
   AND (SELECT array_agg(papel::text) FROM papeis_do_vinculo WHERE usuario_id=u.id)=ARRAY['aluno']
   AND NOT EXISTS (SELECT FROM liberacoes_espacos WHERE usuario_id=u.id)
   AND NOT EXISTS (SELECT FROM wa_canais WHERE academia_id=:academia AND ativo)

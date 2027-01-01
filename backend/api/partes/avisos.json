@@ -530,6 +530,12 @@
           "criadoEm": {
             "type": "string",
             "format": "date-time"
+          },
+          "publicacaoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Publicação da academia que recebeu a curtida ou o comentário."
           }
         },
         "required": [

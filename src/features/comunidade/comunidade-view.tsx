@@ -28,6 +28,7 @@ import { EmptyContent } from 'src/components/empty-content';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { AvatarCadastro } from 'src/components/foto-cadastro/avatar-cadastro';
 
+import { Comentarios } from './comentarios';
 import { MidiaPrivada } from './midia-privada';
 import { FormPublicacao } from './form-publicacao';
 import { podePublicar, permissoesPublicacao } from './regras';
@@ -216,6 +217,13 @@ export function ComunidadeView() {
                     >
                       {item.curtida ? 'Descurtir' : 'Curtir'} · {item.curtidas}
                     </Button>
+                    {academiaId && (
+                      <Comentarios
+                        key={[academiaId, usuarioId, selection?.role, item.id].join(':')}
+                        academiaId={academiaId}
+                        post={item}
+                      />
+                    )}
                   </Stack>
                 </Stack>
               </CardContent>
@@ -243,7 +251,7 @@ export function ComunidadeView() {
       )}
       <ConfirmarComunicacao
         titulo="Excluir publicação?"
-        descricao="A publicação e suas curtidas serão removidas."
+        descricao="A publicação, os comentários e as curtidas serão removidos."
         aberto={apagar !== null}
         ocupado={acao.isPending}
         erro={acao.isError ? erroComunicacao(acao.error) : null}

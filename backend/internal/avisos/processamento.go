@@ -162,6 +162,7 @@ func ProcessarUma(ctx context.Context, db *sql.DB, t Transporte) (bool, error) {
         AND a.lido_em IS NULL AND a.limpo_em IS NULL
         AND COALESCE(p.preferencias->>'notifications','true')='true'
         AND ((a.origem='manual' AND EXISTS(SELECT 1 FROM comunicados c WHERE c.academia_id=a.academia_id AND c.id=a.comunicado_id AND c.cancelado_em IS NULL))
+          OR EXISTS(SELECT 1 FROM interacoes_avisos i WHERE (i.academia_id,i.usuario_id,i.origem,i.referencia)=(a.academia_id,a.usuario_id,a.origem,a.referencia))
           OR EXISTS(SELECT 1 FROM eventos_avisos e WHERE (e.academia_id,e.usuario_id,e.origem,e.referencia)=(a.academia_id,a.usuario_id,a.origem,a.referencia)))
         FROM dispositivos_avisos d JOIN avisos a ON a.id=$1
         JOIN vinculos v ON (v.academia_id,v.usuario_id)=(a.academia_id,a.usuario_id)

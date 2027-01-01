@@ -20,12 +20,13 @@ type entrada struct {
 	Tipo     string `json:"tipo"`
 }
 type aviso struct {
-	ID       int64     `json:"id"`
-	Tipo     string    `json:"tipo"`
-	Titulo   string    `json:"titulo"`
-	Mensagem string    `json:"mensagem"`
-	Lida     bool      `json:"lida"`
-	CriadoEm time.Time `json:"criadoEm"`
+	PublicacaoID *int64    `json:"publicacaoId,omitempty"`
+	ID           int64     `json:"id"`
+	Tipo         string    `json:"tipo"`
+	Titulo       string    `json:"titulo"`
+	Mensagem     string    `json:"mensagem"`
+	Lida         bool      `json:"lida"`
+	CriadoEm     time.Time `json:"criadoEm"`
 }
 type comunicado struct {
 	ID int64 `json:"id"`
@@ -90,10 +91,10 @@ func (a api) listar(w http.ResponseWriter, r *http.Request) {
 		marcada := valor[0] == "true"
 		lida = &marcada
 	}
-	const filtro = ` FROM avisos a WHERE academia_id=$1 AND usuario_id=$2 AND limpo_em IS NULL
+	const filtro = ` FROM avisos a LEFT JOIN interacoes_avisos i USING (academia_id,usuario_id,origem,referencia) WHERE academia_id=$1 AND usuario_id=$2 AND limpo_em IS NULL
         AND ($5::boolean IS NULL OR (lido_em IS NOT NULL)=$5)
-        AND ($3='' OR strpos(lower(titulo||' '||mensagem),lower($3))>0) AND ($4='' OR tipo=$4)
-        AND (origem='manual' OR EXISTS(SELECT 1 FROM eventos_avisos e
+        AND ($3='' OR strpos(lower(a.titulo||' '||COALESCE(i.descricao,a.mensagem)),lower($3))>0) AND ($4='' OR tipo=$4)
+        AND (origem='manual' OR i.publicacao_id IS NOT NULL OR EXISTS(SELECT 1 FROM eventos_avisos e
           WHERE (e.academia_id,e.usuario_id,e.origem,e.referencia)=(a.academia_id,a.usuario_id,a.origem,a.referencia)))`
 	tx, err := a.db.BeginTx(r.Context(), &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if err != nil {
@@ -110,7 +111,7 @@ func (a api) listar(w http.ResponseWriter, r *http.Request) {
 		falha(w)
 		return
 	}
-	rows, err := tx.QueryContext(r.Context(), `SELECT id,tipo,titulo,mensagem,lido_em IS NOT NULL,criado_em`+filtro+
+	rows, err := tx.QueryContext(r.Context(), `SELECT id,tipo,a.titulo,COALESCE(i.descricao,a.mensagem),lido_em IS NOT NULL,criado_em,i.publicacao_id`+filtro+
 		" ORDER BY criado_em DESC,id DESC LIMIT $6 OFFSET $7", academia, usuario, q, tipo, lida, size, page*size)
 	if err != nil {
 		falha(w)
@@ -120,7 +121,7 @@ func (a api) listar(w http.ResponseWriter, r *http.Request) {
 	items := []aviso{}
 	for rows.Next() {
 		var v aviso
-		if rows.Scan(&v.ID, &v.Tipo, &v.Titulo, &v.Mensagem, &v.Lida, &v.CriadoEm) != nil {
+		if rows.Scan(&v.ID, &v.Tipo, &v.Titulo, &v.Mensagem, &v.Lida, &v.CriadoEm, &v.PublicacaoID) != nil {
 			falha(w)
 			return
 		}

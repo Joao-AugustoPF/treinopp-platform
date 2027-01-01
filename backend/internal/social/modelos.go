@@ -78,15 +78,17 @@ type autor struct {
 	Papel     string `json:"papel"`
 }
 type publicacao struct {
-	Denunciada   bool      `json:"denunciada,omitempty"`
-	ID           int64     `json:"id"`
-	Conteudo     string    `json:"conteudo"`
-	MidiaID      *int64    `json:"midiaId"`
-	CriadoEm     time.Time `json:"criadoEm"`
-	AtualizadoEm time.Time `json:"atualizadoEm"`
-	Autor        autor     `json:"autor"`
-	Curtidas     int64     `json:"curtidas"`
-	Curtida      bool      `json:"curtida"`
+	Comentarios            int64     `json:"comentarios"`
+	ComentariosDenunciados bool      `json:"comentariosDenunciados,omitempty"`
+	Denunciada             bool      `json:"denunciada,omitempty"`
+	ID                     int64     `json:"id"`
+	Conteudo               string    `json:"conteudo"`
+	MidiaID                *int64    `json:"midiaId"`
+	CriadoEm               time.Time `json:"criadoEm"`
+	AtualizadoEm           time.Time `json:"atualizadoEm"`
+	Autor                  autor     `json:"autor"`
+	Curtidas               int64     `json:"curtidas"`
+	Curtida                bool      `json:"curtida"`
 }
 type treinador struct {
 	ID       int64  `json:"id"`

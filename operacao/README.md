@@ -77,6 +77,12 @@ A transação preenche fotos vazias, capa, marca institucional no perfil social,
 
 Os arquivos da academia são servidos pela API de mídia privada. Os retratos são sintéticos. Somente as capas padrão e ilustrações públicas de catálogo ficam em `public/`. As fontes e licenças estão em [créditos](../public/creditos.txt). O ensaio da seção anterior também testa as mídias, o isolamento e a preservação de uma foto existente.
 
+#### Comunidade da demonstração
+
+Depois das mídias e do histórico do aluno de revisão, use `COMPOSE_PROFILES=demonstracao` e `DEMO_CONFIRMAR=TreinOPP Demo - comunidade` em uma implantação do piloto fechado. A carga exige a migração 055. Confira a saída zero e `COMUNIDADE_DEMO_OK`. Remova as duas variáveis e reimplante sem o perfil.
+
+A carga cria seis perfis sociais fictícios sem login e cinco publicações. Com as três publicações originais intactas, o mural terá 30 curtidas e 19 comentários. Só o aluno de revisão recebe os dois avisos de exemplo na caixa interna, com o envio aos aparelhos suprimido. O resultado `COMUNIDADE_DEMO_EXISTENTE` indica uma repetição sem escrita. Isso preserva exclusões e leituras posteriores.
+
 ## Instalar em um servidor novo
 
 Este roteiro é uma opção para Linux com Docker Compose, Node 22 e três nomes DNS. O Caddy atende às portas públicas 80 e 443. A API e a mensageria compartilham a rede do proxy por loopback. PostgreSQL usa bases separadas para o TreinOPP e o Keycloak. A administração do Keycloak fica fora do proxy público.

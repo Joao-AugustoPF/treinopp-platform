@@ -25,17 +25,24 @@ const visivel = `(p.autor_usuario_id=$2 OR COALESCE(s.privacidade->>'publicProfi
     AND COALESCE(s.nome,a.nome,t.nome,'')<>'' AND post_visivel(p.academia_id,$2,p.autor_usuario_id,p.id)`
 const denunciaAberta = `(EXISTS(SELECT FROM denuncias_sociais d WHERE d.academia_id=p.academia_id AND d.publicacao_id=p.id AND d.revisada_em IS NULL)
     AND EXISTS(SELECT FROM papeis_do_vinculo WHERE academia_id=p.academia_id AND usuario_id=$2 AND papel='admin'))`
+const denunciaDeComentario = `(EXISTS(SELECT FROM comentarios_sociais c JOIN denuncias_comentarios d
+    ON d.academia_id=c.academia_id AND d.comentario_id=c.id
+    WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id AND d.revisada_em IS NULL
+      AND comentario_visivel(c.academia_id,$2,c.usuario_id,c.id))
+    AND EXISTS(SELECT FROM papeis_do_vinculo WHERE academia_id=p.academia_id AND usuario_id=$2 AND papel='admin'))`
 const colPublicacao = `p.id,p.conteudo,p.midia_id,p.criado_em,p.atualizado_em,p.autor_usuario_id,
     COALESCE(s.nome,a.nome,t.nome,''),s.foto_id,papel.papel,
     (SELECT count(*) FROM curtidas_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id),
-    EXISTS(SELECT 1 FROM curtidas_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id AND c.usuario_id=$2),` + denunciaAberta
+    EXISTS(SELECT 1 FROM curtidas_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id AND c.usuario_id=$2),` + denunciaAberta + `,
+    (SELECT count(*) FROM comentarios_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id
+      AND comentario_visivel(c.academia_id,$2,c.usuario_id,c.id)),` + denunciaDeComentario
 
 type scanner interface{ Scan(...any) error }
 
 func lerPublicacao(row scanner) (publicacao, error) {
 	var p publicacao
 	err := row.Scan(&p.ID, &p.Conteudo, &p.MidiaID, &p.CriadoEm, &p.AtualizadoEm, &p.Autor.UsuarioID,
-		&p.Autor.Nome, &p.Autor.FotoID, &p.Autor.Papel, &p.Curtidas, &p.Curtida, &p.Denunciada)
+		&p.Autor.Nome, &p.Autor.FotoID, &p.Autor.Papel, &p.Curtidas, &p.Curtida, &p.Denunciada, &p.Comentarios, &p.ComentariosDenunciados)
 	p.CriadoEm, p.AtualizadoEm = p.CriadoEm.UTC(), p.AtualizadoEm.UTC()
 	return p, err
 }
@@ -58,7 +65,7 @@ func (h handlers) feed(w http.ResponseWriter, r *http.Request) {
 		if _, _, permitido := acesso.Require(w, r, h.db, "admin"); !permitido {
 			return
 		}
-		filtro += " AND " + denunciaAberta
+		filtro += " AND (" + denunciaAberta + " OR " + denunciaDeComentario + ")"
 	} else if q != "" && q != "false" {
 		web.Error(w, 400, "filtro_invalido", "Filtro de denúncias inválido.")
 		return
@@ -258,8 +265,16 @@ func (h handlers) curtida(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "PUT" {
-		_, err = tx.ExecContext(r.Context(), `INSERT INTO curtidas_sociais (academia_id,publicacao_id,usuario_id)
+		var result sql.Result
+		result, err = tx.ExecContext(r.Context(), `INSERT INTO curtidas_sociais (academia_id,publicacao_id,usuario_id)
             VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, academia, id, usuario)
+		if err == nil {
+			var novas int64
+			novas, err = result.RowsAffected()
+			if err == nil && novas > 0 {
+				err = avisarAutor(r.Context(), tx, academia, id, usuario, nil)
+			}
+		}
 	} else {
 		_, err = tx.ExecContext(r.Context(), `DELETE FROM curtidas_sociais WHERE academia_id=$1 AND publicacao_id=$2 AND usuario_id=$3`, academia, id, usuario)
 	}

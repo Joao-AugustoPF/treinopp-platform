@@ -9759,6 +9759,43 @@
             "$ref": "#/components/responses/Erro500"
           }
         }
+      },
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "obterPublicacao",
+        "summary": "Abrir uma publicação visível da academia",
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
       }
     },
     "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}/curtida": {
@@ -10341,6 +10378,236 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}/comentarios": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/publicacaoId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "listarComentarios",
+        "summary": "Listar os comentários visíveis do mais recente para o mais antigo",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaComentarioSocial"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "criarComentario",
+        "summary": "Comentar uma vez por chave e avisar o autor da publicação",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoComentarioSocial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComentarioSocial"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}/comentarios/{comentarioId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/publicacaoId"
+        },
+        {
+          "$ref": "#/components/parameters/comentarioId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "excluirComentario",
+        "summary": "Excluir como autor do comentário, responsável pela publicação ou administrador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}/comentarios/{comentarioId}/denuncia": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/publicacaoId"
+        },
+        {
+          "$ref": "#/components/parameters/comentarioId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "denunciarComentario",
+        "summary": "Denunciar e ocultar o comentário para o leitor",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "revisarDenunciaComentario",
+        "summary": "Manter o comentário e encerrar suas denúncias pendentes como administrador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
           },
           "400": {
             "$ref": "#/components/responses/Erro400"
@@ -12513,6 +12780,17 @@
           "format": "int64",
           "minimum": 1
         }
+      },
+      "comentarioId": {
+        "name": "comentarioId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        },
+        "description": "Identificador do comentário na publicação."
       },
       "EquipamentoTreinoId": {
         "name": "equipamentoId",
@@ -15486,6 +15764,12 @@
           "criadoEm": {
             "type": "string",
             "format": "date-time"
+          },
+          "publicacaoId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Publicação da academia que recebeu a curtida ou o comentário."
           }
         },
         "required": [
@@ -19813,6 +20097,13 @@
           "denunciada": {
             "type": "boolean",
             "description": "Somente para administração quando há uma denúncia pendente."
+          },
+          "comentarios": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "comentariosDenunciados": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -19823,7 +20114,8 @@
           "atualizadoEm",
           "autor",
           "curtidas",
-          "curtida"
+          "curtida",
+          "comentarios"
         ],
         "additionalProperties": false
       },
@@ -20328,6 +20620,72 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BloqueioSocial"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "NovoComentarioSocial": {
+        "type": "object",
+        "properties": {
+          "conteudo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "conteudo"
+        ],
+        "additionalProperties": false
+      },
+      "ComentarioSocial": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "conteudo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": {
+            "$ref": "#/components/schemas/AutorPublicacao"
+          },
+          "denunciado": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "conteudo",
+          "criadoEm",
+          "autor"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaComentarioSocial": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComentarioSocial"
             }
           },
           "total": {

@@ -1014,11 +1014,30 @@ async function primeiraAcademia(browser) {
         if (rota === 'comunidade') {
           await conferirFoto(page, 'Imagem da publicação');
           await conferirFoto(page, 'TreinOPP Demo');
+          etapa='abrir conversa em '+width;
+          const conversa=page.getByRole('dialog',{name:'Comentários',exact:true});
+          await page.getByRole('button',{name:'4 comentários',exact:true}).first().click();
+          etapa='carregar respostas em '+width;
+          await conversa.getByText(/Guarda uma corda/).waitFor();
+          assert.ok(await conversa.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+          etapa='fechar conversa em '+width;
+          await conversa.getByRole('button',{name:'Fechar'}).click();
+          await conversa.waitFor({state:'hidden'});
           await page.getByRole('tab', { name: 'Denúncias' }).click();
           if (width === 1440) {
+            etapa='abrir denúncias de comentários';
+            await page.getByRole('button',{name:'Revisar comentários'}).click();
+            etapa='consultar comentário denunciado';
+            const alerta=conversa.getByRole('alert').filter({hasText:'Comentário denunciado'});
+            await alerta.waitFor();
+            etapa='revisar comentário';
+            await alerta.getByRole('button',{name:'Manter'}).click();
+            await conversa.waitFor({state:'hidden'});
+            etapa='revisar publicação';
             await page.getByText('Publicação denunciada', {exact:true}).waitFor();
             await page.getByRole('button',{name:'Manter',exact:true}).click();
           }
+          etapa='confirmar moderação em '+width;
           await page.getByText('Nenhuma denúncia pendente').waitFor();
           await page.getByRole('tab', { name: 'Publicações' }).click();
           await page.getByText(exemplo).first().waitFor();
@@ -1147,12 +1166,25 @@ async function revisaoAluno(browser) {
   const aluno = base + '/alunos/' + vinculo.alunoId;
   etapa = 'revisão · avisos do app e atualização do contador';
   const feed = await api(base + '/comunidade/publicacoes');
-  const denuncia = await page.request.put(host + '/api/v1' + base + '/comunidade/publicacoes/' + feed.items[0].id + '/denuncia/', {
+  const postagem=feed.items.find(p=>p.conteudo.includes('Circuito funcional na Arena'));
+  assert.equal(feed.total,8);
+  assert.equal(feed.items.reduce((acc,p)=>acc+p.comentarios,0),19);
+  const postAluno=feed.items.find(p=>p.conteudo.includes('Fechei dezembro'));
+  const caminho=base+'/comunidade/publicacoes/'+postAluno.id+'/comentarios';
+  const respostas=await api(caminho);
+  assert.equal(respostas.total,2);
+  const sinalizar=await page.request.put(host+'/api/v1'+caminho+'/'+respostas.items[0].id+'/denuncia/',{headers:{Origin:host}});
+  assert.equal(sinalizar.status(),204);
+  assert.equal((await api(caminho)).total,1);
+  const denuncia = await page.request.put(host + '/api/v1' + base + '/comunidade/publicacoes/' + postagem.id + '/denuncia/', {
     headers: { Origin: host },
   });
   assert.equal(denuncia.status(), 204);
   assert.equal((await api(base + '/comunidade/publicacoes')).total, feed.total - 1);
   const caixa = await api(base + '/notificacoes');
+  const sociais=caixa.items.filter(a=>a.publicacaoId);
+  assert.deepEqual(sociais.map(a=>a.titulo).sort(),['Nova curtida','Novo comentário']);
+  assert.equal((await api(base+'/comunidade/publicacoes/'+sociais[0].publicacaoId+'/comentarios')).total,4);
   const aviso = caixa.items.find((a) => a.titulo === 'Seu próximo treino');
   assert.ok(aviso && !aviso.lida && caixa.naoLidas >= 3);
   const leitura = await page.request.put(host + '/api/v1' + base + '/notificacoes/' + aviso.id + '/', {

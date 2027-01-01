@@ -396,6 +396,8 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   assert.throws(() => revisar('-e', 'REVISAO_CHAVE_PUBLICA='), /Chave pública/);
   const completarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - aluno');
   const avisarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - avisos');
+  const comunidade = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - comunidade');
+  assert.throws(comunidade, /gset/);
   assert.throws(avisarAluno, /gset/);
   assert.throws(completarAluno, /gset/);
   const acesso = revisar();
@@ -417,6 +419,18 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   assert.match(completarAluno(), /ALUNO_DEMO_OK pagamentos=4 medidas=24 reservas=\d+ treinos=15/);
   assert.match(completarAluno(), /ALUNO_DEMO_EXISTENTE/);
   assert.match(avisarAluno(), /AVISOS_DEMO_OK novos=3/);
+  assert.match(comunidade(), /COMUNIDADE_DEMO_OK/);
+  assert.match(comunidade(), /COMUNIDADE_DEMO_EXISTENTE/);
+  assert.equal(sql('SELECT count(*) FROM publicacoes_sociais WHERE midia_id IS NOT NULL AND NOT notificar'), '8');
+  assert.equal(sql('SELECT count(*) FROM comentarios_sociais'), '19');
+  assert.equal(sql('SELECT count(*) FROM curtidas_sociais'), '30');
+  assert.equal(sql(`SELECT count(*) FROM usuarios u JOIN perfis_sociais p ON p.usuario_id=u.id
+    WHERE u.issuer='https://perfis.demo.treinopp.invalid' AND p.foto_id IS NOT NULL`), '6');
+  assert.equal(sql(`SELECT count(*) FROM avisos a JOIN alunos al USING(academia_id,usuario_id)
+    WHERE al.email='revisao.ios@demo.treinopp.invalid' AND a.lido_em IS NULL
+      AND (a.origem='comentario' OR a.origem LIKE 'curtida:%')`), '2');
+  assert.equal(sql(`SELECT count(*) FROM entregas_avisos d JOIN avisos a ON d.aviso_id=a.id
+    WHERE (a.origem='comentario' OR a.origem LIKE 'curtida:%') AND d.estado<>'suprimido'`),'0');
   assert.match(avisarAluno(), /AVISOS_DEMO_OK novos=0/);
   assert.equal(Number(sql('SELECT count(*) FROM pagamentos')), Number(pagamentos) + 4);
   assert.equal(sql('SELECT count(*) FROM fiscal_notas'), '0');
