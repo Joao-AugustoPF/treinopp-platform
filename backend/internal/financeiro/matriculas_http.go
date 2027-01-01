@@ -13,19 +13,20 @@ import (
 )
 
 type regrasMatricula struct {
-	Trancar           bool `json:"trancar"`
-	Congelar          bool `json:"congelar"`
-	Minimo            int  `json:"minimoDias"`
-	Maximo            int  `json:"maximoDias"`
-	Pausas            int  `json:"limitePausas"`
-	Antecipar         bool `json:"retornoAntecipado"`
-	TransferirAluno   bool `json:"transferirAluno"`
-	TransferirUnidade bool `json:"transferirUnidade"`
-	Trocar            bool `json:"trocarPlano"`
-	ManterFim         bool `json:"manterFimNaTroca"`
-	Motivo            bool `json:"exigirMotivo"`
-	EmDia             bool `json:"exigirEmDia"`
-	Recepcao          bool `json:"recepcao"`
+	AcessoAluno       string `json:"acessoAluno"`
+	Trancar           bool   `json:"trancar"`
+	Congelar          bool   `json:"congelar"`
+	Minimo            int    `json:"minimoDias"`
+	Maximo            int    `json:"maximoDias"`
+	Pausas            int    `json:"limitePausas"`
+	Antecipar         bool   `json:"retornoAntecipado"`
+	TransferirAluno   bool   `json:"transferirAluno"`
+	TransferirUnidade bool   `json:"transferirUnidade"`
+	Trocar            bool   `json:"trocarPlano"`
+	ManterFim         bool   `json:"manterFimNaTroca"`
+	Motivo            bool   `json:"exigirMotivo"`
+	EmDia             bool   `json:"exigirEmDia"`
+	Recepcao          bool   `json:"recepcao"`
 }
 
 type leitor interface {
@@ -33,11 +34,11 @@ type leitor interface {
 }
 
 func regrasDoEspaco(r *http.Request, db leitor, academia int64) (regrasMatricula, error) {
-	var regras regrasMatricula
+	regras := regrasMatricula{AcessoAluno: "em_dia"}
 	var raw []byte
 	err := db.QueryRowContext(r.Context(), "SELECT regras FROM regras_matricula WHERE academia_id=$1", academia).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
-		return regrasMatricula{Trancar: true, Congelar: true, Minimo: 1, Antecipar: true, TransferirAluno: true, TransferirUnidade: true, Trocar: true, Recepcao: true}, nil
+		return regrasMatricula{AcessoAluno: "em_dia", Trancar: true, Congelar: true, Minimo: 1, Antecipar: true, TransferirAluno: true, TransferirUnidade: true, Trocar: true, Recepcao: true}, nil
 	}
 	if err != nil {
 		return regras, err
@@ -52,13 +53,27 @@ func validarRegras(raw json.RawMessage) (regrasMatricula, error) {
 		regras.Maximo > 3650 || (regras.Maximo != 0 && regras.Maximo < regras.Minimo) || regras.Pausas < 0 || regras.Pausas > 1200 {
 		return regras, errInvalido
 	}
+	switch regras.AcessoAluno {
+	case "", "em_dia", "matricula", "vinculo":
+	default:
+		return regras, errInvalido
+	}
 	// Um PUT parcial não pode desativar opções que o administrador não enviou.
 	var recebido, esperado map[string]any
 	completo, err := json.Marshal(regras)
 	if err != nil {
 		return regras, err
 	}
-	if json.Unmarshal(raw, &recebido) != nil || json.Unmarshal(completo, &esperado) != nil || !maps.Equal(recebido, esperado) {
+	if json.Unmarshal(raw, &recebido) != nil || json.Unmarshal(completo, &esperado) != nil {
+		return regras, errInvalido
+	}
+	// Painéis antigos não enviam esta propriedade. O PUT preserva o modo já salvo.
+	if _, ok := recebido["acessoAluno"]; !ok {
+		delete(esperado, "acessoAluno")
+	} else if regras.AcessoAluno == "" {
+		return regras, errInvalido
+	}
+	if !maps.Equal(recebido, esperado) {
 		return regras, errInvalido
 	}
 	return regras, nil
@@ -81,8 +96,15 @@ func registrarMatriculas(mux *http.ServeMux, db *sql.DB) {
 		if err != nil {
 			return nil, 0, err
 		}
-		_, err = db.ExecContext(r.Context(), `INSERT INTO regras_matricula (academia_id,regras) VALUES($1,$2)
-   ON CONFLICT (academia_id) DO UPDATE SET regras=excluded.regras`, a, string(raw))
+		var salvo []byte
+		err = db.QueryRowContext(r.Context(), `INSERT INTO regras_matricula (academia_id,regras) VALUES($1,$2)
+   ON CONFLICT (academia_id) DO UPDATE SET regras=regras_matricula.regras || excluded.regras
+   RETURNING regras`, a, string(raw)).Scan(&salvo)
+		if err != nil {
+			return nil, 0, err
+		}
+		regras.AcessoAluno = "em_dia"
+		err = json.Unmarshal(salvo, &regras)
 		return regras, 200, err
 	})
 	registrar(mux, "GET "+movimentos, db, equipe, func(w http.ResponseWriter, r *http.Request, a, _ int64) (any, int, error) {

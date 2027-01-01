@@ -13,6 +13,14 @@ Todas as rotas exigem vínculo ativo na academia. Admin altera planos e estorna 
 
 No painel, abra **Alunos → Gerenciar** ou a aba **Matrícula e mensalidades** da ficha. Em **Planos → Regras de matrícula**, o administrador define as operações disponíveis, os limites de congelamento e de pausas, a volta antecipada, a exigência de motivo ou pagamento em dia e o acesso da recepção. As regras são da unidade. A reativação independe de pagamentos em atraso.
 
+Na aba **App do aluno**, a opção `acessoAluno` controla treinos e novas reservas por espaço. Clientes anteriores que omitirem esse campo ao salvar preservam a escolha atual.
+
+- `em_dia` é o padrão. Exige matrícula vigente, emissão das parcelas previstas até hoje e ausência de mensalidades vencidas sem baixa. O vencimento é inclusivo no fuso da academia. Uma baixa estornada volta a deixar a parcela em aberto.
+- `matricula` exige matrícula vigente e dispensa a verificação de parcelas.
+- `vinculo` aceita aluno ativo mesmo sem matrícula. Pausas, transferências sem nova matrícula e bloqueios do aluno continuam valendo em todos os modos.
+
+A listagem de assinaturas informa `acesso` e `pagamentoOnline`. O servidor verifica novamente a permissão ao executar as operações. A conta, os treinos concluídos, a consulta financeira e os cancelamentos continuam disponíveis com vínculo ativo. O treinador responsável registra medidas e avaliações físicas pelo painel. O aluno só pode consultá-las.
+
 - **Trancar** suspende acesso e novas cobranças até a volta manual, sem estender a vigência. A reativação descarta os vencimentos do intervalo suspenso.
 - **Congelar** desloca os vencimentos futuros ainda não emitidos e o fim do contrato pelos dias de pausa. O retorno ocorre no início do dia escolhido no fuso da academia. Ao antecipar, só contam os dias efetivamente parados.
 - **Transferir** move o período restante e o preço contratado. As parcelas já emitidas continuam na origem. Aceita outro aluno ativo da mesma academia ou o mesmo aluno ativo em outra unidade com plano de destino ativo. A segunda opção exige permissão das duas academias e o mesmo operador administrador em ambas. Nenhuma ficha é copiada.

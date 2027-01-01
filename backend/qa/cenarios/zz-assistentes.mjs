@@ -175,6 +175,11 @@ export default async function assistentes({
     `INSERT INTO wa_consentimentos(academia_id,aluno_id,telefone,autorizado,comprovante,canal,autor_id) VALUES(${a},${aluno},'${fone}',true,'Teste integrado','presencial',${u})`
   );
   await entrar('Hoje só tenho 30 minutos');
+  assert.equal((await acao()).estado, 'humano');
+  await decidir((await acao()).id, 'resolver');
+  const politica = raiz + '/matriculas/regras';
+  await put(politica, { ...(await get(owner, politica)), acessoAluno: 'vinculo' });
+  await entrar('Hoje só tenho 30 minutos');
   const curta = await acao();
   assert.equal(curta.estado, 'enviada', curta.titulo);
   assert.match(ultimo(), /Treino rápido · 30 min/);

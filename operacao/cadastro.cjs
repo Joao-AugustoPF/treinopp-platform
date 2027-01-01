@@ -995,6 +995,20 @@ async function primeiraAcademia(browser) {
         etapa = 'verificar demonstração em ' + rota + ' com largura ' + width;
         await page.goto('https://painel.example.org/' + rota + '/');
         await page.getByText(exemplo).filter({ visible: true }).first().waitFor({ timeout: 12000 });
+        if (rota === 'plans/list') {
+          await page.getByRole('button', { name: 'Regras de matrícula' }).click();
+          const dialogo = page.getByRole('dialog');
+          await dialogo.getByRole('tab', { name: 'App do aluno' }).click();
+          const modos = dialogo.getByRole('radio');
+          assert.equal(await modos.count(), 3);
+          assert.equal(await modos.first().isChecked(), true);
+          await dialogo.getByText('Só matrícula vigente', { exact: true }).click();
+          assert.equal(await modos.nth(1).isChecked(), true);
+          assert.ok(await dialogo.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+          await dialogo.getByText('Matrícula e mensalidades em dia', { exact: true }).click();
+          await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+          await dialogo.waitFor({ state: 'hidden' });
+        }
         if (rota === 'treinador/list')
           await conferirCapa(page, 'Marina Valença', 'treinador', width);
         if (rota === 'comunidade') {
@@ -1078,10 +1092,18 @@ async function revisaoAluno(browser) {
   assert.equal(vinculo.nome, 'TreinOPP Demo');
   const base = '/academias/' + vinculo.academiaId;
   const aluno = base + '/alunos/' + vinculo.alunoId;
-  assert.equal((await api(aluno + '/mensalidades')).total, 0);
-  assert.equal((await api(aluno + '/assinaturas')).total, 0);
+  const parcelas = await api(aluno + '/mensalidades');
+  assert.equal(parcelas.total, 4);
+  assert.ok(parcelas.items.every((m) => m.status === 'pago'));
+  const planos = await api(aluno + '/assinaturas');
+  assert.equal(planos.total, 1);
+  assert.equal(planos.acesso, 'liberado');
+  assert.equal(planos.pagamentoOnline, false);
+  assert.equal((await api(aluno + '/metricas')).total, 24);
+  assert.equal((await api(aluno + '/avaliacoes-fisicas')).total, 6);
+  assert.ok((await api(base + '/minhas-reservas')).total >= 2);
   const treinos = await api(aluno + '/treinos');
-  assert.equal(treinos.total, 1);
+  assert.equal(treinos.total, 15);
   const ficha = await api(base + '/treinos/' + treinos.items[0].id);
   assert.ok(ficha.exercicios.length >= 2);
   const lista = await page.request.get(host + '/api/v1' + base + '/alunos/');

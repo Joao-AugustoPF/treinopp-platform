@@ -134,6 +134,7 @@ func (e evento) treino(ctx context.Context, db *sql.DB, texto string, minutos in
  ) SELECT t.id,t.nome,t.atualizado_em,coalesce(d.minutos,0) FROM treinos t LEFT JOIN anterior x ON true
  LEFT JOIN wa_treinos_curtos d ON d.academia_id=t.academia_id AND d.treino_id=t.id AND d.versao_treino=t.atualizado_em
  WHERE t.academia_id=$1 AND t.aluno_id=$2 AND t.concluido_em IS NULL AND ($3::int=0 OR d.minutos<=$3)
+ AND acesso_atividades(t.academia_id,t.aluno_id)='liberado'
  AND (x.dados IS NULL OR (t.id=(x.dados->>'treino')::bigint AND t.atualizado_em=(x.dados->>'versaoTreino')::timestamptz
  AND (NOT (x.dados ? 'duracao') OR d.minutos=(x.dados->>'duracao')::int)))
  ORDER BY CASE WHEN $3>0 THEN d.minutos END DESC,t.criado_em DESC,t.id DESC LIMIT 1`, e.a, e.aluno, minutos, e.c, e.u, execucao, e.m).Scan(&id, &nome, &atualizado, &duracao)

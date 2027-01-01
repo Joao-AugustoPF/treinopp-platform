@@ -8,12 +8,14 @@ import {
   Tab,
   Tabs,
   Alert,
+  Radio,
   Stack,
   Switch,
   Dialog,
   Button,
   Divider,
   TextField,
+  RadioGroup,
   Typography,
   DialogTitle,
   DialogActions,
@@ -92,7 +94,17 @@ export function RegrasMatricula() {
   );
 }
 
-type ChaveBooleana = { [K in keyof Regras]: Regras[K] extends boolean ? K : never }[keyof Regras];
+type ChaveBooleana = { [K in keyof Regras]-?: Regras[K] extends boolean ? K : never }[keyof Regras];
+
+const modosDeAcesso = [
+  [
+    'em_dia',
+    'Matrícula e mensalidades em dia',
+    'Exige as parcelas emitidas e nenhuma vencida em aberto.',
+  ],
+  ['matricula', 'Só matrícula vigente', 'Para quem controla o pagamento fora do TreinOPP.'],
+  ['vinculo', 'Vínculo ativo', 'Permite treinar sem plano, inclusive em períodos de cortesia.'],
+] as const;
 
 function EditorRegras({
   inicial,
@@ -188,11 +200,13 @@ function EditorRegras({
       </DialogTitle>
       <Tabs
         aria-label="Configurar regras"
+        variant="scrollable"
+        allowScrollButtonsMobile
         value={aba}
         onChange={(_, valor) => exibir(valor)}
         sx={{ px: 3, '& .MuiTabs-list': { gap: { xs: 2, sm: 4 } } }}
       >
-        {['Pausas', 'Alterações', 'Equipe'].map((nome, i) => (
+        {['Pausas', 'Alterações', 'Equipe', 'App do aluno'].map((nome, i) => (
           <Tab key={nome} label={nome} id={'regra-' + i} aria-controls={'painel-regra-' + i} />
         ))}
       </Tabs>
@@ -254,6 +268,50 @@ function EditorRegras({
               </Stack>
             </>
           )}
+          {aba === 3 && (
+            <Box>
+              <Typography id="regra-atividades" variant="subtitle1" sx={{ mb: 1.5 }}>
+                Acesso a treinos e reservas
+              </Typography>
+              <RadioGroup
+                aria-labelledby="regra-atividades"
+                value={r.acessoAluno ?? 'em_dia'}
+                sx={{ gap: 1 }}
+              >
+                {modosDeAcesso.map(([valor, titulo, detalhe]) => (
+                  <FormControlLabel
+                    key={valor}
+                    value={valor}
+                    disabled={ocupado}
+                    onChange={() => editar({ ...r, acessoAluno: valor })}
+                    control={<Radio />}
+                    disableTypography
+                    sx={{
+                      m: 0,
+                      p: 1,
+                      pr: 2,
+                      border: 1,
+                      borderRadius: 1.5,
+                      borderColor: valor === r.acessoAluno ? 'primary.main' : 'divider',
+                      bgcolor: valor === r.acessoAluno ? 'action.selected' : 'transparent',
+                    }}
+                    label={
+                      <Box>
+                        <Typography variant="subtitle2">{titulo}</Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {detalhe}
+                        </Typography>
+                      </Box>
+                    }
+                  />
+                ))}
+              </RadioGroup>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+                Trancamentos e congelamentos suspendem as atividades. Conta, histórico e
+                mensalidades continuam disponíveis.
+              </Typography>
+            </Box>
+          )}
           {aba === 2 && (
             <>
               {opcao(
@@ -264,7 +322,7 @@ function EditorRegras({
               {opcao('exigirMotivo', 'Exigir motivo')}
               {opcao(
                 'exigirEmDia',
-                'Exigir mensalidades em dia',
+                'Exigir pagamento em dia para alterar a matrícula',
                 'A reativação continua disponível'
               )}
             </>

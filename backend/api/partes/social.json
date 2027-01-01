@@ -543,7 +543,7 @@
           "Comunidade e progresso"
         ],
         "operationId": "registrarMetrica",
-        "summary": "Registrar dados físicos do titular ou treinador responsável",
+        "summary": "Registrar medida do aluno como treinador responsável",
         "requestBody": {
           "required": true,
           "content": {
@@ -645,7 +645,7 @@
           "Comunidade e progresso"
         ],
         "operationId": "registrarAvaliacaoFisica",
-        "summary": "Registrar dados físicos do titular ou treinador responsável",
+        "summary": "Registrar avaliação física como treinador responsável",
         "requestBody": {
           "required": true,
           "content": {

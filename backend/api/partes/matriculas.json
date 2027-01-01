@@ -298,6 +298,12 @@
           "exigirEmDia": {
             "type": "boolean"
           },
+          "acessoAluno": {
+            "type": "string",
+            "description": "Acesso a treinos e reservas. Se omitido no PUT, preserva a regra da unidade.",
+            "enum": ["em_dia", "matricula", "vinculo"],
+            "default": "em_dia"
+          },
           "recepcao": {
             "type": "boolean"
           }

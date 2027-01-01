@@ -191,7 +191,7 @@ func (e evento) escolherHorario(ctx context.Context, db *sql.DB, indice int) (pr
 func (d agendamento) reservar(ctx context.Context, tx *sql.Tx, a, u, c, aluno int64) (int64, error) {
 	h := d.Escolha
 	if aluno > 0 {
-		if err := treinos.BloquearAlunoAvaliacao(ctx, tx, a, aluno, d.Anterior, h.Inicio); err != nil {
+		if err := treinos.BloquearAlunoAvaliacao(ctx, tx, a, aluno, d.Anterior, h.Inicio, true); err != nil {
 			return 0, errConflito
 		}
 	}

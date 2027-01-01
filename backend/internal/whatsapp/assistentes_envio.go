@@ -65,6 +65,7 @@ func conferirAcao(ctx context.Context, tx *sql.Tx, a, u int64, chave, estado str
 	if d.Treino != 0 {
 		var treino int64
 		err = tx.QueryRowContext(ctx, `SELECT id FROM treinos t WHERE academia_id=$1 AND aluno_id=$2 AND id=$3 AND atualizado_em=$4 AND concluido_em IS NULL
+  AND acesso_atividades(t.academia_id,t.aluno_id)='liberado'
   AND ($5::bigint=0 OR EXISTS(SELECT 1 FROM treino_exercicios x WHERE x.academia_id=t.academia_id AND x.treino_id=t.id AND x.video_id=$5))
   AND ($6::int=0 OR EXISTS(SELECT 1 FROM wa_treinos_curtos b WHERE b.academia_id=t.academia_id AND b.treino_id=t.id AND b.versao_treino=t.atualizado_em AND b.minutos=$6)) FOR SHARE`, a, item.aluno, d.Treino, d.VersaoTreino, d.Video, d.Duracao).Scan(&treino)
 		if errors.Is(err, sql.ErrNoRows) {

@@ -982,6 +982,15 @@
       "PaginaAssinatura": {
         "type": "object",
         "properties": {
+          "acesso": {
+            "type": "string",
+            "description": "Situação atual para treinos e novas reservas no dia local da unidade.",
+            "enum": ["liberado", "inativo", "suspenso", "sem_matricula", "sem_mensalidade", "em_atraso"]
+          },
+          "pagamentoOnline": {
+            "type": "boolean",
+            "description": "A unidade tem uma conta Mercado Pago conectada."
+          },
           "items": {
             "type": "array",
             "items": {
@@ -993,7 +1002,7 @@
             "minimum": 0
           }
         },
-        "required": ["items", "total"],
+        "required": ["items", "total", "acesso", "pagamentoOnline"],
         "additionalProperties": false
       },
       "ResultadoGeracaoMensalidades": {

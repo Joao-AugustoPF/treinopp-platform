@@ -69,7 +69,11 @@ func listarAssinaturas(w http.ResponseWriter, r *http.Request, db *sql.DB, acade
 		return nil, 0, errCorpo
 	}
 	var total int64
-	if err := db.QueryRowContext(r.Context(), "SELECT count(*) FROM assinaturas WHERE academia_id=$1 AND aluno_id=$2", academia, aluno).Scan(&total); err != nil {
+	var situacao string
+	var online bool
+	if err := db.QueryRowContext(r.Context(), `SELECT count(*),acesso_atividades($1,$2),
+		EXISTS(SELECT FROM mp_conexoes WHERE academia_id=$1 AND desconectado_em IS NULL)
+		FROM assinaturas WHERE academia_id=$1 AND aluno_id=$2`, academia, aluno).Scan(&total, &situacao, &online); err != nil {
 		return nil, 0, err
 	}
 	rows, err := db.QueryContext(r.Context(), `SELECT s.id,s.plano_id,s.nome_plano,s.inicio::text,s.fim::text,
@@ -103,7 +107,11 @@ func listarAssinaturas(w http.ResponseWriter, r *http.Request, db *sql.DB, acade
 		}
 		items = append(items, a)
 	}
-	return lista[assinatura]{items, total}, 200, rows.Err()
+	return struct {
+		lista[assinatura]
+		Acesso          string `json:"acesso"`
+		PagamentoOnline bool   `json:"pagamentoOnline"`
+	}{lista[assinatura]{items, total}, situacao, online}, 200, rows.Err()
 }
 
 func cancelarAssinatura(r *http.Request, db *sql.DB, academia, id int64) (any, int, error) {

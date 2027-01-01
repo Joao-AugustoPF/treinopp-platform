@@ -20,6 +20,9 @@ func autorizarProgresso(tx *sql.Tx, r *http.Request, academia, aluno, usuario in
 	}
 	var proprio bool
 	if titular.Valid && titular.Int64 == usuario {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			return errNegado
+		}
 		err = tx.QueryRowContext(r.Context(), `SELECT EXISTS(SELECT 1 FROM papeis_do_vinculo
             WHERE academia_id=$1 AND usuario_id=$2 AND papel='aluno')`, academia, usuario).Scan(&proprio)
 		if err != nil {

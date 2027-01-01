@@ -158,12 +158,12 @@ func (p repositorio) listarEspera(ctx context.Context, academia, usuario, aula i
 func alunoElegivel(ctx context.Context, tx *sql.Tx, academia, aluno int64) (bool, error) {
 	var status string
 	var limite int64
-	err := tx.QueryRowContext(ctx, `SELECT CASE WHEN matricula_suspensa(academia_id,id) THEN 'suspensa' ELSE status END,max_reservas FROM alunos WHERE academia_id=$1 AND id=$2 FOR NO KEY UPDATE`,
+	err := tx.QueryRowContext(ctx, `SELECT acesso_atividades(academia_id,id),max_reservas FROM alunos WHERE academia_id=$1 AND id=$2 FOR NO KEY UPDATE`,
 		academia, aluno).Scan(&status, &limite)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, errAusente
 	}
-	if err != nil || status != "ativo" {
+	if err != nil || status != "liberado" {
 		return false, err
 	}
 	if limite <= 0 {

@@ -10018,7 +10018,7 @@
           "Comunidade e progresso"
         ],
         "operationId": "registrarMetrica",
-        "summary": "Registrar dados físicos do titular ou treinador responsável",
+        "summary": "Registrar medida do aluno como treinador responsável",
         "requestBody": {
           "required": true,
           "content": {
@@ -10120,7 +10120,7 @@
           "Comunidade e progresso"
         ],
         "operationId": "registrarAvaliacaoFisica",
-        "summary": "Registrar dados físicos do titular ou treinador responsável",
+        "summary": "Registrar avaliação física como treinador responsável",
         "requestBody": {
           "required": true,
           "content": {
@@ -17332,6 +17332,22 @@
       "PaginaAssinatura": {
         "type": "object",
         "properties": {
+          "acesso": {
+            "type": "string",
+            "description": "Situação atual para treinos e novas reservas no dia local da unidade.",
+            "enum": [
+              "liberado",
+              "inativo",
+              "suspenso",
+              "sem_matricula",
+              "sem_mensalidade",
+              "em_atraso"
+            ]
+          },
+          "pagamentoOnline": {
+            "type": "boolean",
+            "description": "A unidade tem uma conta Mercado Pago conectada."
+          },
           "items": {
             "type": "array",
             "items": {
@@ -17345,7 +17361,9 @@
         },
         "required": [
           "items",
-          "total"
+          "total",
+          "acesso",
+          "pagamentoOnline"
         ],
         "additionalProperties": false
       },
@@ -18639,6 +18657,16 @@
           },
           "exigirEmDia": {
             "type": "boolean"
+          },
+          "acessoAluno": {
+            "type": "string",
+            "description": "Acesso a treinos e reservas. Se omitido no PUT, preserva a regra da unidade.",
+            "enum": [
+              "em_dia",
+              "matricula",
+              "vinculo"
+            ],
+            "default": "em_dia"
           },
           "recepcao": {
             "type": "boolean"

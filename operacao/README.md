@@ -151,4 +151,8 @@ O perfil opcional `revisao-apple` roda uma única vez na rede privada da TreinOP
 
 Com a operação autorizada, use uma chave de entrega exclusiva no mesmo formato da primeira academia. Informe apenas a parte pública em `REVISAO_CHAVE_PUBLICA`. Use `DEMO_CONFIRMAR=TreinOPP Demo - revisao Apple` e `COMPOSE_PROFILES=revisao-apple` por uma implantação. Exija o código de saída zero e `REVISAO_OK`. A senha de revisão usa entrega cifrada e não exige troca no primeiro acesso. Se houver uma entrega sem o marcador de sucesso, confira o vínculo antes de qualquer outra operação. Remova as três variáveis e reimplante normalmente. Mantenha o acesso de revisão separado do administrador e suspenda o vínculo quando ele deixar de ser necessário.
 
-O ensaio com `--dokploy --fechado --primeira-academia --demonstracao` inclui o login no Keycloak, o isolamento do aluno, as cobranças vazias e a página de suporte em 390 e 1440 px.
+Para preencher somente a ficha do aluno de revisão já criado, use `COMPOSE_PROFILES=demonstracao` e `DEMO_CONFIRMAR=TreinOPP Demo - aluno` por uma implantação. Exija `ALUNO_DEMO_OK` e saída zero, remova as duas variáveis e reimplante normalmente. A carga é transacional, aceita apenas os dois vínculos previstos e recusa integrações ativas e parcelas preexistentes. Repetir após sucesso devolve `ALUNO_DEMO_EXISTENTE`.
+
+A amostra acrescenta histórico físico, treinos, agenda e quatro parcelas fictícias com baixa manual até o mês corrente. Esses valores aparecem no caixa de demonstração. Não há transação externa. Para testes após a virada do mês, confira a próxima competência segundo a regra do espaço. Não use credenciais reais de cobrança na academia de demonstração.
+
+O ensaio com `--dokploy --fechado --primeira-academia --demonstracao` verifica o login no Keycloak, o isolamento do aluno, a repetição da carga, o histórico no app via API, a configuração das regras e a página de suporte em 390 e 1440 px.

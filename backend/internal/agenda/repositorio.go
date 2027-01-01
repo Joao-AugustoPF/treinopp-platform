@@ -420,7 +420,7 @@ func (p repositorio) reservar(ctx context.Context, academia, usuario, aulaID int
 	// O aluno é bloqueado antes da aula para serializar reservas em aulas diferentes.
 	var status string
 	var limite int64
-	err = tx.QueryRowContext(ctx, `SELECT CASE WHEN matricula_suspensa(academia_id,id) THEN 'suspensa' ELSE status END, max_reservas FROM alunos
+	err = tx.QueryRowContext(ctx, `SELECT acesso_atividades(academia_id,id), max_reservas FROM alunos
 		WHERE academia_id=$1 AND id=$2 FOR NO KEY UPDATE`, academia, aluno).Scan(&status, &limite)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, false, errAusente
@@ -440,7 +440,7 @@ func (p repositorio) reservar(ctx context.Context, academia, usuario, aulaID int
 	if err != nil {
 		return 0, false, err
 	}
-	if status != "ativo" || a.status == "cancelled" || !agora.Before(a.inicio) {
+	if status != "liberado" || a.status == "cancelled" || !agora.Before(a.inicio) {
 		return 0, false, errConflito
 	}
 	if err = promoverEspera(ctx, tx, academia, aulaID, usuario); err != nil {
@@ -675,7 +675,7 @@ func (p repositorio) confirmarPresenca(ctx context.Context, academia, usuario, i
 		return errConflito
 	}
 	var suspensa bool
-	if err = tx.QueryRowContext(ctx, `SELECT matricula_suspensa($1,$2)`, academia, r.alunoID).Scan(&suspensa); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT acesso_atividades($1,$2) <> 'liberado'`, academia, r.alunoID).Scan(&suspensa); err != nil {
 		return err
 	}
 	if suspensa {

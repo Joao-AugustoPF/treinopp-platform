@@ -9,6 +9,11 @@ export default async function personalOnline({ owner, second, B, post, get, requ
   assert.deepEqual([...vinculo.papeis].sort(), ['admin', 'treinador']);
   assert.ok(vinculo.treinadorId);
 
+  // Este profissional faz a cobrança fora da plataforma.
+  const politica = P + '/matriculas/regras';
+  const regras = await get(owner, politica);
+  await request(owner, 'PUT', politica, { ...regras, acessoAluno: 'vinculo' }, 200);
+
   const criarAluno = async (letra) => {
     const aluno = await post(owner, P + '/alunos', {
       nome: 'Aluno online ' + letra, email: 'online-097-' + letra + '@example.org',

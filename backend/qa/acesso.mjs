@@ -36,6 +36,12 @@ export async function checkAccess({ request, token }) {
   const A = '/academias/' + a,
     B = '/academias/' + b;
   assert.notEqual(a, b);
+  // Esta unidade exercita reservas e treinos com pagamentos externos. A regra
+  // padrão e as mudanças de política têm cobertura em acesso-atividades.mjs.
+  const politica = A + '/matriculas/regras';
+  const regras = await get(owner, politica);
+  assert.equal(regras.acessoAluno, 'em_dia');
+  await request(owner, 'PUT', politica, { ...regras, acessoAluno: 'vinculo' }, 200);
   assert.equal((await get(owner, A)).nome, 'Academia A');
   assert.ok(
     (await me(owner)).vinculos.some((v) => v.academiaId === a && v.papeis.includes('admin'))

@@ -112,6 +112,10 @@ export default async function prescricaoIA({ post, get, request, sql, ia }) {
   const salvo = await get(gestor, A + '/modelos-treino/' + modeloId);
   assert.equal(salvo.exercicios[0].series, 4);
   const { id: treinoId } = await post(treinador, A + '/treinos', { alunoId, modeloId });
+  await get(aluno, A + '/treinos/' + treinoId, 403);
+  const politica = A + '/matriculas/regras';
+  const regras = await get(gestor, politica);
+  await request(gestor, 'PUT', politica, { ...regras, acessoAluno: 'vinculo' }, 200);
   assert.equal((await get(aluno, A + '/treinos/' + treinoId)).exercicios[0].series, 4);
   assert.equal(await contagem('modelos_treino'), '1');
   assert.equal(await contagem('treinos'), '1');

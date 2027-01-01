@@ -135,7 +135,7 @@ func (a *api) agendarAvaliacao(r *http.Request, academia int64, entrada avaliaca
 		return 0, err
 	}
 	defer tx.Rollback()
-	if err = BloquearAlunoAvaliacao(r.Context(), tx, academia, entrada.AlunoID, 0, inicio); err != nil {
+	if err = BloquearAlunoAvaliacao(r.Context(), tx, academia, entrada.AlunoID, 0, inicio, proprio); err != nil {
 		return 0, err
 	}
 	var status string
@@ -169,7 +169,7 @@ func (a *api) agendarAvaliacao(r *http.Request, academia int64, entrada avaliaca
 }
 
 // O limite de avaliações futuras é independente do limite de reservas de aulas.
-func BloquearAlunoAvaliacao(ctx context.Context, tx *sql.Tx, academia, aluno, ignorar int64, inicio time.Time) error {
+func BloquearAlunoAvaliacao(ctx context.Context, tx *sql.Tx, academia, aluno, ignorar int64, inicio time.Time, peloAluno bool) error {
 	var status string
 	var ativo bool
 	var limite int64
@@ -181,6 +181,15 @@ func BloquearAlunoAvaliacao(ctx context.Context, tx *sql.Tx, academia, aluno, ig
 	}
 	if status != "ativo" || !ativo {
 		return errConflito
+	}
+	if peloAluno {
+		var liberado bool
+		if err = tx.QueryRowContext(ctx, `SELECT acesso_atividades($1,$2)='liberado'`, academia, aluno).Scan(&liberado); err != nil {
+			return err
+		}
+		if !liberado {
+			return errConflito
+		}
 	}
 	if limite == 0 || !inicio.After(time.Now()) {
 		return nil
@@ -237,7 +246,7 @@ func (a *api) reagendarAvaliacao(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	if err = BloquearAlunoAvaliacao(r.Context(), tx, academia, aluno, id, inicio); err != nil {
+	if err = BloquearAlunoAvaliacao(r.Context(), tx, academia, aluno, id, inicio, titular); err != nil {
 		responderErro(w, err)
 		return
 	}

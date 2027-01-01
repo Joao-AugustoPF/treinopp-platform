@@ -381,6 +381,8 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   const pagamentos = sql('SELECT count(*) FROM pagamentos');
   assert.throws(() => revisar('-e', 'TREINOPP_CADASTRO=aberto'), /demonstração fechada/);
   assert.throws(() => revisar('-e', 'REVISAO_CHAVE_PUBLICA='), /Chave pública/);
+  const completarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - aluno');
+  assert.throws(completarAluno, /gset/);
   const acesso = revisar();
   assert.match(acesso, /REVISAO_OK/);
   assert.throws(() => revisar(), /Demonstração já utilizada/);
@@ -397,8 +399,14 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
     Buffer.from(acesso.match(/Entrega cifrada: (\S+)/)[1], 'base64')
   );
   assert.ok(!acesso.includes(senha.toString()));
+  assert.match(completarAluno(), /ALUNO_DEMO_OK pagamentos=4 medidas=24 reservas=\d+ treinos=15/);
+  assert.match(completarAluno(), /ALUNO_DEMO_EXISTENTE/);
+  assert.equal(Number(sql('SELECT count(*) FROM pagamentos')), Number(pagamentos) + 4);
+  assert.equal(sql('SELECT count(*) FROM fiscal_notas'), '0');
+  assert.equal(sql(`SELECT count(*) FROM aulas a WHERE capacidade < (
+    SELECT count(*) FROM reservas r WHERE r.aula_id=a.id AND r.cancelada_em IS NULL)`), '0');
   executar('navegador', ['-e', 'QA_REVISAO=1'], senha);
-  console.log('Revisão do aluno sem acesso administrativo nem cobrança aprovada.');
+  console.log('Histórico do aluno validado, sem gestão nem cobrança externa.');
 }
 
 function primeiroAcesso() {

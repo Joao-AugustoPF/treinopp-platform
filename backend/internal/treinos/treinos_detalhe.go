@@ -52,7 +52,15 @@ func (a *api) obterTreino(w http.ResponseWriter, r *http.Request) (academia, id 
 		return 0, 0, false
 	}
 	var aluno int64
-	err := a.db.QueryRowContext(r.Context(), `SELECT aluno_id FROM treinos WHERE academia_id=$1 AND id=$2`, academia, id).Scan(&aluno)
+	var bloqueado bool
+	err := a.db.QueryRowContext(r.Context(), `SELECT t.aluno_id,
+		t.concluido_em IS NULL AND a.usuario_id IS NOT DISTINCT FROM $3
+		AND acesso_atividades(t.academia_id,t.aluno_id)<>'liberado'
+		FROM treinos t JOIN alunos a ON a.academia_id=t.academia_id AND a.id=t.aluno_id
+		WHERE t.academia_id=$1 AND t.id=$2`, academia, id, usuario).Scan(&aluno, &bloqueado)
+	if err == nil && bloqueado {
+		err = errNegado
+	}
 	if err == nil {
 		err = a.autorizarAluno(r, academia, usuario, aluno, false)
 	}
@@ -172,7 +180,7 @@ func (a *api) registrarSerie(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 	var concluido bool
-	err = tx.QueryRowContext(r.Context(), `SELECT concluido_em IS NOT NULL OR matricula_suspensa(academia_id,aluno_id)
+	err = tx.QueryRowContext(r.Context(), `SELECT concluido_em IS NOT NULL OR acesso_atividades(academia_id,aluno_id)<>'liberado'
 		FROM treinos WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&concluido)
 	if err != nil {
 		responderErro(w, err)
@@ -213,8 +221,12 @@ func (a *api) concluirTreino(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	var concluido bool
-	err = tx.QueryRowContext(r.Context(), `SELECT concluido_em IS NOT NULL FROM treinos WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&concluido)
+	var concluido, liberado bool
+	err = tx.QueryRowContext(r.Context(), `SELECT concluido_em IS NOT NULL,acesso_atividades(academia_id,aluno_id)='liberado'
+		FROM treinos WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&concluido, &liberado)
+	if err == nil && !concluido && !liberado {
+		err = errConflito
+	}
 	if err != nil {
 		responderErro(w, err)
 		return
@@ -261,8 +273,18 @@ func (a *api) listarTreinos(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// A equipe ainda pode preparar prescrições. O aluno mantém o histórico concluído.
+	var historico bool
+	err := a.db.QueryRowContext(r.Context(), `SELECT usuario_id IS NOT DISTINCT FROM $3
+		AND acesso_atividades(academia_id,id)<>'liberado' FROM alunos WHERE academia_id=$1 AND id=$2`,
+		academia, aluno, usuario).Scan(&historico)
+	if err != nil {
+		responderErro(w, err)
+		return
+	}
+	const filtro = ` FROM treinos t WHERE t.academia_id=$1 AND t.aluno_id=$2 AND (NOT $3 OR t.concluido_em IS NOT NULL)`
 	var total int64
-	err := a.db.QueryRowContext(r.Context(), `SELECT count(*) FROM treinos WHERE academia_id=$1 AND aluno_id=$2`, academia, aluno).Scan(&total)
+	err = a.db.QueryRowContext(r.Context(), `SELECT count(*)`+filtro, academia, aluno, historico).Scan(&total)
 	if err != nil {
 		responderErro(w, err)
 		return
@@ -270,7 +292,7 @@ func (a *api) listarTreinos(w http.ResponseWriter, r *http.Request) {
 	rows, err := a.db.QueryContext(r.Context(), `SELECT t.id,t.nome,t.modelo_id,t.tipo,t.frequencia_semanal,t.criado_em,t.atualizado_em,t.concluido_em,
 		CASE WHEN t.concluido_em IS NOT NULL THEN 'concluido' WHEN EXISTS (SELECT 1 FROM series_realizadas s
 		WHERE s.academia_id=t.academia_id AND s.treino_id=t.id) THEN 'em_andamento' ELSE 'pendente' END
-		FROM treinos t WHERE t.academia_id=$1 AND t.aluno_id=$2 ORDER BY t.id DESC LIMIT $3 OFFSET $4`, academia, aluno, size, int64(page)*int64(size))
+		`+filtro+` ORDER BY t.id DESC LIMIT $4 OFFSET $5`, academia, aluno, historico, size, int64(page)*int64(size))
 	if err != nil {
 		responderErro(w, err)
 		return
