@@ -22,18 +22,20 @@ const joinsAutor = `
       ORDER BY CASE papel WHEN 'admin' THEN 0 WHEN 'treinador' THEN 1 WHEN 'recepcao' THEN 2 ELSE 3 END
       LIMIT 1) papel ON true`
 const visivel = `(p.autor_usuario_id=$2 OR COALESCE(s.privacidade->>'publicProfile','true')='true')
-    AND COALESCE(s.nome,a.nome,t.nome,'')<>''`
+    AND COALESCE(s.nome,a.nome,t.nome,'')<>'' AND post_visivel(p.academia_id,$2,p.autor_usuario_id,p.id)`
+const denunciaAberta = `(EXISTS(SELECT FROM denuncias_sociais d WHERE d.academia_id=p.academia_id AND d.publicacao_id=p.id AND d.revisada_em IS NULL)
+    AND EXISTS(SELECT FROM papeis_do_vinculo WHERE academia_id=p.academia_id AND usuario_id=$2 AND papel='admin'))`
 const colPublicacao = `p.id,p.conteudo,p.midia_id,p.criado_em,p.atualizado_em,p.autor_usuario_id,
     COALESCE(s.nome,a.nome,t.nome,''),s.foto_id,papel.papel,
     (SELECT count(*) FROM curtidas_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id),
-    EXISTS(SELECT 1 FROM curtidas_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id AND c.usuario_id=$2)`
+    EXISTS(SELECT 1 FROM curtidas_sociais c WHERE c.academia_id=p.academia_id AND c.publicacao_id=p.id AND c.usuario_id=$2),` + denunciaAberta
 
 type scanner interface{ Scan(...any) error }
 
 func lerPublicacao(row scanner) (publicacao, error) {
 	var p publicacao
 	err := row.Scan(&p.ID, &p.Conteudo, &p.MidiaID, &p.CriadoEm, &p.AtualizadoEm, &p.Autor.UsuarioID,
-		&p.Autor.Nome, &p.Autor.FotoID, &p.Autor.Papel, &p.Curtidas, &p.Curtida)
+		&p.Autor.Nome, &p.Autor.FotoID, &p.Autor.Papel, &p.Curtidas, &p.Curtida, &p.Denunciada)
 	p.CriadoEm, p.AtualizadoEm = p.CriadoEm.UTC(), p.AtualizadoEm.UTC()
 	return p, err
 }
@@ -51,14 +53,24 @@ func (h handlers) feed(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	filtro := visivel
+	if q := r.URL.Query().Get("denunciadas"); q == "true" {
+		if _, _, permitido := acesso.Require(w, r, h.db, "admin"); !permitido {
+			return
+		}
+		filtro += " AND " + denunciaAberta
+	} else if q != "" && q != "false" {
+		web.Error(w, 400, "filtro_invalido", "Filtro de denúncias inválido.")
+		return
+	}
 	var total int64
 	err := h.db.QueryRowContext(r.Context(), `SELECT count(*) FROM publicacoes_sociais p `+joinsAutor+
-		` WHERE p.academia_id=$1 AND `+visivel, academia, usuario).Scan(&total)
+		` WHERE p.academia_id=$1 AND `+filtro, academia, usuario).Scan(&total)
 	if falha(w, err) {
 		return
 	}
 	rows, err := h.db.QueryContext(r.Context(), `SELECT `+colPublicacao+` FROM publicacoes_sociais p `+joinsAutor+
-		` WHERE p.academia_id=$1 AND `+visivel+` ORDER BY p.criado_em DESC,p.id DESC LIMIT $3 OFFSET $4`,
+		` WHERE p.academia_id=$1 AND `+filtro+` ORDER BY p.criado_em DESC,p.id DESC LIMIT $3 OFFSET $4`,
 		academia, usuario, size, page*size)
 	if falha(w, err) {
 		return
@@ -93,7 +105,7 @@ func lerEntrada(w http.ResponseWriter, r *http.Request) (publicacaoEntrada, bool
 	return p, true
 }
 func (h handlers) publicar(w http.ResponseWriter, r *http.Request) {
-	academia, usuario, ok := acesso.Require(w, r, h.db, "admin", "treinador")
+	academia, usuario, ok := acesso.Require(w, r, h.db, "admin", "treinador", "aluno")
 	if !ok {
 		return
 	}
@@ -115,6 +127,9 @@ func (h handlers) publicar(w http.ResponseWriter, r *http.Request) {
 	}
 	if !textoValido(perfil.Nome, 160) {
 		web.Error(w, http.StatusConflict, "perfil_sem_nome", "Informe seu nome no perfil para publicar.")
+		return
+	}
+	if !validarConteudo(w, r, h.db, academia, usuario, entrada.publicacaoEntrada, entrada.Notificar, perfil.Privacidade.PublicProfile) {
 		return
 	}
 	if entrada.MidiaID != nil && falha(w, arquivos.ValidarMidia(r.Context(), h.db, academia, usuario, *entrada.MidiaID)) {
@@ -177,10 +192,15 @@ func (h handlers) editar(w http.ResponseWriter, r *http.Request) {
 	if falha(w, bloquearPublicacao(tx, r, academia, id, usuario, true)) {
 		return
 	}
+	var autor int64
+	if falha(w, tx.QueryRowContext(r.Context(), "SELECT autor_usuario_id FROM publicacoes_sociais WHERE academia_id=$1 AND id=$2", academia, id).Scan(&autor)) {
+		return
+	}
+	if !validarConteudo(w, r, tx, academia, autor, entrada, false, true) {
+		return
+	}
 	if entrada.MidiaID != nil {
-		var autor int64
-		if falha(w, tx.QueryRowContext(r.Context(), `SELECT autor_usuario_id FROM publicacoes_sociais WHERE academia_id=$1 AND id=$2`, academia, id).Scan(&autor)) ||
-			falha(w, arquivos.ValidarMidia(r.Context(), tx, academia, autor, *entrada.MidiaID)) {
+		if falha(w, arquivos.ValidarMidia(r.Context(), tx, academia, autor, *entrada.MidiaID)) {
 			return
 		}
 	}
@@ -266,6 +286,7 @@ func (h handlers) treinadores(w http.ResponseWriter, r *http.Request) {
         JOIN papeis_do_vinculo pv ON pv.academia_id=v.academia_id AND pv.usuario_id=v.usuario_id AND pv.papel='treinador'
         LEFT JOIN perfis_sociais s ON s.academia_id=t.academia_id AND s.usuario_id=t.usuario_id
         WHERE t.academia_id=$1 AND t.status='ativo'
+        AND contato_social(t.academia_id,$2,t.usuario_id)
         AND (t.usuario_id=$2 OR COALESCE(s.privacidade->>'publicProfile','true')='true')`
 	var total int64
 	err := h.db.QueryRowContext(r.Context(), `SELECT count(*)`+origem, academia, usuario).Scan(&total)
@@ -315,6 +336,7 @@ func (h handlers) seguimento(w http.ResponseWriter, r *http.Request) {
         JOIN papeis_do_vinculo p ON p.academia_id=v.academia_id AND p.usuario_id=v.usuario_id AND p.papel='treinador'
         LEFT JOIN perfis_sociais s ON s.academia_id=t.academia_id AND s.usuario_id=t.usuario_id
         WHERE t.academia_id=$1 AND t.id=$2 AND t.status='ativo'
+        AND contato_social(t.academia_id,$3,t.usuario_id)
         AND (t.usuario_id=$3 OR COALESCE(s.privacidade->>'publicProfile','true')='true')
         FOR SHARE OF t`, academia, id, usuario).Scan(&alvo)
 	if falha(w, err) {

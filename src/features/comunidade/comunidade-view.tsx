@@ -6,7 +6,9 @@ import { useState, useEffect } from 'react';
 
 import {
   Box,
+  Tab,
   Card,
+  Tabs,
   Alert,
   Stack,
   Button,
@@ -36,7 +38,9 @@ export function ComunidadeView() {
   const [pagina, setPagina] = useState(0);
   const [form, setForm] = useState<Api['Publicacao'] | 'nova' | null>(null);
   const [apagar, setApagar] = useState<number | null>(null);
-  const feed = useFeed(pagina);
+  const admin = selection?.role === 'OWNER';
+  const [denuncias, setDenuncias] = useState(false);
+  const feed = useFeed(pagina, admin && denuncias);
   const acao = useAcaoPublicacao();
   const usuarioId = selection?.accountId ?? 0;
   const paginas = Math.max(1, Math.ceil((feed.data?.total ?? 0) / 10));
@@ -63,7 +67,21 @@ export function ComunidadeView() {
         }
       />
       <Stack spacing={2.5}>
-        <Typography variant="h5">Publicações</Typography>
+        {admin ? (
+          <Tabs
+            aria-label="Publicações da academia"
+            value={denuncias ? 'denuncias' : 'feed'}
+            onChange={(_, value) => {
+              setPagina(0);
+              setDenuncias(value === 'denuncias');
+            }}
+          >
+            <Tab value="feed" label="Publicações" />
+            <Tab value="denuncias" label="Denúncias" />
+          </Tabs>
+        ) : (
+          <Typography variant="h5">Publicações</Typography>
+        )}
         {acao.isError && apagar === null && (
           <Alert severity="error" onClose={acao.reset}>
             {erroComunicacao(acao.error)}
@@ -83,8 +101,12 @@ export function ComunidadeView() {
           <Card>
             <EmptyContent
               sx={{ py: 3 }}
-              title="Nenhuma publicação encontrada"
-              description="As publicações da academia aparecerão aqui."
+              title={
+                admin && denuncias ? 'Nenhuma denúncia pendente' : 'Nenhuma publicação encontrada'
+              }
+              description={
+                admin && denuncias ? undefined : 'As publicações da academia aparecerão aqui.'
+              }
             />
           </Card>
         )}
@@ -94,6 +116,33 @@ export function ComunidadeView() {
             <Card key={item.id}>
               <CardContent>
                 <Stack spacing={2}>
+                  {admin && item.denunciada && (
+                    <Alert
+                      severity="warning"
+                      sx={{ flexWrap: 'wrap' }}
+                      action={
+                        <Stack direction="row" spacing={1}>
+                          <Button
+                            disabled={acao.isPending}
+                            onClick={() =>
+                              acao.mutate({ id: item.id, method: 'DELETE', revisar: true })
+                            }
+                          >
+                            Manter
+                          </Button>
+                          <Button
+                            disabled={acao.isPending}
+                            color="error"
+                            onClick={() => setApagar(item.id)}
+                          >
+                            Excluir
+                          </Button>
+                        </Stack>
+                      }
+                    >
+                      Publicação denunciada
+                    </Alert>
+                  )}
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
                     <AvatarCadastro
                       nome={item.autor.nome}

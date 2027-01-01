@@ -36,6 +36,10 @@ func (k *identidade) chamar(ctx context.Context, rota string, corpo io.Reader, e
 	if corpo != nil {
 		metodo = http.MethodPost
 	}
+	return k.requisicao(ctx, metodo, rota, corpo, esperado, destino)
+}
+
+func (k *identidade) requisicao(ctx context.Context, metodo, rota string, corpo io.Reader, esperado int, destino any) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, metodo, "http://identidade:8080"+rota, corpo)
 	if err != nil {
 		return "", err

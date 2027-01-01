@@ -78,6 +78,7 @@ type autor struct {
 	Papel     string `json:"papel"`
 }
 type publicacao struct {
+	Denunciada   bool      `json:"denunciada,omitempty"`
 	ID           int64     `json:"id"`
 	Conteudo     string    `json:"conteudo"`
 	MidiaID      *int64    `json:"midiaId"`

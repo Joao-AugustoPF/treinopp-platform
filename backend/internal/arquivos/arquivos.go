@@ -395,12 +395,12 @@ func (h handler) link(w http.ResponseWriter, r *http.Request) {
          AND NOT EXISTS (SELECT 1 FROM treinadores t WHERE t.academia_id=f.academia_id AND t.foto_id=f.id) AND (
         f.usuario_id=$3 OR
 		EXISTS (SELECT 1 FROM perfis_sociais s JOIN vinculos v ON v.academia_id=s.academia_id AND v.usuario_id=s.usuario_id AND v.ativo
-		WHERE s.academia_id=f.academia_id AND s.foto_id=f.id
+		WHERE s.academia_id=f.academia_id AND s.foto_id=f.id AND contato_social(s.academia_id,$3,s.usuario_id)
 		AND COALESCE(s.privacidade->>'publicProfile','true')='true') OR
 		EXISTS (SELECT 1 FROM publicacoes_sociais p JOIN vinculos v ON v.academia_id=p.academia_id AND v.usuario_id=p.autor_usuario_id AND v.ativo
 		LEFT JOIN perfis_sociais s
 		ON s.academia_id=p.academia_id AND s.usuario_id=p.autor_usuario_id
-		WHERE p.academia_id=f.academia_id AND p.midia_id=f.id AND COALESCE(s.privacidade->>'publicProfile','true')='true') OR
+		WHERE p.academia_id=f.academia_id AND p.midia_id=f.id AND post_visivel(p.academia_id,$3,p.autor_usuario_id,p.id) AND COALESCE(s.privacidade->>'publicProfile','true')='true') OR
 		EXISTS (SELECT 1 FROM exercicios e WHERE e.academia_id=f.academia_id AND e.video_id=f.id) OR
 		EXISTS (SELECT 1 FROM treino_exercicios e WHERE e.academia_id=f.academia_id AND e.video_id=f.id AND
 		EXISTS (SELECT 1 FROM treinos t JOIN alunos a ON a.academia_id=t.academia_id AND a.id=t.aluno_id

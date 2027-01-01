@@ -9584,6 +9584,14 @@
           },
           {
             "$ref": "#/components/parameters/pageSize"
+          },
+          {
+            "name": "denunciadas",
+            "in": "query",
+            "description": "Somente denúncias pendentes, exclusivo para administradores.",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -9622,8 +9630,8 @@
           "Comunidade e progresso"
         ],
         "operationId": "criarPublicacao",
-        "summary": "Publicar como administrador ou treinador",
-        "description": "Requer texto ou mídia local. O campo notificar solicita notificação aos seguidores. Quando falta o nome no perfil do espaço, retorna 409 com o código perfil_sem_nome antes de criar a publicação.",
+        "summary": "Publicar na comunidade da academia",
+        "description": "Administrador ou treinador pode publicar texto ou mídia e notificar seguidores. Aluno ativo com perfil público deve enviar uma imagem própria e pode incluir legenda de até 1.000 caracteres, sem disparar avisos. Sem nome no perfil, retorna 409 com perfil_sem_nome.",
         "requestBody": {
           "required": true,
           "content": {
@@ -10138,6 +10146,198 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AvaliacaoFisica"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/publicacoes/{publicacaoId}/denuncia": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/publicacaoId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "denunciarPublicacao",
+        "summary": "Denunciar e ocultar a publicação para o leitor",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "revisarDenuncias",
+        "summary": "Encerrar as denúncias pendentes da publicação como administrador",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/bloqueios/{usuarioId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        },
+        {
+          "$ref": "#/components/parameters/usuarioId"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "bloquearAutor",
+        "summary": "Bloquear contato na comunidade desta academia",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "desbloquearAutor",
+        "summary": "Desbloquear autor na comunidade",
+        "responses": {
+          "204": {
+            "description": "Operação concluída."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Erro500"
+          }
+        }
+      }
+    },
+    "/v1/academias/{id}/comunidade/bloqueios": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Comunidade e progresso"
+        ],
+        "operationId": "listarBloqueiosSociais",
+        "summary": "Listar os autores bloqueados pelo próprio usuário",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaBloqueioSocial"
                 }
               }
             }
@@ -19609,6 +19809,10 @@
           },
           "curtida": {
             "type": "boolean"
+          },
+          "denunciada": {
+            "type": "boolean",
+            "description": "Somente para administração quando há uma denúncia pendente."
           }
         },
         "required": [
@@ -19670,7 +19874,7 @@
             }
           }
         ],
-        "description": "Informe texto ou mídia local. notificar solicita notificação aos seguidores. A autoria é definida pelo token."
+        "description": "Administrador ou treinador pode publicar texto ou mídia e notificar seguidores. Aluno ativo com perfil público deve enviar uma imagem própria e pode incluir legenda de até 1.000 caracteres, sem disparar avisos. Sem nome no perfil, retorna 409 com perfil_sem_nome."
       },
       "EdicaoPublicacao": {
         "type": "object",
@@ -20086,6 +20290,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AvaliacaoFisica"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "BloqueioSocial": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "usuarioId",
+          "nome"
+        ],
+        "additionalProperties": false
+      },
+      "PaginaBloqueioSocial": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BloqueioSocial"
             }
           },
           "total": {

@@ -165,6 +165,19 @@ function prepararEnsaio() {
     writeFileSync(arquivo, JSON.stringify(realm));
     if (dokploy) env.TREINOPP_REALM = JSON.stringify(realm);
   }
+  if (primeira) {
+    // Reproduz uma instalação anterior à adição do escopo, em volumes descartáveis.
+    const modelo = JSON.parse(readFileSync(join(import.meta.dirname, '../backend/dev/keycloak/treinopp-realm.json'), 'utf8'));
+    const app = modelo.clients.find(c => c.clientId === 'treinopp-app');
+    assert.deepEqual(app.optionalClientScopes, ['offline_access']);
+    delete app.optionalClientScopes;
+    writeFileSync(join(pasta, 'realm-anterior.json'), JSON.stringify(modelo));
+    const arquivoQA = join(pasta, 'cliente-anterior.json');
+    writeFileSync(arquivoQA, JSON.stringify({services:{preparar:{volumes:[
+      {type:'bind',source:env.TREINOPP_CONFIG+'/realm-anterior.json',target:'/codigo/backend/dev/keycloak/treinopp-realm.json',read_only:true}
+    ]}}}));
+    base.push('-f', arquivoQA);
+  }
   const conf = JSON.parse(compose('--profile', 'ensaio', 'config', '--format', 'json'));
   if (dokploy && fechado) {
     assert.equal(conf.configs.realm.content, 'automatico');
@@ -382,6 +395,8 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   assert.throws(() => revisar('-e', 'TREINOPP_CADASTRO=aberto'), /demonstração fechada/);
   assert.throws(() => revisar('-e', 'REVISAO_CHAVE_PUBLICA='), /Chave pública/);
   const completarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - aluno');
+  const avisarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - avisos');
+  assert.throws(avisarAluno, /gset/);
   assert.throws(completarAluno, /gset/);
   const acesso = revisar();
   assert.match(acesso, /REVISAO_OK/);
@@ -401,11 +416,16 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   assert.ok(!acesso.includes(senha.toString()));
   assert.match(completarAluno(), /ALUNO_DEMO_OK pagamentos=4 medidas=24 reservas=\d+ treinos=15/);
   assert.match(completarAluno(), /ALUNO_DEMO_EXISTENTE/);
+  assert.match(avisarAluno(), /AVISOS_DEMO_OK novos=3/);
+  assert.match(avisarAluno(), /AVISOS_DEMO_OK novos=0/);
   assert.equal(Number(sql('SELECT count(*) FROM pagamentos')), Number(pagamentos) + 4);
   assert.equal(sql('SELECT count(*) FROM fiscal_notas'), '0');
   assert.equal(sql(`SELECT count(*) FROM aulas a WHERE capacidade < (
     SELECT count(*) FROM reservas r WHERE r.aula_id=a.id AND r.cancelada_em IS NULL)`), '0');
   executar('navegador', ['-e', 'QA_REVISAO=1'], senha);
+  assert.match(avisarAluno(), /AVISOS_DEMO_OK novos=0/);
+  assert.equal(sql(`SELECT count(*) FROM avisos a JOIN comunicados c ON c.id=a.comunicado_id
+    WHERE c.chave LIKE 'demo-inbox-%' AND a.lido_em IS NULL`), '2');
   console.log('Histórico do aluno validado, sem gestão nem cobrança externa.');
 }
 
@@ -418,6 +438,8 @@ function primeiroAcesso() {
       [...base, 'run', '--no-deps', '--pull', 'never', '--rm', '-T', ...extra, servico],
       { ...opcoes, input, timeout: 120000, encoding: 'utf8', stdio: 'pipe' }
     );
+  assert.match(executar('sessao-aluno'), /SESSAO_ALUNO_OK/);
+  assert.match(executar('sessao-aluno'), /SESSAO_ALUNO_OK/);
   const saida = executar('primeira-academia');
   assert.ok(saida.includes('Administrador ativo.'));
   const pacote = saida.match(/Entrega cifrada: (\S+)/)?.[1];

@@ -13,14 +13,18 @@ export function useComunidade() {
   return { selection, academiaId, chave };
 }
 
-export function useFeed(pagina: number) {
+export function useFeed(pagina: number, denunciadas = false) {
   const { academiaId, chave } = useComunidade();
   return useQuery({
-    queryKey: [...chave, pagina],
+    queryKey: [...chave, pagina, denunciadas],
     queryFn: ({ signal }) => {
       if (!academiaId) throw new Error('Selecione uma academia.');
       return request<Page<Api['Publicacao']>>(
-        academyPath(academiaId, '/comunidade/publicacoes') + '?page=' + pagina + '&pageSize=10',
+        academyPath(academiaId, '/comunidade/publicacoes') +
+          '?page=' +
+          pagina +
+          '&pageSize=10' +
+          (denunciadas ? '&denunciadas=true' : ''),
         { signal }
       );
     },
@@ -39,15 +43,19 @@ export function useAcaoPublicacao() {
       method,
       body,
       curtida,
+      revisar,
     }: {
       id?: number;
       method: 'POST' | 'PATCH' | 'DELETE' | 'PUT';
       body?: Api['NovaPublicacao'] | Api['EdicaoPublicacao'];
       curtida?: boolean;
+      revisar?: boolean;
     }) => {
       if (!academiaId) throw new Error('Selecione uma academia.');
       const caminho =
-        '/comunidade/publicacoes' + (id ? '/' + id : '') + (curtida ? '/curtida' : '');
+        '/comunidade/publicacoes' +
+        (id ? '/' + id : '') +
+        (curtida ? '/curtida' : revisar ? '/denuncia' : '');
       return request<Api['Publicacao'] | undefined>(academyPath(academiaId, caminho), {
         method,
         body,

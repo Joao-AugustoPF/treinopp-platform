@@ -224,6 +224,18 @@ services:
       migrar: { condition: service_completed_successfully }
       identidade: { condition: service_healthy }
     networks: [privada]
+  sessao-aluno:
+    <<: *primeira
+    profiles: [sessao-aluno]
+    entrypoint: [sh, /iniciar.sh, /credenciais/identidade, --, primeira, sessao-aluno]
+    volumes:
+      - ./iniciar.sh:/iniciar.sh:ro
+      - chave-identidade:/credenciais/identidade:ro
+    environment:
+      LOGIN_HOST: ${LOGIN_HOST:?}
+      TREINOPP_CADASTRO: ${TREINOPP_CADASTRO:-fechado}
+    depends_on:
+      identidade: { condition: service_healthy }
   revisao-apple:
     <<: *primeira
     profiles: [revisao-apple]

@@ -1,6 +1,6 @@
 // Executado somente no contêiner de ensaio, com CA e caixa postal descartáveis.
 const { chromium } = require('playwright-core');
-const { randomBytes } = require('node:crypto');
+const { randomBytes, createHash } = require('node:crypto');
 const { existsSync, readFileSync } = require('node:fs');
 const { once } = require('node:events');
 const { setTimeout: esperar } = require('node:timers/promises');
@@ -1014,6 +1014,14 @@ async function primeiraAcademia(browser) {
         if (rota === 'comunidade') {
           await conferirFoto(page, 'Imagem da publicação');
           await conferirFoto(page, 'TreinOPP Demo');
+          await page.getByRole('tab', { name: 'Denúncias' }).click();
+          if (width === 1440) {
+            await page.getByText('Publicação denunciada', {exact:true}).waitFor();
+            await page.getByRole('button',{name:'Manter',exact:true}).click();
+          }
+          await page.getByText('Nenhuma denúncia pendente').waitFor();
+          await page.getByRole('tab', { name: 'Publicações' }).click();
+          await page.getByText(exemplo).first().waitFor();
         }
         if (rota === 'treino/list') {
           etapa = 'vídeo no exercício com largura ' + width;
@@ -1059,11 +1067,56 @@ async function primeiraAcademia(browser) {
   assert.equal((await fetch('http://mailpit:8025/api/v1/messages').then((r) => r.json())).total, 0);
 }
 
+async function sessaoDoAluno(browser, senha) {
+  etapa = 'login do app · PKCE e renovação após sair da sessão interativa';
+  const page = await browser.newPage({ ignoreHTTPSErrors: true });
+  const oidc = 'https://login.example.org/realms/treinopp/protocol/openid-connect/';
+  const client_id = 'treinopp-app';
+  const redirect_uri = 'treinopp://auth/callback';
+  const verifier = randomBytes(48).toString('base64url');
+  const challenge = createHash('sha256').update(verifier).digest('base64url');
+  await page.goto(oidc + 'auth?' + new URLSearchParams({
+    client_id, redirect_uri, response_type:'code', scope:'openid profile email offline_access',
+    code_challenge:challenge, code_challenge_method:'S256', prompt:'login',
+  }));
+  etapa = 'app · formulário PKCE com offline_access';
+  const url = await page.locator('#kc-form-login').getAttribute('action', {timeout:5000});
+  assert.equal(new URL(url).origin, 'https://login.example.org');
+  const res = await page.request.post(url, {form:{username:'revisao.ios@demo.treinopp.invalid', password:senha}, maxRedirects:0});
+  etapa = 'app · retorno do formulário ' + res.status();
+  assert.equal(res.status(),302);
+  const callback = new URL(res.headers().location);
+  etapa = 'app · callback ' + (callback.searchParams.has('error') ? 'negado':'permitido');
+  assert.ok(callback.searchParams.has('code'));
+  assert.ok(callback.href.startsWith(redirect_uri + '?'));
+  const grant = async (fields, status = 200) => {
+    const result = await page.request.post(oidc + 'token', {form:{client_id,...fields}});
+    etapa = 'app · ' + fields.grant_type+' HTTP '+result.status()+' esperado '+status;
+    assert.equal(result.status(),status);
+    return result.json();
+  };
+  const session = await grant({grant_type:'authorization_code',code:callback.searchParams.get('code'),redirect_uri,code_verifier:verifier});
+  etapa = 'app · escopo offline e validade de renovação em segundos ' + Number(session.refresh_expires_in);
+  assert.ok(session.scope.split(' ').includes('offline_access'), 'Escopo de renovação prolongada ausente');
+  assert.ok(session.refresh_token && (session.refresh_expires_in === 0 || session.refresh_expires_in >= 86400));
+  await page.context().clearCookies();
+  const refresh = (token,status) => grant({grant_type:'refresh_token',refresh_token:token},status);
+  const updated = await refresh(session.refresh_token);
+  assert.ok(updated.access_token);
+  const token = updated.refresh_token || session.refresh_token;
+  const revoked = await page.request.post(oidc + 'revoke', {form:{client_id,token,token_type_hint:'refresh_token'}});
+  etapa = 'app · revogação HTTP '+revoked.status();
+  assert.equal(revoked.status(),200);
+  assert.equal((await refresh(token,400)).error, 'invalid_grant');
+  await page.close();
+}
+
 async function revisaoAluno(browser) {
   const page = await browser.newPage({ locale: 'pt-BR', ignoreHTTPSErrors: true });
   const host = 'https://painel.example.org';
   const partes = [];
   for await (const parte of process.stdin) partes.push(parte);
+  await sessaoDoAluno(browser, Buffer.concat(partes).toString());
   etapa = 'página pública de suporte ao aluno';
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -1092,6 +1145,21 @@ async function revisaoAluno(browser) {
   assert.equal(vinculo.nome, 'TreinOPP Demo');
   const base = '/academias/' + vinculo.academiaId;
   const aluno = base + '/alunos/' + vinculo.alunoId;
+  etapa = 'revisão · avisos do app e atualização do contador';
+  const feed = await api(base + '/comunidade/publicacoes');
+  const denuncia = await page.request.put(host + '/api/v1' + base + '/comunidade/publicacoes/' + feed.items[0].id + '/denuncia/', {
+    headers: { Origin: host },
+  });
+  assert.equal(denuncia.status(), 204);
+  assert.equal((await api(base + '/comunidade/publicacoes')).total, feed.total - 1);
+  const caixa = await api(base + '/notificacoes');
+  const aviso = caixa.items.find((a) => a.titulo === 'Seu próximo treino');
+  assert.ok(aviso && !aviso.lida && caixa.naoLidas >= 3);
+  const leitura = await page.request.put(host + '/api/v1' + base + '/notificacoes/' + aviso.id + '/', {
+    headers: { Origin: host },
+  });
+  assert.equal(leitura.status(), 204);
+  assert.equal((await api(base + '/notificacoes')).naoLidas, caixa.naoLidas - 1);
   const parcelas = await api(aluno + '/mensalidades');
   assert.equal(parcelas.total, 4);
   assert.ok(parcelas.items.every((m) => m.status === 'pago'));

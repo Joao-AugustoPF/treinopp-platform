@@ -26,11 +26,14 @@ func main() {
 	defer cancel()
 	executar := instalar
 	if len(os.Args) > 1 {
-		if len(os.Args) != 2 || os.Args[1] != "revisao-apple" {
+		if len(os.Args) != 2 || (os.Args[1] != "revisao-apple" && os.Args[1] != "sessao-aluno") {
 			fmt.Fprintln(os.Stderr, "Modo de instalação desconhecido.")
 			os.Exit(1)
 		}
 		executar = revisar
+		if os.Args[1] == "sessao-aluno" {
+			executar = habilitarSessaoAluno
+		}
 	}
 	if err := executar(ctx); err != nil {
 		// Respostas do provedor e erros do banco podem conter dados pessoais.

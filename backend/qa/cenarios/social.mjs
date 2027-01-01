@@ -51,7 +51,32 @@ export default async function testarSocial({
   assert.equal(restaurado.privacidade.showProgress, false);
 
   const feed = A + '/comunidade/publicacoes';
-  await post(titular, feed, { conteudo: 'Sem permissão' }, 403);
+  await post(titular, feed, { midiaId: foto, notificar: true }, 403);
+  await post(titular, feed, { conteudo: 'Sem imagem' }, 400);
+  await post(titular, feed, { conteudo: 'https://example.org', midiaId: foto }, 400);
+  await post(titular, feed, { midiaId: midia }, 404);
+  await patch(titular, perfil, { privacidade: { publicProfile: false } });
+  await post(titular, feed, { midiaId: foto }, 403);
+  await patch(titular, perfil, { privacidade: { publicProfile: true } });
+  const novo = await post(titular, feed, { conteudo: 'Treino feito!', midiaId: foto });
+  assert.equal(novo.autor.papel, 'aluno');
+  assert.equal(novo.autor.usuarioId, inicial.usuarioId);
+  const meu = feed + '/' + novo.id;
+  await patch(titular, meu, { conteudo: 'https://example.org', midiaId: foto }, 400);
+  await put(titular, meu + '/denuncia', 404);
+  await put(second, meu.replace(A, B) + '/denuncia', 404);
+  await get(teacher, A + '/arquivos/' + foto + '/link');
+  await put(teacher, meu + '/denuncia', 204);
+  await put(teacher, meu + '/denuncia', 204);
+  assert.ok(!(await get(teacher, feed)).items.some(p => p.id === novo.id));
+  await get(teacher, A + '/arquivos/' + foto + '/link', 404);
+  await get(titular, feed + '?denunciadas=true', 403);
+  assert.equal((await get(owner, feed + '?denunciadas=true')).items[0].denunciada,true);
+  assert.equal((await get(titular, feed)).items.find(p => p.id === novo.id).denunciada,undefined);
+  await del(titular, meu + '/denuncia', 403);
+  await del(owner, meu + '/denuncia');
+  assert.equal((await get(owner, feed + '?denunciadas=true')).total,0);
+  await del(titular, meu);
   await post(teacher, feed, {}, 400);
   await post(teacher, feed, { conteudo: '', midiaId: -1 }, 400);
   await post(teacher, feed, { conteudo: 'Não escolher autor', autorId: 1 }, 400);
@@ -95,6 +120,24 @@ export default async function testarSocial({
   await del(titular, follow);
   await del(titular, follow);
   assert.equal((await get(titular, trainers)).items.find((t) => t.id === treinadorId).seguindo, false);
+
+  const bloqueios = A + '/comunidade/bloqueios';
+  const bloquear = bloqueios + '/' + publicado.autor.usuarioId;
+  await put(second, bloquear.replace(A, B), 404);
+  await put(titular, bloqueios + '/' + inicial.usuarioId, 409);
+  await put(titular, follow, 204);
+  await put(titular, bloquear, 204);
+  await put(titular, bloquear, 204);
+  assert.equal((await get(titular,bloqueios)).total,1);
+  assert.equal((await get(teacher,bloqueios)).total,0);
+  assert.ok(!(await get(titular,feed)).items.some(p => p.id === publicado.id));
+  assert.ok(!(await get(titular,trainers)).items.some(t => t.id === treinadorId));
+  await put(titular, follow, 404);
+  await put(titular, path + '/curtida',404);
+  await get(titular, A + '/arquivos/' + midia + '/link',404);
+  await del(titular, bloquear);
+  assert.equal((await get(titular,trainers)).items.find(t => t.id === treinadorId).seguindo,false);
+  await get(titular, A + '/arquivos/' + midia + '/link');
 
   const base = A + '/alunos/' + aluno;
   const metricas = base + '/metricas';

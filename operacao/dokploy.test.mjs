@@ -15,6 +15,7 @@ const destinos = {
   painel: ['painel'],
   migrar: ['banco'],
   operador: ['banco'],
+  'sessao-aluno': ['identidade'],
   'primeira-academia': ['banco', 'identidade'],
   demonstracao: ['banco'],
   'revisao-apple': ['banco', 'identidade'],
@@ -176,6 +177,8 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
     '--profile',
     'primeira-academia',
     '--profile',
+    'sessao-aluno',
+    '--profile',
     'revisao-apple',
     '--profile',
     'demonstracao'
@@ -186,6 +189,11 @@ test('Dokploy preserva o realm e separa rede, senhas e perfis por serviço', (t)
   assert.equal(primeira.restart, 'no');
   assert.equal(primeira.build.target, 'primeira');
   assert.deepEqual(primeira.profiles, ['primeira-academia']);
+  const aluno = perfis['sessao-aluno'];
+  assert.deepEqual(aluno.profiles, ['sessao-aluno']);
+  assert.deepEqual(Object.keys(aluno.networks), ['privada']);
+  assert.deepEqual(Object.keys(aluno.environment).sort(), ['LOGIN_HOST','TREINOPP_CADASTRO']);
+  assert.equal(aluno.entrypoint.at(-1), 'sessao-aluno');
   const revisao = perfis['revisao-apple'];
   assert.deepEqual(revisao.command, ['revisao-apple']);
   assert.deepEqual(revisao.profiles, ['revisao-apple']);
