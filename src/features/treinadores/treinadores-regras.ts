@@ -92,6 +92,7 @@ export type FormTreinador = {
   endereco: Required<Api['EnderecoCadastro']>;
   status: EstadoTreinador;
   foto: string;
+  exibirFotoNaAgenda: boolean;
   especialidades: string[];
   biografia: string;
   certificacoes: string;
@@ -115,6 +116,7 @@ export function formularioTreinador(t?: Api['Treinador']): FormTreinador {
     },
     status: t?.status ?? 'ativo',
     foto: t?.foto ?? '',
+    exibirFotoNaAgenda: !!t?.fotoAgendaId && t.fotoAgendaId === t.fotoId,
     especialidades: t?.especialidades ?? [],
     biografia: t?.biografia ?? '',
     certificacoes: t?.certificacoes?.join('\n') ?? '',
@@ -140,8 +142,11 @@ export function especialidadesUnicas(nomes: string[]) {
 export function treinadorParaApi(
   form: FormTreinador,
   inicial?: FormTreinador,
-  fotoId?: number | null
+  fotoId?: number | null,
+  fotoInicialId?: number
 ): Api['EditarTreinador'] {
+  const retrato = fotoId === undefined ? fotoInicialId : fotoId;
+  const mudouVisibilidade = form.exibirFotoNaAgenda !== !!inicial?.exibirFotoNaAgenda;
   const endereco = Object.fromEntries(
     Object.entries(form.endereco)
       .map(([chave, valor]) => [
@@ -159,6 +164,9 @@ export function treinadorParaApi(
       form.telefone === inicial?.telefone ? form.telefone : form.telefone.replace(/[^\d+]/g, ''),
     status: form.status,
     ...(fotoId === undefined ? { foto: form.foto.trim() } : { fotoId }),
+    ...(mudouVisibilidade || fotoId !== undefined
+      ? { fotoAgendaId: form.exibirFotoNaAgenda ? retrato : null }
+      : {}),
     biografia: form.biografia.trim(),
     especialidades: especialidadesUnicas(form.especialidades),
     certificacoes: form.certificacoes

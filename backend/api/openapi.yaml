@@ -16302,6 +16302,15 @@
             "minimum": 1,
             "format": "int64"
           },
+          "fotoAgendaId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Para exibir a foto na agenda dos alunos, indique o mesmo arquivo de fotoId. Por padrão a foto fica privada."
+          },
           "fotoId": {
             "type": [
               "integer",
@@ -16402,6 +16411,23 @@
           "atualizadoEm": {
             "type": "string",
             "format": "date-time"
+          },
+          "diasAvaliacao": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 7,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "description": "Dias habituais de avaliação no fuso da academia, de domingo (0) a sábado (6). Consulte horários disponíveis para saber as vagas."
+          },
+          "fotoAgendaId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Retrato autorizado para a agenda da academia. Alunos só recebem o campo para treinadores ativos."
           },
           "fotoId": {
             "type": "integer",
@@ -16658,6 +16684,15 @@
               "minLength": 1,
               "maxLength": 160
             }
+          },
+          "fotoAgendaId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Autorize a foto atual para a agenda pelo ID ou use null para revogar. Ao omitir, a autorização só é preservada se a foto não mudar."
           },
           "fotoId": {
             "type": [

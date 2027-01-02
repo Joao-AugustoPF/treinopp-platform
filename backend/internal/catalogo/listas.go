@@ -39,10 +39,12 @@ func obterPagina(w http.ResponseWriter, r *http.Request) (pagina, bool) {
 type treinadorItem struct {
 	ID int64 `json:"id"`
 	perfilTreinador
-	FotoID       *int64    `json:"fotoId,omitempty"`
-	UsuarioID    *int64    `json:"usuarioId,omitempty"`
-	CriadoEm     time.Time `json:"criadoEm"`
-	AtualizadoEm time.Time `json:"atualizadoEm"`
+	FotoID        *int64    `json:"fotoId,omitempty"`
+	FotoAgendaID  *int64    `json:"fotoAgendaId,omitempty"`
+	DiasAvaliacao []int     `json:"diasAvaliacao"`
+	UsuarioID     *int64    `json:"usuarioId,omitempty"`
+	CriadoEm      time.Time `json:"criadoEm"`
+	AtualizadoEm  time.Time `json:"atualizadoEm"`
 }
 
 type visibilidadeTreinador struct {
@@ -61,6 +63,10 @@ func (v visibilidadeTreinador) filtrar(t *treinadorItem) {
 	t.Endereco = nil
 	if !v.equipe {
 		t.FotoID = nil
+		if t.Status != "ativo" {
+			t.FotoAgendaID = nil
+			t.DiasAvaliacao = []int{}
+		}
 		t.Email = ""
 		t.Telefone = ""
 		t.UsuarioID = nil
@@ -81,15 +87,17 @@ type exercicioItem struct {
 type scanner interface{ Scan(...any) error }
 
 const colTreinador = `id,nome,email,usuario_id,COALESCE(telefone,''),COALESCE(to_char(data_nascimento,'YYYY-MM-DD'),''),
-	COALESCE(cpf,''),endereco,status,COALESCE(foto,''),foto_id,especialidades,COALESCE(biografia,''),certificacoes,criado_em,atualizado_em`
+	COALESCE(cpf,''),endereco,status,COALESCE(foto,''),foto_id,especialidades,COALESCE(biografia,''),certificacoes,criado_em,atualizado_em,
+	foto_agenda_id,COALESCE((SELECT json_agg(DISTINCT d.dia_semana ORDER BY d.dia_semana) FROM disponibilidade_semanal d
+		WHERE d.academia_id=treinadores.academia_id AND d.treinador_id=treinadores.id),'[]'::json)`
 const colExercicio = `e.id,e.nome,COALESCE(e.descricao,''),arquivado_em,criado_em,atualizado_em,c.ficha,e.video_id`
 const tabelaExercicio = ` FROM exercicios e LEFT JOIN catalogo_movekit c ON c.id=e.movekit_id`
 
 func lerTreinador(row scanner) (treinadorItem, error) {
 	var t treinadorItem
-	var endereco, especialidades, certificacoes []byte
+	var endereco, especialidades, certificacoes, dias []byte
 	err := row.Scan(&t.ID, &t.Nome, &t.Email, &t.UsuarioID, &t.Telefone, &t.DataNascimento, &t.CPF, &endereco, &t.Status,
-		&t.Foto, &t.FotoID, &especialidades, &t.Biografia, &certificacoes, &t.CriadoEm, &t.AtualizadoEm)
+		&t.Foto, &t.FotoID, &especialidades, &t.Biografia, &certificacoes, &t.CriadoEm, &t.AtualizadoEm, &t.FotoAgendaID, &dias)
 	if errors.Is(err, sql.ErrNoRows) {
 		return t, errAusente
 	}
@@ -104,6 +112,9 @@ func lerTreinador(row scanner) (treinadorItem, error) {
 		return t, err
 	}
 	if err = json.Unmarshal(certificacoes, &t.Certificacoes); err != nil {
+		return t, err
+	}
+	if err = json.Unmarshal(dias, &t.DiasAvaliacao); err != nil {
 		return t, err
 	}
 	t.CriadoEm, t.AtualizadoEm = t.CriadoEm.UTC(), t.AtualizadoEm.UTC()
@@ -369,10 +380,10 @@ func (h handlers) inserirTreinador(r *http.Request, academia int64, d treinadorE
 		}
 	}
 	err = tx.QueryRowContext(ctx, `INSERT INTO treinadores (academia_id,usuario_id,nome,email,telefone,data_nascimento,cpf,endereco,status,
-		foto,especialidades,biografia,certificacoes,foto_id) VALUES ($1,$2,$3,$4,NULLIF($5,''),NULLIF($6,'')::date,NULLIF($7,''),
-		$8::jsonb,$9,NULLIF($10,''),$11::jsonb,NULLIF($12,''),$13::jsonb,$14) RETURNING id`,
+		foto,especialidades,biografia,certificacoes,foto_id,foto_agenda_id) VALUES ($1,$2,$3,$4,NULLIF($5,''),NULLIF($6,'')::date,NULLIF($7,''),
+		$8::jsonb,$9,NULLIF($10,''),$11::jsonb,NULLIF($12,''),$13::jsonb,$14,$15) RETURNING id`,
 		academia, d.UsuarioID, d.Nome, d.Email, d.Telefone, d.DataNascimento, d.CPF, cadastro.EnderecoSQL(d.Endereco), d.Status,
-		d.Foto, listaJSON(d.Especialidades), d.Biografia, listaJSON(d.Certificacoes), d.FotoID).Scan(&id)
+		d.Foto, listaJSON(d.Especialidades), d.Biografia, listaJSON(d.Certificacoes), d.FotoID, d.FotoAgendaID).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
@@ -398,7 +409,8 @@ func (h handlers) alterarTreinador(r *http.Request, academia, id int64, d *edica
 	}
 	var usuario sql.NullInt64
 	var status string
-	err = tx.QueryRowContext(ctx, `SELECT usuario_id,status FROM treinadores WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&usuario, &status)
+	var foto, fotoAgenda *int64
+	err = tx.QueryRowContext(ctx, `SELECT usuario_id,status,foto_id,foto_agenda_id FROM treinadores WHERE academia_id=$1 AND id=$2 FOR UPDATE`, academia, id).Scan(&usuario, &status, &foto, &fotoAgenda)
 	if errors.Is(err, sql.ErrNoRows) {
 		return errAusente
 	}
@@ -422,12 +434,25 @@ func (h handlers) alterarTreinador(r *http.Request, academia, id int64, d *edica
 				return err
 			}
 		}
+		// A autorização vale somente para a imagem escolhida, inclusive em edições de clientes antigos.
+		if d.FotoID != nil || d.Foto != "" {
+			foto = d.foto
+			if fotoAgenda != nil && (foto == nil || *foto != *fotoAgenda) {
+				fotoAgenda = nil
+			}
+		}
+		if d.FotoAgendaID != nil {
+			fotoAgenda = d.fotoAgenda
+			if fotoAgenda != nil && (foto == nil || *foto != *fotoAgenda) {
+				return errConflito
+			}
+		}
 		_, err = tx.ExecContext(ctx, `UPDATE treinadores SET nome=$3,email=$4,telefone=NULLIF($5,''),data_nascimento=NULLIF($6,'')::date,
 			cpf=NULLIF($7,''),endereco=$8::jsonb,status=$9,foto=NULLIF($10,''),especialidades=$11::jsonb,
 			biografia=NULLIF($12,''),certificacoes=$13::jsonb,atualizado_em=clock_timestamp(),
-			foto_id=CASE WHEN $14 THEN $15::bigint ELSE foto_id END WHERE academia_id=$1 AND id=$2`,
+			foto_id=$14,foto_agenda_id=$15 WHERE academia_id=$1 AND id=$2`,
 			academia, id, d.Nome, d.Email, d.Telefone, d.DataNascimento, d.CPF, cadastro.EnderecoSQL(d.Endereco), d.Status,
-			d.Foto, listaJSON(d.Especialidades), d.Biografia, listaJSON(d.Certificacoes), d.FotoID != nil || d.Foto != "", d.foto)
+			d.Foto, listaJSON(d.Especialidades), d.Biografia, listaJSON(d.Certificacoes), foto, fotoAgenda)
 	}
 	if err != nil {
 		return err

@@ -397,6 +397,8 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   const completarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - aluno');
   const avisarAluno = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - avisos');
   const comunidade = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - comunidade');
+  const fotosAgenda = () => carregar('-e', 'DEMO_CONFIRMAR=TreinOPP Demo - fotos da agenda');
+  assert.throws(fotosAgenda, /gset/);
   assert.throws(comunidade, /gset/);
   assert.throws(avisarAluno, /gset/);
   assert.throws(completarAluno, /gset/);
@@ -421,6 +423,23 @@ function ensaiarDemonstracao(executar, chavePublica, chavePrivada) {
   assert.match(avisarAluno(), /AVISOS_DEMO_OK novos=3/);
   assert.match(comunidade(), /COMUNIDADE_DEMO_OK/);
   assert.match(comunidade(), /COMUNIDADE_DEMO_EXISTENTE/);
+  const fotosVisiveis = () => sql('SELECT count(*) FROM treinadores WHERE foto_agenda_id=foto_id');
+  assert.equal(fotosVisiveis(), '4');
+  // Reproduz a instalação anterior à migração com uma das fotos trocada.
+  const marina = "email='equipe.1@demo.treinopp.invalid'";
+  const original = sql(`SELECT foto_id FROM treinadores WHERE ${marina}`);
+  sql('UPDATE treinadores SET foto_agenda_id=NULL');
+  sql(`UPDATE treinadores SET foto_id=(SELECT foto_id FROM treinadores
+       WHERE email='equipe.2@demo.treinopp.invalid') WHERE ${marina}`);
+  assert.match(fotosAgenda(), /FOTOS_AGENDA_OK novas=3/);
+  assert.equal(sql(`SELECT foto_agenda_id IS NULL FROM treinadores WHERE ${marina}`), 't');
+  sql(`UPDATE treinadores SET foto_id=${original} WHERE ${marina}`);
+  assert.match(fotosAgenda(), /FOTOS_AGENDA_OK novas=1/);
+  assert.equal(fotosVisiveis(), '4');
+  assert.match(fotosAgenda(), /FOTOS_AGENDA_OK novas=0/);
+  sql(`UPDATE treinadores SET foto_agenda_id=NULL, atualizado_em=clock_timestamp() WHERE ${marina}`);
+  assert.match(fotosAgenda(), /FOTOS_AGENDA_OK novas=0/);
+  assert.equal(fotosVisiveis(), '3');
   assert.equal(sql('SELECT count(*) FROM publicacoes_sociais WHERE midia_id IS NOT NULL AND NOT notificar'), '8');
   assert.equal(sql('SELECT count(*) FROM comentarios_sociais'), '19');
   assert.equal(sql('SELECT count(*) FROM curtidas_sociais'), '30');

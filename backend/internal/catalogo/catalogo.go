@@ -32,18 +32,24 @@ type perfilTreinador struct {
 
 type treinadorEntrada struct {
 	perfilTreinador
-	UsuarioID *int64 `json:"usuarioId,omitempty"`
-	FotoID    *int64 `json:"fotoId"`
+	UsuarioID    *int64 `json:"usuarioId,omitempty"`
+	FotoID       *int64 `json:"fotoId"`
+	FotoAgendaID *int64 `json:"fotoAgendaId"`
 }
 
 type edicaoTreinador struct {
 	perfilTreinador
-	FotoID json.RawMessage `json:"fotoId"`
-	foto   *int64
+	FotoID       json.RawMessage `json:"fotoId"`
+	foto         *int64
+	FotoAgendaID json.RawMessage `json:"fotoAgendaId"`
+	fotoAgenda   *int64
 }
 
 func (d *edicaoTreinador) validar() bool {
 	if d.FotoID != nil && json.Unmarshal(d.FotoID, &d.foto) != nil {
+		return false
+	}
+	if d.FotoAgendaID != nil && (json.Unmarshal(d.FotoAgendaID, &d.fotoAgenda) != nil || (d.fotoAgenda != nil && *d.fotoAgenda <= 0)) {
 		return false
 	}
 	return d.perfilTreinador.validar() && (d.foto == nil || (*d.foto > 0 && d.Foto == ""))
@@ -98,6 +104,7 @@ func statusTreinadorValido(s string) bool {
 
 func (e *treinadorEntrada) validar() bool {
 	return e.perfilTreinador.validar() && (e.UsuarioID == nil || *e.UsuarioID > 0) &&
+		(e.FotoAgendaID == nil || (e.FotoID != nil && *e.FotoAgendaID == *e.FotoID)) &&
 		(e.FotoID == nil || (*e.FotoID > 0 && e.Foto == ""))
 }
 

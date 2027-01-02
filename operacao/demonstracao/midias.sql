@@ -91,7 +91,7 @@ UPDATE alunos a SET foto_id=f.id
 FROM alunos_demo d JOIN gravados f USING (arquivo)
 WHERE a.academia_id=:academia AND a.id=d.id AND a.foto_id IS NULL;
 
-UPDATE treinadores t SET foto_id=f.id
+UPDATE treinadores t SET foto_id=f.id, foto_agenda_id=CASE WHEN t.status='ativo' THEN f.id END
 FROM equipe_demo d JOIN gravados f USING (arquivo)
 WHERE t.academia_id=:academia AND t.id=d.id AND t.foto_id IS NULL;
 

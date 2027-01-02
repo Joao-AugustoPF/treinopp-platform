@@ -10,6 +10,7 @@ import {
   Stack,
   Button,
   Dialog,
+  Switch,
   Divider,
   MenuItem,
   Accordion,
@@ -20,6 +21,7 @@ import {
   DialogContent,
   AccordionSummary,
   AccordionDetails,
+  FormControlLabel,
 } from '@mui/material';
 
 import { enviarImagem } from 'src/lib/arquivos';
@@ -119,7 +121,7 @@ export function FormularioTreinador({ atual, fechar, aoSelecionar }: Props) {
         envio,
         (arquivo) => enviarImagem(Number(academia), arquivo),
         async (fotoId) => {
-          const dados = treinadorParaApi(form, inicial, fotoId);
+          const dados = treinadorParaApi(form, inicial, fotoId, atual?.fotoId);
           if (atual) {
             await acao<void>(caminhoTreinador(atual.id), 'PUT', dados);
           } else {
@@ -258,9 +260,24 @@ export function FormularioTreinador({ atual, fechar, aoSelecionar }: Props) {
                 disabled={salvando}
                 erro={erroFoto}
                 onErro={setErroFoto}
-                onChange={setFoto}
+                onChange={(arquivo) => {
+                  setFoto(arquivo);
+                  campo('exibirFotoNaAgenda', false);
+                }}
                 onCameraAtiva={setCameraAtiva}
               />
+              {(foto === undefined ? !!atual?.fotoId : !!foto) && (
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={form.exibirFotoNaAgenda}
+                      onChange={(_, valor) => campo('exibirFotoNaAgenda', valor)}
+                      disabled={salvando}
+                    />
+                  }
+                  label="Mostrar esta foto na agenda dos alunos"
+                />
+              )}
             </Stack>
             <Accordion
               expanded={complementares}

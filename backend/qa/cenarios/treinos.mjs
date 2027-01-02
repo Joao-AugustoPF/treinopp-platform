@@ -142,6 +142,7 @@ export default async function treinos({ owner, second, teacher, treinadorId, A, 
   await request(aluno, 'PUT', base + '/disponibilidade', { horarios: [horario] }, 403);
   await request(teacher, 'PUT', base + '/disponibilidade', { horarios: [horario, horario] }, 400);
   await request(teacher, 'PUT', base + '/disponibilidade', { horarios: [horario] }, 204);
+  assert.deepEqual((await get(aluno, base)).diasAvaliacao, [horario.diaSemana]);
   assert.equal((await get(teacher, base + '/disponibilidade')).fuso, 'America/Sao_Paulo');
   await get(aluno, base + '/disponibilidade', 403);
   const slots = () => get(aluno, base + '/horarios-disponiveis?data=' + data + '&pageSize=100');

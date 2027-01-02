@@ -61,6 +61,22 @@ test('foto de treinador preserva a URL antiga ou envia a mudança de arquivo exp
   }
 });
 
+test('agenda só compartilha a foto escolhida e permite revogar sem apagar a foto', () => {
+  const inicial = formularioTreinador({ fotoId: 15 });
+  assert.equal(inicial.exibirFotoNaAgenda, false);
+  assert.ok(!('fotoAgendaId' in treinadorParaApi(inicial, inicial, undefined, 15)));
+  const liberar = { ...inicial, exibirFotoNaAgenda: true };
+  assert.equal(treinadorParaApi(liberar, inicial, undefined, 15).fotoAgendaId, 15);
+  assert.equal(treinadorParaApi(liberar, inicial, 22).fotoAgendaId, 22);
+  const autorizado = formularioTreinador({ fotoId: 15, fotoAgendaId: 15 });
+  assert.equal(autorizado.exibirFotoNaAgenda, true);
+  assert.ok(!('fotoAgendaId' in treinadorParaApi(autorizado, autorizado, undefined, 15)));
+  const privado = treinadorParaApi(inicial, autorizado, undefined, 15);
+  assert.equal(privado.fotoAgendaId, null);
+  assert.ok(!('fotoId' in privado));
+  assert.equal(treinadorParaApi(inicial, autorizado, 22).fotoAgendaId, null);
+});
+
 test('formulário preserva contatos, endereço e campos opcionais', () => {
   const form = formularioTreinador({
     id: 4,

@@ -4,6 +4,7 @@ set -eu
 case "$TREINOPP_CADASTRO:$DEMO_CONFIRMAR" in
   "fechado:TreinOPP Demo") arquivo=carga.sql ;;
   "fechado:TreinOPP Demo - midias") arquivo=midias.sql ;;
+  "fechado:TreinOPP Demo - fotos da agenda") arquivo=fotos-agenda.sql ;;
   "fechado:TreinOPP Demo - aluno") arquivo=aluno.sql ;;
   "fechado:TreinOPP Demo - avisos") arquivo=avisos.sql ;;
   "fechado:TreinOPP Demo - comunidade") arquivo=comunidade.sql ;;

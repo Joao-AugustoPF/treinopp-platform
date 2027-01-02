@@ -88,6 +88,9 @@ await comPainel(async ({ page, painel, req, api, owner, sessao, ver }) => {
     ),
   });
   await cadastro.getByRole('img', { name: 'Prévia da foto do treinador' }).waitFor();
+  const exibirFoto = 'Mostrar esta foto na agenda dos alunos';
+  assert.equal(await cadastro.getByLabel(exibirFoto).isChecked(), false);
+  await cadastro.getByLabel(exibirFoto).check();
   await botao('Dados complementares', cadastro).click();
   const anoFuturo = new Date().getUTCFullYear() + 1;
   await preencherData(cadastro, 'Nascimento', anoFuturo + '-01-12');
@@ -100,6 +103,7 @@ await comPainel(async ({ page, painel, req, api, owner, sessao, ver }) => {
   assert.deepEqual(ficha.especialidades, ['Pilates', 'Yoga restaurativa']);
   assert.equal(ficha.dataNascimento, '1995-08-14');
   assert.ok(ficha.fotoId > 0);
+  assert.equal(ficha.fotoAgendaId, ficha.fotoId);
   await aula.locator('input[value="Marina Lima · #' + treinadorId + '"]').waitFor();
   await ver('aula-treinador-selecionado');
   const aulaId = await criar('/aulas', botao('Criar', aula));
@@ -156,6 +160,15 @@ await comPainel(async ({ page, painel, req, api, owner, sessao, ver }) => {
   await botao('Editar').first().click();
   const editar = page.getByRole('dialog', { name: 'Editar treinador' });
   await editar.getByRole('img', { name: 'Prévia da foto do treinador' }).waitFor();
+  assert.ok(await editar.getByLabel(exibirFoto).isChecked());
+  await editar.getByLabel(exibirFoto).uncheck();
+  await botao('Salvar', editar).click();
+  await editar.waitFor({ state: 'hidden' });
+  const privada = await req('GET', base + '/treinadores/' + treinadorId);
+  assert.equal(privada.fotoId, ficha.fotoId);
+  assert.equal(privada.fotoAgendaId, undefined);
+  await botao('Editar').first().click();
+  await editar.waitFor();
   await botao('Cancelar', editar).click();
   await botao('Novo treinador').click();
   await especialidades.click();

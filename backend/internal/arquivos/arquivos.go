@@ -389,7 +389,7 @@ func (h handler) link(w http.ResponseWriter, r *http.Request) {
            ON p.academia_id=v.academia_id AND p.usuario_id=v.usuario_id
            WHERE v.academia_id=f.academia_id AND v.usuario_id=$3 AND v.ativo AND p.papel IN ('admin','recepcao'))) OR
         EXISTS (SELECT 1 FROM treinadores t WHERE t.academia_id=f.academia_id AND t.foto_id=f.id
-           AND (t.usuario_id=$3 OR EXISTS (SELECT 1 FROM papeis_do_vinculo p
+           AND ((t.status='ativo' AND t.foto_agenda_id=f.id) OR t.usuario_id=$3 OR EXISTS (SELECT 1 FROM papeis_do_vinculo p
                WHERE p.academia_id=f.academia_id AND p.usuario_id=$3 AND p.papel IN ('admin','recepcao','treinador')))) OR
         (NOT EXISTS (SELECT 1 FROM alunos a WHERE a.academia_id=f.academia_id AND a.foto_id=f.id)
          AND NOT EXISTS (SELECT 1 FROM treinadores t WHERE t.academia_id=f.academia_id AND t.foto_id=f.id) AND (

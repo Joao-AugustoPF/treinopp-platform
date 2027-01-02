@@ -73,6 +73,8 @@ Os contatos não recebem convites. Os pagamentos e despesas são lançamentos si
 
 Após a carga inicial, o mesmo perfil aceita `DEMO_CONFIRMAR=TreinOPP Demo - midias`. Esse modo exige a amostra já cadastrada e recusa outros membros e integrações ativas. O cliente lê os arquivos de `demonstracao/midia` sem depender de downloads no servidor. Confira `MIDIAS_OK` e a saída zero. Retire as duas variáveis e reimplante.
 
+Em uma Demo anterior à migração 056 que já tenha o aluno de revisão, use `COMPOSE_PROFILES=demonstracao` e `DEMO_CONFIRMAR=TreinOPP Demo - fotos da agenda` por uma implantação autorizada. Confira a saída zero e `FOTOS_AGENDA_OK novas=N`. Remova as duas variáveis e reimplante. A operação só libera os quatro retratos originais ativos e ignora cadastros editados após a carga das fotos. A academia pode retirar a permissão na edição do treinador. Uma nova execução preserva essa escolha.
+
 A transação preenche fotos vazias, capa, marca institucional no perfil social, três publicações internas sem notificação e vídeos de 30 exercícios. Só as fichas originais ainda intactas recebem as referências de vídeo. A identidade do Keycloak, as preferências e as fotos existentes são preservadas. O prefixo de chave `demo-v1-midia-` identifica o lote. Enquanto houver arquivos desse lote, repetir a operação retorna `MIDIAS_EXISTENTES` sem repor fotos removidas.
 
 Os arquivos da academia são servidos pela API de mídia privada. Os retratos são sintéticos. Somente as capas padrão e ilustrações públicas de catálogo ficam em `public/`. As fontes e licenças estão em [créditos](../public/creditos.txt). O ensaio da seção anterior também testa as mídias, o isolamento e a preservação de uma foto existente.
